@@ -12,6 +12,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private let errorText = UILabel()
     private var downloads: [WKDownload: URL] = [:]
     private let bluetooth = BLEBridge()
+    private let location = LocationGate()
     private lazy var offline = OfflineStore(server: server)
     private var openingSaved = false
 
@@ -45,6 +46,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             config.userContentController.addUserScript(
                 WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
+
+        // Location (weather, ranges): the page waits for iOS's "allow location?" answer before looking.
+        config.userContentController.addScriptMessageHandler(location, contentWorld: .page, name: "rbLocation")
+        config.userContentController.addUserScript(
+            WKUserScript(source: LocationGate.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         // No signal: open the copy of Range Book saved on the phone, with its target and catalog files.
         config.userContentController.addScriptMessageHandler(offline, contentWorld: .page, name: "rbOffline")
