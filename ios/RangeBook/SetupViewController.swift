@@ -94,9 +94,12 @@ final class SetupViewController: UIViewController, UITextFieldDelegate {
             scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             stack.topAnchor.constraint(equalTo: g.topAnchor, constant: 48),
             stack.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -24),
-            stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor, constant: 8),
-            stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -8),
+            // full width on a phone, a centred 520-point column on an iPad
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: view.layoutMarginsGuide.trailingAnchor, constant: -8),
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             stack.widthAnchor.constraint(lessThanOrEqualToConstant: 520),
+            { let c = stack.widthAnchor.constraint(equalToConstant: 520); c.priority = .defaultHigh; return c }(),
         ])
     }
 
