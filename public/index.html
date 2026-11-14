@@ -1940,7 +1940,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
       <p>On a Shooting profile with a bullet length and twist filled in, a warning also appears at the top when the bullet isn't fully stable in that twist under today's conditions, with a <b>Check it in Tools</b> button.</p>
       <h3 id="hChrono">Bluetooth chronograph</h3>
       <p>Range Book can take velocities straight from an <b>Athlon Rangecraft</b> radar chronograph as you shoot. Nothing is typed in.</p>
-      <p><b>What you need:</b> Bluetooth works from a web page in Chrome or Edge (Android phones, Windows, Mac and Chromebooks) and in the free <b>Bluefy</b> app on an iPhone or iPad (Safari and Chrome on iPhone can't). Range Book also has to be open through its <b>https://</b> address, the one you use away from home. In Bluefy, open that address and sign in once; Bluefy keeps its own sign-in. Close Athlon's own app first: the Athlon talks to one app at a time.</p>
+      <p><b>What you need:</b> Bluetooth works from a web page in Chrome or Edge (Android phones, Windows, Mac and Chromebooks) and on an iPhone or iPad in the <b>Range Book app</b> from the App Store or the free <b>Bluefy</b> app (Safari and Chrome on iPhone can't). Range Book also has to be open through its <b>https://</b> address, the one you use away from home. In the Range Book app or Bluefy, enter that address and sign in once; each keeps its own sign-in. Close Athlon's own app first: the Athlon talks to one app at a time.</p>
       <p><b>Connecting:</b> switch the Athlon on and tap <b>Connect Athlon</b>: on a range trip, at the top of a ladder in Reloading, or in <a class=goto href=#go data-go=tools:btchrono>Tools › Chronographs</a>. Pick <b>AthlonVPR…</b> in the list the first time. Range Book sets the Athlon's clock, and a small pill at the bottom right shows the last velocity and the battery while it's connected. If it drops out (out of range, or the phone locked), Range Book reconnects by itself and brings over any shots it missed in the Athlon's current session. Starting a session on the Athlon starts a new string.</p>
       <p>Range Book isn't made by, affiliated with, or endorsed or supported by Athlon Optics; Athlon and Rangecraft are their trademarks, used only to say which chronograph this works with. Athlon hasn't approved this connection and could change how the Athlon works at any time, so use it at your own risk.</p>
       <ul>
@@ -2568,7 +2568,7 @@ window.RB_WX=(()=>{
 /* RB_BLIPR (2.47): the BLIPR chronograph is only on the chrono branch until it's finished. Released Range Book has it off:
    only the Athlon Rangecraft connects, and nothing mentions BLIPR. */
 window.RB_BLIPR=false;
-/* ---------- Range Book BLIPR: the bench radar chronograph, over Bluetooth (Web Bluetooth: Chrome on Android and computers, Bluefy on iPhone/iPad) ----------
+/* ---------- Range Book BLIPR: the bench radar chronograph, over Bluetooth (Web Bluetooth: Chrome on Android and computers, the Range Book iPhone app or Bluefy on iPhone/iPad) ----------
    One chronograph at a time. Shots arrive as JSON on the Shot characteristic; each one goes to the session's live string (Tools → Chronograph)
    and to whatever screen asked for them (a range trip's string or a ladder's group: the "sink"). Velocities are always fps from the device.
    The radar position per gun is kept in the account's preferences; everything else lives on the chronograph.
@@ -2598,8 +2598,8 @@ window.RB_BTCHRONO=(function(){
   function support(){if(!window.isSecureContext)return "https";if(!navigator.bluetooth)return ios()?"ios":"browser";return "";}
   function supportMsg(w){
     if(w==="https")return "Bluetooth only works when Range Book is opened through its https:// address (the one you use away from home), not a local http:// address.";
-    if(w==="ios")return "Safari and Chrome on iPhone and iPad can't use Bluetooth from a web page. Open Range Book in the free Bluefy app (from the App Store) and connect from there.";
-    if(w==="browser")return "This browser can't use Bluetooth from a web page. Use Chrome or Edge (Android, Windows, Mac or a Chromebook), or Bluefy on an iPhone or iPad.";
+    if(w==="ios")return "Safari and Chrome on iPhone and iPad can't use Bluetooth from a web page. Use the Range Book app from the App Store, or open Range Book in the free Bluefy app, and connect from there.";
+    if(w==="browser")return "This browser can't use Bluetooth from a web page. Use Chrome or Edge (Android, Windows, Mac or a Chromebook), or the Range Book app or Bluefy on an iPhone or iPad.";
     return "";}
 
   /* ----- talking to it ----- */
