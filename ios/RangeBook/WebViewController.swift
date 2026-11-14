@@ -72,6 +72,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         #endif
         view.addSubview(webView)
 
+        // pull down at the top of the page to reload it, as in Safari
+        let refresh = UIRefreshControl()
+        refresh.addAction(UIAction { [weak self] _ in self?.pullToRefresh() }, for: .valueChanged)
+        webView.scrollView.refreshControl = refresh
+
         buildErrorView()
         load()
     }
@@ -132,6 +137,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         webView.isHidden = true
     }
 
+    private func pullToRefresh() {
+        if errorView.isHidden == false { retry() }
+        else if webView.url == nil { load() }
+        else { webView.reload() }
+        // stop the spinner when the page answers, or after a few seconds if it's slow
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.endRefresh() }
+    }
+
+    private func endRefresh() {
+        webView.scrollView.refreshControl?.endRefreshing()
+    }
+
     private func retry() {
         openingSaved = false
         errorView.isHidden = true
@@ -174,6 +191,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        endRefresh()
         showError(error)
     }
 
@@ -182,6 +200,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        endRefresh()
         errorView.isHidden = true
         webView.isHidden = false
         if openingSaved {
