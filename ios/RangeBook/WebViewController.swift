@@ -12,6 +12,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private let errorText = UILabel()
     private var downloads: [WKDownload: URL] = [:]
     private let bluetooth = BLEBridge()
+    private lazy var offline = OfflineStore(server: server)
+    private var openingSaved = false
 
     init(server: URL) {
         self.server = server
@@ -44,6 +46,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                 WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
 
+        // No signal: open the copy of Range Book saved on the phone, with its target and catalog files.
+        config.userContentController.addScriptMessageHandler(offline, contentWorld: .page, name: "rbOffline")
+        config.userContentController.addUserScript(
+            WKUserScript(source: OfflineStore.fallbackScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+
         webView = WKWebView(frame: view.bounds, configuration: config)
         bluetooth.webView = webView
         bluetooth.presenter = self
@@ -60,7 +67,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         view.addSubview(webView)
 
         buildErrorView()
-        webView.load(URLRequest(url: server))
+        load()
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .default }
@@ -96,19 +103,34 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         ])
     }
 
+    private func load() {
+        // a weak signal at the range: give up after 15 s and open the saved copy instead of waiting a minute
+        webView.load(URLRequest(url: server, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 15))
+    }
+
     private func showError(_ error: Error) {
         let e = error as NSError
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
         if e.domain == "WebKitErrorDomain" && e.code == 102 { return }   // frame load interrupted (download, etc.)
+        if e.domain == NSURLErrorDomain, !openingSaved, let html = offline.page {
+            // The page keeps the server's address, so its data and sign-in are the same, and anything it
+            // sends to the server goes through as soon as there's signal again.
+            openingSaved = true
+            errorView.isHidden = true
+            webView.isHidden = false
+            webView.loadSimulatedRequest(URLRequest(url: server), responseHTML: html)
+            return
+        }
         errorText.text = "Can't reach your Range Book server at \(server.host ?? server.absoluteString).\n\n\(e.localizedDescription)"
         errorView.isHidden = false
         webView.isHidden = true
     }
 
     private func retry() {
+        openingSaved = false
         errorView.isHidden = true
         webView.isHidden = false
-        if webView.url == nil { webView.load(URLRequest(url: server)) } else { webView.reload() }
+        if webView.url == nil { load() } else { webView.reload() }
     }
 
     // MARK: - Navigation
@@ -156,6 +178,35 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         errorView.isHidden = true
         webView.isHidden = false
+        if openingSaved {
+            openingSaved = false
+            toast("No connection: opened the copy saved on this iPhone. What you enter is sent to your server when there's signal again.")
+        } else {
+            offline.refresh(cookies: webView.configuration.websiteDataStore.httpCookieStore)
+        }
+    }
+
+    private func toast(_ text: String) {
+        let l = PaddedLabel()
+        l.text = text
+        l.numberOfLines = 0
+        l.font = .preferredFont(forTextStyle: .footnote)
+        l.adjustsFontForContentSizeCategory = true
+        l.textColor = .white
+        l.backgroundColor = UIColor(white: 0.1, alpha: 0.92)
+        l.layer.cornerRadius = 12
+        l.clipsToBounds = true
+        l.alpha = 0
+        l.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(l)
+        NSLayoutConstraint.activate([
+            l.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            l.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
+            l.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
+        ])
+        UIAccessibility.post(notification: .announcement, argument: text)
+        UIView.animate(withDuration: 0.25) { l.alpha = 1 }
+        UIView.animate(withDuration: 0.4, delay: 5, options: [.allowUserInteraction]) { l.alpha = 0 } completion: { _ in l.removeFromSuperview() }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -245,5 +296,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let a = UIAlertController(title: "Download failed", message: error.localizedDescription, preferredStyle: .alert)
         a.addAction(UIAlertAction(title: "OK", style: .default))
         present(a, animated: true)
+    }
+}
+
+private final class PaddedLabel: UILabel {
+    private let pad = UIEdgeInsets(top: 10, left: 14, bottom: 10, right: 14)
+    override func drawText(in rect: CGRect) { super.drawText(in: rect.inset(by: pad)) }
+    override var intrinsicContentSize: CGSize {
+        let s = super.intrinsicContentSize
+        return CGSize(width: s.width + pad.left + pad.right, height: s.height + pad.top + pad.bottom)
+    }
+    override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines n: Int) -> CGRect {
+        let r = super.textRect(forBounds: bounds.inset(by: pad), limitedToNumberOfLines: n)
+        return r.inset(by: UIEdgeInsets(top: -pad.top, left: -pad.left, bottom: -pad.bottom, right: -pad.right))
     }
 }
