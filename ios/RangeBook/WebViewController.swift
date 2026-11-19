@@ -78,6 +78,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         bluetooth.presenter = self
         net.webView = webView
         hawk.webView = webView
+        hawk.presenter = self
         net.onChange = { [weak self] ok in self?.serverAnswered(ok) }
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
@@ -134,6 +135,15 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     private func load() {
+        #if DEBUG
+        // test builds only: a Range Book page put in Documents/index-override.html from the Mac (devicectl) opens instead
+        // of the server's, at the server's address, so a change can be tried on the iPad before it's released
+        let o = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("index-override.html")
+        if let html = try? String(contentsOf: o, encoding: .utf8) {
+            webView.loadSimulatedRequest(URLRequest(url: server), responseHTML: html)
+            return
+        }
+        #endif
         // a weak signal at the range: give up after 15 s and open the saved copy instead of waiting a minute
         webView.load(URLRequest(url: server, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 15))
     }

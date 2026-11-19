@@ -29,6 +29,8 @@
   <button id="bMain" class="on">Full (2560×1440)</button>
   <button id="bSub">Small (720×576)</button>
   <button id="bStop">Stop</button>
+  <button id="bJoin">Join Hawk Wi-Fi</button>
+  <button id="bLeave">Leave Hawk Wi-Fi</button>
 </div>
 <div id="flash" aria-label="Flashing square for the camera to watch"></div>
 <div class="grid">
@@ -61,6 +63,17 @@
   $("bMain").onclick = function () { start("main"); };
   $("bSub").onclick = function () { start("sub"); };
   $("bStop").onclick = function () { if (sess) sess.stop(); $("state").textContent = "Stopped."; };
+  $("bJoin").onclick = function () {
+    $("state").textContent = "Joining the Hawk's Wi-Fi…"; var t0 = performance.now();
+    RB_HAWK.join().then(function (ok) {
+      var m = ok ? "On the Hawk's Wi-Fi; camera answered after " + ((performance.now() - t0) / 1000).toFixed(1) + " s." : "Joined, but the camera didn't answer.";
+      $("state").textContent = m; RB_HAWK.log("join: " + m); if (ok) start(which);
+    }, function (e) { var m = "Join failed: " + (e && e.message || e); $("state").textContent = m; RB_HAWK.log(m); });
+  };
+  $("bLeave").onclick = function () {
+    if (sess) sess.stop();
+    RB_HAWK.leave().then(function () { $("state").textContent = "Left the Hawk's Wi-Fi."; RB_HAWK.log("left the Hawk's Wi-Fi"); });
+  };
 
   // the square flips black/white once a second; the time is taken when the flip is painted
   function tick(t) {
@@ -128,7 +141,9 @@
     if (Math.round(now / 1000) % 5 === 0) RB_HAWK.log(lines.join(" | ") + " | median " + (m === null ? "-" : (m / 1000).toFixed(3)));
   }, 1000);
 
-  start("main");
+  RB_HAWK.available().then(function (ok) {
+    if (ok) start("main"); else $("state").textContent = "No Hawk on this Wi-Fi. Tap Join Hawk Wi-Fi.";
+  });
 })();
 </script>
 </body></html>

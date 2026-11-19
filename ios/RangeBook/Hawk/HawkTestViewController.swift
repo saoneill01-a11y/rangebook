@@ -24,6 +24,7 @@ final class HawkTestViewController: UIViewController {
         if #available(iOS 16.4, *) { webView.isInspectable = true }
         #endif
         hawk.webView = webView
+        hawk.presenter = self
         view.addSubview(webView)
 
         var close = UIButton.Configuration.filled()
