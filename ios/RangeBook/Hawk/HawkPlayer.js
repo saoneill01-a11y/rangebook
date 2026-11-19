@@ -110,6 +110,97 @@
     },
     log: function (text) { return H.postMessage({ op: "log", text: String(text) }).catch(function () {}); }
   };
+  /* ----- the Hawk as a camera, for Live target -----
+     navigator.mediaDevices lists "Longshot Hawk" (deviceId "rb-hawk") while a Hawk answers on this Wi-Fi, and
+     getUserMedia for that device gives a normal camera stream: the Hawk's video drawn into a canvas and captured.
+     So Live target (and its remote view, which sends the stream on) treats it like any other lens. */
+  var HAWK_ID = "rb-hawk", here = false, lastProbe = 0;
+  function probe() {
+    lastProbe = Date.now();
+    return window.RB_HAWK.available().then(function (ok) { here = ok; return ok; });
+  }
+  probe();
+  setInterval(function () { if (document.visibilityState === "visible") probe(); }, 15000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") probe(); });
+
+  function wantsHawk(c) {
+    var v = c && c.video;
+    if (!v || typeof v !== "object") return false;
+    var d = v.deviceId;
+    if (d && typeof d === "object") d = d.exact || d.ideal;
+    if (Array.isArray(d)) d = d[0];
+    return d === HAWK_ID;
+  }
+
+  function hawkStream(which) {
+    return new Promise(function (resolve, reject) {
+      var v = document.createElement("video");
+      v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1";
+      document.body.appendChild(v);
+      var cv = document.createElement("canvas"), cx = null, stream = null, stopped = false, sess = null, retry = null;
+      var done = false, timer = setTimeout(function () { fail("The Hawk didn't send a picture. Check the iPad is on the Hawk's Wi-Fi."); }, 12000);
+      function fail(msg) {
+        if (done) return; done = true; clearTimeout(timer); cleanup();
+        var e = new DOMException(msg, "NotReadableError"); reject(e);
+      }
+      function cleanup() {
+        stopped = true; clearTimeout(retry);
+        if (sess) sess.stop();
+        v.remove();
+      }
+      function open() {
+        sess = window.RB_HAWK.start({ stream: which, video: v, onstate: function (t) {
+          // the stream dropped (out of Wi-Fi range, camera off): try again in a moment; Live target restarts if it stays frozen
+          if (/ended|Lost|closed|Couldn't/i.test(t) && !stopped) { clearTimeout(retry); retry = setTimeout(function () { if (!stopped) open(); }, 2000); }
+        } });
+      }
+      function draw() {
+        if (stopped) return;
+        if (v.videoWidth) {
+          if (cv.width !== v.videoWidth || cv.height !== v.videoHeight) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
+          if (!cx) cx = cv.getContext("2d");
+          cx.drawImage(v, 0, 0);
+          if (!stream) {
+            stream = cv.captureStream();
+            var tr = stream.getVideoTracks()[0], realStop = tr.stop.bind(tr);
+            tr.stop = function () { cleanup(); realStop(); };
+            var realSettings = tr.getSettings ? tr.getSettings.bind(tr) : function () { return {}; };
+            tr.getSettings = function () { return Object.assign({}, realSettings(), { deviceId: HAWK_ID, groupId: HAWK_ID, width: cv.width, height: cv.height, frameRate: 24 }); };
+            try { Object.defineProperty(tr, "label", { value: "Longshot Hawk" }); } catch (e) {}
+            done = true; clearTimeout(timer); resolve(stream);
+          }
+        }
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
+      }
+      open();
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
+    });
+  }
+
+  var md = navigator.mediaDevices;
+  if (md && md.enumerateDevices && md.getUserMedia) {
+    var realEnum = md.enumerateDevices.bind(md), realGUM = md.getUserMedia.bind(md);
+    md.enumerateDevices = function () {
+      var check = Date.now() - lastProbe > 5000 ? probe() : Promise.resolve(here);
+      return Promise.all([realEnum(), check]).then(function (r) {
+        var list = Array.prototype.slice.call(r[0]);
+        if (r[1]) list.push({ deviceId: HAWK_ID, groupId: HAWK_ID, kind: "videoinput", label: "Longshot Hawk",
+                              toJSON: function () { return { deviceId: HAWK_ID, groupId: HAWK_ID, kind: "videoinput", label: "Longshot Hawk" }; } });
+        return list;
+      });
+    };
+    md.getUserMedia = function (c) {
+      if (!wantsHawk(c)) return realGUM(c);
+      return probe().then(function (ok) {
+        if (!ok) throw new DOMException("The Longshot Hawk isn't on this Wi-Fi.", "NotFoundError");
+        return hawkStream("main");
+      }).then(function (s) {
+        if (!c.audio) return s;
+        return realGUM({ audio: c.audio }).then(function (a) { a.getAudioTracks().forEach(function (t) { s.addTrack(t); }); return s; });
+      });
+    };
+  }
+
   window.__rbHawk = {
     init: function (id, a) { if (cur && cur.id === id) cur.init(a[0], a[1], a[2], a[3]); },
     seg: function (id, a) { if (cur && cur.id === id) cur.seg(a[0], a[1]); },

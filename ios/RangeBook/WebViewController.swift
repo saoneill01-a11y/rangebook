@@ -13,6 +13,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private var downloads: [WKDownload: URL] = [:]
     private let bluetooth = BLEBridge()
     private let location = LocationGate()
+    private let hawk = HawkBridge()
     private lazy var offline = OfflineStore(server: server)
     private lazy var net = ServerWatch(server: server)
     private var openingSaved = false
@@ -48,6 +49,14 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                 WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
 
+        // Longshot Hawk camera (on its own Wi-Fi): offered to Live target as another camera.
+        if let f = Bundle.main.url(forResource: "HawkPlayer", withExtension: "js"),
+           let js = try? String(contentsOf: f, encoding: .utf8) {
+            config.userContentController.addScriptMessageHandler(hawk, contentWorld: .page, name: "rbHawk")
+            config.userContentController.addUserScript(
+                WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+
         // Location (weather, ranges): the page waits for iOS's "allow location?" answer before looking.
         config.userContentController.addScriptMessageHandler(location, contentWorld: .page, name: "rbLocation")
         config.userContentController.addUserScript(
@@ -68,6 +77,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         bluetooth.webView = webView
         bluetooth.presenter = self
         net.webView = webView
+        hawk.webView = webView
         net.onChange = { [weak self] ok in self?.serverAnswered(ok) }
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
@@ -235,6 +245,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         bluetooth.reset()   // a new page: the old page's Bluetooth devices are gone
+        hawk.stopAll()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

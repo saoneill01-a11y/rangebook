@@ -44,6 +44,11 @@ final class HawkBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
     }
 
+    /// The page went away: stop reading the camera.
+    func stopAll() {
+        queue.async { [weak self] in self?.client?.stop(); self?.client = nil; self?.sessionId = -1 }
+    }
+
     /// Is a Hawk answering on this Wi-Fi? (a quick connection to its video port)
     private func probe(_ done: @escaping (Bool) -> Void) {
         let tcp = NWProtocolTCP.Options()
