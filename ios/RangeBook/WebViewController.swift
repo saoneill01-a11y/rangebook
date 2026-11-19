@@ -139,7 +139,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         // test builds only: a Range Book page put in Documents/index-override.html from the Mac (devicectl) opens instead
         // of the server's, at the server's address, so a change can be tried on the iPad before it's released
         let o = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("index-override.html")
-        if let html = try? String(contentsOf: o, encoding: .utf8) {
+        // (an empty file turns it off again: devicectl can copy files to a device but can't delete them)
+        if let html = try? String(contentsOf: o, encoding: .utf8), html.count > 1000 {
             webView.loadSimulatedRequest(URLRequest(url: server), responseHTML: html)
             return
         }
