@@ -14,6 +14,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private let bluetooth = BLEBridge()
     private let location = LocationGate()
     private lazy var offline = OfflineStore(server: server)
+    private lazy var net = ServerWatch(server: server)
     private var openingSaved = false
 
     init(server: URL) {
@@ -52,6 +53,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.userContentController.addUserScript(
             WKUserScript(source: LocationGate.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
+        // Is the server really answering (not just "Wi-Fi on")? The page follows the app's answer.
+        // Added before the offline fallback, so a request refused here still gets the saved file.
+        config.userContentController.addScriptMessageHandler(net, contentWorld: .page, name: "rbNet")
+        config.userContentController.addUserScript(
+            WKUserScript(source: ServerWatch.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+
         // No signal: open the copy of Range Book saved on the phone, with its target and catalog files.
         config.userContentController.addScriptMessageHandler(offline, contentWorld: .page, name: "rbOffline")
         config.userContentController.addUserScript(
@@ -60,6 +67,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         webView = WKWebView(frame: view.bounds, configuration: config)
         bluetooth.webView = webView
         bluetooth.presenter = self
+        net.webView = webView
+        net.onChange = { [weak self] ok in self?.serverAnswered(ok) }
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -123,26 +132,55 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let e = error as NSError
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
         if e.domain == "WebKitErrorDomain" && e.code == 102 { return }   // frame load interrupted (download, etc.)
-        if e.domain == NSURLErrorDomain, !openingSaved, let html = offline.page {
-            // The page keeps the server's address, so its data and sign-in are the same, and anything it
-            // sends to the server goes through as soon as there's signal again.
-            openingSaved = true
-            errorView.isHidden = true
-            webView.isHidden = false
-            webView.loadSimulatedRequest(URLRequest(url: server), responseHTML: html)
-            return
-        }
+        if e.domain == NSURLErrorDomain, openSaved() { return }
         errorText.text = "Can't reach your Range Book server at \(server.host ?? server.absoluteString).\n\n\(e.localizedDescription)"
         errorView.isHidden = false
         webView.isHidden = true
     }
 
+    /// Opens the copy saved on this device, at the server's own address: the page's data and sign-in are the same,
+    /// and anything it sends to the server goes through once the server answers again.
+    @discardableResult
+    private func openSaved() -> Bool {
+        guard !openingSaved, let html = offline.page else { return false }
+        openingSaved = true
+        errorView.isHidden = true
+        webView.isHidden = false
+        webView.loadSimulatedRequest(URLRequest(url: server), responseHTML: html)
+        return true
+    }
+
+    /// The app's check found the server answering, or not.
+    private func serverAnswered(_ ok: Bool) {
+        if ok {
+            if webView.url != nil && webView.isHidden == false && webView.isLoading == false {
+                offline.refresh(cookies: webView.configuration.websiteDataStore.httpCookieStore)
+            }
+            return
+        }
+        // Still waiting for the server (on a camera's Wi-Fi, say): stop waiting and open the saved copy now.
+        if webView.isLoading && !openingSaved && offline.page != nil {
+            webView.stopLoading()
+            openSaved()
+        }
+    }
+
     private func pullToRefresh() {
-        if errorView.isHidden == false { retry() }
-        else if webView.url == nil { load() }
-        else { webView.reload() }
-        // stop the spinner when the page answers, or after a few seconds if it's slow
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.endRefresh() }
+        // ask the server first: if it isn't answering, keep the page as it is rather than wait on a reload
+        net.check { [weak self] ok in
+            guard let self else { return }
+            if !ok && self.errorView.isHidden && self.webView.url != nil {
+                self.endRefresh()
+                self.toast("Your server isn't answering, so this is still the copy saved on this device. "
+                           + "What you enter is kept and sent when the server answers again.")
+                return
+            }
+            if self.errorView.isHidden == false { self.retry() }
+            else if self.webView.url == nil { self.load() }
+            else { self.webView.reload() }
+            // stop the spinner when the page answers, or after a few seconds if it's slow
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.endRefresh() }
+        }
     }
 
     private func endRefresh() {
@@ -205,8 +243,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         webView.isHidden = false
         if openingSaved {
             openingSaved = false
-            toast("No connection: opened the copy saved on this iPhone. What you enter is sent to your server when there's signal again.")
-        } else {
+            toast("Your server isn't answering, so this is the copy saved on this device. "
+                  + "What you enter is kept and sent when the server answers again.")
+        } else if net.reachable != false {
             offline.refresh(cookies: webView.configuration.websiteDataStore.httpCookieStore)
         }
     }
