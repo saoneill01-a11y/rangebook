@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hawk delay test</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#111; --muted:#666; --accent:#0e5a61; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --fg:#eee; --muted:#999; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px -apple-system, system-ui, sans-serif;
+         padding: calc(env(safe-area-inset-top) + 8px) 16px 16px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p { margin:4px 0; color:var(--muted); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  button { font:inherit; padding:10px 16px; border-radius:10px; border:1px solid var(--accent); background:transparent; color:var(--fg); }
+  button.on { background:var(--accent); color:#fff; }
+  #flash { height:42vh; border-radius:12px; background:#000; border:2px solid #888; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px; }
+  video { width:100%; background:#222; border-radius:8px; aspect-ratio:16/9; }
+  #big { font-size:34px; font-weight:700; }
+  #stats { font: 14px ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head><body>
+<h1>Hawk delay test</h1>
+<p>Join the Hawk's Wi-Fi, then point the Hawk at the flashing square so it fills the middle of the camera's view.
+   The delay is measured by itself; leave it running for a minute.</p>
+<div class="row">
+  <button id="bMain" class="on">Full (2560×1440)</button>
+  <button id="bSub">Small (720×576)</button>
+  <button id="bStop">Stop</button>
+</div>
+<div id="flash" aria-label="Flashing square for the camera to watch"></div>
+<div class="grid">
+  <video id="vid" muted playsinline></video>
+  <div>
+    <div id="big">—</div>
+    <p id="state">Starting…</p>
+    <div id="stats"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var vid = $("vid"), flash = $("flash"), sess = null, which = "main";
+  var white = false, flashAt = { true: 0, false: 0 }, nextFlip = 0;
+  var samples = [], delays = [], seen = null, decoded = 0, decStart = performance.now();
+  var cv = document.createElement("canvas"); cv.width = 32; cv.height = 18;
+  var cx = cv.getContext("2d", { willReadFrequently: true });
+
+  if (!window.RB_HAWK) { $("state").textContent = "This screen only works inside the Range Book app."; return; }
+
+  function start(kind) {
+    which = kind;
+    $("bMain").classList.toggle("on", kind === "main");
+    $("bSub").classList.toggle("on", kind === "sub");
+    delays = []; samples = []; seen = null; decoded = 0; decStart = performance.now();
+    sess = RB_HAWK.start({ stream: kind, video: vid, onstate: function (t) { $("state").textContent = t; } });
+    RB_HAWK.log("start " + kind);
+  }
+  $("bMain").onclick = function () { start("main"); };
+  $("bSub").onclick = function () { start("sub"); };
+  $("bStop").onclick = function () { if (sess) sess.stop(); $("state").textContent = "Stopped."; };
+
+  // the square flips black/white once a second; the time is taken when the flip is painted
+  function tick(t) {
+    if (t >= nextFlip) {
+      white = !white;
+      flash.style.background = white ? "#fff" : "#000";
+      requestAnimationFrame(function (t2) { flashAt[white] = t2; });
+      nextFlip = t + 1000;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // each video frame shown: how bright is the middle of the picture?
+  function onFrame(now, meta) {
+    decoded++;
+    var w = vid.videoWidth, h = vid.videoHeight;
+    if (w && h) {
+      var d, sum = 0;
+      try { cx.drawImage(vid, w * 0.35, h * 0.35, w * 0.3, h * 0.3, 0, 0, 32, 18); d = cx.getImageData(0, 0, 32, 18).data; }
+      catch (e) { if (!window.__readErr) { window.__readErr = 1; RB_HAWK.log("can't read video pixels: " + e.name + " " + e.message); } vid.requestVideoFrameCallback(onFrame); return; }
+      for (var i = 0; i < d.length; i += 4) sum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      var lum = sum / (d.length / 4), t = performance.now();
+      samples.push([t, lum]);
+      while (samples.length && t - samples[0][0] > 3000) samples.shift();
+      var lo = Infinity, hi = -Infinity;
+      samples.forEach(function (s) { lo = Math.min(lo, s[1]); hi = Math.max(hi, s[1]); });
+      if (hi - lo > 25) {
+        var bright = lum > (lo + hi) / 2;
+        if (seen !== null && bright !== seen) {
+          var dl = t - flashAt[bright];
+          if (dl > 0 && dl < 1500) { delays.push(dl); if (delays.length > 60) delays.shift(); }
+          else if (!window.__odd || window.__odd < 5) { window.__odd = (window.__odd || 0) + 1; RB_HAWK.log("odd delay " + dl.toFixed(0) + " ms (flash at " + flashAt[bright].toFixed(0) + ", seen " + t.toFixed(0) + ")"); }
+        }
+        seen = bright;
+      }
+    }
+    vid.requestVideoFrameCallback(onFrame);
+  }
+  if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onFrame);
+
+  function median(a) { if (!a.length) return null; var b = a.slice().sort(function (x, y) { return x - y; }); return b[b.length >> 1]; }
+  var lastSegs = 0, lastT = performance.now();
+  setInterval(function () {
+    var now = performance.now(), st = sess ? sess.stats : null;
+    var m = median(delays);
+    $("big").textContent = m === null ? (samples.length ? "Aim at the square…" : "—") : "Delay " + (m / 1000).toFixed(2) + " s";
+    if (!st) return;
+    var segRate = (st.segs - lastSegs) / ((now - lastT) / 1000), decRate = decoded / ((now - decStart) / 1000);
+    lastSegs = st.segs; lastT = now;
+    var b = vid.buffered, behind = b.length ? (b.end(b.length - 1) - vid.currentTime) : 0;
+    var lines = [
+      "Stream: " + which + " " + st.width + "×" + st.height + " " + st.codec,
+      "First picture after: " + (st.firstAt ? ((st.firstAt - st.startedAt) / 1000).toFixed(1) + " s" : "—"),
+      "Frames received: " + segRate.toFixed(1) + "/s, shown: " + decRate.toFixed(1) + "/s",
+      "Data: " + (st.bytes / 1048576).toFixed(1) + " MB, buffered ahead: " + behind.toFixed(2) + " s, jumps: " + st.jumps + ", speed " + vid.playbackRate.toFixed(2),
+      "Brightness in the middle: now " + (samples.length ? samples[samples.length - 1][1].toFixed(0) : "-") + ", range " +
+        (function () { var lo = Infinity, hi = -Infinity; samples.forEach(function (x) { lo = Math.min(lo, x[1]); hi = Math.max(hi, x[1]); });
+          return samples.length ? lo.toFixed(0) + "–" + hi.toFixed(0) : "-"; })() + " (" + samples.length + " readings)",
+      "Delay samples: " + delays.length + (delays.length ? ", fastest " + (Math.min.apply(null, delays) / 1000).toFixed(2) +
+        " s, slowest " + (Math.max.apply(null, delays) / 1000).toFixed(2) + " s" : "")
+    ];
+    $("stats").textContent = lines.join("\n");
+    decoded = 0; decStart = now;
+    if (Math.round(now / 1000) % 5 === 0) RB_HAWK.log(lines.join(" | ") + " | median " + (m === null ? "-" : (m / 1000).toFixed(3)));
+  }, 1000);
+
+  start("main");
+})();
+</script>
+</body></html>

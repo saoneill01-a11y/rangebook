@@ -22,6 +22,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = RootViewController()
         window.makeKeyAndVisible()
         self.window = window
+        // test builds: `devicectl device process launch … com.rangebook.app.dev --hawk-test` opens the Hawk delay test
+        if ProcessInfo.processInfo.arguments.contains("--hawk-test") {
+            DispatchQueue.main.async {
+                let test = HawkTestViewController()
+                test.modalPresentationStyle = .fullScreen
+                window.rootViewController?.present(test, animated: false)
+            }
+        }
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {
