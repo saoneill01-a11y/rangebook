@@ -136,13 +136,16 @@
     return d === HAWK_ID;
   }
 
+  // the Longshot sends its picture to one device at a time: a phone still connected in the Longshot app gets it, not us
+  var TIP = "The Longshot camera didn't send a picture. It sends it to only one device at a time: close the Longshot app " +
+            "on your phone (or turn off that phone's Wi-Fi), then try again. Also check the camera is on and close by.";
   function hawkStream(which) {
     return new Promise(function (resolve, reject) {
       var v = document.createElement("video");
       v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1";
       document.body.appendChild(v);
       var cv = document.createElement("canvas"), cx = null, stream = null, stopped = false, sess = null, retry = null;
-      var done = false, timer = setTimeout(function () { fail("The Longshot camera didn't send a picture. Check it's switched on and close by."); }, 12000);
+      var done = false, timer = setTimeout(function () { fail(TIP); }, 12000);
       function fail(msg) {
         if (done) return; done = true; clearTimeout(timer); cleanup();
         var e = new DOMException(msg, "NotReadableError"); reject(e);
