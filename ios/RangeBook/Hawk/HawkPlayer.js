@@ -10,6 +10,8 @@
   var MS = window.ManagedMediaSource || window.MediaSource;
   if (!H || !MS) return;
   var cur = null, nextId = 1;
+  // a line in the app's Longshot notes (Documents/hawk-test.log)
+  function L(t) { try { H.postMessage({ op: "log", text: "page: " + t }).catch(function () {}); } catch (e) {} }
 
   function bytes(s) {
     if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
@@ -28,9 +30,16 @@
     v.disableRemotePlayback = true;
     s.q = []; s.sb = null; s.busy = null; s.closed = false;
     s.stats = { segs: 0, keys: 0, bytes: 0, jumps: 0, startedAt: performance.now(), firstAt: null, width: 0, height: 0, codec: "" };
+    v.addEventListener("error", function () { var e = v.error; L("video error " + (e ? e.code + " " + (e.message || "") : "")); });
     s.ms = new MS();
     s.ready = new Promise(function (res) { s.ms.addEventListener("sourceopen", function () { res(); }, { once: true }); });
-    v.src = URL.createObjectURL(s.ms);
+    // hand the player the MediaSource itself, not a blob: address. A Range Book server's security rules (CSP) don't
+    // list blob: for video, so a blob: address is refused at once (error 4, seen on 2.47.54); the object isn't a URL,
+    // so it isn't checked. Older systems without it get the blob: address.
+    s.obj = false;
+    if ("srcObject" in v) { try { v.srcObject = s.ms; s.obj = true; } catch (e) {} }
+    if (!s.obj) v.src = URL.createObjectURL(s.ms);
+    L("player: " + (s.obj ? "srcObject" : "blob"));
   }
   Session.prototype.pump = function () {
     var s = this;
@@ -42,6 +51,7 @@
       else s.sb.appendBuffer(job);
     } catch (e) {
       s.busy = null;
+      L("append: " + (e && e.name) + " " + (e && e.message || e));
       s.onstate("Video error: " + (e && e.message || e));
     }
   };
@@ -65,7 +75,7 @@
       if (s.closed) return;
       try {
         s.sb = s.ms.addSourceBuffer('video/mp4; codecs="' + codec + '"');
-      } catch (e) { s.onstate("This device can't play the camera's video (" + codec + ")."); return; }
+      } catch (e) { L("addSourceBuffer " + codec + ": " + (e && e.message || e)); s.onstate("This device can't play the camera's video (" + codec + ")."); return; }
       s.sb.mode = "segments";
       s.sb.addEventListener("updateend", function () {
         if (s.busy && s.busy.remove) s.pruning = false;
@@ -91,7 +101,8 @@
     this.closed = true;
     H.postMessage({ op: "stop", id: this.id }).catch(function () {});
     try { if (this.ms.readyState === "open") this.ms.endOfStream(); } catch (e) {}
-    try { URL.revokeObjectURL(this.video.src); } catch (e) {}
+    if (this.obj) { try { this.video.srcObject = null; } catch (e) {} }
+    else { try { URL.revokeObjectURL(this.video.src); } catch (e) {} }
     this.video.removeAttribute("src");
     try { this.video.load(); } catch (e) {}
     if (cur === this) cur = null;
@@ -147,7 +158,9 @@
       var cv = document.createElement("canvas"), cx = null, stream = null, stopped = false, sess = null, retry = null;
       var done = false, timer = setTimeout(function () { fail(TIP); }, 12000);
       function fail(msg) {
-        if (done) return; done = true; clearTimeout(timer); cleanup();
+        if (done) return; done = true; clearTimeout(timer);
+        L("no picture: " + msg + " (segments " + (sess ? sess.stats.segs : 0) + ", video " + v.videoWidth + "x" + v.videoHeight + ", ready " + v.readyState + ", buffered " + v.buffered.length + ", paused " + v.paused + ")");
+        cleanup();
         var e = new DOMException(msg, "NotReadableError"); reject(e);
       }
       function cleanup() {
@@ -158,6 +171,7 @@
       function open() {
         sess = window.RB_HAWK.start({ stream: which, video: v, onstate: function (t) {
           // the stream dropped (out of Wi-Fi range, camera off): try again in a moment; Live target restarts if it stays frozen
+          L("state: " + t);
           if (/ended|Lost|closed|Couldn't/i.test(t) && !stopped) { clearTimeout(retry); retry = setTimeout(function () { if (!stopped) open(); }, 2000); }
         } });
       }
@@ -174,7 +188,7 @@
             var realSettings = tr.getSettings ? tr.getSettings.bind(tr) : function () { return {}; };
             tr.getSettings = function () { return Object.assign({}, realSettings(), { deviceId: HAWK_ID, groupId: HAWK_ID, width: cv.width, height: cv.height, frameRate: 24 }); };
             try { Object.defineProperty(tr, "label", { value: "Longshot" }); } catch (e) {}
-            done = true; clearTimeout(timer); resolve(stream);
+            done = true; clearTimeout(timer); L("picture " + cv.width + "x" + cv.height); resolve(stream);
           }
         }
         if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
@@ -199,6 +213,7 @@
     md.getUserMedia = function (c) {
       if (!wantsHawk(c)) return realGUM(c);
       return probe().then(function (ok) {
+        L("getUserMedia: camera " + (ok ? "found" : "not found"));
         if (!ok) throw new DOMException("The Longshot camera isn't on this Wi-Fi.", "NotFoundError");
         return hawkStream("main");
       }).then(function (s) {

@@ -62,7 +62,7 @@ final class HawkBridge: NSObject, WKScriptMessageHandlerWithReply {
               let op = body["op"] as? String else { return reply(nil, "Bad request") }
         switch op {
         case "probe":
-            findCamera { reply($0 != nil, nil) }
+            findCamera { h in Self.log("probe: " + (h ?? "no camera")); reply(h != nil, nil) }
         case "join":
             join(reply)
         case "leave":
@@ -70,6 +70,7 @@ final class HawkBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "start":
             let id = body["id"] as? Int ?? 0
             let stream = body["stream"] as? String ?? "main"
+            Self.log("start \(id) \(stream) on \(body["host"] as? String ?? host)")
             start(id: id, host: body["host"] as? String ?? host, stream: stream)
             reply(true, nil)
         case "stop":
@@ -265,6 +266,7 @@ final class HawkBridge: NSObject, WKScriptMessageHandlerWithReply {
         waitForKey = true
         var mux: FMP4Muxer?
         var sentInit = false
+        Self.log("try \(url.absoluteString)")
         let c = RTSPClient(url: url, queue: queue)
         c.onState = { [weak self] s in self?.call("state", id, [s]) }
         c.onClosed = { [weak self] why in
@@ -302,6 +304,8 @@ final class HawkBridge: NSObject, WKScriptMessageHandlerWithReply {
     }
 
     private func call(_ fn: String, _ id: Int, _ args: [Any], done: (() -> Void)? = nil) {
+        if fn == "init" { Self.log("init \(id) \(args[0]) \(args[1])x\(args[2])") }
+        else if fn != "seg" { Self.log("\(fn) \(id): \(args.first.map { "\($0)" } ?? "")") }
         DispatchQueue.main.async { [weak self] in
             guard let web = self?.webView else { done?(); return }
             web.callAsyncJavaScript("window.__rbHawk && window.__rbHawk.\(fn)(id, a)", arguments: ["id": id, "a": args],
@@ -309,10 +313,13 @@ final class HawkBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
     }
 
-    /// Test notes, readable from the Mac with devicectl (Documents/hawk-test.log).
+    /// Longshot notes, readable from the Mac with devicectl (Documents/hawk-test.log): each step of finding the camera
+    /// and playing its video, so a failure at the range can be looked at afterwards.
     static func log(_ text: String) {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("hawk-test.log")
         let line = ISO8601DateFormatter().string(from: Date()) + " " + text + "\n"
+        // keep it small: start over past 200 KB
+        if let n = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int, n > 200_000 { try? FileManager.default.removeItem(at: url) }
         if let h = try? FileHandle(forWritingTo: url) {
             h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close()
         } else {
