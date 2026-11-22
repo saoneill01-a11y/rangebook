@@ -14,6 +14,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private let bluetooth = BLEBridge()
     private let location = LocationGate()
     private let hawk = HawkBridge()
+    private let serverSwitch = ServerSwitch()
     private lazy var offline = OfflineStore(server: server)
     private lazy var net = ServerWatch(server: server)
     private var openingSaved = false
@@ -72,6 +73,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.userContentController.addScriptMessageHandler(offline, contentWorld: .page, name: "rbOffline")
         config.userContentController.addUserScript(
             WKUserScript(source: OfflineStore.fallbackScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+
+        // "Use a different server" under the sign-in form (1.0.1)
+        serverSwitch.onChange = { [weak self] in self?.onChangeServer?() }
+        config.userContentController.add(serverSwitch, contentWorld: .page, name: "rbApp")
+        config.userContentController.addUserScript(
+            WKUserScript(source: ServerSwitch.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         bluetooth.webView = webView
