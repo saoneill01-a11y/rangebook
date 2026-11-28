@@ -686,6 +686,8 @@ function targetPdf(T, layoutId, fill, du, look) {
   du = du === "m" ? "m" : "yd";
   const L = T.layouts.find((x) => x.id === layoutId);
   if (!L) return null;
+  // a store-bought target Live target knows (2.54.1) isn't printed
+  if (T.formats && T.formats[L.fmt] && T.formats[L.fmt].bought) return null;
   const F = targetFmt(T, L), [PW, PH] = F.page, SH = F.short != null ? F.short : PW > 9 ? "11 x 17" : "";
   const pdf = new Pdf(), I = 72, X = (v) => v * I;
   // a target taped together from two Letter pages: each page is printed sideways and shows its own strip of the sheet

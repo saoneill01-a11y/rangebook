@@ -2166,6 +2166,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
         <li>Tap <b>Save or discard</b> at the top left when you're done, then <b>Save and exit</b> (or <b>Discard</b>, or <b>Keep going</b>). It saves one photo of the target with every group measured, the same as <b>Measure groups</b>, and each charge gets its group size, mean radius and distance. You can open the photo and edit the marks later. (From Tools, it's kept under <a class=goto href=#go data-go=tools:live>Tools › Live target › Saved</a> until you move it to a range trip or a ladder.)</li>
       </ol>
       <p><b>Not a Range Book target?</b> Live target works on any paper or board. Tap <b>Not a Range Book target?</b> on the camera picture, tap the target's four corners (top-left first, then clockwise), pick or type its size, then tap each aim point in the order you'll shoot them and tap <b>Done</b>. Without the corner squares it can't follow the target if the phone moves, so keep it still; if it does move, tap <b>Tap corners again</b>. Your marks stay put.</p>
+      <p><b>Store-bought targets it knows:</b> Live target also finds a <b>Splatterburst 12 × 18 Sight In</b> target (1218SI) by itself, with nothing to print. It finds the target's black printed area and uses the middle of each red square as an aim point: 1 top-left, 2 top-right, 3 the big one in the middle, 4 bottom-left, 5 bottom-right. <b>Hang it upright, with the Splatterburst logo at the top.</b> The target looks the same upside down, so Range Book takes whichever side is up in the picture as the top; hung upside down, high and low would come out backwards. Keep the whole black area in view. Each hit leaves a bright ring, and the mark goes in the middle of the ring. <b>Measure groups</b> finds one in a photo too and places its aim points, but the rings can fool it into extra marks, so check them.</p>
       <p><b>Zooming and fixing the outline:</b> pinch the camera picture to zoom and drag it to look around, to find a missed hole and tap it in; <b>Zoom to aim</b> (or the next shot) goes back. If the outline around the page is wrong, tap <b>Wrong outline? Tap the corners</b> and tap the four corner squares yourself; <b>Find corners automatically</b> goes back. The picture is always turned upright, even with the camera on its side.</p>
       <p><b>Your reticle over the target:</b> turn on <b>Show my reticle</b> on the Live target screen, then pick the <b>Shooting profile</b> for the gun you're shooting. From a range trip it uses the trip's profile on its own (its gun, scope and selected zero). Range Book draws that scope's reticle (your own reticle picture if you've added one) over the camera picture, to scale for the <b>Distance</b> you entered, with the mark you'd hold for that distance on the current aim point, so you can see where the crosshair sits and how your shots land against the reticle. The hold uses the profile's zero; type a different one in <b>Zero</b> if your scope is zeroed somewhere else (leave it blank to use the profile's). It also includes the profile's wind, spin drift and scope power, the same as the reticle on the dope card, and if the profile is set to <b>Dial it</b> it tells you how much to dial. Your choices are remembered on that phone.</p>
       <p><b>Leaving a phone at the target</b> (for long range, with Remote on another phone at the bench): the screen stays on while Live target is open. On an iPhone, <b>Turn on Range Focus</b> runs a shortcut you make once that turns on a Focus, so calls and notifications don't interrupt it (tap the <b>ⓘ</b> next to it for the steps). Android web apps can't do that by themselves, so <b>Silence calls</b> shows how to turn on Do Not Disturb in two taps. If something still interrupts the camera, Live target starts it again by itself and finds the target again, and your marks are kept; if the Remote connection drops, the phone starts it again and the watching device follows it. Set the phone's screen lock to Never (Auto-Lock on iPhone, Screen timeout on Android), keep it on a battery pack, and test it with a call and a text before you walk down range.</p>
@@ -2432,7 +2433,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p class="note">Group size is the usual 5-shot extreme spread (rifle, ammo and you together). "Give or take" is how far off your wind or range could typically be: 2 mph is a good wind call, 5 mph a tough day; a laser rangefinder is within a yard or two. Each is treated as a normal spread, so take the answer as a guide, not a promise.</p>
     </section>
     <section class="card tool" data-toolsec="live" aria-label="Live target" hidden>
-      <p class="note toolnote">Put your phone on a spotting scope (an adapter keeps it still) and aim it at a <b>printed Range Book target</b> with all four corner squares in view. After each shot, tap <b>Shot</b> and it marks the new hole and updates the group. <b>Save</b> keeps the target and its groups in your Range Book (listed under Saved, below), so you can add it to a range trip or a ladder later, and <b>Share picture</b> gives you a picture with every group and its numbers.</p>
+      <p class="note toolnote">Put your phone on a spotting scope (an adapter keeps it still) and aim it at a <b>printed Range Book target</b> with all four corner squares in view (or a store-bought <b>Splatterburst 12 × 18 Sight In</b>, hung upright with the logo at the top). After each shot, tap <b>Shot</b> and it marks the new hole and updates the group. <b>Save</b> keeps the target and its groups in your Range Book (listed under Saved, below), so you can add it to a range trip or a ladder later, and <b>Share picture</b> gives you a picture with every group and its numbers.</p>
       <div class="grid"><div class="field"><label for="lt_dia">Bullet diameter (<span data-unit="dim">in</span>)</label><input id="lt_dia" type="number" inputmode="decimal" step="any" list="lt_dias"><datalist id="lt_dias"><option value=".224"><option value=".243"><option value=".264"><option value=".277"><option value=".284"><option value=".308"><option value=".338"><option value=".355"><option value=".357"><option value=".452"></datalist></div>
         <div class="field"><label for="lt_dist">Distance (<span data-unit="yd">yd</span>)</label><input id="lt_dist" type="number" inputmode="numeric" step="any"></div>
         <div class="field"><label for="lt_want">Shots per aim point</label><input id="lt_want" type="number" inputmode="numeric" min="1" step="1"></div></div>
@@ -8794,7 +8795,8 @@ function renderTargets(root){
       '<div class="field"><label for="tgt_dist">Distance ('+U.u("yd")+')</label><input id="tgt_dist" data-tgk="dist" inputmode="numeric" value="'+esc(TT.dist)+'"></div><div class="field"><label for="tgt_gun">Gun</label><input id="tgt_gun" data-tgk="gun" value="'+esc(TT.gun)+'"></div></div>'+
       (FREE?'<div class="row"><button class="btn" type="button" id="tgtClear">Clear</button></div>':'<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tgtBlank"'+(TT.blank?' checked':'')+'> Print blank (leave the trip\'s details off)</label>')+'</section>':'';
     h+='<section class="card" aria-label="Printable targets"><h2>Printable targets</h2><p class="note">Targets made for Range Book. When you measure a photo of one, it finds the page by its four black corner squares, sets the scale, places every aim point, and marks the holes around each one by itself. It also corrects for a photo taken at an angle.</p>';
-    const fmts=T.formats?Object.keys(T.formats):["letter"];
+    // (store-bought targets Live target knows, like the Splatterburst, aren't printed: 2.54.1)
+    const fmts=T.formats?Object.keys(T.formats).filter(k=>!T.formats[k].bought):["letter"];
     let opened=false;
     const card=L=>'<div class="tcard"><div data-tgsvg="'+esc(L.id)+'">'+targetSvg(T,L,LOOK)+'</div><div class="tinfo"><b>'+esc(L.name)+'</b><span class="note">'+esc(L.desc||tgFunNote(T,L)+" The aim point is on the heart and lungs.")+'</span><a class="btn primary" data-tgpdf="'+esc(L.id)+'" href="/api/targets/'+L.id+'.pdf?'+tq(L)+'" target="_blank" rel="noopener">Open PDF to print</a></div></div>';
     if(T.layouts.some(L=>L.art))h+='<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><span class="note">Fun targets (a silhouette, an armed threat, a deer, an elk and a turkey) print in</span><div class="segtabs small" id="tgtLook" role="radiogroup" aria-label="Fun targets print in">'+[["color","Color"],["bw","Black and white"]].map(([v,t])=>'<button type="button" role="radio" style="white-space:nowrap" data-look="'+v+'" aria-selected="'+(v===LOOK)+'" aria-checked="'+(v===LOOK)+'">'+t+'</button>').join("")+'</div></div>';
@@ -9366,7 +9368,7 @@ function addMine(p0,C,pid,btn){
       const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=data;});
       let r=null;try{r=detectRBTarget(img,T);}catch(e){r=null;}
       const fmtOf=id=>{const L0=(T.layouts||[]).find(l=>l.id===id);return (L0&&L0.fmt)||"letter";};
-      if(!r){say("Couldn't find the four black corner squares on that photo. Take it straight on with all four squares showing, and try again.",true);btn.disabled=false;return;}
+      if(!r){say("Couldn't find the target's four corners on that photo. Take it straight on with all four showing, and try again.",true);btn.disabled=false;return;}
       if(r.fmt!==fmtOf(M.layout)){say("That's a different size of Range Book target than this one. Pick a photo of this same page.",true);btn.disabled=false;return;}
       say("Adding your photo…");
       const tid=tripOpen,rp=await API.post("/api/trips/"+tid+"/photos",{data,w,h,caption:""}),ph=rp&&rp.photo;if(!ph)throw new Error("save");
@@ -9548,10 +9550,99 @@ window.RB_DETECT=img=>loadTargets().then(T=>detectRBTarget(img,T));
 // [darkest-allowed cap, fraction of the local mean] or ["w", fraction of the local paper white]
 const RB_DARK=[[130,.6],["w",.72],["w",.8]];
 let RB_DARK_LAST=0; // try whichever pass worked last time first (Live target runs this a few times a second)
+let RB_BOX_LAST=false; // and a store-bought target first if that's what was found last (2.54.1)
 function detectRBTarget(img,T){
+  const box=()=>{try{return detectBoxTarget(img,T);}catch(e){return null;}};
+  if(RB_BOX_LAST){const r=box();if(r)return r;}
   const order=[RB_DARK_LAST,...RB_DARK.keys()].filter((v,i,a)=>a.indexOf(v)===i);
-  for(const j of order){const r=detectRBTarget1(img,T,RB_DARK[j]);if(r){RB_DARK_LAST=j;return r;}}
+  for(const j of order){const r=detectRBTarget1(img,T,RB_DARK[j]);if(r){RB_DARK_LAST=j;RB_BOX_LAST=false;return r;}}
+  if(!RB_BOX_LAST){const r=box();if(r){RB_BOX_LAST=true;return r;}}
   return null;
+}
+/* store-bought targets (2.54.1), like the Splatterburst 12 x 18 Sight In: a big black printed area on bright paper. Its
+   four corners stand in for the corner squares, and the red aim squares, each where it should be with black around it,
+   prove it's that target. It looks the same upside down, so its top is whichever side is up in the picture: hang it
+   upright. Lines across the black area are blurred away first, so the area is one dark shape. */
+function detectBoxTarget(img,T){
+  const fms=Object.entries(T.formats||{}).filter(([k,f])=>f.box);if(!fms.length)return null;
+  const NW=img.naturalWidth,NH=img.naturalHeight,k=Math.min(1,560/Math.max(NW,NH));
+  const W=Math.round(NW*k),H=Math.round(NH*k),N=W*H;if(W<60||H<60)return null;
+  const c=document.createElement("canvas");c.width=W;c.height=H;const cx=c.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
+  const D=cx.getImageData(0,0,W,H).data,g=new Float32Array(N),t1=new Float32Array(N),b=new Float32Array(N);
+  for(let i=0;i<N;i++)g[i]=.299*D[i*4]+.587*D[i*4+1]+.114*D[i*4+2];
+  // blur (a box this wide each way, across then down)
+  const rb=Math.max(2,Math.round(Math.max(W,H)/200)),bw=2*rb+1;
+  for(let y=0;y<H;y++){let s=0;for(let x=-rb;x<=rb;x++)s+=g[y*W+Math.max(0,Math.min(W-1,x))];
+    for(let x=0;x<W;x++){t1[y*W+x]=s/bw;s+=g[y*W+Math.min(W-1,x+rb+1)]-g[y*W+Math.max(0,x-rb)];}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-rb;y<=rb;y++)s+=t1[Math.max(0,Math.min(H-1,y))*W+x];
+    for(let y=0;y<H;y++){b[y*W+x]=s/bw;s+=t1[Math.min(H-1,y+rb+1)*W+x]-t1[Math.max(0,y-rb)*W+x];}}
+  // dark or light: the split that best separates these levels into two (Otsu's method)
+  const hist=new Float64Array(256);for(let i=0;i<N;i++)hist[Math.max(0,Math.min(255,b[i]|0))]++;
+  const otsu=(lo,hi)=>{let n=0,tot=0;for(let v=lo;v<=hi;v++){n+=hist[v];tot+=v*hist[v];}let wB=0,sB=0,best=-1,t=-1;
+    for(let v=lo;v<=hi;v++){wB+=hist[v];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=v*hist[v];const mB=sB/wB,mF=(tot-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>best){best=bt;t=v;}}return t;};
+  const lum=(x,y)=>{const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=W||Y>=H)return null;return g[Y*W+X];};
+  const red=(x,y)=>{const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=W||Y>=H)return null;const i=(Y*W+X)*4;return D[i]-(D[i+1]+D[i+2])/2;};
+  const lab=new Int32Array(N),st=new Int32Array(N);
+  // through a spotting scope everything is gray, and a brown backer board can sit between the black and the paper: if the
+  // first split doesn't find it, split the darker part again
+  const t0=otsu(0,255);if(t0<0)return null;
+  let pick=look(t0);if(!pick){const t1=otsu(0,t0);if(t1>0)pick=look(t1);}
+  return pick;
+  function look(thr){
+  // the big dark shapes
+  lab.fill(-1);const comps=[];
+  for(let i=0;i<N;i++){if(b[i]>thr||lab[i]>=0)continue;let sp=0;st[sp++]=i;const id=comps.length;lab[i]=id;let a=0,x0=W,y0=H,x1=0,y1=0;const ex=[[1e9,0],[-1e9,0],[-1e9,0],[1e9,0]];
+    while(sp){const j=st[--sp],x=j%W,y=(j/W)|0;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      // the corners, roughly: the furthest points toward each corner of the picture
+      if(x+y<ex[0][0])ex[0]=[x+y,j];if(x-y>ex[1][0])ex[1]=[x-y,j];if(x+y>ex[2][0])ex[2]=[x+y,j];if(x-y<ex[3][0])ex[3]=[x-y,j];
+      if(x>0&&b[j-1]<=thr&&lab[j-1]<0){lab[j-1]=id;st[sp++]=j-1;}if(x<W-1&&b[j+1]<=thr&&lab[j+1]<0){lab[j+1]=id;st[sp++]=j+1;}
+      if(y>0&&b[j-W]<=thr&&lab[j-W]<0){lab[j-W]=id;st[sp++]=j-W;}if(y<H-1&&b[j+W]<=thr&&lab[j+W]<0){lab[j+W]=id;st[sp++]=j+W;}}
+    comps.push({id,a,x0,y0,x1,y1,ex:ex.map(e=>[e[1]%W,(e[1]/W)|0])});}
+  let pick=null;
+  for(const C of comps.filter(q=>q.a>N*.012).sort((p,q)=>q.a-p.a).slice(0,3)){
+    // the whole area must be in the picture
+    if(C.x0<=1||C.y0<=1||C.x1>=W-2||C.y1>=H-2)continue;
+    let P=C.ex;
+    const area=Q=>{let A=0;for(let i=0;i<4;i++){const p=Q[i],q=Q[(i+1)%4];A+=p[0]*q[1]-q[0]*p[1];}return Math.abs(A)/2;};
+    const qa=area(P);if(!(qa>0))continue;const fill=C.a/qa;if(fill<.75||fill>1.1)continue;
+    // sharpen the corners: fit a straight line to each edge's outline (leaving out the ends) and meet them
+    const L4=[0,1,2,3].map(()=>[]),len=[0,1,2,3].map(e=>Math.hypot(P[(e+1)%4][0]-P[e][0],P[(e+1)%4][1]-P[e][1]));
+    for(let y=C.y0;y<=C.y1;y++)for(let x=C.x0;x<=C.x1;x++){const j=y*W+x;if(lab[j]!==C.id)continue;
+      if(lab[j-1]===C.id&&lab[j+1]===C.id&&lab[j-W]===C.id&&lab[j+W]===C.id)continue;
+      for(let e=0;e<4;e++){const p=P[e],q=P[(e+1)%4],ux=(q[0]-p[0])/len[e],uy=(q[1]-p[1])/len[e],t=((x-p[0])*ux+(y-p[1])*uy)/len[e],dd=Math.abs((x-p[0])*uy-(y-p[1])*ux);
+        if(t>.12&&t<.88&&dd<Math.max(3,len[e]*.04)){L4[e].push([x,y]);break;}}}
+    if(L4.some(l=>l.length<8))continue;
+    const fit=l=>{let sx=0,sy=0;for(const [x,y] of l){sx+=x;sy+=y;}const mx=sx/l.length,my=sy/l.length;let a=0,bb=0,cc=0;for(const [x,y] of l){a+=(x-mx)*(x-mx);bb+=(x-mx)*(y-my);cc+=(y-my)*(y-my);}
+      const th=Math.atan2(2*bb,a-cc)/2;return {mx,my,dx:Math.cos(th),dy:Math.sin(th)};};
+    const F=L4.map(fit),meet=(A,B)=>{const den=A.dx*B.dy-A.dy*B.dx;if(Math.abs(den)<1e-6)return null;const t=((B.mx-A.mx)*B.dy-(B.my-A.my)*B.dx)/den;return [A.mx+t*A.dx,A.my+t*A.dy];};
+    const Q=[meet(F[3],F[0]),meet(F[0],F[1]),meet(F[1],F[2]),meet(F[2],F[3])];
+    if(Q.some(q=>!q))continue;
+    // (if the sharpened corners wandered off, the outline wasn't straight: keep the rough ones)
+    if(Q.some((q,i)=>Math.hypot(q[0]-P[i][0],q[1]-P[i][1])>Math.max(6,Math.min(...len)*.06)))continue;
+    P=Q;
+    const top=(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])+Math.hypot(P[2][0]-P[3][0],P[2][1]-P[3][1]))/2,side=(Math.hypot(P[3][0]-P[0][0],P[3][1]-P[0][1])+Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]))/2;
+    const img4=P.map(([x,y])=>[x/k,y/k]);
+    for(const [fk,Fm] of fms){
+      const L=T.layouts.find(l=>l.fmt===fk);if(!L)continue;
+      // upright and about the right shape (a picture from the side or below squeezes it)
+      const e=Fm.page[0]/Fm.page[1],r=top/side;if(r<e*.5||r>e*1.5)continue;
+      const Hit=homography(img4,Fm.fid),Hti=homography(Fm.fid,img4);if(!Hit||!Hti)continue;
+      const at=(f,x,y)=>{const [u,v]=applyH(Hti,x,y);return f(u*k,v*k);};
+      // red in every aim square; black in the squares of the grid next to them; paper above and below the black area
+      const reds=L.aims.map(a=>{const o=[[0,0],[.22,.22],[-.22,.22],[.22,-.22],[-.22,-.22]].map(([dx,dy])=>at(red,a.x+dx,a.y+dy));return o.some(v=>v==null)?-999:o.reduce((t,v)=>t+v,0)/o.length;});
+      const blk=[];L.aims.forEach(a=>{const s=(a.sq||1)/2+.5;[[s,s],[-s,s],[s,-s],[-s,-s]].forEach(([dx,dy])=>blk.push([a.x+dx,a.y+dy]));});
+      const bR=blk.map(([x,y])=>at(red,x,y)),bL=blk.map(([x,y])=>at(lum,x,y));if(bR.some(v=>v==null))continue;
+      bR.sort((p,q)=>p-q);bL.sort((p,q)=>p-q);const blackRed=bR[Math.floor(bR.length*.8)],blackLum=bL[Math.floor(bL.length*.5)];
+      const pw=Fm.page[0],ph=Fm.page[1],out=[[pw*.25,-.45],[pw*.5,-.45],[pw*.75,-.45],[pw*.25,ph+.3],[pw*.5,ph+.3],[pw*.75,ph+.3]].map(([x,y])=>at(lum,x,y)).filter(v=>v!=null).sort((p,q)=>p-q);
+      const paper=out.length>=3?out[out.length>>1]:null;
+      const rmin=Math.min(...reds);
+      if(!(rmin-blackRed>22)||!(paper!=null&&paper-blackLum>25))continue;
+      const q=(rmin-blackRed)*Math.min(1,fill);
+      if(!pick||q>pick.q)pick={q,H:Hit,Hinv:Hti,corners:img4,layout:L,score:q,fid:Fm.fid,fmt:fk,fs:Fm.fidSize||.2,box:true,splat:!!Fm.splat};
+    }
+  }
+  return pick;
+  }
 }
 function detectRBTarget1(img,T,P){
   const NW=img.naturalWidth,NH=img.naturalHeight,k=Math.min(1,1000/Math.max(NW,NH));
@@ -9631,6 +9722,7 @@ function detectRBTarget1(img,T,P){
   const fmts=T.formats?Object.entries(T.formats):[["letter",{fid:T.fid,grid:T.grid,page:T.page}]];
   let pick=null;
   for(const [fk,Fm] of fmts){
+    if(Fm.box)continue;   // a store-bought target: detectBoxTarget looks for those
     const Ls=T.layouts.filter(L=>(L.fmt||"letter")===fk);if(!Ls.length)continue;
     const Hti=homography(Fm.fid,img4),Hit=homography(img4,Fm.fid);
     if(!Hti||!Hit)continue;
@@ -9862,7 +9954,7 @@ function openMeasure(pid,C){
   }
   const readTarget=quiet=>loadTargets().then(T=>{
     let r=null;try{r=detectRBTarget(img,T);}catch(e){r=null;}
-    if(!r){if(!quiet)hint("Couldn't find the four black corner squares of a printed Range Book target. Make sure all four are in the photo, or measure by hand.");return false;}
+    if(!r){if(!quiet)hint("Couldn't find the four black corner squares of a printed Range Book target (or the black area of a Splatterburst 12 × 18 Sight In). Make sure all four corners are in the photo, or measure by hand.");return false;}
     snap();
     const nrm=([x,y])=>[x/W,y/H];
     M.H=r.H;M.layout=r.layout.id;
@@ -9893,7 +9985,7 @@ function openMeasure(pid,C){
     // drop aim points nobody shot at (keep at least the first)
     const shotAt=M.groups.filter(t=>t.shots.length);M.groups=shotAt.length?shotAt:M.groups.slice(0,1);
     act=0;syncFields();setMode("shots");
-    hint("Read a printed "+r.layout.name+" target: "+M.groups.length+" group"+(M.groups.length===1?"":"s")+", "+found+" possible hole"+(found===1?"":"s")+". Check each group's marks and charge, then Save.");
+    hint("Read "+(r.box?"a ":"a printed ")+r.layout.name+" target: "+M.groups.length+" group"+(M.groups.length===1?"":"s")+", "+found+" possible hole"+(found===1?"":"s")+". Check each group's marks and charge, then Save.");
     draw();return true;
   }).catch(()=>{if(!quiet)hint("Couldn't load the target layouts. Check your connection.");return false;});
   img.onload=()=>{W=img.naturalWidth;H=img.naturalHeight;ready=true;resize();fit();
@@ -10202,7 +10294,7 @@ function openLive(o){
   async function startCam(){
     // the camera for an iPad (2.37): the waiting screen already has the camera open, so use it (no new permission prompt)
     if(o.hosted&&o.hosted.stream&&o.hosted.stream.getVideoTracks().some(t=>t.readyState==="live")){
-      try{await useStream(o.hosted.stream);setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view, then tap Find target.","busy");keep(true);return;}catch(e){}}
+      try{await useStream(o.hosted.stream);setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view (or a Splatterburst 12 × 18 Sight In, hung upright, with its whole black area in view), then tap Find target.","busy");keep(true);return;}catch(e){}}
     if(!liveSupported()){setStat(location.protocol==="https:"||location.hostname==="localhost"?"This browser can't use the camera.":"The camera needs Range Book's https address. Open it that way and try again.","bad");return;}
     try{
       let st=null;
@@ -10211,7 +10303,7 @@ function openLive(o){
       else{try{st=await LIVE_LENS.open(openStream);}catch(e){if(e&&e.rbPicked){setStat("The camera lens picked for this "+LIVE_DEV()+" won't start"+(e.name?" ("+e.name+")":"")+". Tap ← Back and start Live target again to pick another lens.","bad");return;}throw e;}}
       if(closed){st.getTracks().forEach(t=>t.stop());return;}
       await useStream(st);if(o.cam==="hawk")lensId="rb-hawk";   // so a restart after an interruption opens the Longshot again
-      setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view, then tap Find target.","busy");
+      setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view (or a Splatterburst 12 × 18 Sight In, hung upright, with its whole black area in view), then tap Find target.","busy");
       keep(true);
     }catch(e){
       setStat(e&&e.name==="NotAllowedError"?"Camera access was blocked. Allow the camera for this site in your phone's or browser's settings, then try again.":"Couldn't start the camera"+(e&&e.name?" ("+e.name+")":"")+".","bad");
@@ -10285,7 +10377,7 @@ function openLive(o){
         // a half-aimed, blurry picture while you're still setting up (2.47.9)
         seekBtn();
         if((!lock||refind)&&!man&&Date.now()>=seekUntil){
-          if(seekUntil){seekUntil=0;seekBtn();setStat("Couldn't find the target. Aim so the whole page and all four corner squares are in view, focus, then tap "+(lock?"Find target again":"Find target")+".","bad");}
+          if(seekUntil){seekUntil=0;seekBtn();setStat("Couldn't find the target. Aim so the whole page and all four corner squares (or a Splatterburst's whole black area) are in view, focus, then tap "+(lock?"Find target again":"Find target")+".","bad");}
           await wait(300);continue;}
         const again=refind,had=!!lock&&!again,ok=relock(fr,false);
         // the corner squares are out of sight: if the page where it was doesn't look like it did, the camera moved, so look for it again
@@ -10296,8 +10388,8 @@ function openLive(o){
           const f=await steady(1500);if(closed)return;if(refind||!lock)continue;ref=f;
           setStat((again?"Target found again":"Target locked: "+lock.layout.name)+". Fire at "+aimLabel(aim)+", then tap Shot.","");$("lvShot").disabled=false;$("lvView").hidden=false;$("lvFind").hidden=false;$("lvManual").hidden=false;$("lvManual").textContent="Wrong outline? Tap the corners";
           lastRefresh=Date.now();
-        }else if(!ok&&again&&lockMiss===12)setStat("Still looking for the target. Keep the whole page in view, with all four corner squares.","busy");
-        else if(!ok&&lock&&!again&&lockMiss===8)setStat("Can't see all four corner squares. Keep the whole page in view.","busy");
+        }else if(!ok&&again&&lockMiss===12)setStat(lock&&lock.box?"Still looking for the target. Keep its whole black area in view.":"Still looking for the target. Keep the whole page in view, with all four corner squares.","busy");
+        else if(!ok&&lock&&!again&&lockMiss===8)setStat(lock&&lock.box?"Can't see all four corners of the black area. Keep the whole target in view.":"Can't see all four corner squares. Keep the whole page in view.","busy");
         else if(ok&&had&&lockMiss===0&&/corner squares|Camera back/.test(status.t)&&status.k==="busy")setStat("Target found again. Fire at "+aimLabel(aim)+", then tap Shot.","");
         // every so often, follow slow changes in the light, unless there's an unclaimed hole
         if(ok&&lock&&ref&&!busy&&Date.now()-lastRefresh>20000){lastRefresh=Date.now();const f=flatten(fr,lock);if(!findNew(ref,f).length)ref=f;}
@@ -10358,15 +10450,19 @@ function openLive(o){
     // close small gaps so a torn hole counts once
     const m2=new Uint8Array(N);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(m[i]||m[i-1]||m[i+1]||m[i-w]||m[i+w])m2[i]=1;}
     const lab=new Int32Array(N).fill(-1),st=new Int32Array(N),out=[];
-    for(let i=0;i<N;i++){if(!m2[i]||lab[i]>=0)continue;let sp=0,a=0,x0=w,y0=h,x1=0,y1=0,core=0;st[sp++]=i;lab[i]=1;
-      while(sp){const j=st[--sp],x=j%w,y=(j/w)|0;a++;if(m[j])core++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    // a splatter target (2.54.1): each hit leaves a bright ring up to an inch across around a hole that stays dark, so the
+    // patch of change is bigger, and its centre is the middle of the ring
+    const splat=!!(lock&&lock.splat);
+    for(let i=0;i<N;i++){if(!m2[i]||lab[i]>=0)continue;let sp=0,a=0,x0=w,y0=h,x1=0,y1=0,core=0,sw=0,swx=0,swy=0;st[sp++]=i;lab[i]=1;
+      while(sp){const j=st[--sp],x=j%w,y=(j/w)|0;a++;if(m[j]){core++;sw+=d[j];swx+=d[j]*x;swy+=d[j]*y;}if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
         for(const k of [j-1,j+1,j-w,j+w])if(k>=0&&k<N&&m2[k]&&lab[k]<0&&Math.abs((k%w)-x)<=1){lab[k]=1;st[sp++]=k;}}
       const bw=x1-x0+1,bh=y1-y0+1;
-      if(core<A0*.22||core>A0*9)continue;
-      if(Math.max(bw,bh)/Math.min(bw,bh)>3.2||Math.max(bw,bh)>r*2*4.5)continue;
+      if(core<A0*.22||core>A0*(splat?60:9))continue;
+      if(Math.max(bw,bh)/Math.min(bw,bh)>3.2||Math.max(bw,bh)>Math.max(r*2*4.5,splat?1.5*P:0))continue;
       // the hole's centre: where a bullet-sized circle covers the most change
       const R=Math.max(1,Math.round(r)),R2=R*R;let bv=-1,bx=0,by=0,bn=1;
-      for(let cy=Math.max(R,y0-R);cy<=Math.min(h-R-1,y1+R);cy++)for(let cx=Math.max(R,x0-R);cx<=Math.min(w-R-1,x1+R);cx++){
+      if(splat&&sw>0){bx=Math.round(swx/sw);by=Math.round(swy/sw);bv=sw;bn=core;}
+      else for(let cy=Math.max(R,y0-R);cy<=Math.min(h-R-1,y1+R);cy++)for(let cx=Math.max(R,x0-R);cx<=Math.min(w-R-1,x1+R);cx++){
         let s=0,c=0;for(let yy=-R;yy<=R;yy++)for(let xx=-R;xx<=R;xx++)if(xx*xx+yy*yy<=R2){c++;const q=d[(cy+yy)*w+cx+xx];if(q>thr*.5)s+=q;}
         if(s>bv){bv=s;bx=cx;by=cy;bn=c;}}
       // a real hole changes a lot: paper (or the black center) becomes whatever is behind the target
@@ -10680,15 +10776,15 @@ function openLive(o){
   function manStart(){
     resetView();pendCancel();
     const L0=lock&&(lock.rb||!lock.manual)?lock:rbKeep;if(L0)lock=null;
-    man=L0?{step:"rbcorners",pts:[],aims:[],rb:{fid:L0.fid,fs:L0.fs,fmt:L0.fmt,layout:L0.layout,pw:pageW,ph:pageH}}:{step:"corners",pts:[],aims:[]};
+    man=L0?{step:"rbcorners",pts:[],aims:[],rb:{fid:L0.fid,fs:L0.fs,fmt:L0.fmt,layout:L0.layout,pw:pageW,ph:pageH,box:!!L0.box,splat:!!L0.splat}}:{step:"corners",pts:[],aims:[]};
     view="full";busy=false;
     $("lvManual").hidden=true;$("lvAuto").hidden=true;$("lvMDone").hidden=true;$("lvFind").hidden=true;
-    setStat(man.rb?"Tap the middle of the "+CORN[0]+" corner square.":"Tap the paper's "+CORN[0]+" corner.","busy");
+    setStat(man.rb?(man.rb.box?"Tap the "+CORN[0]+" corner of the black area.":"Tap the middle of the "+CORN[0]+" corner square."):"Tap the paper's "+CORN[0]+" corner.","busy");
   }
   async function manRB(){
     const R=man.rb,H=homography(man.pts,R.fid),Hi=homography(R.fid,man.pts);
     if(!H||!Hi){setStat("Those corners don't make a box. Tap them again.","bad");manStart();return;}
-    lock={manual:true,rb:true,H,Hinv:Hi,corners:man.pts,fid:R.fid,fs:R.fs,fmt:R.fmt,layout:R.layout};rbKeep=lock;pageW=R.pw;pageH=R.ph;man=null;angleCheck();
+    lock={manual:true,rb:true,H,Hinv:Hi,corners:man.pts,fid:R.fid,fs:R.fs,fmt:R.fmt,layout:R.layout,box:R.box,splat:R.splat};rbKeep=lock;pageW=R.pw;pageH=R.ph;man=null;angleCheck();
     // Find target again taps the corner squares again; Find corners automatically goes back to finding them
     $("lvManual").hidden=true;$("lvFind").hidden=false;$("lvAuto").hidden=false;
     busy=true;ref=null;$("lvShot").disabled=true;setStat("Taking a picture of the target to compare against…","busy");
@@ -10699,7 +10795,7 @@ function openLive(o){
   function manTap(cx,cy){
     if(!man)return;
     if(man.step==="corners"){man.pts.push([cx,cy]);if(man.pts.length<4)setStat("Tap the paper's "+CORN[man.pts.length]+" corner.","busy");else manSize();return;}
-    if(man.step==="rbcorners"){man.pts.push([cx,cy]);if(man.pts.length<4)setStat("Tap the middle of the "+CORN[man.pts.length]+" corner square.","busy");else manRB();return;}
+    if(man.step==="rbcorners"){man.pts.push([cx,cy]);if(man.pts.length<4)setStat(man.rb.box?"Tap the "+CORN[man.pts.length]+" corner of the black area.":"Tap the middle of the "+CORN[man.pts.length]+" corner square.","busy");else manRB();return;}
     if(man.step==="aims"){const p=applyH(man.H,cx,cy);if(p[0]<0||p[1]<0||p[0]>man.w||p[1]>man.h)return;man.aims.push(p);
       setStat(man.aims.length+" aim point"+(man.aims.length===1?"":"s")+". Tap the next one, or Done.","busy");$("lvMDone").hidden=false;}
   }
