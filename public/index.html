@@ -10763,7 +10763,11 @@ function openLive(o){
      ones with shots are green. */
   function aimMap(){const box=$("lvAims");if(!box)return;const A=aims();if(!lock||!A.length){box.hidden=true;box.innerHTML="";return;}box.hidden=false;
     const W=pageW,H=pageH,k=Math.min(124/W,160/H),w=Math.round(W*k),h=Math.round(H*k),r=Math.max(10,Math.min(16,k*.8));
-    let s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="3" fill="#f2f4f5" stroke="#777"/></svg>';
+    // a store-bought target (2.54.1) shows its black area, or its black disc, to scale, so the aim points sit where they do on it
+    const mini=lock.fmt&&T&&T.formats&&T.formats[lock.fmt]&&T.formats[lock.fmt].mini;let sh="";
+    if(mini&&mini.rect){const [x0,y0,x1,y1]=mini.rect,X0=Math.max(2,x0*k),Y0=Math.max(2,y0*k),X1=Math.min(w-2,x1*k),Y1=Math.min(h-2,y1*k);sh='<rect x="'+X0.toFixed(1)+'" y="'+Y0.toFixed(1)+'" width="'+(X1-X0).toFixed(1)+'" height="'+(Y1-Y0).toFixed(1)+'" fill="#4a4a4a"/>';}
+    else if(mini&&mini.circle){const [cx,cy,cr]=mini.circle;sh='<circle cx="'+(cx*k).toFixed(1)+'" cy="'+(cy*k).toFixed(1)+'" r="'+(cr*k).toFixed(1)+'" fill="#4a4a4a"/>';}
+    let s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="3" fill="#f2f4f5" stroke="#777"/>'+sh+'</svg>';
     s+=A.map((a,i)=>{const n=(holes[i]||[]).length,cls=i===aim?"cur":n?"done":"";return '<button type="button" class="lvap '+cls+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px" aria-label="Aim '+(i+1)+(n?', '+n+' shot'+(n===1?'':'s'):'')+'"'+(i===aim?' aria-current="true"':'')+'>'+(i+1)+'</button>';}).join("");
     box.innerHTML='<div class="lvapage" style="width:'+w+'px;height:'+h+'px">'+s+'</div>';
     box.querySelectorAll("[data-ap]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.ap;if(i!==aim)goAim(i);}));}
