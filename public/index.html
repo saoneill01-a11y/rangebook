@@ -2170,6 +2170,9 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <ul>
         <li><b>Splatterburst 12 × 18 Sight In</b> (1218SI): it finds the black printed area and uses the middle of each red square as an aim point: 1 top-left, 2 top-right, 3 the big one in the middle, 4 bottom-left, 5 bottom-right. Its black runs almost to the edge of the paper, so hang it on a light backer (cardboard or white), not a black one.</li>
         <li><b>Highwild 12 × 12 bullseye</b>: it finds the black disc and the four small red dots on it. Aim 1 is the red X in the middle; 2 to 5 are the small dots (top, right, bottom, left), if you want to use them.</li>
+        <li><b>Splatterburst Stick &amp; Splatter 12 × 12</b> (SS12SI): it finds the black square and uses the middle of each red diamond as an aim point: 1 top-left, 2 top-right, 3 the middle, 4 bottom-left, 5 bottom-right. Like the Sight In, only a thin strip of paper shows past the black, so a light backer helps.</li>
+        <li><b>Splatterburst 12 × 18 3" Bullseye</b> (12183B): it finds the fifteen black bullseyes and uses each red center as an aim point, 1 to 15 across each row, top to bottom.</li>
+        <li><b>Splatterburst 12 × 18 Silhouette</b> (1218S): it finds the two small bullseyes beside the head and the silhouette's outline. Aim 1 is the head, 2 the left bullseye, 3 the right one, 4 the body.</li>
       </ul>
       <p><b>Hang them upright, with the maker's logo at the top.</b> They look the same (or nearly) turned around, so Range Book takes whichever side is up in the picture as the top; hung upside down, high and low would come out backwards. Keep the whole target in view, black area and all. Through a spotting scope they look gray and faded; Range Book allows for that, and for the dark ring around the scope's view. Each hit leaves a bright ring, and the mark goes in the middle of the ring. <b>Measure groups</b> finds them in a photo too and places the aim points, but the rings can fool it into extra marks, so check them.</p>
       <p><b>Zooming and fixing the outline:</b> pinch the camera picture to zoom and drag it to look around, to find a missed hole and tap it in; <b>Zoom to aim</b> (or the next shot) goes back. If the outline around the page is wrong, tap <b>Wrong outline? Tap the corners</b> and tap the four corner squares yourself; <b>Find corners automatically</b> goes back. The picture is always turned upright, even with the camera on its side.</p>
@@ -2438,7 +2441,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p class="note">Group size is the usual 5-shot extreme spread (rifle, ammo and you together). "Give or take" is how far off your wind or range could typically be: 2 mph is a good wind call, 5 mph a tough day; a laser rangefinder is within a yard or two. Each is treated as a normal spread, so take the answer as a guide, not a promise.</p>
     </section>
     <section class="card tool" data-toolsec="live" aria-label="Live target" hidden>
-      <p class="note toolnote">Put your phone on a spotting scope (an adapter keeps it still) and aim it at a <b>printed Range Book target</b> with all four corner squares in view (or a store-bought <b>Splatterburst 12 × 18 Sight In</b> or <b>Highwild 12 × 12 bullseye</b>, hung upright with the logo at the top). After each shot, tap <b>Shot</b> and it marks the new hole and updates the group. <b>Save</b> keeps the target and its groups in your Range Book (listed under Saved, below), so you can add it to a range trip or a ladder later, and <b>Share picture</b> gives you a picture with every group and its numbers.</p>
+      <p class="note toolnote">Put your phone on a spotting scope (an adapter keeps it still) and aim it at a <b>printed Range Book target</b> with all four corner squares in view (or a store-bought Splatterburst or Highwild target it knows, hung upright with the logo at the top: see Help). After each shot, tap <b>Shot</b> and it marks the new hole and updates the group. <b>Save</b> keeps the target and its groups in your Range Book (listed under Saved, below), so you can add it to a range trip or a ladder later, and <b>Share picture</b> gives you a picture with every group and its numbers.</p>
       <div class="grid"><div class="field"><label for="lt_dia">Bullet diameter (<span data-unit="dim">in</span>)</label><input id="lt_dia" type="number" inputmode="decimal" step="any" list="lt_dias"><datalist id="lt_dias"><option value=".224"><option value=".243"><option value=".264"><option value=".277"><option value=".284"><option value=".308"><option value=".338"><option value=".355"><option value=".357"><option value=".452"></datalist></div>
         <div class="field"><label for="lt_dist">Distance (<span data-unit="yd">yd</span>)</label><input id="lt_dist" type="number" inputmode="numeric" step="any"></div>
         <div class="field"><label for="lt_want">Shots per aim point</label><input id="lt_want" type="number" inputmode="numeric" min="1" step="1"></div></div>
@@ -9571,22 +9574,32 @@ function detectRBTarget(img,T){
 function detectBoxTarget(img,T){
   const fms=Object.entries(T.formats||{}).filter(([k,f])=>f.box);if(!fms.length)return null;
   // (a round one, like the Highwild 12 x 12 bullseye, is found by its black disc and the four small red dots on it: 2.54.1)
-  const boxFms=fms.filter(([k,f])=>f.shape!=="disc"),discFms=fms.filter(([k,f])=>f.shape==="disc");
+  // (and one made of separate black discs, like the Splatterburst 3" Bullseye, by where its discs sit: 2.54.2)
+  const boxFms=fms.filter(([k,f])=>!f.shape),discFms=fms.filter(([k,f])=>f.shape==="disc"),spotFms=fms.filter(([k,f])=>f.shape==="spots");
   const NW=img.naturalWidth,NH=img.naturalHeight,k=Math.min(1,560/Math.max(NW,NH));
   const W=Math.round(NW*k),H=Math.round(NH*k),N=W*H;if(W<60||H<60)return null;
   const c=document.createElement("canvas");c.width=W;c.height=H;const cx=c.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
-  const D=cx.getImageData(0,0,W,H).data,g=new Float32Array(N),t1=new Float32Array(N),b=new Float32Array(N);
+  const D=cx.getImageData(0,0,W,H).data,g=new Float32Array(N),t1=new Float32Array(N),g0=g;
   for(let i=0;i<N;i++)g[i]=.299*D[i*4]+.587*D[i*4+1]+.114*D[i*4+2];
   // blur (a box this wide each way, across then down)
-  const rb=Math.max(2,Math.round(Math.max(W,H)/200)),bw=2*rb+1;
-  for(let y=0;y<H;y++){let s=0;for(let x=-rb;x<=rb;x++)s+=g[y*W+Math.max(0,Math.min(W-1,x))];
-    for(let x=0;x<W;x++){t1[y*W+x]=s/bw;s+=g[y*W+Math.min(W-1,x+rb+1)]-g[y*W+Math.max(0,x-rb)];}}
-  for(let x=0;x<W;x++){let s=0;for(let y=-rb;y<=rb;y++)s+=t1[Math.max(0,Math.min(H-1,y))*W+x];
-    for(let y=0;y<H;y++){b[y*W+x]=s/bw;s+=t1[Math.min(H-1,y+rb+1)*W+x]-t1[Math.max(0,y-rb)*W+x];}}
+  const blur=(rb,g=g0)=>{const b=new Float32Array(N),bw=2*rb+1;
+    for(let y=0;y<H;y++){let s=0;for(let x=-rb;x<=rb;x++)s+=g[y*W+Math.max(0,Math.min(W-1,x))];
+      for(let x=0;x<W;x++){t1[y*W+x]=s/bw;s+=g[y*W+Math.min(W-1,x+rb+1)]-g[y*W+Math.max(0,x-rb)];}}
+    for(let x=0;x<W;x++){let s=0;for(let y=-rb;y<=rb;y++)s+=t1[Math.max(0,Math.min(H-1,y))*W+x];
+      for(let y=0;y<H;y++){b[y*W+x]=s/bw;s+=t1[Math.min(H-1,y+rb+1)*W+x]-t1[Math.max(0,y-rb)*W+x];}}
+    return b;};
+  const rb=Math.max(2,Math.round(Math.max(W,H)/200)),b=blur(rb);
   // dark or light: the split that best separates these levels into two (Otsu's method)
-  const hist=new Float64Array(256);for(let i=0;i<N;i++)hist[Math.max(0,Math.min(255,b[i]|0))]++;
-  const otsu=(lo,hi)=>{let n=0,tot=0;for(let v=lo;v<=hi;v++){n+=hist[v];tot+=v*hist[v];}let wB=0,sB=0,best=-1,t=-1;
+  const histOf=bb=>{const h=new Float64Array(256);for(let i=0;i<N;i++)h[Math.max(0,Math.min(255,bb[i]|0))]++;return h;};
+  const otsuH=(hist,lo,hi)=>{let n=0,tot=0;for(let v=lo;v<=hi;v++){n+=hist[v];tot+=v*hist[v];}let wB=0,sB=0,best=-1,t=-1;
     for(let v=lo;v<=hi;v++){wB+=hist[v];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=v*hist[v];const mB=sB/wB,mF=(tot-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>best){best=bt;t=v;}}return t;};
+  const hist=histOf(b),otsu=(lo,hi)=>otsuH(hist,lo,hi);
+  // red isn't black: red stickers just outside a black area (the Stick & Splatter's pasters) run into it once blurred,
+  // so anything clearly red, about halfway to the reddest in the picture, is left out of the dark shapes (2.54.2)
+  let rk=null,rcut=1e9;
+  if(boxFms.length){const rr=new Float32Array(N),rh=new Float64Array(256);for(let i=0;i<N;i++){rr[i]=D[i*4]-(D[i*4+1]+D[i*4+2])/2;rh[Math.max(0,Math.min(255,rr[i]|0))]++;}
+    let c2=0,p99=0;for(let v=255;v>=0;v--){c2+=rh[v];if(c2>N*.002){p99=v;break;}}
+    if(p99>20){rcut=p99*.5;rk=blur(rb,rr);}}
   const lum=(x,y)=>{const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=W||Y>=H)return null;return g[Y*W+X];};
   const red=(x,y)=>{const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=W||Y>=H)return null;const i=(Y*W+X)*4;return D[i]-(D[i+1]+D[i+2])/2;};
   const lab=new Int32Array(N),st=new Int32Array(N);
@@ -9594,19 +9607,22 @@ function detectBoxTarget(img,T){
   // dark ring around the scope's view can be the darkest thing in the picture: if the first split doesn't find it, split
   // the lighter part again (the scope's ring against the rest), then the darker part
   const t0=otsu(0,255);if(t0<0)return null;
-  let pick=look(t0);
-  if(!pick){const t1=otsu(t0+1,255);if(t1>t0)pick=look(t1);}
-  if(!pick){const t2=otsu(0,t0);if(t2>0)pick=look(t2);}
+  let pick=null;
+  if(boxFms.length||discFms.length){pick=look(t0);
+    if(!pick){const t1=otsu(t0+1,255);if(t1>t0)pick=look(t1);}
+    if(!pick){const t2=otsu(0,t0);if(t2>0)pick=look(t2);}}
+  if(!pick&&spotFms.length)pick=trySpots();
   return pick;
   function look(thr){
   // the big dark shapes
   lab.fill(-1);const comps=[];
-  for(let i=0;i<N;i++){if(b[i]>thr||lab[i]>=0)continue;let sp=0;st[sp++]=i;const id=comps.length;lab[i]=id;let a=0,x0=W,y0=H,x1=0,y1=0;const ex=[[1e9,0],[-1e9,0],[-1e9,0],[1e9,0]];
+  const dk=new Uint8Array(N);for(let i=0;i<N;i++)dk[i]=b[i]<=thr&&!(rk&&rk[i]>rcut)?1:0;
+  for(let i=0;i<N;i++){if(!dk[i]||lab[i]>=0)continue;let sp=0;st[sp++]=i;const id=comps.length;lab[i]=id;let a=0,x0=W,y0=H,x1=0,y1=0;const ex=[[1e9,0],[-1e9,0],[-1e9,0],[1e9,0]];
     while(sp){const j=st[--sp],x=j%W,y=(j/W)|0;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
       // the corners, roughly: the furthest points toward each corner of the picture
       if(x+y<ex[0][0])ex[0]=[x+y,j];if(x-y>ex[1][0])ex[1]=[x-y,j];if(x+y>ex[2][0])ex[2]=[x+y,j];if(x-y<ex[3][0])ex[3]=[x-y,j];
-      if(x>0&&b[j-1]<=thr&&lab[j-1]<0){lab[j-1]=id;st[sp++]=j-1;}if(x<W-1&&b[j+1]<=thr&&lab[j+1]<0){lab[j+1]=id;st[sp++]=j+1;}
-      if(y>0&&b[j-W]<=thr&&lab[j-W]<0){lab[j-W]=id;st[sp++]=j-W;}if(y<H-1&&b[j+W]<=thr&&lab[j+W]<0){lab[j+W]=id;st[sp++]=j+W;}}
+      if(x>0&&dk[j-1]&&lab[j-1]<0){lab[j-1]=id;st[sp++]=j-1;}if(x<W-1&&dk[j+1]&&lab[j+1]<0){lab[j+1]=id;st[sp++]=j+1;}
+      if(y>0&&dk[j-W]&&lab[j-W]<0){lab[j-W]=id;st[sp++]=j-W;}if(y<H-1&&dk[j+W]&&lab[j+W]<0){lab[j+W]=id;st[sp++]=j+W;}}
     comps.push({id,a,x0,y0,x1,y1,ex:ex.map(e=>[e[1]%W,(e[1]/W)|0])});}
   let pick=null;
   for(const C of comps.filter(q=>q.a>N*.012).sort((p,q)=>q.a-p.a).slice(0,3)){
@@ -9626,7 +9642,18 @@ function detectBoxTarget(img,T){
     if(L4.some(l=>l.length<8))continue;
     const fit=l=>{let sx=0,sy=0;for(const [x,y] of l){sx+=x;sy+=y;}const mx=sx/l.length,my=sy/l.length;let a=0,bb=0,cc=0;for(const [x,y] of l){a+=(x-mx)*(x-mx);bb+=(x-mx)*(y-my);cc+=(y-my)*(y-my);}
       const th=Math.atan2(2*bb,a-cc)/2;return {mx,my,dx:Math.cos(th),dy:Math.sin(th)};};
-    const F=L4.map(fit),meet=(A,B)=>{const den=A.dx*B.dy-A.dy*B.dx;if(Math.abs(den)<1e-6)return null;const t=((B.mx-A.mx)*B.dy-(B.my-A.my)*B.dx)/den;return [A.mx+t*A.dx,A.my+t*A.dy];};
+    const F=L4.map(fit);
+    // the split between dark and light can sit off the middle of the blurred edge, which shrinks or grows the whole
+    // outline a pixel or two: move each edge to where its own blurred edge is halfway between the black and what's
+    // outside it, if that's light (2.54.2)
+    {const qx=(P[0][0]+P[1][0]+P[2][0]+P[3][0])/4,qy=(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4,bl=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W-1||Y>=H-1)return null;const fx=x-X,fy=y-Y,j=Y*W+X;return b[j]*(1-fx)*(1-fy)+b[j+1]*fx*(1-fy)+b[j+W]*(1-fx)*fy+b[j+W+1]*fx*fy;};
+      F.forEach((f,e)=>{let nx=-f.dy,ny=f.dx;if((f.mx-qx)*nx+(f.my-qy)*ny<0){nx=-nx;ny=-ny;}const p=P[e],q=P[(e+1)%4],sh=[],R2=rb+3;
+        for(let t=.2;t<.81;t+=.1){const ox=p[0]+(q[0]-p[0])*t,oy=p[1]+(q[1]-p[1])*t,s0=(ox-f.mx)*nx+(oy-f.my)*ny,cx0=ox-s0*nx,cy0=oy-s0*ny,pr=[];
+          for(let u=-R2;u<=R2;u+=.5)pr.push(bl(cx0+u*nx,cy0+u*ny));if(pr.some(v=>v==null))continue;
+          const inn=(pr[0]+pr[1]+pr[2])/3,outv=Math.max(...pr.slice(pr.length>>1));if(!(outv-inn>25))continue;
+          const mid=(inn+outv)/2;for(let i=1;i<pr.length;i++)if(pr[i-1]<=mid&&pr[i]>mid){sh.push(-R2+(i-1+(mid-pr[i-1])/(pr[i]-pr[i-1]))*.5);break;}}
+        if(sh.length>=3){sh.sort((u,v)=>u-v);const d=sh[sh.length>>1];if(Math.abs(d)<rb+1){f.mx+=d*nx;f.my+=d*ny;}}});}
+    const meet=(A,B)=>{const den=A.dx*B.dy-A.dy*B.dx;if(Math.abs(den)<1e-6)return null;const t=((B.mx-A.mx)*B.dy-(B.my-A.my)*B.dx)/den;return [A.mx+t*A.dx,A.my+t*A.dy];};
     const Q=[meet(F[3],F[0]),meet(F[0],F[1]),meet(F[1],F[2]),meet(F[2],F[3])];
     if(Q.some(q=>!q))continue;
     // (if the sharpened corners wandered off, the outline wasn't straight: keep the rough ones)
@@ -9724,8 +9751,167 @@ function detectBoxTarget(img,T){
     const crs=[...cR].sort((p,q)=>p-q),cr=crs[2],bl=bk.map(v=>v[1]).sort((p,q)=>p-q)[bk.length>>1],br=bk.map(v=>v[0]).sort((p,q)=>p-q)[bk.length-2];
     if(!(cr>thr)||!(br<thr)||!(pp[pp.length>>1]-bl>25))return null;
     const q=(cr-base)*Math.min(1,fill);
-    return {q,H:Hit,Hinv:Hti,corners:Fm.fid.map(([x,y])=>applyH(Hti,x,y)),layout:L,score:q,fid:Fm.fid,fmt:fk,fs:Fm.fidSize||.2,box:true,splat:!!Fm.splat};
+    return {q,H:Hit,Hinv:Hti,corners:Fm.fid.map(([x,y])=>applyH(Hti,x,y)),layout:L,score:q,fid:Fm.fid,fmt:fk,fs:Fm.fidSize||.2,box:true,splat:!!Fm.splat,sheet:true};
   }
+  /* separate black discs (2.54.2): the Splatterburst 3" Bullseye's fifteen, or the Silhouette's two side bullseyes. Each
+     disc's outer edge gives its center and how it's squeezed; how the discs sit against each other says which target it
+     is and where. Hardly any blur here: through a scope the gaps between the discs are only a few pixels, and the thin
+     lines across the discs are thinner still. */
+  function trySpots(){
+    const b1=blur(1),h1=histOf(b1),u0=otsuH(h1,0,255);if(u0<0)return null;
+    for(const thr of [u0,otsuH(h1,u0+1,255),otsuH(h1,0,u0)]){if(!(thr>0))continue;const r=spotsAt(b1,thr);if(r)return r;}
+    return null;
+  }
+  // a dark shape's outer edge, fit with an ellipse (leaving out the worst fifth twice): its center, and S, which maps the
+  // unit circle onto it; null if it isn't round and solid
+  function ellOf(C){
+    const bw=C.x1-C.x0+3,bh=C.y1-C.y0+3,out=new Uint8Array(bw*bh),qs=[0];out[0]=1;let no=1;
+    const inC=(x,y)=>{const X=x+C.x0-1,Y=y+C.y0-1;return X>=0&&Y>=0&&X<W&&Y<H&&lab[Y*W+X]===C.id;};
+    while(qs.length){const j=qs.pop(),x=j%bw,y=(j/bw)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=bw||Y>=bh)continue;const q=Y*bw+X;if(out[q]||inC(X,Y))continue;out[q]=1;no++;qs.push(q);}}
+    const mx=(C.x0+C.x1)/2,my=(C.y0+C.y1)/2,sc0=Math.max(bw,bh)/2;
+    let E=[];for(let y=1;y<bh-1;y++)for(let x=1;x<bw-1;x++)if(inC(x,y)&&(out[y*bw+x-1]||out[y*bw+x+1]||out[(y-1)*bw+x]||out[(y+1)*bw+x]))E.push([x+C.x0-1-mx+.5,y+C.y0-1-my+.5]);
+    if(E.length<16)return null;
+    const E0=E;
+    const fitE=P=>{const M=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],v=[0,0,0,0,0];
+      for(const [x0,y0] of P){const x=x0/sc0,y=y0/sc0,r=[x*x,x*y,y*y,x,y];for(let i=0;i<5;i++){v[i]+=r[i];for(let j=0;j<5;j++)M[i][j]+=r[i]*r[j];}}
+      for(let c2=0;c2<5;c2++){let p=c2;for(let r=c2+1;r<5;r++)if(Math.abs(M[r][c2])>Math.abs(M[p][c2]))p=r;[M[c2],M[p]]=[M[p],M[c2]];[v[c2],v[p]]=[v[p],v[c2]];if(Math.abs(M[c2][c2])<1e-12)return null;
+        for(let r=0;r<5;r++){if(r===c2)continue;const f=M[r][c2]/M[c2][c2];for(let k2=c2;k2<5;k2++)M[r][k2]-=f*M[c2][k2];v[r]-=f*v[c2];}}
+      const [a,b2,c3,d,e]=v.map((t,i)=>t/M[i][i]),dd=4*a*c3-b2*b2;if(!(dd>0)||!(a>0))return null;
+      const x0=(b2*e-2*c3*d)/dd,y0=(b2*d-2*a*e)/dd,g2=1+a*x0*x0+b2*x0*y0+c3*y0*y0;if(!(g2>0))return null;
+      return {x0:x0*sc0,y0:y0*sc0,Q:[a/g2/sc0/sc0,b2/2/g2/sc0/sc0,c3/g2/sc0/sc0]};};
+    let el=fitE(E);if(!el)return null;
+    const res=p=>{const x=p[0]-el.x0,y=p[1]-el.y0,[a,b2,c3]=el.Q;return Math.abs(a*x*x+2*b2*x*y+c3*y*y-1);};
+    for(const keep of [.8,.8]){E=E.map(p=>[p,res(p)]).sort((p,q)=>p[1]-q[1]).slice(0,Math.ceil(E.length*keep)).map(p=>p[0]);el=fitE(E);if(!el)return null;}
+    // most of the edge on the ellipse, and the shape filling it (a ragged or hollow shape isn't a disc)
+    const [qa,qb,qc]=el.Q,qd=qa*qc-qb*qb;if(!(qd>0))return null;
+    const good=E0.filter(p=>res(p)<.15).length/E0.length,fill=(bw*bh-no)/(Math.PI/Math.sqrt(qd));
+    if(good<.85||fill<.85||fill>1.2)return null;
+    const iq=[qc/qd,-qb/qd,qa/qd],r0=Math.sqrt(iq[0]*iq[2]-iq[1]*iq[1]),t0=Math.sqrt(iq[0]+iq[2]+2*r0),S=[(iq[0]+r0)/t0,iq[1]/t0,(iq[2]+r0)/t0];
+    const l1=(S[0]+S[2])/2+Math.hypot((S[0]-S[2])/2,S[1]),l2=(S[0]+S[2])/2-Math.hypot((S[0]-S[2])/2,S[1]);if(!(l2>2)||l2/l1<.4)return null;
+    return {x:mx+el.x0,y:my+el.y0,S,r:Math.sqrt(S[0]*S[2]-S[1]*S[1])};
+  }
+  function spotsAt(bb,thr){
+    lab.fill(-1);const comps=[];
+    for(let i=0;i<N;i++){if(bb[i]>thr||lab[i]>=0)continue;let sp=0;st[sp++]=i;const id=comps.length;lab[i]=id;let a=0,x0=W,y0=H,x1=0,y1=0;
+      while(sp){const j=st[--sp],x=j%W,y=(j/W)|0;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+        if(x>0&&bb[j-1]<=thr&&lab[j-1]<0){lab[j-1]=id;st[sp++]=j-1;}if(x<W-1&&bb[j+1]<=thr&&lab[j+1]<0){lab[j+1]=id;st[sp++]=j+1;}
+        if(y>0&&bb[j-W]<=thr&&lab[j-W]<0){lab[j-W]=id;st[sp++]=j-W;}if(y<H-1&&bb[j+W]<=thr&&lab[j+W]<0){lab[j+W]=id;st[sp++]=j+W;}}
+      comps.push({id,a,x0,y0,x1,y1});}
+    // the discs: round, solid, whole in the picture
+    const cs=[];
+    for(const C of comps.filter(q=>q.a>=Math.max(40,N*.0005)&&q.a<N*.2).sort((p,q)=>q.a-p.a).slice(0,80)){
+      if(C.x0<=1||C.y0<=1||C.x1>=W-2||C.y1>=H-2)continue;
+      const e=ellOf(C);if(e)cs.push(e);}
+    if(cs.length<2)return null;
+    let pick=null;
+    for(const [fk,Fm] of spotFms){
+      const L=T.layouts.find(l=>l.fmt===fk),P=Fm.spots,R=Fm.spotR,need=Math.min(P.length,Fm.need||P.length);if(!L||cs.length<need)continue;
+      // say this disc is disc i, with the target upright: are the others where its shape says they'd be?
+      // (turned a little either way too: up to about 17°)
+      let bh=null;
+      for(const th of [0,.1,-.1,.2,-.2,.3,-.3]){const co=Math.cos(th),si=Math.sin(th);
+      for(const c0 of cs)for(let i=0;i<P.length;i++){const m=[];let err=0;
+        for(let j=0;j<P.length;j++){const u0=(P[j][0]-P[i][0])/R,v0=(P[j][1]-P[i][1])/R,u=u0*co-v0*si,v=u0*si+v0*co,gx=c0.x+c0.S[0]*u+c0.S[1]*v,gy=c0.y+c0.S[1]*u+c0.S[2]*v;
+          let bj=null,bd=c0.r*.9;for(const d of cs){if(d.r<c0.r*.7||d.r>c0.r*1.4)continue;const dd=Math.hypot(d.x-gx,d.y-gy);if(dd<bd){bd=dd;bj=d;}}
+          if(bj){m.push([j,bj]);err+=bd;}}
+        if(m.length>=need&&(!bh||m.length>bh.m.length||(m.length===bh.m.length&&err<bh.err)))bh={m,err};}
+      if(bh&&bh.m.length===P.length)break;}
+      if(!bh)continue;
+      const fit=m=>{
+        const src=m.map(([j])=>P[j]),dst=m.map(([j,d])=>[d.x,d.y]);
+        if(m.length>=3){
+          // page → picture, the best flat (affine) fit, then the best with perspective if there are enough discs
+          const A=affLS(src,dst);if(!A)return null;
+          if(m.length>=8){const Hp=homLS(src,dst);if(Hp)return Hp;}
+          return A;}
+        // two discs: their shape gives how the target is squeezed, the line between them which way it's turned and how big
+        const Sa=[0,0,0];m.forEach(([j,d])=>{for(let t=0;t<3;t++)Sa[t]+=d.S[t]/m.length;});
+        const dS=Sa[0]*Sa[2]-Sa[1]*Sa[1];if(!(dS>0))return null;
+        const dx=dst[1][0]-dst[0][0],dy=dst[1][1]-dst[0][1],u=(Sa[2]*dx-Sa[1]*dy)/dS*R,v=(-Sa[1]*dx+Sa[0]*dy)/dS*R;
+        const px=src[1][0]-src[0][0],py=src[1][1]-src[0][1],th=Math.atan2(v,u)-Math.atan2(py,px),sc=Math.hypot(u,v)/Math.hypot(px,py);
+        if(Math.abs(sc-1)>.2)return null;
+        const co=Math.cos(th)*sc/R,si=Math.sin(th)*sc/R,M=[Sa[0]*co+Sa[1]*si,-Sa[0]*si+Sa[1]*co,Sa[1]*co+Sa[2]*si,-Sa[1]*si+Sa[2]*co];
+        const mxs=(src[0][0]+src[1][0])/2,mys=(src[0][1]+src[1][1])/2,mxd=(dst[0][0]+dst[1][0])/2,myd=(dst[0][1]+dst[1][1])/2;
+        return [M[0],M[1],mxd-M[0]*mxs-M[1]*mys,M[2],M[3],myd-M[2]*mxs-M[3]*mys,0,0,1];};
+      let m=bh.m,Hs=fit(m);if(!Hs)continue;
+      // leave out any disc the fit misses by much (a hit can bite its edge), and fit again
+      const r1=m.map(([j,d])=>{const [x,y]=applyH(Hs,P[j][0],P[j][1]);return Math.hypot(x-d.x,y-d.y)/d.r;});
+      if(m.length>2&&r1.some(e=>e>.12)){const m2=m.filter((q,i)=>r1[i]<=.12);if(m2.length>=Math.max(need,3)){m=m2;Hs=fit(m);if(!Hs)continue;}}
+      // the outline where the format says (the silhouette's head, shoulders and sides): from just inside, out to where it
+      // turns light, along the page's own up, down or across. With the discs, these pin down the height too, since the
+      // two discs side by side say little about it. A hit on the outline is left out by the second fit.
+      if(Fm.edges&&Hs){
+        const bil=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W-1||Y>=H-1)return null;const fx=x-X,fy=y-Y,j=Y*W+X;return bb[j]*(1-fx)*(1-fy)+bb[j+1]*fx*(1-fy)+bb[j+W]*(1-fx)*fy+bb[j+W+1]*fx*fy;};
+        // each outline point only says where it is along its search line, so it counts only that way: [page x, page y,
+        // direction x, direction y, how far along that direction]; a disc's center counts both ways
+        const solve=cs2=>{const M=Array.from({length:6},()=>new Array(6).fill(0)),v=new Array(6).fill(0);
+          for(const [px,py,nx,ny,val] of cs2){const r=[nx*px,nx*py,nx,ny*px,ny*py,ny];for(let a=0;a<6;a++){v[a]+=r[a]*val;for(let b2=0;b2<6;b2++)M[a][b2]+=r[a]*r[b2];}}
+          for(let c2=0;c2<6;c2++){let q=c2;for(let r=c2+1;r<6;r++)if(Math.abs(M[r][c2])>Math.abs(M[q][c2]))q=r;[M[c2],M[q]]=[M[q],M[c2]];[v[c2],v[q]]=[v[q],v[c2]];if(Math.abs(M[c2][c2])<1e-9)return null;
+            for(let r=0;r<6;r++){if(r===c2)continue;const f=M[r][c2]/M[c2][c2];for(let k2=c2;k2<6;k2++)M[r][k2]-=f*M[c2][k2];v[r]-=f*v[c2];}}
+          const h=v.map((t,a)=>t/M[a][a]);return [h[0],h[1],h[2],h[3],h[4],h[5],0,0,1];};
+        for(let it=0;it<2;it++){
+          const cons=[];m.forEach(([j,d])=>{cons.push([P[j][0],P[j][1],1,0,d.x],[P[j][0],P[j][1],0,1,d.y]);});const nd=cons.length,eg=[];
+          for(const [ex0,ey0,dx,dy] of Fm.edges){
+            const [sx,sy]=applyH(Hs,ex0-dx*.45,ey0-dy*.45),[tx,ty]=applyH(Hs,ex0+dx*.45,ey0+dy*.45),len=Math.hypot(tx-sx,ty-sy);if(!(len>2))continue;
+            const ux=(tx-sx)/len,uy=(ty-sy)/len;let prev=bil(sx,sy);if(prev==null||prev>thr)continue;
+            for(let t=.25;t<=len;t+=.25){const v=bil(sx+ux*t,sy+uy*t);if(v==null)break;
+              if(v>thr){const f=(thr-prev)/(v-prev),tt=t-.25+.25*f;eg.push([ex0,ey0,ux,uy,ux*(sx+ux*tt)+uy*(sy+uy*tt)]);break;}prev=v;}}
+          if(eg.length<4)break;
+          let A2=solve(cons.concat(eg));if(!A2)break;
+          // (a hit on the outline: leave out what the fit misses by more than about 1/8 in, and fit again)
+          const ppi2=Math.sqrt(Math.abs(A2[0]*A2[4]-A2[1]*A2[3])),miss=c3=>{const [x,y]=applyH(A2,c3[0],c3[1]);return Math.abs(c3[2]*x+c3[3]*y-c3[4]);};
+          const keep=eg.filter(c3=>miss(c3)<Math.max(1,.12*ppi2));
+          if(keep.length<eg.length&&keep.length>=4)A2=solve(cons.concat(keep))||A2;
+          Hs=A2;}
+      }
+      // upright (within about 20°), not mirrored
+      const [ax,ay]=applyH(Hs,0,0),[bx,by]=applyH(Hs,1,0),[qx,qy]=applyH(Hs,0,1);
+      if(Math.abs(Math.atan2(by-ay,bx-ax))>.35||(bx-ax)*(qy-ay)-(by-ay)*(qx-ax)<=0)continue;
+      // page inches → picture pixels in the full-size picture
+      const Kd=[1/k,0,0,0,1/k,0,0,0,1],mul=(A2,B2)=>[0,1,2].flatMap(r=>[0,1,2].map(c2=>A2[r*3]*B2[c2]+A2[r*3+1]*B2[3+c2]+A2[r*3+2]*B2[6+c2]));
+      const Hti=mul(Kd,Hs),Hit=inv3(Hti);if(!Hit)continue;
+      const at=(f,x,y)=>{const [u,v]=applyH(Hti,x,y);return f(u*k,v*k);};
+      const med=a=>{const s=a.filter(v=>v!=null).sort((p,q)=>p-q);return s.length?s[s.length>>1]:null;};
+      // red in the middle of each disc (most of five spots, since a hit can be right in the middle) and darker than the paper
+      const o=Fm.dot*.45,five=(x,y,rr)=>[[0,0],[rr,0],[-rr,0],[0,rr],[0,-rr]].map(([u,v])=>[x+u,y+v]);
+      const ctr=m.map(([j])=>({r:med(five(P[j][0],P[j][1],o).map(([x,y])=>at(red,x,y))),l:med(five(P[j][0],P[j][1],o).map(([x,y])=>at(lum,x,y)))}));
+      const ext=(Fm.reds||[]).map(([x,y,rr])=>({r:med(five(x,y,rr).map(([x2,y2])=>at(red,x2,y2))),l:med(five(x,y,rr).map(([x2,y2])=>at(lum,x2,y2)))}));
+      const blk=[];m.forEach(([j])=>(Fm.ring||[]).forEach(([u,v])=>blk.push([P[j][0]+u,P[j][1]+v])));(Fm.black||[]).forEach(p=>blk.push(p));
+      const bR=blk.map(([x,y])=>at(red,x,y)).filter(v=>v!=null).sort((p,q)=>p-q),bL=med(blk.map(([x,y])=>at(lum,x,y)));
+      const pp=Fm.paper.map(([x,y])=>at(lum,x,y)).filter(v=>v!=null);
+      if(bR.length<4||bL==null||pp.length<3)continue;
+      const blackRed=bR[Math.floor(bR.length*.8)],paper=med(pp);
+      if(!(paper-bL>25))continue;
+      // (red is about halfway between the paper and the black; through a scope everything fades toward gray)
+      const isRed=(s,mn)=>s.r!=null&&s.l!=null&&s.r-blackRed>mn&&paper-s.l>(paper-bL)*.2;
+      // (a disc's small red center fades the most)
+      const nr=ctr.filter(s=>isRed(s,8)).length;
+      if(nr<Math.max(2,Math.ceil(ctr.length*.7))||!ext.every(s=>isRed(s,12)))continue;
+      const q=(med(ctr.map(s=>s.r))-blackRed)*m.length/P.length;
+      if(!pick||q>pick.q)pick={q,H:Hit,Hinv:Hti,corners:Fm.fid.map(([x,y])=>applyH(Hti,x,y)),layout:L,score:q,fid:Fm.fid,fmt:fk,fs:Fm.fidSize||.2,box:true,splat:!!Fm.splat,sheet:true};
+    }
+    return pick;
+  }
+}
+// the best flat (affine) map taking each src point to its dst point, as a 3 × 3 (2.54.2)
+function affLS(src,dst){
+  const n=src.length;if(n<3)return null;let sx=0,sy=0,ux=0,uy=0;for(let i=0;i<n;i++){sx+=src[i][0];sy+=src[i][1];ux+=dst[i][0];uy+=dst[i][1];}sx/=n;sy/=n;ux/=n;uy/=n;
+  let a=0,b=0,c=0,p=0,q=0,r=0,s=0;for(let i=0;i<n;i++){const x=src[i][0]-sx,y=src[i][1]-sy,u=dst[i][0]-ux,v=dst[i][1]-uy;a+=x*x;b+=x*y;c+=y*y;p+=x*u;q+=y*u;r+=x*v;s+=y*v;}
+  const d=a*c-b*b;if(!(Math.abs(d)>1e-9))return null;
+  const m0=(p*c-q*b)/d,m1=(q*a-p*b)/d,m3=(r*c-s*b)/d,m4=(s*a-r*b)/d;
+  return [m0,m1,ux-m0*sx-m1*sy,m3,m4,uy-m3*sx-m4*sy,0,0,1];
+}
+// the best map with perspective for 4 or more point pairs (least squares, with both sets centered and scaled first)
+function homLS(src,dst){
+  const nz=P=>{const n=P.length;let mx=0,my=0;P.forEach(([x,y])=>{mx+=x;my+=y;});mx/=n;my/=n;let d=0;P.forEach(([x,y])=>{d+=Math.hypot(x-mx,y-my);});const s=Math.SQRT2/(d/n||1);return {T:[s,0,-s*mx,0,s,-s*my,0,0,1],P:P.map(([x,y])=>[s*(x-mx),s*(y-my)])};};
+  const A=nz(src),B=nz(dst),M=Array.from({length:8},()=>new Array(8).fill(0)),v=new Array(8).fill(0);
+  for(let i=0;i<src.length;i++){const [x,y]=A.P[i],[u,w]=B.P[i];
+    for(const [row,t] of [[[x,y,1,0,0,0,-u*x,-u*y],u],[[0,0,0,x,y,1,-w*x,-w*y],w]])for(let r=0;r<8;r++){v[r]+=row[r]*t;for(let c=0;c<8;c++)M[r][c]+=row[r]*row[c];}}
+  for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];[v[c],v[p]]=[v[p],v[c]];if(Math.abs(M[c][c])<1e-12)return null;
+    for(let r=0;r<8;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<8;k++)M[r][k]-=f*M[c][k];v[r]-=f*v[c];}}
+  const Hn=[...v.map((t,i)=>t/M[i][i]),1],Bi=inv3(B.T);if(!Bi)return null;
+  const mul=(X,Y)=>[0,1,2].flatMap(r=>[0,1,2].map(c=>X[r*3]*Y[c]+X[r*3+1]*Y[3+c]+X[r*3+2]*Y[6+c]));
+  const Hm=mul(Bi,mul(Hn,A.T));return Hm[8]?Hm.map(t=>t/Hm[8]):null;
 }
 function detectRBTarget1(img,T,P){
   const NW=img.naturalWidth,NH=img.naturalHeight,k=Math.min(1,1000/Math.max(NW,NH));
@@ -10377,7 +10563,7 @@ function openLive(o){
   async function startCam(){
     // the camera for an iPad (2.37): the waiting screen already has the camera open, so use it (no new permission prompt)
     if(o.hosted&&o.hosted.stream&&o.hosted.stream.getVideoTracks().some(t=>t.readyState==="live")){
-      try{await useStream(o.hosted.stream);setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view (or a Splatterburst 12 × 18 Sight In or Highwild 12 × 12 bullseye, hung upright, with the whole target in view), then tap Find target.","busy");keep(true);return;}catch(e){}}
+      try{await useStream(o.hosted.stream);setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view (or a store-bought Splatterburst or Highwild target it knows, hung upright, with the whole target in view), then tap Find target.","busy");keep(true);return;}catch(e){}}
     if(!liveSupported()){setStat(location.protocol==="https:"||location.hostname==="localhost"?"This browser can't use the camera.":"The camera needs Range Book's https address. Open it that way and try again.","bad");return;}
     try{
       let st=null;
@@ -10386,7 +10572,7 @@ function openLive(o){
       else{try{st=await LIVE_LENS.open(openStream);}catch(e){if(e&&e.rbPicked){setStat("The camera lens picked for this "+LIVE_DEV()+" won't start"+(e.name?" ("+e.name+")":"")+". Tap ← Back and start Live target again to pick another lens.","bad");return;}throw e;}}
       if(closed){st.getTracks().forEach(t=>t.stop());return;}
       await useStream(st);if(o.cam==="hawk")lensId="rb-hawk";   // so a restart after an interruption opens the Longshot again
-      setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view (or a Splatterburst 12 × 18 Sight In or Highwild 12 × 12 bullseye, hung upright, with the whole target in view), then tap Find target.","busy");
+      setStat("Aim and focus the camera on a printed Range Book target, with the whole page and all four corner squares in view (or a store-bought Splatterburst or Highwild target it knows, hung upright, with the whole target in view), then tap Find target.","busy");
       keep(true);
     }catch(e){
       setStat(e&&e.name==="NotAllowedError"?"Camera access was blocked. Allow the camera for this site in your phone's or browser's settings, then try again.":"Couldn't start the camera"+(e&&e.name?" ("+e.name+")":"")+".","bad");
@@ -10460,7 +10646,7 @@ function openLive(o){
         // a half-aimed, blurry picture while you're still setting up (2.47.9)
         seekBtn();
         if((!lock||refind)&&!man&&Date.now()>=seekUntil){
-          if(seekUntil){seekUntil=0;seekBtn();setStat("Couldn't find the target. Aim so the whole page and all four corner squares (or a store-bought target's whole black area) are in view, focus, then tap "+(lock?"Find target again":"Find target")+".","bad");}
+          if(seekUntil){seekUntil=0;seekBtn();setStat("Couldn't find the target. Aim so the whole page and all four corner squares (or a whole store-bought target) are in view, focus, then tap "+(lock?"Find target again":"Find target")+".","bad");}
           await wait(300);continue;}
         const again=refind,had=!!lock&&!again,ok=relock(fr,false);
         // the corner squares are out of sight: if the page where it was doesn't look like it did, the camera moved, so look for it again
@@ -10471,8 +10657,8 @@ function openLive(o){
           const f=await steady(1500);if(closed)return;if(refind||!lock)continue;ref=f;
           setStat((again?"Target found again":"Target locked: "+lock.layout.name)+". Fire at "+aimLabel(aim)+", then tap Shot.","");$("lvShot").disabled=false;$("lvView").hidden=false;$("lvFind").hidden=false;$("lvManual").hidden=false;$("lvManual").textContent="Wrong outline? Tap the corners";
           lastRefresh=Date.now();
-        }else if(!ok&&again&&lockMiss===12)setStat(lock&&lock.box?"Still looking for the target. Keep its whole black area in view.":"Still looking for the target. Keep the whole page in view, with all four corner squares.","busy");
-        else if(!ok&&lock&&!again&&lockMiss===8)setStat(lock&&lock.box?"Can't see all four corners of the black area. Keep the whole target in view.":"Can't see all four corner squares. Keep the whole page in view.","busy");
+        }else if(!ok&&again&&lockMiss===12)setStat(lock&&lock.box?"Still looking for the target. Keep the whole target in view.":"Still looking for the target. Keep the whole page in view, with all four corner squares.","busy");
+        else if(!ok&&lock&&!again&&lockMiss===8)setStat(lock&&lock.box?"Can't see the whole target. Keep all of it in view.":"Can't see all four corner squares. Keep the whole page in view.","busy");
         else if(ok&&had&&lockMiss===0&&/corner squares|Camera back/.test(status.t)&&status.k==="busy")setStat("Target found again. Fire at "+aimLabel(aim)+", then tap Shot.","");
         // every so often, follow slow changes in the light, unless there's an unclaimed hole
         if(ok&&lock&&ref&&!busy&&Date.now()-lastRefresh>20000){lastRefresh=Date.now();const f=flatten(fr,lock);if(!findNew(ref,f).length)ref=f;}
@@ -10765,8 +10951,11 @@ function openLive(o){
     const W=pageW,H=pageH,k=Math.min(124/W,160/H),w=Math.round(W*k),h=Math.round(H*k),r=Math.max(10,Math.min(16,k*.8));
     // a store-bought target (2.54.1) shows its black area, or its black disc, to scale, so the aim points sit where they do on it
     const mini=lock.fmt&&T&&T.formats&&T.formats[lock.fmt]&&T.formats[lock.fmt].mini;let sh="";
-    if(mini&&mini.rect){const [x0,y0,x1,y1]=mini.rect,X0=Math.max(2,x0*k),Y0=Math.max(2,y0*k),X1=Math.min(w-2,x1*k),Y1=Math.min(h-2,y1*k);sh='<rect x="'+X0.toFixed(1)+'" y="'+Y0.toFixed(1)+'" width="'+(X1-X0).toFixed(1)+'" height="'+(Y1-Y0).toFixed(1)+'" fill="#4a4a4a"/>';}
-    else if(mini&&mini.circle){const [cx,cy,cr]=mini.circle;sh='<circle cx="'+(cx*k).toFixed(1)+'" cy="'+(cy*k).toFixed(1)+'" r="'+(cr*k).toFixed(1)+'" fill="#4a4a4a"/>';}
+    // (or a list of them: discs, and a silhouette's outline in page inches: 2.54.2)
+    for(const m of mini?[].concat(mini):[]){
+      if(m.rect){const [x0,y0,x1,y1]=m.rect,X0=Math.max(2,x0*k),Y0=Math.max(2,y0*k),X1=Math.min(w-2,x1*k),Y1=Math.min(h-2,y1*k);sh+='<rect x="'+X0.toFixed(1)+'" y="'+Y0.toFixed(1)+'" width="'+(X1-X0).toFixed(1)+'" height="'+(Y1-Y0).toFixed(1)+'" fill="#4a4a4a"/>';}
+      else if(m.circle){const [cx,cy,cr]=m.circle;sh+='<circle cx="'+(cx*k).toFixed(1)+'" cy="'+(cy*k).toFixed(1)+'" r="'+(cr*k).toFixed(1)+'" fill="#4a4a4a"/>';}
+      else if(m.path&&/^[MLZ0-9 .\-]+$/.test(m.path))sh+='<path d="'+m.path+'" transform="scale('+k.toFixed(4)+')" fill="#4a4a4a"/>';}
     let s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="3" fill="#f2f4f5" stroke="#777"/>'+sh+'</svg>';
     s+=A.map((a,i)=>{const n=(holes[i]||[]).length,cls=i===aim?"cur":n?"done":"";return '<button type="button" class="lvap '+cls+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px" aria-label="Aim '+(i+1)+(n?', '+n+' shot'+(n===1?'':'s'):'')+'"'+(i===aim?' aria-current="true"':'')+'>'+(i+1)+'</button>';}).join("");
     box.innerHTML='<div class="lvapage" style="width:'+w+'px;height:'+h+'px">'+s+'</div>';
@@ -10863,15 +11052,15 @@ function openLive(o){
   function manStart(){
     resetView();pendCancel();
     const L0=lock&&(lock.rb||!lock.manual)?lock:rbKeep;if(L0)lock=null;
-    man=L0?{step:"rbcorners",pts:[],aims:[],rb:{fid:L0.fid,fs:L0.fs,fmt:L0.fmt,layout:L0.layout,pw:pageW,ph:pageH,box:!!L0.box,splat:!!L0.splat}}:{step:"corners",pts:[],aims:[]};
+    man=L0?{step:"rbcorners",pts:[],aims:[],rb:{fid:L0.fid,fs:L0.fs,fmt:L0.fmt,layout:L0.layout,pw:pageW,ph:pageH,box:!!L0.box,splat:!!L0.splat,sheet:!!L0.sheet}}:{step:"corners",pts:[],aims:[]};
     view="full";busy=false;
     $("lvManual").hidden=true;$("lvAuto").hidden=true;$("lvMDone").hidden=true;$("lvFind").hidden=true;
-    setStat(man.rb?(man.rb.box?"Tap the "+CORN[0]+" corner of the black area.":"Tap the middle of the "+CORN[0]+" corner square."):"Tap the paper's "+CORN[0]+" corner.","busy");
+    setStat(man.rb?(man.rb.box?"Tap the "+CORN[0]+" corner of the "+(man.rb.sheet?"paper.":"black area."):"Tap the middle of the "+CORN[0]+" corner square."):"Tap the paper's "+CORN[0]+" corner.","busy");
   }
   async function manRB(){
     const R=man.rb,H=homography(man.pts,R.fid),Hi=homography(R.fid,man.pts);
     if(!H||!Hi){setStat("Those corners don't make a box. Tap them again.","bad");manStart();return;}
-    lock={manual:true,rb:true,H,Hinv:Hi,corners:man.pts,fid:R.fid,fs:R.fs,fmt:R.fmt,layout:R.layout,box:R.box,splat:R.splat};rbKeep=lock;pageW=R.pw;pageH=R.ph;man=null;angleCheck();
+    lock={manual:true,rb:true,H,Hinv:Hi,corners:man.pts,fid:R.fid,fs:R.fs,fmt:R.fmt,layout:R.layout,box:R.box,splat:R.splat,sheet:R.sheet};rbKeep=lock;pageW=R.pw;pageH=R.ph;man=null;angleCheck();
     // Find target again taps the corner squares again; Find corners automatically goes back to finding them
     $("lvManual").hidden=true;$("lvFind").hidden=false;$("lvAuto").hidden=false;
     busy=true;ref=null;$("lvShot").disabled=true;setStat("Taking a picture of the target to compare against…","busy");
@@ -10882,7 +11071,7 @@ function openLive(o){
   function manTap(cx,cy){
     if(!man)return;
     if(man.step==="corners"){man.pts.push([cx,cy]);if(man.pts.length<4)setStat("Tap the paper's "+CORN[man.pts.length]+" corner.","busy");else manSize();return;}
-    if(man.step==="rbcorners"){man.pts.push([cx,cy]);if(man.pts.length<4)setStat(man.rb.box?"Tap the "+CORN[man.pts.length]+" corner of the black area.":"Tap the middle of the "+CORN[man.pts.length]+" corner square.","busy");else manRB();return;}
+    if(man.step==="rbcorners"){man.pts.push([cx,cy]);if(man.pts.length<4)setStat(man.rb.box?"Tap the "+CORN[man.pts.length]+" corner of the "+(man.rb.sheet?"paper.":"black area."):"Tap the middle of the "+CORN[man.pts.length]+" corner square.","busy");else manRB();return;}
     if(man.step==="aims"){const p=applyH(man.H,cx,cy);if(p[0]<0||p[1]<0||p[0]>man.w||p[1]>man.h)return;man.aims.push(p);
       setStat(man.aims.length+" aim point"+(man.aims.length===1?"":"s")+". Tap the next one, or Done.","busy");$("lvMDone").hidden=false;}
   }
