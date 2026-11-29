@@ -1773,7 +1773,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     <button class="sechead" type="button" id="inToggle" aria-expanded="true" aria-controls="inBody"><h2>Inputs</h2><span class="secsum" id="inSum"></span><span class="chev" aria-hidden="true"></span></button>
     <div class="secbody" id="inBody">
     <div class="grid">
-      <div class="field wide"><button class="btn favbtn" type="button" id="trajFav" aria-pressed="false" style="justify-self:start"></button></div><div class="field wide"><label for="f_name">Profile name</label><input id="f_name" class="name" type="text" autocomplete="off" placeholder="Leave blank to name it after the gun and ammo"><span class="note">Left blank, it's named after the gun and ammo, like "Tikka T3x - Hornady 6.5 Creedmoor 143 gr ELD-X".</span></div>
+      <div class="field wide"><button class="btn favbtn" type="button" id="trajFav" aria-pressed="false" style="justify-self:start"></button></div><div class="field wide"><label for="f_name">Profile name</label><input id="f_name" class="name" type="text" autocomplete="off" placeholder="Leave blank to name it after the gun and ammo"><span class="note">Blank: named after the gun and ammo.</span></div>
       <div class="field wide"><label for="f_cart">Cartridge</label><input id="f_cart" class="name" type="text" autocomplete="off" list="dl_cart" placeholder="e.g. 308 Winchester"></div>
     </div>
     <fieldset class="ingrp"><legend>Gun &amp; ammo</legend><div class="grid">
@@ -1787,7 +1787,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div class="field"><label for="f_bc">Ballistic coefficient</label><input id="f_bc" type="number" inputmode="decimal" step="any"></div>
       <div class="field"><label for="f_sh">Sight height over bore (<span data-unit="in">in</span>)</label><input id="f_sh" type="number" inputmode="decimal" step="any"></div>
     </div>
-    <details class="moredet" id="inMore"><summary>More details</summary><p class="note">Fill these in once: they fine-tune the velocity for temperature, the BC type, and spin drift and stability.</p><div class="grid">
+    <details class="moredet" id="inMore"><summary>More details</summary><p class="note">Fine-tunes temperature, BC type, spin drift and stability.</p><div class="grid">
       <div class="field"><label for="f_mvtemp">Velocity measured at (<span data-unit="F">°F</span>)</label><input id="f_mvtemp" type="number" inputmode="decimal" step="any" placeholder="optional"></div>
       <div class="field"><label for="f_tsens">Temp sensitivity (<span data-unit="tsens">fps per 10°F</span>)</label><input id="f_tsens" type="number" inputmode="decimal" step="any" placeholder="optional"></div>
       <div class="field"><label for="f_bcm">BC type</label><select id="f_bcm" class="fieldselect"><option value="G1">G1</option><option value="G7">G7</option></select></div>
@@ -1855,7 +1855,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div class="cx" id="cx1"><div class="cxh"><input type="radio" name="zsel" value="2" id="zsel1" aria-label="Use zero 2 for the range table"><label class="zin" for="f_z1"><span class="zdot" style="background:var(--z2)"></span><span class="sr">Zero 2</span><input id="f_z1" type="number" inputmode="numeric" step="1" min="1" max="9999"></label><span class="t" data-unit="yd">yd</span></div><div class="v" id="cxv1"></div></div>
       <div class="cx" id="cx2"><div class="cxh"><input type="radio" name="zsel" value="3" id="zsel2" aria-label="Use zero 3 for the range table"><label class="zin" for="f_z2"><span class="zdot" style="background:var(--z3)"></span><span class="sr">Zero 3</span><input id="f_z2" type="number" inputmode="numeric" step="1" min="1" max="9999"></label><span class="t" data-unit="yd">yd</span></div><div class="v" id="cxv2"></div></div>
     </div>
-    <p class="note">The first box is the point-blank zero, worked out from the target size under <b>Point-blank range</b> below. Type up to three more to compare. Pick the circle (◉) for the zero your scope is set to. Leave a box blank to hide that zero.</p>
+    <p class="note">First box: point-blank zero. Type up to three more to compare; pick the circle for your scope's zero.</p>
     <details class="moredet pbfold" id="secTPbr" aria-label="Point-blank range"><summary>Point-blank range</summary>
     <div class="grid">
         <div class="field"><label for="pb_size">Target size (<span data-unit="in">in</span>)</label><input id="pb_size" type="number" inputmode="decimal" step="any" placeholder="6"></div>
@@ -1874,12 +1874,12 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     <div class="tablewrap" id="tblWrap"><table id="tbl"></table></div>
     <div class="chgrip" id="tblGrip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Table height. Drag up or down, or use the arrow keys." title="Drag to make the table taller or shorter. Double-tap to reset."><span></span></div>
     <div class="row tblcols" role="group" aria-label="Columns to show"><span class="note">Show:</span><label class="toggle"><input type="checkbox" id="tc_moa"> Adjust (MOA)</label><label class="toggle"><input type="checkbox" id="tc_mil"> Adjust (MIL)</label><label class="toggle"><input type="checkbox" id="tc_wind"> Wind</label></div>
-    <p class="note">Path is how far above (+) or below (−) your line of sight the bullet is, for the zero you picked (the circle in its zero box). Adjust is how far to dial <b>up</b> from the zero your scope is set to. Wind drift is for a full-value crosswind; hold or dial into the wind.</p>
+    <p class="note">Path: above (+) or below (−) your line of sight. Adjust: how far to dial from your zero.</p>
   </section>
 
   <section class="card" aria-label="True up" id="secTTrue">
     <h2>True up velocity</h2>
-    <p class="note">Shot at long range and needed a different dial than the table shows? Enter what actually hit, and it works out the muzzle velocity that matches, so the table and dope card line up with your real hits. Use a distance well past your zero (<span id="tuFar">300 yd</span> or more) and a solid group.</p>
+    <p class="note">Enter what really hit at 300 yd or more and it corrects the muzzle velocity to match.</p>
     <div class="grid">
       <div class="field"><label for="tu_dist">Distance (<span data-unit="yd">yd</span>)</label><input id="tu_dist" type="number" inputmode="numeric" step="any"></div>
       <div class="field"><label for="tu_val">Dial up that hit</label><input id="tu_val" type="number" inputmode="decimal" step="any"></div>
@@ -1906,7 +1906,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     <div class="bdcbox" id="bdcBox" hidden></div>
     <div class="row"><button class="btn primary" id="dopeField" type="button">Field mode</button><button class="btn" id="dopePrint" type="button">Print dope card</button></div>
     <details class="moredet" id="dopeMore"><summary>More</summary><div class="row"><button class="btn" id="rtLookGo" type="button">Change how the reticle looks</button><button class="btn" id="hitTool" type="button">Hit chance at a distance</button></div>
-    <p class="note">A small card to tape to your stock or keep in your range bag. It uses the zero your scope is set to, the conditions above and the crosswind you entered. Up is how far to dial up; wind is how far to hold or dial into the wind. The reticle is a plain one in your scope's units (tap <b>Change how it looks</b> to make it like yours), or a picture of your own reticle if you've added one to the gun's scope under <a class=goto href=#go data-go=rifles:scopes>Gear &amp; Ranges › Optics</a>. The plain one isn't any brand's design, so count the marks on yours. Put the target on the dot. It adds spin drift when the bullet length and twist are filled in; until then a note above the card says so.</p></details>
+</details>
   </section>
 
   <section class="card" aria-label="Saved ranges" id="secTRanges" hidden>
@@ -4927,12 +4927,12 @@ function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!bo
       ph=x=>x!=null?String(+(inch&&zd?Math.abs(offIn({up:x},zd)):Math.abs(x)/k).toFixed(inch?1:2)):"0",row=(val,on,body)=>'<label class="zsrow'+(on?' on':'')+'"><input type="radio" name="zsrc" value="'+val+'"'+(on?' checked':'')+'><span class="zsb">'+body+'</span></label>';
     h+='<div class="zsrc" role="radiogroup" aria-label="Where this ammo hits at the zero"><div class="zslab">'+(zd?'At '+U.s("yd",zd,0)+' this ammo hits':'At the zero this ammo hits')+'</div>'+
       row("est",src==="est",B?'<b>'+escL(fmt(B))+'</b><small>Ballistics estimate'+(ang(B)?' ('+escL(ang(B))+')':'')+'</small>':'<b>No estimate</b><small>Needs the speed, weight and BC of both ammo</small>')+
-      (Mo?row("meas",src==="meas",'<b>'+escL(fmt(Mo))+'</b><small>Measured: '+Mo.days+' day'+(Mo.days===1?'':'s')+' with both, '+Mo.gL+' group'+(Mo.gL===1?'':'s')+' of this ammo and '+Mo.gZ+' of the zero ammo, last '+escL(Mo.lastTxt)+'</small>')+
+      (Mo?row("meas",src==="meas",'<b>'+escL(fmt(Mo))+'</b><small>Measured · '+(Mo.gL+Mo.gZ)+' groups · '+escL(String(Mo.lastTxt||'').replace(/, \d{4}$/,''))+'</small>')+
         '<div class="zsfill"><button class="btn small" type="button" id="zoFill">Fill in my numbers from this</button></div>':'')+
       row("mine",src==="mine",'<b>Your numbers'+(inch?' (in)':' ('+UN+')')+'</b>')+
       '<div class="zoffrow zmine"><input id="zoUp" type="number" inputmode="decimal" step="any" min="0" value="'+v(man&&man.up)+'" placeholder="'+ph(B&&B.up)+'" aria-label="How far high or low"><select id="zoUpD" aria-label="High or low"><option value="+"'+((man?num(man.up):B?B.up:1)>=0?' selected':'')+'>high</option><option value="-"'+((man?num(man.up):B?B.up:1)<0?' selected':'')+'>low</option></select>'+
         '<input id="zoRt" type="number" inputmode="decimal" step="any" min="0" value="'+v(man&&man.right)+'" placeholder="0" aria-label="How far right or left"><select id="zoRtD" aria-label="Right or left"><option value="+"'+(man&&num(man.right)<0?'':' selected')+'>right</option><option value="-"'+(man&&num(man.right)<0?' selected':'')+'>left</option></select></div>'+
-      (Mo?'':'<p class="note">Shoot this ammo and '+escL(ammoTitle(z))+' at '+(zd?U.s("yd",zd,0):"the zero")+' on the same day (one target with <b>Ammo for this aim</b> in Live target) and the measured shift shows here.</p>')+'</div>';}
+      (Mo?'':'<p class="note">Shoot both at '+(zd?U.s("yd",zd,0):"the zero")+' the same day to measure it.</p>')+'</div>';}
   if(z!==L){
     if(L.zeroNote&&!L.ownZero)h+='<p class="tline znote">Its zero distances now match the gun\'s ('+escL(zText(L))+'). They were '+escL(zText(L.zeroNote))+'. <button class="linkbtn" type="button" id="zoKeepOwn">Keep its own zero instead</button> · <button class="linkbtn" type="button" id="zoNoteOk">Got it</button></p>';
     if(L.ownZero)h+='<p class="note">Its zero distances are its own ('+escL(zText(L))+'). The dope card is for this ammo zeroed there.</p>';
@@ -6099,7 +6099,7 @@ function fillRifle(){
     if(changed){save();setTimeout(()=>{try{render();}catch(e){}},0);}}
   {const a=$("f_sh").closest(".field"),b=$("f_twist").closest(".field");if(a)a.hidden=rs>0;if(b)b.hidden=tw>0;}
   if(r){const bits=[];if(r.cartridge)bits.push(r.cartridge);if(r.barrel)bits.push((num(r.barrel)!=null&&/^\s*[\d.]+\s*(in|")?\s*$/.test(r.barrel)?BBL(num(r.barrel)):r.barrel+" in")+" barrel");if(tw>0)bits.push("1:"+(U.metric?U.s("dim",tw,0):tw)+" twist");if(rs>0)bits.push("sight height "+U.s("in",rs,U.metric?1:2));t=bits.join(" · ");
-    if(rs>0||tw>0)t+=(t?". ":"")+"Change these on the Gear & Ranges tab.";}
+    }
   else if(!RIFLES.length)t="Add guns on the Gear & Ranges tab to pick one here.";
   note.innerHTML=goLinks(escT(t));note.hidden=!t;
   $("f_rifleEdit").hidden=!r;
@@ -6178,7 +6178,7 @@ function fillAmmo(){
       f("Velocity",v?U.s("fps",v,0,true)+(num(a.measVel)?" measured":" on the box"+(num(a.testBarrel)?" ("+BBL(num(a.testBarrel))+" barrel)":"")):"")+'</div><button class="linkbtn" type="button" id="f_ammoEdit">Edit</button></div>';
     $("f_ammoEdit").addEventListener("click",()=>{if(window.RB_OPEN_AMMO)RB_OPEN_AMMO(a.id,cur().id);});
   }else info.innerHTML="";
-  const note=$("f_ammoNote");note.textContent=a?"The bullet details come from this ammo; change them on the Gear & Ranges tab (Edit). Muzzle velocity below starts from its velocity and is yours to adjust for this gun. Range trips here count down your rounds on hand.":"Pick your own ammo (factory or reloaded), anything from the factory catalog, or enter new factory ammo. A catalog pick is added to your Ammunition on the Gear & Ranges tab.";note.hidden=!note.textContent;note.innerHTML=goLinks(escT(note.textContent));
+  const note=$("f_ammoNote");note.textContent=a?"The bullet details come from this ammo; change them on the Gear & Ranges tab (Edit). Muzzle velocity below starts from its velocity and is yours to adjust for this gun. Range trips here count down your rounds on hand.":"";note.hidden=!note.textContent;note.innerHTML=goLinks(escT(note.textContent));
   if(SCR)note.textContent=a?"The bullet details come from this ammo. Muzzle velocity below starts from its velocity; change it to match your gun.":"Pick your own ammo (factory or reloaded) or anything from the factory catalog, or type the numbers below. A catalog pick here only fills in its numbers; it isn't added to your Ammunition.";
   if(!$("ammoPick").hidden)drawAmmoPick();
 }
@@ -13387,7 +13387,7 @@ function drawShotGroups(t){const box=$("tripSG");if(!box)return;const GS=tripSho
     (hasV?'<div class="sglegend"><span>Slower</span><span class="sggrad"></span><span>Faster</span></div>':'')+
     (hasV?'<table class="sgtbl"><thead><tr><th>Shot</th><th class="r">'+esc(U.u("fps"))+'</th><th class="r">vs. avg</th></tr></thead><tbody>'+G.pts.map((q,j)=>{const dv=q[2]>0?Math.round(U.n("fps",q[2]-st.va,0)):null;return '<tr data-sgrow="'+j+'" tabindex="0"><td class="num">'+(j+1)+'</td><td class="r"><span class="sgv"><i style="background:'+sgHeat(q[2],st)+'"></i>'+(q[2]>0?esc(U.n("fps",q[2],0)):'–')+'</span></td><td class="r num">'+(dv==null?'':(dv>0?'+':'')+dv)+'</td></tr>';}).join("")+'</tbody></table>':'')+
     '</div></div>'+
-    '<div class="sgside">'+(hasV?'':'<p class="note">No velocities on this group. With the Athlon connected, Live target puts each shot\'s velocity on its hole.</p>')+
+    '<div class="sgside">'+(hasV?'':'<p class="note">No velocities on this group.</p>')+
     (G.pts.length?'<div class="sgdial"><span>To center this group on the aim point</span><b>'+esc(dial.big)+'</b><span>'+esc(dial.small)+'</span></div>':'')+
     '</div></div>';
   // keep the row of small pictures scrolled where it was (2.47.7)
@@ -13684,7 +13684,7 @@ function renderColdPick(t){
   if(!all.length){box.innerHTML='<p class="note">Your shots from a Live target on this trip show up here: tap the first one of the day to mark it as the cold-bore shot. Over many trips the gun\'s page shows whether the cold-bore shot wanders from your zero.</p>';return;}
   const every=box.dataset.all==="1",list=every?all:all.filter(x=>x.k===0||x.key===sel);
   const f=(v,a,b)=>Math.abs(v)<.005?"":U.s("in",Math.abs(v),2)+" "+(v>0?a:b);
-  box.innerHTML='<p class="note">Tap your cold-bore shot (the first of the day). '+(every?'Every shot on this trip\'s Live targets.':'The first shot at each aim point.')+'</p><div class="coldpick">'+
+  box.innerHTML='<p class="note">Tap your first shot of the day.</p><div class="coldpick">'+
     list.map(x=>{const on=x.key===sel;return '<button type="button" class="btn coldshot'+(on?' on':'')+'" aria-pressed="'+on+'" data-cold="'+esc(x.key)+'"><b>Target '+(x.pi+1)+(x.aim?', aim '+x.aim:'')+', shot '+(x.k+1)+'</b><span>'+([f(x.y,"high","low"),f(x.x,"right","left")].filter(Boolean).join(", ")||"on the aim point")+(x.v?' · '+vS(x.v)+' '+U.u("fps"):'')+'</span></button>';}).join("")+'</div>'+
     '<div class="row">'+(all.length>list.length||every?'<button class="linkbtn" type="button" id="coldAll">'+(every?'Show first shots only':'Show every shot')+'</button>':'')+(sel?'<button class="linkbtn" type="button" id="coldClr">Clear</button>':'')+'</div>';
   box.querySelectorAll("[data-cold]").forEach(b=>b.addEventListener("click",()=>{const x=all.find(o=>o.key===b.dataset.cold);if(!x)return;
@@ -13824,7 +13824,7 @@ function tripAirOf(t){if(!t)return null;const o={},has=[];
 function tripAirNote(t,a){const e=$("tripAirNote");if(!e)return;
   if(!a){e.textContent="The dope card uses the profile's conditions: fill in this trip's temperature and wind, or tap Use the weather…, to use the trip's.";return;}
   const bits=[a.has.includes("temp")?U.s("F",a.o.temp,0):"",a.has.includes("air")?"air pressure "+(U.metric?Math.round(a.hpa)+" hPa":(a.hpa*0.02953).toFixed(2)+" inHg"):"",a.has.includes("wind")?U.s("mph",a.o.wind,0)+" wind"+(a.has.includes("clock")?" from "+a.o.wclock+" o'clock":""):a.has.includes("clock")?"wind from "+a.o.wclock+" o'clock":""].filter(Boolean);
-  e.textContent="Dope card for this trip's weather: "+bits.join(", ")+"."+(a.has.length<4?" The rest is the profile's"+(a.has.includes("wind")&&!a.has.includes("clock")?" (and the wind's direction: set Wind from to change it)":"")+".":"");}
+  e.textContent="Trip weather: "+bits.join(", ")+".";}
 function tripAirUse(t){const a=t?tripAirOf(t):null;if(window.RB_TRAJ&&RB_TRAJ.tripAir)RB_TRAJ.tripAir(a);if(t)tripAirNote(t,a);}
 function setTripsPage(on){const d=$("trajDetail");if(d)d.classList.toggle("tripspage",on);document.body.classList.toggle("tripspage",on);}
 // the folding tiles on a trip: remembered on this device, except Trip details, which folds by itself once the date and place are in
@@ -13915,7 +13915,7 @@ function renderTrips(){
     '<details class="tmore"><summary>More</summary><div class="row"><label class="btn" for="tripChronoIn" style="cursor:pointer">Import chronograph file</label><input id="tripChronoIn" type="file" multiple accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button class="btn" id="tripShotAdd" type="button">+ Type in shots</button></div></details>';
   const tgtBody='<p class="tripbest" id="tripBest" hidden></p><div class="photos" id="tripPhotoGrid"></div><span class="savestate" id="tripPhotoState"></span>'+
     '<div class="sgwrap" id="tripSG" hidden></div><div class="grpall" id="tripAll" hidden></div>'+
-    '<p class="note">Tap a target to measure its groups, the same way as in Reloading. Printed Range Book targets are read by themselves.</p>'+
+    '<p class="note">Tap a target to measure its groups.</p>'+
     '<div class="row"><button class="btn" id="tripTgtGo" type="button">Print a target</button></div>';
   let hd;{const F=TRIP_FROM||{k:"prof"},bl=F.k==="log"?"Range trips":F.k==="home"?"Home":F.k==="list"?"Range trips":(T.name||"Profile");
     hd='<div class="triphead"><button class="backbtn" type="button" id="tripBack">‹ '+esc(bl)+'</button>'+
@@ -13979,7 +13979,7 @@ function renderTrips(){
     bar.querySelector("[data-lx]").addEventListener("click",()=>{SG_LOOSE[t.id]=null;looseMarks();});};
   const renderChrono=focusId=>{
     const box=$("tripChrono");if(!box)return;if(sgJoin(t)){t.updated=Date.now();chronoTotals();queueTrips();}const S=t.strings||[];
-    if(!S.length){box.innerHTML='<p class="note">Import the file from your RangeCraft, Garmin Xero, MagnetoSpeed or LabRadar, or tap <b>+ Type in shots</b> to enter the velocities yourself. The average and SD fill in from the shots.</p>';if(window.RB_BTCHRONO)RB_BTCHRONO.paint();return;}
+    if(!S.length){box.innerHTML='<p class="note">Import a chronograph file, or tap <b>+ Type in shots</b>.</p>';if(window.RB_BTCHRONO)RB_BTCHRONO.paint();return;}
     let h='<div class="tstrings">';
     S.forEach((x,i)=>{x.id=x.id||newId();
       h+='<div class="tstr" data-btlive="trip:'+esc(t.id)+':'+esc(x.id)+'"><div class="tstrhead"><b>'+esc(x.name||("String "+(i+1)))+'</b>'+(x.date?'<span class="note">'+esc(fmtDate(x.date))+'</span>':'')+(num(x.ammoF)!=null?'<span class="note">ammo '+esc(U.s("F",num(x.ammoF),0))+'</span>':'')+
@@ -14185,7 +14185,7 @@ window.RB_SHARES=(function(){
     const no=k==="profile"?["Serial numbers","Photos of the gun or optic","Notes, prices and your other gear","Your Coriolis latitude"]
       :["Where the weather was taken from","Serial numbers, gun photos and prices",o.range?"":"The range",o.notes?"":"Your notes"];
     return '<div class="shyn"><div class="yes"><b>They\'ll see</b>'+li(yes)+'</div><div class="no"><b>Never shared</b>'+li(no)+'</div></div>'+
-      '<p class="note">They can\'t open your gun or change anything.'+(k==="profile"?' They can make their own copy of the profile to change.':'')+' <b>Everyone</b> includes people added later.</p>';}
+      '';}
   /* the Sharing card (a profile) or tile body (a trip); opt.traj: the trip's profile */
   function tile(el,k,id,opt){if(!el)return;if(window.GUEST||window.RB_HOSTED){el.hidden=true;return;}opt=opt||{};el.hidden=false;
     const s=get(k,id)||{everyone:false,users:[],opts:{}},mode=s.everyone?"all":s.users.length?"some":"none",o=s.opts||{};
@@ -14194,7 +14194,7 @@ window.RB_SHARES=(function(){
     const viaTxt=via.map(({x,t})=>(t.date?fmtDate(t.date):"a range trip")+" ("+sum("trip",x.id)+")");
     let h=(k==="profile"?'<h2>Sharing'+(via.length||mode!=="none"?' <span class="shh">· Shared</span>':'')+'</h2>':'')+
       (via.length?'<div class="shban shvia">Shared from '+(via.length===1?'its range trip':'its range trips')+': <b>'+esc(viaTxt.join("; "))+'</b>. To stop, untick <b>Also share its Shooting profile</b> on '+(via.length===1?'that trip':'those trips')+'.'+(mode!=="none"?' It\'s also shared on its own below.':'')+'</div>':'')+
-      '<p class="note">Share this '+(k==="profile"?'Shooting profile':'range trip')+(via.length?' on its own':'')+' with other people on this Range Book. They see it view only.</p>'+
+      '<p class="note">View only.'+(k==="profile"?' They can copy it to make their own.':'')+'</p>'+
       '<div class="segtabs shmode" role="radiogroup" aria-label="Share with">'+[["none","Nobody"],["all","Everyone"],["some","Pick people"]].map(([v,l])=>'<button type="button" role="radio" data-shm="'+v+'" aria-checked="'+(mode===v)+'" aria-selected="'+(mode===v)+'">'+l+'</button>').join("")+'</div>'+
       '<div class="sharelist shpeople"'+(mode==="some"?'':' hidden')+'>'+(people.length?people.map(p=>'<label class="toggle"><input type="checkbox" data-shu="'+p.id+'"'+(s.users.includes(p.id)?' checked':'')+'> '+esc(p.name)+(people.filter(q=>q.name===p.name).length>1?' <span class="note">('+esc(p.username)+')</span>':'')+'</label>').join(""):'<p class="note">There\'s nobody else on this Range Book yet.</p>')+'</div>';
     if(k==="trip"){const T=opt.traj,ps=T?get("profile",T.id):null;
