@@ -4539,7 +4539,7 @@ window.foldCard=foldCard;
 // fold every titled card on a page (Reloading loads, guns, factory ammo); each page type remembers its own
 window.foldAll=(root,prefix)=>{if(!root)return;root.querySelectorAll("section.card:not(.collapsible)").forEach(sec=>{if(sec.id==="shareSec")return;const h=sec.querySelector(":scope>h2");if(!h)return;
   foldCard(sec,prefix+"_"+String(sec.id||sec.getAttribute("aria-label")||h.textContent).replace(/[^A-Za-z0-9]+/g,"_"));});};
-[["#secTWx","wx"],["#secTAmmo","ammooff"],["#secTChart","chart"],["#secTTable","table"],["#trajDetail [aria-label='True up']","trueup"],["#secTDope","dope"],["#secTRanges","ranges"]].forEach(([q,k])=>foldCard(document.querySelector(q),k));
+[["#secTWx","wx"],["#secTAmmo","ammooff"],["#secTCan","can"],["#secTChart","chart"],["#secTTable","table"],["#trajDetail [aria-label='True up']","trueup"],["#secTDope","dope"],["#secTRanges","ranges"]].forEach(([q,k])=>foldCard(document.querySelector(q),k));
 // where the Shooting list was scrolled to when a profile was opened from it (2.55.10): ‹ Profiles goes back there
 let LIST_Y=0;
 function openTraj(id){if(TVIEW==="list"&&$("trajList")&&!$("trajList").hidden)LIST_Y=window.scrollY;try{syncZeros();}catch(e){}sweepNewProf(id);state.cur=id;save();showTrajView("detail");fillInputs();trajHead();try{scopeCols(cur());}catch(e){}render();setInOpen(!isPhone());if(window.RB_TRIPS)RB_TRIPS.show();
