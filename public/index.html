@@ -14906,7 +14906,7 @@ function subNotice(a){
   $("subGo").addEventListener("click",()=>RB_GO("account"));
 }
 async function billingGo(path,body,btn){
-  if(btn)btn.disabled=true;
+  if(btn){btn.disabled=true;setTimeout(()=>{btn.disabled=false;},15000);}
   try{const r=await API.post(path,body||{});if(r&&r.url)location.href=r.url;}
   catch(e){if(btn)btn.disabled=false;const n=$("subErr");if(n){n.hidden=false;n.textContent=e.message;}}
 }
@@ -14937,6 +14937,8 @@ async function drawSubscription(){
 }
 function setupHostedAccount(user){
   if(!user.hosted)return;
+  // back from Stripe's page with the browser's Back button: the browser shows its saved copy, so wake the buttons up again
+  window.addEventListener("pageshow",e=>{if(e.persisted)drawSubscription();});
   const em=$("acEmail"),del=$("acDel");
   if(em){em.hidden=false;$("acEmailTxt").textContent=user.email||"No email yet";}
   if(del)del.hidden=!!user.isSuper;
@@ -16069,7 +16071,7 @@ async function loadAdmin(){
   if(rt)resetScreen(rt);
   else (vt?API.post("/api/verify",{token:vt}).then(()=>null,e=>e.message):Promise.resolve(null)).then(vmsg=>
     API.get("/api/me").then(r=>{route(r.user);if(vmsg&&r.user&&r.user.hosted&&!r.user.emailVerified)verifyScreen(r.user,vmsg);
-      if(bl==="done"&&r.user&&!r.user.mustChange&&r.user.emailVerified!==false){setTimeout(()=>{RB_GO("account");setTimeout(drawSubscription,2500);},300);}},
+      if(bl&&r.user&&r.user.hosted&&!r.user.mustChange&&r.user.emailVerified!==false){setTimeout(()=>{RB_GO("account");setTimeout(drawSubscription,bl==="done"?2500:300);},300);}},
       e=>{if(e.status===401||e.status===403)loginScreen(vt?(vmsg||"Your email is confirmed. Sign in to carry on."):undefined);else loginScreen(e.message);}));
 }
 })();
