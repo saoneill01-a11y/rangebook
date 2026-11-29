@@ -4687,7 +4687,7 @@ window.RB_TRAJ={
     const dr=(spd,x)=>spd*1.46667*(S.at(S.t,x)-x*3/L.mv)*12,sg=stability(L,S);
     return {name:L0.name||"Untitled profile",z,last:Math.min(S.MR,S.last,Sd.last),mv:L.mv,unit:dopeOpts(L0).unit,wind:(L.wind||0)*crossFactor(L),side:windSide(L),clock:windClock(L),sg,temp:L.temp,alt:L.alt,
       cor:!!corOn(L),
-      at(x){const c=corRel(L,S,x,z),cu=CAM?x*1.0472/100:0;return {path:Sd.at(Sd.G,x)*AC+sight(x)+c.v+(CAM?CAM.up*cu:0),can:CAM?CAM.right*cu:0,cor:c.h,drift1:dr(1,x),drift:dr((L.wind||0)*crossFactor(L),x),spin:sg!=null?(spinRel(sg,S,x,z)||0):0,v:Sd.at(Sd.v,x),t:Sd.at(Sd.t,x)};}};
+      at(x){const c=corRel(L,S,x,z),cu=CAM?x*1.0472/100:0,aiS=Math.round(L0.adj||0)-1,upS=CAM?CAM.up-(CAM.ammo&&!(aiS>=0&&aiS<3)?CAM.ammo.up:0):0;return {path:Sd.at(Sd.G,x)*AC+sight(x)+c.v+(CAM?upS*cu:0),can:CAM?CAM.right*cu:0,cor:c.h,drift1:dr(1,x),drift:dr((L.wind||0)*crossFactor(L),x),spin:sg!=null?(spinRel(sg,S,x,z)||0):0,v:Sd.at(Sd.v,x),t:Sd.at(Sd.t,x)};}};
   }
 };
 /* your own order for a profile's cards (one order for every profile and the Tools calculator). On a phone or tablet the cards
@@ -4841,8 +4841,11 @@ function lockOf(L){if(!L)return null;const own=L.zlock?L:(!L.ownZero&&L.rifleId?
   if(!own)return null;const i=Math.round(own.adj||0)-1;if(!(i>=0&&i<3)||!(num((own.z||[])[i])>0))return null;return {i,d:num(own.z[i]),src:own};}
 function syncZeros(){
   // a locked gun zero: every ammo that shares it has it in the same box, in use; their other boxes are their own
-  const locked=new Set();state.loads.forEach(Z=>{if(!Z.zlock||Z.ownZero||!Z.rifleId||zeroAmmoOf(Z.rifleId)!==Z)return;const K=lockOf(Z);if(!K)return;locked.add(Z.rifleId);
+  const locked=new Set(),wasLocked=syncZeros.locked||new Set();state.loads.forEach(Z=>{if(!Z.zlock||Z.ownZero||!Z.rifleId||zeroAmmoOf(Z.rifleId)!==Z)return;const K=lockOf(Z);if(!K)return;locked.add(Z.rifleId);
     gunProfs(Z.rifleId).forEach(o=>{if(o===Z||o.ownZero)return;if(!Array.isArray(o.z))o.z=[null,null,null,null];if(num(o.z[K.i])!==K.d)o.z[K.i]=K.d;if(o.adj!==Z.adj)o.adj=Z.adj;ALIGNED.set(o,Z.rifleId);});ZK.set(Z.rifleId,zeroKey(Z));});
+  // a gun just unlocked: its zero ammo's zeros are the reference again (the other ammo's free boxes drifted while it was locked)
+  wasLocked.forEach(rid=>{if(locked.has(rid))return;const Z=zeroAmmoOf(rid);if(Z&&!Z.ownZero)gunProfs(rid).forEach(o=>{if(o!==Z&&!o.ownZero&&zeroKey(o)!==zeroKey(Z)){setZeros(o,Z,false);delete o.zeroNote;}ALIGNED.set(o,rid);});if(Z)ZK.set(rid,zeroKey(Z));});
+  syncZeros.locked=locked;
   const by=new Map();state.loads.forEach(l=>{if(l.rifleId&&!l.ownZero&&!locked.has(l.rifleId)){if(!by.has(l.rifleId))by.set(l.rifleId,[]);by.get(l.rifleId).push(l);}});
   by.forEach((ms,rid)=>{const known=ZK.get(rid);
     if(known===undefined){const z=zeroAmmoOf(rid),ref=z&&!z.ownZero?z:ms[0];ms.forEach(o=>{if(o!==ref&&zeroKey(o)!==zeroKey(ref))setZeros(o,ref,true);ALIGNED.set(o,rid);});ZK.set(rid,zeroKey(ref));return;}
@@ -4878,16 +4881,16 @@ function gunQuick(rid){const Q=window.RB_GUN_QUICK,g=Q&&Q.get(rid);if(!g)return;
   w.innerHTML='<div class="infoback" data-gqx></div><div class="infosheet" role="dialog" aria-modal="true" aria-labelledby="gqT"><div class="infohead"><h2 id="gqT">Edit gun</h2><button class="infox" type="button" data-gqx aria-label="Close">✕</button></div>'+
     '<div class="grid gqgrid"><div class="field"><label for="gqMfr">Manufacturer</label><input id="gqMfr" type="text" autocomplete="off"></div><div class="field"><label for="gqModel">Model</label><input id="gqModel" type="text" autocomplete="off"></div>'+
     '<div class="field wide"><label for="gqNick">Nickname</label><input id="gqNick" type="text" autocomplete="off" placeholder="Leave blank to use the manufacturer and model"></div>'+
-    '<div class="field"><label for="gqSh">Sight height ('+U.u("in")+')</label><input id="gqSh" type="number" inputmode="decimal" step="any" min="0"></div><div class="field"><label for="gqTw">Twist (1 turn in, '+U.u("in")+')</label><input id="gqTw" type="number" inputmode="decimal" step="any" min="0"></div></div>'+
+    '<div class="field"><label for="gqSh">Sight height ('+U.u("in")+')</label><input id="gqSh" type="number" inputmode="decimal" step="any" min="0"></div><div class="field"><label for="gqTw">Twist (1 turn in, '+U.u("dim")+')</label><input id="gqTw" type="number" inputmode="decimal" step="any" min="0"></div></div>'+
     (g.upper?'<p class="note">Sight height and twist are those of '+escL(g.upper)+', the upper on this gun.</p>':'')+
     '<div class="row"><button class="btn primary" type="button" id="gqSave">Save</button><button class="btn" type="button" data-gqx>Cancel</button><button class="linkbtn" type="button" id="gqAll">All of the gun\'s details ›</button></div></div>';
   document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add("on"));
-  $("gqMfr").value=g.mfr;$("gqModel").value=g.model;$("gqNick").value=g.nick;U.fill($("gqSh"),"in",g.sh,2,3);U.fill($("gqTw"),"in",g.tw,1,2);
+  $("gqMfr").value=g.mfr;$("gqModel").value=g.model;$("gqNick").value=g.nick;U.fill($("gqSh"),"in",g.sh,2,3);U.fill($("gqTw"),"dim",g.tw,1,2);
   const esc1=e=>{if(e.key==="Escape")close();},close=()=>{w.remove();document.removeEventListener("keydown",esc1);};document.addEventListener("keydown",esc1);
   w.querySelectorAll("[data-gqx]").forEach(b=>b.addEventListener("click",close));
   $("gqAll").addEventListener("click",()=>{close();if(window.RB_OPEN_GUN)RB_OPEN_GUN(rid);});
   $("gqSave").addEventListener("click",()=>{const rd=id=>{const v=num($(id).value);return v>0?U.from("in",v):null;};
-    Q.set(rid,{mfr:$("gqMfr").value,model:$("gqModel").value,nick:$("gqNick").value,sh:rd("gqSh"),tw:rd("gqTw")});close();if(TVIEW==="list")fillSelect();});
+    Q.set(rid,{mfr:$("gqMfr").value,model:$("gqModel").value,nick:$("gqNick").value,sh:rd("gqSh"),tw:(()=>{const v=num($("gqTw").value);return v>0?U.from("dim",v):null;})()});close();if(TVIEW==="list")fillSelect();});
   setTimeout(()=>{try{$("gqMfr").focus();}catch(e){}},50);}
 // the ammo part of a profile's name, for a row under its gun
 function ammoLabel(L){if(L.nameAuto){const g=(()=>{try{const r=rifleOf(L);return (r&&r.name)||L.rifleName||"";}catch(e){return L.rifleName||"";}})(),n=L.name||"";
@@ -4911,16 +4914,16 @@ window.RB_GUN_AMMO=id=>{const L=state.loads.find(l=>l.id===id);if(!L||!L.rifleId
 function fillMoveZero(L,S,path,zs,MR){const box=$("mzBox");if(!box)return;const ai=Math.round(L.adj||0)-1,za=ai>=0&&ai<4?zs[ai]:null;
   if(SCR||!za){box.innerHTML='<p class="note">Pick the circle on your zero first.</p>';return;}
   const o=dopeOpts(L),DUN=o.unit==="mil"?"MIL":"MOA",UF=o.unit==="mil"?3.6:1.0472,sc=o.scope,ck=sc&&!o.dot&&num(sc.click)>0?num(sc.click):null;
-  const nz=num(L.mz)>0?num(L.mz):null,lim=Math.min(MR,S.last),K=lockOf(L),own=!K||K.src===L;
+  const nz=num(L.mz)>0?num(L.mz):null,lim=Math.min(MR,S.last),K=lockOf(L),own=!K&&(!hasGun(L)||L.ownZero||isZeroAmmo(L));
   let res='';
   if(nz!=null){if(!(nz>=1&&nz<=lim))res='<p class="err">Enter a distance from 1 to '+U.s("yd",lim,0)+'.</p>';
     else if(Math.abs(nz-za)<.5)res='<p class="tline mzres">That\'s your zero now.</p>';
     else{const p=path(nz,za),d=-p/(nz*UF/100),c=ck?Math.round(d/ck):null,dir=d>=0?"up":"down";
       res='<p class="tline mzres">Scope: <b>'+(ck?(c===0?'no change':dir+' '+Math.abs(c)+' click'+(Math.abs(c)===1?'':'s')):dir+' '+Math.abs(d).toFixed(1)+' '+DUN)+'</b>'+(ck&&c!==0?' <span class="note">('+Math.abs(d).toFixed(1)+' '+DUN+')</span>':'')+'</p>'+
-        (own?'<button class="btn small" type="button" id="mzSet">Make '+U.s("yd",nz,0)+' my zero</button>':'');}}
+        (own?'<button class="btn small" type="button" id="mzSet">Make '+U.s("yd",nz,0)+' my zero</button>':K&&K.src===L?'<p class="note">Unlock the zero to change it.</p>':'');}}
   box.innerHTML='<div class="mzrow"><label for="mzIn">New zero</label><input id="mzIn" type="number" inputmode="numeric" step="1" min="1" value="'+(nz!=null?Math.round(U.to("yd",nz)):'')+'" placeholder="'+Math.round(U.to("yd",za))+'"><span>'+U.u("yd")+'</span></div>'+res;
   const inp=$("mzIn");inp.addEventListener("change",()=>{const c=cur(),n=num(inp.value);if(n>0)c.mz=U.metric?U.from("yd",n):Math.round(n);else delete c.mz;save();render();});
-  const b=$("mzSet");if(b)b.addEventListener("click",()=>{const c=cur();let i=Math.round(c.adj||0)-1;if(i===3||i<0){let k=[0,1,2].find(j=>c.z[j]==null);if(k==null)k=2;i=k;c.adj=k+1;}
+  const b=$("mzSet");if(b)b.addEventListener("click",()=>{const c=cur();let i=Math.round(c.adj||0)-1;if(i===3||i<0){let k=[0,1,2].find(j=>c.z[j]==null);if(k==null){if(!confirm("All three zero boxes are full. Replace zero 3 ("+U.s("yd",c.z[2],0)+")?"))return;k=2;}i=k;c.adj=k+1;}
     c.z[i]=nz;delete c.mz;save();fillInputs();render();});}
 // the lock above the zero boxes: lock the zero in use, or (on the gun's other ammo) show the gun's locked zero
 function fillLock(L){const box=$("zLock");if(!box)return;if(SCR||!L||L.sg){box.innerHTML="";return;}
@@ -4937,7 +4940,7 @@ function fillLock(L){const box=$("zLock");if(!box)return;if(SCR||!L||L.sg){box.i
   box.innerHTML=okZ?'<div class="zlrow"><button class="btn small" type="button" id="zlBtn">'+LOCK+' Lock the '+U.s("yd",num(L.z[ai]),0)+' zero</button><span class="zltxt note">'+(hasGun(L)&&!L.ownZero?'The zero your scope is set to with this ammo. '+escL(gn)+'\'s other ammo are then shown from it.':'Keeps the range table, dope card and reticle on it while you try other zeros.')+'</span></div>':'';
   const b=$("zlBtn");if(b)b.addEventListener("click",()=>{const c=cur();let i=Math.round(c.adj||0)-1;
     // the point-blank zero moves with the target size: lock its distance in a free box instead
-    if(i===3){const d=num(c.z[3]);let k=[0,1,2].find(j=>c.z[j]==null);if(k==null)k=2;c.z[k]=Math.round(d);c.adj=k+1;i=k;}
+    if(i===3){const d=num(c.z[3]);let k=[0,1,2].find(j=>c.z[j]==null);if(k==null){if(!confirm("All three zero boxes are full. Replace zero 3 ("+U.s("yd",c.z[2],0)+") with the point-blank zero?"))return;k=2;}c.z[k]=Math.round(d);c.adj=k+1;i=k;}
     c.zlock=true;if(hasGun(c)&&!c.ownZero){gunProfs(c.rifleId).forEach(p=>{if(p===c){p.zeroAmmo=true;delete p.zoff;}else{delete p.zeroAmmo;delete p.zlock;}});}
     save();fillInputs();render();});}
 /* the Zero ammo card: which of the gun's ammo it was zeroed with, and where this one hits against it */
@@ -4955,13 +4958,13 @@ function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!bo
     const B=ballOff(L),Mo=measOff(L),src=zsrcOf(L),inch=!!zd,fmt=A=>{if(!A)return "";const up=A.up||0,rt=A.right||0;
         return zd&&inch?U.s("in",Math.abs(offIn({up},zd)),1)+(up>=0?" high":" low")+" · "+U.s("in",Math.abs(offIn({up:rt},zd)),1)+(rt>=0?" right":" left"):(Math.abs(up)/k).toFixed(2)+" "+UN+(up>=0?" high":" low")+" · "+(Math.abs(rt)/k).toFixed(2)+" "+UN+(rt>=0?" right":" left");},
       ang=A=>A&&zd&&inch?(Math.abs(A.up)/k).toFixed(1)+" "+UN+(A.up>=0?" high":" low"):"",
-      man=L.zoff||null,v=x=>x!=null&&Math.abs(x)>=.0005?String(+(inch&&zd?Math.abs(offIn({up:x},zd)):Math.abs(x)/k).toFixed(inch?1:2)):"",
-      ph=x=>x!=null?String(+(inch&&zd?Math.abs(offIn({up:x},zd)):Math.abs(x)/k).toFixed(inch?1:2)):"0",row=(val,on,body)=>'<label class="zsrow'+(on?' on':'')+'"><input type="radio" name="zsrc" value="'+val+'"'+(on?' checked':'')+'><span class="zsb">'+body+'</span></label>';
+      man=L.zoff||null,v=x=>x!=null&&Math.abs(x)>=.0005?String(+(inch&&zd?Math.abs(U.to("in",offIn({up:x},zd))):Math.abs(x)/k).toFixed(inch?1:2)):"",
+      ph=x=>x!=null?String(+(inch&&zd?Math.abs(U.to("in",offIn({up:x},zd))):Math.abs(x)/k).toFixed(inch?1:2)):"0",row=(val,on,body)=>'<label class="zsrow'+(on?' on':'')+'"><input type="radio" name="zsrc" value="'+val+'"'+(on?' checked':'')+'><span class="zsb">'+body+'</span></label>';
     h+='<div class="zsrc" role="radiogroup" aria-label="Where this ammo hits at the zero"><div class="zslab">'+(zd?'At '+U.s("yd",zd,0)+' this ammo hits':'At the zero this ammo hits')+'</div>'+
       row("est",src==="est",B?'<b>'+escL(fmt(B))+'</b><small>Ballistics estimate'+(ang(B)?' ('+escL(ang(B))+')':'')+'</small>':'<b>No estimate</b><small>Needs the speed, weight and BC of both ammo</small>')+
       (Mo?row("meas",src==="meas",'<b>'+escL(fmt(Mo))+'</b><small>Measured · '+(Mo.gL+Mo.gZ)+' groups · '+escL(String(Mo.lastTxt||'').replace(/, \d{4}$/,''))+'</small>')+
         '<div class="zsfill"><button class="btn small" type="button" id="zoFill">Fill in my numbers from this</button></div>':'')+
-      row("mine",src==="mine",'<b>Your numbers'+(inch?' (in)':' ('+UN+')')+'</b>')+
+      row("mine",src==="mine",'<b>Your numbers'+(inch?' ('+U.u("in")+')':' ('+UN+')')+'</b>')+
       '<div class="zoffrow zmine"><input id="zoUp" type="number" inputmode="decimal" step="any" min="0" value="'+v(man&&man.up)+'" placeholder="'+ph(B&&B.up)+'" aria-label="How far high or low"><select id="zoUpD" aria-label="High or low"><option value="+"'+((man?num(man.up):B?B.up:1)>=0?' selected':'')+'>high</option><option value="-"'+((man?num(man.up):B?B.up:1)<0?' selected':'')+'>low</option></select>'+
         '<input id="zoRt" type="number" inputmode="decimal" step="any" min="0" value="'+v(man&&man.right)+'" placeholder="0" aria-label="How far right or left"><select id="zoRtD" aria-label="Right or left"><option value="+"'+(man&&num(man.right)<0?'':' selected')+'>right</option><option value="-"'+(man&&num(man.right)<0?' selected':'')+'>left</option></select></div>'+
       (Mo?'':'<p class="note">Shoot both at '+(zd?U.s("yd",zd,0):"the zero")+' the same day to measure it.</p>')+'</div>';}
@@ -4975,7 +4978,7 @@ function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!bo
   box.querySelectorAll("[data-zaopen]").forEach(b=>b.addEventListener("click",()=>openTraj(b.dataset.zaopen)));
   const redo=()=>{save();fillAmmoOff(cur());render();};
   box.querySelectorAll('input[name=zsrc]').forEach(r=>r.addEventListener("change",()=>{if(!r.checked)return;cur().zsrc=r.value;redo();}));
-  const inch=!!zd,per=x=>inch&&zd?x/(1.0472*zd/100):x*k;
+  const inch=!!zd,per=x=>inch&&zd?U.from("in",x)/(1.0472*zd/100):x*k;
   const rd=()=>{const c=cur(),a=num($("zoUp").value),b=num($("zoRt").value);
     if(!$("zoUp").value.trim()&&!$("zoRt").value.trim()){delete c.zoff;}else c.zoff={up:a>0?Math.round(per(a)*($("zoUpD").value==="+"?1:-1)*1000)/1000:0,right:b>0?Math.round(per(b)*($("zoRtD").value==="+"?1:-1)*1000)/1000:0};
     c.zsrc="mine";const m=box.querySelector('input[name=zsrc][value=mine]');if(m&&!m.checked){m.checked=true;box.querySelectorAll(".zsrow").forEach(x=>x.classList.toggle("on",x.contains(m)));}save();render();};
@@ -13680,10 +13683,10 @@ function tripForAmmo(t,tj){const same=trips.filter(x=>x.trajId===tj&&x.date===t.
   T2={id:newId(),trajId:tj,partId:t.partId||"",canId:t.canId||"",...gunBuild(TL.rifleId),date:t.date||todayISO(),place:t.place||"",distance:t.distance!=null?t.distance:null,rounds:null,
     temp:t.temp!=null?t.temp:null,wind:t.wind||"",avgVel:null,sd:null,notes:"",created:Date.now()};
   ["windMph","wclock","windNote","wx"].forEach(k=>{if(t[k]!==undefined)T2[k]=JSON.parse(JSON.stringify(t[k]));});
-  trips.push(T2);return T2;}
+  T2.isNew=true;return T2;}
 // move these groups' velocities from trip a's chronograph strings to a chronograph string on trip b, then redo both averages
 function moveTripVel(a,b,gs){const vs=gs.flatMap(g=>Array.isArray(g.vel)?g.vel.filter(v=>num(v)>0).map(v=>Math.round(num(v))):[]);if(!vs.length)return;
-  const moved=[];vs.forEach(v=>{for(const x of (a.strings||[])){if(!x.chrono)continue;const k=(x.shots||[]).findIndex(q=>num(q)>0&&Math.abs(Math.round(num(q))-v)<=1);if(k>=0){moved.push(Math.round(num(x.shots[k])));x.shots.splice(k,1);return;}}moved.push(v);});
+  const moved=[];vs.forEach(v=>{for(const x of (a.strings||[])){if(!x.chrono)continue;let k=(x.shots||[]).findIndex(q=>num(q)>0&&Math.round(num(q))===v);if(k<0)k=(x.shots||[]).findIndex(q=>num(q)>0&&Math.abs(Math.round(num(q))-v)<=1);if(k>=0){moved.push(Math.round(num(x.shots[k])));x.shots.splice(k,1);return;}}moved.push(v);});
   a.strings=(a.strings||[]).filter(x=>!x.chrono||(x.shots||[]).length);
   b.strings=b.strings||[];b.strings.push({id:newId(),name:(window.RB_BTCHRONO&&RB_BTCHRONO.name&&RB_BTCHRONO.name())||"Chronograph",date:b.date||todayISO(),chrono:true,shots:moved});
   [a,b].forEach(t=>{const all=(t.strings||[]).flatMap(o=>o.shots||[]),st=all.some(v=>v!=null)?stats({shots:all},null):null;t.avgVel=st?Math.round(st.avg):null;t.sd=st&&st.n>1?st.sd:null;t.updated=Date.now();});}
@@ -14124,6 +14127,7 @@ function renderTrips(){
         for(const [tj,gs] of by){const T2=tj===t.trajId?t:tripForAmmo(t,tj),M2=Object.assign({},M,{groups:gs});
           const r=await API.post("/api/trips/"+T2.id+"/photos",{data,w,h,caption:""});const ph=r&&r.photo;if(!ph)throw new Error("save");
           const txt=measureText(M2,null);await API.patch("/api/photos/"+ph.id,{measure:M2,caption:txt});Object.assign(ph,{measure:M2,caption:txt,w,h});
+          if(T2.isNew){delete T2.isNew;trips.push(T2);}
           if(T2===t)mine=ph;else{moveTripVel(t,T2,gs);went.push([T2,gs]);try{const r2=await API.get("/api/trips/"+T2.id+"/photos");T2.sum=tripSumFrom(r2.photos||[]);}catch(e){}}}
         if(went.length){queueTrips();const nm=tj=>(((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===tj)||{}).name||"the other ammo";
           if(window.RB_NOTE)RB_NOTE(went.map(([T2,gs])=>"Aim"+(gs.length>1?"s ":" ")+gs.map(g=>(g.ai!=null?g.ai+1:"?")).join(", ")+" went to the range trip for "+nm(T2.trajId)+".").join(" "),false);}
@@ -16514,7 +16518,7 @@ window.RB_TOOLS=(function(){
     sel.innerHTML=T.length?T.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join(""):'<option value="">No Shooting profiles yet</option>';
     let o=null;try{o=JSON.parse(localStorage.getItem(HKEY)||"null");}catch(e){}o=o||{};
     sel.value=hitPick&&T.some(t=>t.id===hitPick)?hitPick:keep||(o.load&&T.some(t=>t.id===o.load)?o.load:(T[0]&&T[0].id)||"");hitPick=null;
-    if(!num($("hc_dist").value)){put("hc_dist","yd",o.dist||(U.metric?500/0.9144:500),0);$("hc_shape").value=o.shape||"rect";put("hc_w","in",o.w||(U.m("in")?25/2.54:10),U.metric?0:1);put("hc_h","in",o.h||(U.metric?25/2.54:10),U.metric?0:1);
+    if(!num($("hc_dist").value)){put("hc_dist","yd",o.dist||(U.metric?500/0.9144:500),0);$("hc_shape").value=o.shape||"rect";put("hc_w","in",o.w||(U.m("in")?25/2.54:10),U.m("in")?0:1);put("hc_h","in",o.h||(U.m("in")?25/2.54:10),U.m("in")?0:1);
       put("hc_grp",null,o.grp||1);put("hc_sd","fps",o.sd||10,U.m("fps")?1:0);put("hc_wind","mph",o.wind!=null?o.wind:2,1);put("hc_rng","yd",o.rng!=null?o.rng:2,0);}
     hitCalc();
   }
