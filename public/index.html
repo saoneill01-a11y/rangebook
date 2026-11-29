@@ -4520,7 +4520,7 @@ const FOLD=(()=>{try{return JSON.parse(localStorage.getItem("rb.fold")||"{}")||{
 // cards in FOLD_FRESH always start folded and aren't remembered (What's new on How to Use)
 const FOLD_FRESH=new Set(["help_hNew"]);
 // cards that start folded until you open them (2.46): set once, then rarely needed
-const FOLD_SHUT=new Set(["admin_Backups","pbr","trueup","rel_Velocity_chart","share","profshare","gun_secGunPh","gun_secGunMags","gun_secGunRel","gun_secGunParts","guns_lu","guns_bar"]);
+const FOLD_SHUT=new Set(["admin_Backups","pbr","ammooff","trueup","rel_Velocity_chart","share","profshare","gun_secGunPh","gun_secGunMags","gun_secGunRel","gun_secGunParts","guns_lu","guns_bar"]);
 function foldCard(sec,key){
   if(!sec||sec.querySelector(":scope>.sechead"))return;
   const fresh=FOLD_FRESH.has(key);
@@ -5718,11 +5718,14 @@ function openField(){
   if(!tb){$("dopeCard").scrollIntoView({block:"center"});return;}
   const D=DOPE||{unit:"MOA",rows:[],BR:[]},wind=D.wind,BR=D.BR||[],unit=D.dot?U.u("in"):D.unit;
   const wHead=BR.length?BR.map(b=>'<th>'+brLabel(b)+'<br><small>'+unit+'</small></th>').join(""):'<th>Wind<br><small>'+unit+(wind?' · '+U.s("mph",wind,0):'')+(wind&&D.side?' · hold '+D.side:'')+'</small></th>';
+  // the scope adjustment in clicks (2.55.22), when the gun's scope has a click value
+  const SC=(()=>{try{return scopeOf(cur());}catch(e){return null;}})(),CK=!D.dot&&SC&&num(SC.click)>0?num(SC.click):null,
+    clk=r=>{const n=num(String(r.up).replace("−","-"));if(n==null)return "–";const c=Math.round(n/CK);return c===0?"0":(c>0?"↑":"↓")+Math.abs(c);};
   const v=document.createElement("div");v.id="fieldMode";v.className="fieldmode"+(FIELD.bright?" bright":"");v.setAttribute("role","dialog");v.setAttribute("aria-label","Field mode");
   v.innerHTML='<div class="fmbar"><button class="btn" id="fieldClose" type="button">← Back</button><span class="fmsp"></span><button class="btn" id="fmSmall" type="button" aria-label="Smaller text">A−</button><button class="btn" id="fmBig" type="button" aria-label="Bigger text">A+</button><button class="btn" id="fmBright" type="button">'+(FIELD.bright?'Dark':'Bright')+'</button></div>'+
     '<div class="fmhead">'+box.querySelector(".dopehead").innerHTML+'</div>'+
-    '<table class="fmtbl" style="font-size:'+(26*FIELD.size).toFixed(0)+'px"><thead><tr><th>'+(U.metric?"M":"Yd")+'</th><th>'+(D.dot?'Hold':'Dial up')+'<br><small>'+unit+'</small></th>'+(D.dot?'<th>Dots<br><small>'+String(+D.dot.dot.toFixed(2))+' MOA</small></th>':'')+wHead+(D.spin?'<th>Spin R<br><small>'+unit+'</small></th>':'')+(D.cor?'<th>Cor R<br><small>'+unit+'</small></th>':'')+'</tr></thead><tbody>'+
-    D.rows.map(r=>'<tr'+((r.z||r.tr||r.ef)?' class="'+[r.z?"zrow":"",r.tr?"trans":"",r.ef?"eff":""].filter(Boolean).join(" ")+'"':'')+'><td>'+r.x+(r.z?'<span class="ztag">'+ZTAG[r.z]+'</span>':'')+'</td><td class="up">'+r.up+'</td>'+(D.dot?'<td>'+r.dots+'</td>':'')+(BR.length?r.brs.map(v=>'<td>'+v+'</td>').join(""):'<td>'+(wind?r.wind:'–')+'</td>')+(D.spin?'<td>'+(r.spin!=null?r.spin:'–')+'</td>':'')+(D.cor?'<td>'+r.cor+'</td>':'')+'</tr>').join("")+'</tbody></table>'+
+    '<table class="fmtbl" style="font-size:'+(26*FIELD.size).toFixed(0)+'px"><thead><tr><th>'+(U.metric?"M":"Yd")+'</th><th>'+(D.dot?'Hold':'Dial up')+'<br><small>'+unit+'</small></th>'+(CK?'<th>Clicks<br><small>'+CK+' '+unit+'</small></th>':'')+(D.dot?'<th>Dots<br><small>'+String(+D.dot.dot.toFixed(2))+' MOA</small></th>':'')+wHead+(D.spin?'<th>Spin R<br><small>'+unit+'</small></th>':'')+(D.cor?'<th>Cor R<br><small>'+unit+'</small></th>':'')+'</tr></thead><tbody>'+
+    D.rows.map(r=>'<tr'+((r.z||r.tr||r.ef)?' class="'+[r.z?"zrow":"",r.tr?"trans":"",r.ef?"eff":""].filter(Boolean).join(" ")+'"':'')+'><td>'+r.x+(r.z?'<span class="ztag">'+ZTAG[r.z]+'</span>':'')+'</td><td class="up">'+r.up+'</td>'+(CK?'<td class="up">'+clk(r)+'</td>':'')+(D.dot?'<td>'+r.dots+'</td>':'')+(BR.length?r.brs.map(v=>'<td>'+v+'</td>').join(""):'<td>'+(wind?r.wind:'–')+'</td>')+(D.spin?'<td>'+(r.spin!=null?r.spin:'–')+'</td>':'')+(D.cor?'<td>'+r.cor+'</td>':'')+'</tr>').join("")+'</tbody></table>'+
     '<p class="fmnote">Screen stays on while this is open'+(navigator.wakeLock?'':' (if your phone allows it)')+'. '+(BR.length?'Wind columns are full-value holds for '+BR.map(b=>U.n("mph",b,0)).join(", ").replace(/, (\d+)$/," and $1")+' '+U.u("mph")+'.':'Wind is for '+U.s("mph",wind,0)+' from '+D.clock+' o\'clock; change it on the Conditions card.')+(D.spin||D.cor?' '+(D.spin&&D.cor?'Spin R and Cor R are':D.spin?'Spin R is':'Cor R is')+' how far the bullet drifts right (minus is left): hold that much the other way, on top of the wind.':'')+'</p>';
   document.body.appendChild(v);document.body.classList.add("noscroll");keepAwake(true);
   const t=v.querySelector(".fmtbl");
