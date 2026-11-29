@@ -40,6 +40,8 @@ function config(env = process.env) {
       webhookSecret: env.STRIPE_WEBHOOK_SECRET || "",
       priceMonth: env.STRIPE_PRICE_MONTHLY || "",
       priceYear: env.STRIPE_PRICE_YEARLY || "",
+      // Stripe Tax works out and adds sales tax at checkout (turn it on in Stripe first, with your tax registrations)
+      tax: on(env.STRIPE_TAX),
     },
   };
 }
@@ -105,6 +107,8 @@ function stripe(cfg) {
       subscription_data: { metadata: { rangebook_user: String(u.id) }, ...(u.trial_ends && u.trial_ends > Date.now() + 2 * DAY ? { trial_end: Math.floor(u.trial_ends / 1000) } : {}) },
       metadata: { rangebook_user: String(u.id) },
       allow_promotion_codes: "true",
+      // sales tax (STRIPE_TAX=true): Stripe needs the customer's address to work it out, and adds it on top of the price
+      ...(cfg.stripe.tax ? { automatic_tax: { enabled: "true" }, billing_address_collection: "required", ...(u.stripe_customer ? { customer_update: { address: "auto", name: "auto" } } : {}) } : {}),
       success_url: `${base}/?billing=done`,
       cancel_url: `${base}/?billing=cancelled`,
     }),

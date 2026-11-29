@@ -30,6 +30,7 @@ With `HOSTED=true`, Range Book adds:
 | `STRIPE_SECRET_KEY` | | Stripe secret key (`sk_test_…` while testing, `sk_live_…` for real) |
 | `STRIPE_WEBHOOK_SECRET` | | The signing secret of the webhook below (`whsec_…`) |
 | `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY` | | The Stripe price ids (`price_…`) for the two plans |
+| `STRIPE_TAX` | `false` | `true` has Stripe Tax work out sales tax at checkout and add it on top of the price; checkout then asks for the customer's address. Turn on Stripe Tax and add your registrations in Stripe first |
 
 Also set `COOKIE_SECURE=true` and `TRUST_PROXY=true` (behind Fly's proxy, Cloudflare or a reverse proxy), and keep secrets out of files: on Fly, use `fly secrets set`.
 
@@ -58,7 +59,8 @@ Later, for `app.rangebook.org`: `fly certs add app.rangebook.org -a rangebook-ho
 2. **Developers › Webhooks › Add endpoint**: `https://<your address>/api/stripe/webhook`, with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 3. **Settings › Billing › Customer portal**: turn on updating the payment method, switching between the two prices, cancelling (at the end of the period), and invoice history.
 4. **Settings › Billing › Subscriptions and emails › Manage failed payments**: retry for about two weeks, then **cancel the subscription**. While Stripe retries, the account keeps working with a "payment didn't go through" notice; when Stripe cancels it, the account turns read-only.
-5. Try everything in test mode first (test card `4242 4242 4242 4242`), then switch the keys, prices and webhook to live mode.
+5. **Sales tax** (if you collect it): in Stripe, turn on **Stripe Tax**, add your registration (for example Washington), and set both prices' tax behavior to **exclusive** (tax is added on top). Then set `STRIPE_TAX=true`.
+6. Try everything in test mode first (test card `4242 4242 4242 4242`), then switch the keys, prices and webhook to live mode.
 
 ## What's kept about each account
 
