@@ -790,7 +790,7 @@ async function api(req, res, url) {
       const fill = { name: qp("name", 40), load: qp("load", 60), date: qp("date", 24), dist: qp("dist", 8), gun: qp("gun", 40) };
       // yards or metres: the page says which (a guest has no saved settings), otherwise your setting
       const pr = who ? getDoc(who.id, "prefs") : null, uq = qp("u", 2);
-      const units = uq === "m" ? "m" : uq === "yd" ? "yd" : pr && pr.units === "metric" ? "m" : "yd";
+      const distM = pr && pr.unitsBy && "dist" in pr.unitsBy ? !!pr.unitsBy.dist : !!(pr && pr.units === "metric"), units = uq === "m" ? "m" : uq === "yd" ? "yd" : distM ? "m" : "yd";
       const buf = targetPdf(T, mt[1], fill.name || fill.load || fill.date || fill.dist || fill.gun ? fill : null, units, qp("look", 4) === "bw" ? "bw" : "color");
       if (!buf) throw new HttpError(404, "No such target.");
       // never kept by the browser or a proxy like Cloudflare (which keeps anything ending in .pdf unless told not to): it's your data, and it changes (2.47.46)
