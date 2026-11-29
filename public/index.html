@@ -271,6 +271,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .field input.text{font-family:var(--body);font-weight:500;color:var(--fg);background:var(--sunk)}
 .field input[type=date]{font-family:var(--body);min-height:42px}
 .cartgroup{display:flex;flex-direction:column;gap:6px}
+.gcart{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.addammo{align-self:flex-start;justify-self:start}.zchip{background:var(--accent-soft);color:var(--accent)}.offchip{background:var(--sunk);color:var(--muted)}.zafield{margin:0 0 12px}.zafield{height:auto;min-height:0}.zafield select{height:auto;flex:none;max-width:100%}.zoffgrid{display:flex;flex-wrap:wrap;gap:0 18px}.zoffrow{display:flex;gap:8px;align-items:center}.zoffrow input{width:6em;flex:none}.zoffrow select{width:auto;flex:none}
 .cartname{font-family:var(--display);font-weight:600;font-size:calc(14px*var(--fs));text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 /* Guns list by kind (2.47.28): each kind has its color, picture and heading */
 .gty-rifle{--gk:#3f6b3a}.gty-pistol{--gk:#c2372f}.gty-shotgun{--gk:#6a4592}
@@ -1587,7 +1588,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .unitin input{padding-left:7px!important;padding-right:4px!important}
 .unitin select{max-width:52px}
 
-.chip.lrchip,.chip.subchip{font-family:var(--body);vertical-align:2px;margin-left:4px}
+.chip.lrchip,.chip.subchip,.chip.zchip,.chip.offchip{font-family:var(--body);vertical-align:2px;margin-left:4px}
 .chip.subchip{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .cartrow{display:flex;gap:8px;align-items:stretch}.cartrow input{flex:1 1 auto;min-width:0;width:auto}
 .btn.sonicbtn{flex:none;white-space:nowrap;min-width:7.6em}.btn.sonicbtn.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
@@ -1817,6 +1818,10 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     <h2>Suppressor</h2>
     <div class="canbox" id="canBox"></div>
   </section>
+  <section class="card" aria-label="Zero ammo" id="secTAmmo" hidden>
+    <h2>Zero ammo</h2>
+    <div class="canbox" id="ammoOffBox"></div>
+  </section>
 
 
 
@@ -1982,7 +1987,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <details class="hmore"><summary>Learn more about Shooting</summary>
       <p>The <b>Shooting</b> tab is the trajectory calculator plus your range trips and printable targets.</p>
       <h3>Pick or make a profile</h3>
-      <p>A <b>profile</b> is one gun and the ammo you shoot in it, with its zero, scope and conditions: everything the calculator needs. (On Reloading, a load is still a load.) The <b>Shooting</b> tab (the trajectory calculator and your range trips) opens to a list of your profiles, grouped by cartridge and sorted by name (long-range profiles are tagged, and so are profiles whose ammo is marked <b>Subsonic</b>). Set a profile's <b>Cartridge</b> at the top of its inputs to move it to that group. Tap one to open it, and tap <b>‹ Profiles</b> to go back. Tap the <b>star</b> on a profile (or <b>Add to favorites</b> at the top of its inputs) to make it a favorite: favorites are listed first, under <b>★ Favorites</b>, and come first when <b>Start a range trip</b> asks what you're shooting. Put them in your own order: press and hold one (or drag it with a mouse) and drag it up or down the Favorites list. To add your own, tap <b>+ New profile</b>. It starts blank: pick the gun and ammo (or type the numbers). Leave <b>Profile name</b> blank and it's named after the gun and ammo, like "Tikka T3x - Hornady 6.5 Creedmoor 143 gr ELD-X", and it follows if you change either; type a name to use your own. On the <b>Bullet path</b> card, <b>Short</b> charts to 200 yd, <b>Medium</b> to 400 yd and <b>Long</b> to 1,000 yd (and the range table to 2,000 yd). Your profiles are saved to your account. To remove a profile, open it and tap <b>Delete profile</b> at the very bottom (<b>Undo</b> brings it back). That works for the sample profile too, which also has <b>Reset to defaults</b> if you've changed it and want the original back.</p>
+      <p>A <b>profile</b> is one gun and the ammo you shoot in it, with its zero, scope and conditions: everything the calculator needs. (On Reloading, a load is still a load.) The <b>Shooting</b> tab (the trajectory calculator and your range trips) opens to a list of your profiles, grouped by gun: each gun lists its ammo, one profile each, with <b>+ Add ammo for this gun</b> under them, which starts a new profile with that gun's zeros, conditions and suppressor already filled in, so you only pick the ammo. Profiles with no gun picked are grouped by cartridge (long-range profiles are tagged, and so are profiles whose ammo is marked <b>Subsonic</b>). When a gun has more than one ammo, the one it's zeroed with is marked <b>Zero</b>. Each of the others has a <b>Zero ammo</b> card: pick which ammo the gun is zeroed with, and type how far this ammo hits from it at the zero (high or low, right or left, in MIL or MOA like your scope). The chart, range table, dope card and reticle include it, and the list shows it beside the ammo. Range trips still belong to one gun and one ammo. Tap one to open it, and tap <b>‹ Profiles</b> to go back. Tap the <b>star</b> on a profile (or <b>Add to favorites</b> at the top of its inputs) to make it a favorite: favorites are listed first, under <b>★ Favorites</b>, and come first when <b>Start a range trip</b> asks what you're shooting. Put them in your own order: press and hold one (or drag it with a mouse) and drag it up or down the Favorites list. To add your own, tap <b>+ New profile</b>. It starts blank: pick the gun and ammo (or type the numbers). Leave <b>Profile name</b> blank and it's named after the gun and ammo, like "Tikka T3x - Hornady 6.5 Creedmoor 143 gr ELD-X", and it follows if you change either; type a name to use your own. On the <b>Bullet path</b> card, <b>Short</b> charts to 200 yd, <b>Medium</b> to 400 yd and <b>Long</b> to 1,000 yd (and the range table to 2,000 yd). Your profiles are saved to your account. To remove a profile, open it and tap <b>Delete profile</b> at the very bottom (<b>Undo</b> brings it back). That works for the sample profile too, which also has <b>Reset to defaults</b> if you've changed it and want the original back.</p>
       <p>A new account's Shooting list starts with a single <b>SAMPLE · 6.5 Creedmoor</b> profile, and on a new Range Book the first account also gets a matching worked-up ladder on Reloading. They're made up to show how things fit together, and they're marked with a warning: don't load or shoot anything from them without checking a current load manual. Delete them whenever you like.</p>
       <h3>Fill in the fields</h3>
       <ul>
@@ -2160,7 +2165,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
         <li>In a ladder, tap <b>Live target</b> (next to <b>+ Photo</b>). From a range trip, tap <b>Live target</b> in the bar at the top of the trip. To use it without a load, open <a class=goto href=#go data-go=tools:live>Tools › Live target</a>.</li>
         <li>Allow the camera. On a phone with more than one back lens, pick the lens when you start: tap <b>This iPhone's camera</b> and then the lens (<b>Main (1×)</b> is best up close to the eyepiece). Live target stays on that lens and never switches by itself; the pick is remembered on that phone. Through a spotting scope the page often looks gray and washed out; Range Book allows for that, but zoom the scope so the page fills more of the view if it can't find the corner squares. When it finds the four corner squares it says <b>Target locked</b> and zooms in on aim point 1. It still watches the whole page, and widens the view by itself if a shot lands outside the zoom. Tap <b>Whole target</b> (or the small picture in the corner) to see the whole page, and <b>Zoom to aim</b> to go back.</li>
         <li>Aim and focus the scope so the whole page and all four corner squares are in the picture, then tap <b>Find target</b>. Range Book doesn't look for the page until you tap it, so it can't lock onto a half-aimed, blurry picture while you set up. If it can't find the page in a couple of seconds, it says so; adjust and tap again. Once found, it follows the page by itself. If the camera moves a lot, aim again and tap <b>Find target again</b>.</li>
-        <li>Check <b>Charge for this aim</b>, <b>Shots per aim point</b> and <b>Distance</b>.</li>
+        <li>Check <b>Charge for this aim</b>, <b>Shots per aim point</b> and <b>Distance</b>. From a range trip on a gun with more than one ammo (more than one Shooting profile for that gun), <b>Ammo for this aim</b> says which ammo each aim point is shot with. Aim points already shot keep theirs; the one you're on and the ones after it take the new pick, and the aim points on the small drawing get a ring in that ammo's color. When you save, each ammo's aim points go to that day's range trip for its profile (made for you, with the same place, distance and weather, if there isn't one), each with the same picture and only its own groups measured, and their chronograph velocities move with them.</li>
         <li>Fire, then tap <b>Shot</b>. If it finds more than one new hole, they flash and it asks which to keep. It compares the page with how it looked before the shot and marks the new hole, numbered, with the group size, MOA, mean radius and where the group's center is from the aim point. A hole in the black center counts too.</li>
         <li>If it misses a hole, tap the hole on the picture to add it. Tap a wrong mark to remove it. <b>Undo</b> takes back the last change.</li>
         <li>After the last shot for that aim point it shows the group. Tap <b>Next</b> to move to the next aim point and charge, or tap any aim point on the small drawing under <b>Aim points</b> any time (the one you're on is lit; ones with shots are green).</li>
@@ -3724,6 +3729,8 @@ window.RB_BTCHRONO=(function(){
     b.querySelector("button").addEventListener("click",()=>{const u=U;if(!u)return;U=null;clearTimeout(u.t);b.hidden=true;try{u.undo&&u.undo();}catch(e){}});
   };
   window.RB_UNDO_FLUSH=()=>finish(true);
+  // the same note with nothing to undo (2.55)
+  window.RB_NOTE=function(label){finish(true);const b=box();b.innerHTML='<span></span>';b.firstChild.textContent=label;b.hidden=false;U={t:setTimeout(()=>finish(true),9000)};};
   // a filter box on long lists: type a few letters of anything on the card (name, cartridge, place, date...)
   const FQ={};
   window.RB_FILTER=function(scope,key,min){
@@ -4119,13 +4126,14 @@ function fillSelect(){
   const root=$("trajList");try{syncAutoNames();}catch(e){}
   let fixed=false;state.loads.forEach(l=>{if(l.cart===undefined){l.cart=guessCart(l);fixed=true;}if(!l.zpb){migZ(l);fixed=true;}if(l.cart&&window.RB_CARTS){const c=RB_CARTS.canon(l.cart);if(c!==l.cart){l.cart=c;fixed=true;}}});if(fixed)save();
   let h='<div class="card"><div class="row"><button class="btn primary" id="newBtn" type="button">+ New profile</button></div>';
-  const item=l=>{
+  const item=(l,G)=>{G=G||{};
     const d=l.sg?"Shotgun"+(l.mv>0?" · "+U.s("fps",l.mv,0,true):""):[l.w>0?l.w+" gr":"",l.mv>0?U.s("fps",l.mv,0,true):"",l.bc>0?"BC "+l.bc:""].filter(Boolean).join(" · ");
     const zs=(l.z||[]).filter(z=>z!=null);
     const nt=window.RB_TRIPS?RB_TRIPS.count(l.id):0;
     const pbz=num((l.z||[])[3]),uz=(l.z||[]).slice(0,3).map(num).filter(z=>z>0);
-    const m=l.sg?[l.rifleName||"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · ")||"Shotgun profile":[[pbz>0?"Point-blank "+U.s("yd",pbz,0):"",uz.length?"zeros "+uz.map(z=>U.n("yd",z,0)).join(", ")+" "+U.u("yd"):""].filter(Boolean).join(", ").replace(/^z/,"Z")||"No zeros",l.rifleName?l.rifleName:"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · ");
-    return '<div class="gtile" data-tfid="'+escL(l.id)+'"><button class="loaditem" type="button" data-topen="'+escL(l.id)+'"><span class="t">'+escL(l.name||"Untitled profile")+(l.lr?' <span class="chip lrchip">Long range</span>':'')+(window.RB_SHARES?RB_SHARES.badge("profile",l.id):'')+(l.ammoId&&window.RB_AMMO_SUB&&RB_AMMO_SUB(l.ammoId)?' <span class="chip subchip">Subsonic</span>':'')+(fitCheck(l)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+(d?'<span class="d">'+escL(d)+'</span>':'')+'<span class="m">'+escL(m)+'</span></button>'+
+    const m=l.sg?[G.gun?"":l.rifleName||"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · ")||"Shotgun profile":[[pbz>0?"Point-blank "+U.s("yd",pbz,0):"",uz.length?"zeros "+uz.map(z=>U.n("yd",z,0)).join(", ")+" "+U.u("yd"):""].filter(Boolean).join(", ").replace(/^z/,"Z")||"No zeros",l.rifleName&&!G.gun?l.rifleName:"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · ");
+    const zt=G.gun?zoffTxt(l):"";
+    return '<div class="gtile" data-tfid="'+escL(l.id)+'"><button class="loaditem" type="button" data-topen="'+escL(l.id)+'"><span class="t">'+(G.zero?'<span class="chip zchip">Zero</span> ':'')+(zt?'<span class="chip offchip">'+escL(zt)+'</span> ':'')+escL(G.gun?ammoLabel(l):(l.name||"Untitled profile"))+(l.lr?' <span class="chip lrchip">Long range</span>':'')+(window.RB_SHARES?RB_SHARES.badge("profile",l.id):'')+(l.ammoId&&window.RB_AMMO_SUB&&RB_AMMO_SUB(l.ammoId)?' <span class="chip subchip">Subsonic</span>':'')+(fitCheck(l)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+(d?'<span class="d">'+escL(d)+'</span>':'')+'<span class="m">'+escL(m)+'</span></button>'+
       '<button type="button" class="favstar" data-tfav="'+escL(l.id)+'" aria-pressed="'+!!l.fav+'" aria-label="'+(l.fav?'Remove '+escL(l.name||"this profile")+' from favorites':'Add '+escL(l.name||"this profile")+' to favorites')+'" title="'+(l.fav?'Favorite':'Mark as a favorite')+'">'+TSTAR(l.fav)+'</button></div>';
   };
   const coll=new Intl.Collator(undefined,{numeric:false,sensitivity:"base"});
@@ -4134,10 +4142,19 @@ function fillSelect(){
   // in your own order: hold and drag one (a mouse just drags) (2.38)
   const favs=state.loads.filter(l=>l.fav).sort((a,b)=>favRank(a)-favRank(b)||coll.compare(a.name||"",b.name||""));
   if(favs.length)h+='<div class="cartgroup" id="tFavs"><div class="cartname">★ Favorites'+(favs.length>1?' <span class="note favhint">'+FAV_HINT+'</span>':'')+'</div>'+favs.map(item).join("")+'</div>';
-  state.loads.forEach(l=>{if(l.fav)return;const k=String(l.cart||"").trim()||"Other";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(l);});
+  // grouped by gun (2.55): a gun's profiles are its ammo, with + Add ammo. Profiles with no gun stay grouped by cartridge.
+  const gunGroups=new Map();
+  state.loads.forEach(l=>{if(l.fav)return;const r=l.rifleId&&(()=>{try{return rifleOf(l);}catch(e){return null;}})();
+    if(r){if(!gunGroups.has(l.rifleId))gunGroups.set(l.rifleId,{r,ls:[]});gunGroups.get(l.rifleId).ls.push(l);return;}
+    const k=String(l.cart||"").trim()||"Other";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(l);});
+  [...gunGroups.values()].sort((a,b)=>coll.compare(a.r.name||"",b.r.name||"")).forEach(G=>{
+    const all=gunProfs(G.r.id),z=zeroAmmoOf(G.r.id),arr=G.ls.sort((a,b)=>(b===z)-(a===z)||coll.compare(ammoLabel(a),ammoLabel(b)));
+    const cart=[...new Set(all.map(l=>String(l.cart||"").trim()).filter(Boolean))].join(", ");
+    h+='<div class="cartgroup gungroup"><div class="cartname">'+escL(G.r.name||"Unnamed gun")+(cart?' <span class="note gcart">'+escL(cart)+'</span>':'')+'</div>'+arr.map(l=>item(l,{gun:true,zero:all.length>1&&l===z})).join("")+
+      (window.GUEST?'':'<button class="btn small addammo" type="button" data-addammo="'+escL(G.r.id)+'">+ Add ammo for this gun</button>')+'</div>';});
   [...groups.keys()].sort((a,b)=>(a==="Other")-(b==="Other")||coll.compare(a,b)).forEach(k=>{
     const arr=groups.get(k).sort((a,b)=>coll.compare(a.name||"",b.name||""));
-    h+='<div class="cartgroup"><div class="cartname">'+escL(k)+'</div>'+arr.map(item).join("")+'</div>';
+    h+='<div class="cartgroup"><div class="cartname">'+escL(gunGroups.size?k+" · no gun picked":k)+'</div>'+arr.map(l=>item(l)).join("")+'</div>';
   });
   h+='</div>';
   root.innerHTML=h;
@@ -4147,6 +4164,7 @@ function fillSelect(){
   {const fg=$("tFavs");if(fg&&favs.length>1)RB_SORT(fg,".gtile","data-tfid",ids=>{ids.forEach((id,i)=>{const L=state.loads.find(x=>x.id===id);if(L)L.favN=i;});save();fillSelect();if(window.RB_TRIPS&&RB_TRIPS.changed)RB_TRIPS.changed();});}
   root.querySelectorAll("[data-tfav]").forEach(b=>b.addEventListener("click",()=>{const L=state.loads.find(x=>x.id===b.dataset.tfav);if(!L)return;if(L.fav){delete L.fav;delete L.favN;}else L.fav=true;save();fillSelect();if(window.RB_TRIPS&&RB_TRIPS.changed)RB_TRIPS.changed();}));
   root.querySelectorAll("[data-topen]").forEach(bt=>bt.addEventListener("click",()=>openTraj(bt.dataset.topen)));
+  root.querySelectorAll("[data-addammo]").forEach(bt=>bt.addEventListener("click",()=>addAmmoFor(bt.dataset.addammo)));
 }
 function trajHead(){const d=TVIEW==="detail",nm=d?(cur().name||"Untitled profile"):"";{const sb=$("trajSample");if(sb)sb.hidden=!(d&&cur().sample);}$("trajBack").hidden=!d;$("trajSub").hidden=d;
   $("trajTitle").textContent=d?nm:"Shooting";$("trajTitle").classList.toggle("sr",d);const jn=$("trajJumpName");if(jn){jn.textContent=nm;jn.title=nm;}
@@ -4475,7 +4493,7 @@ window.foldCard=foldCard;
 // fold every titled card on a page (Reloading loads, guns, factory ammo); each page type remembers its own
 window.foldAll=(root,prefix)=>{if(!root)return;root.querySelectorAll("section.card:not(.collapsible)").forEach(sec=>{if(sec.id==="shareSec")return;const h=sec.querySelector(":scope>h2");if(!h)return;
   foldCard(sec,prefix+"_"+String(sec.id||sec.getAttribute("aria-label")||h.textContent).replace(/[^A-Za-z0-9]+/g,"_"));});};
-[["#secTWx","wx"],["#secTChart","chart"],["#secTTable","table"],["#trajDetail [aria-label='True up']","trueup"],["#secTDope","dope"],["#secTRanges","ranges"]].forEach(([q,k])=>foldCard(document.querySelector(q),k));
+[["#secTWx","wx"],["#secTAmmo","ammooff"],["#secTChart","chart"],["#secTTable","table"],["#trajDetail [aria-label='True up']","trueup"],["#secTDope","dope"],["#secTRanges","ranges"]].forEach(([q,k])=>foldCard(document.querySelector(q),k));
 function openTraj(id){sweepNewProf(id);state.cur=id;save();showTrajView("detail");fillInputs();trajHead();try{scopeCols(cur());}catch(e){}render();setInOpen(!isPhone());if(window.RB_TRIPS)RB_TRIPS.show();
   {const ps=$("profShare");if(ps){if(window.RB_SHARES&&!window.GUEST)RB_SHARES.tile(ps,"profile",id);else ps.hidden=true;}}
   window.scrollTo(0,0);}
@@ -4641,7 +4659,7 @@ function fillInputs(){
   $("f_bcm").value=L.bcm==="G7"?"G7":"G1";
   $("f_cal_u").value=L.calUnit==="mm"?"mm":"in";$("f_cal").value=DIA.show(L.cal,$("f_cal_u").value);
   for(let i=0;i<3;i++)fillZero(i,L.z[i]);
-  fillRng(L);fillCor(L);fillEff(L);fillCan(L);
+  fillRng(L);fillCor(L);fillEff(L);fillCan(L);fillAmmoOff(L);
   $("f_wclock").value=String(windClock(L));$("f_wbr").checked=!!L.wbr;
   {const pb=L.pbr||{};U.fill($("pb_size"),"in",pb.size,1,2);}
   fillDope();
@@ -4733,20 +4751,64 @@ function effSumTxt(L,S){if(!(L.eff&&L.eff.on))return "";if(!effOn(L))return "Ent
 // --- suppressor (Conditions card, 2.43.6): the gun's measured shift with a suppressor, added when the profile is set to a
 // suppressor state other than the one it was zeroed in. L.canSel: unset = what's on the gun, "off", or a suppressor id;
 // L.canZero: "off" (default) or the suppressor it was zeroed with. The adjustment is shift(now) − shift(zeroed). ---
-function canAdj(L){const r=L&&rifleOf(L);if(!r||!window.RB_CANINFO)return null;const I=RB_CANINFO(r.id,r.partId);if(!I)return null;
+function canAdj0(L){const r=L&&rifleOf(L);if(!r||!window.RB_CANINFO)return null;const I=RB_CANINFO(r.id,r.partId);if(!I)return null;
   const has=id=>id==="off"||I.cans.some(c=>c.id===id),sel=L.canSel&&has(L.canSel)?L.canSel:(I.def||"off"),zero=L.canZero&&has(L.canZero)?L.canZero:"off";
   const sh=id=>{if(id==="off")return {up:0,right:0,fps:0,ok:true};const c=I.cans.find(x=>x.id===id),s2=c&&c.shift;return s2?{up:s2.up||0,right:s2.right||0,fps:s2.fps||0,ok:true}:{up:0,right:0,fps:0,ok:false};};
   const a=sh(sel),b=sh(zero),nm=id=>id==="off"?"":(I.cans.find(c=>c.id===id)||{}).name||"the suppressor";
   return {I,gun:r,sel,zero,up:a.up-b.up,right:a.right-b.right,fps:a.fps-b.fps,missing:sel===zero?null:!a.ok?nm(sel):!b.ok?nm(zero):null,name:nm(sel)};}
+/* profiles grouped by gun (2.55): each gun's profiles are its ammo. The ammo it was zeroed with has L.zeroAmmo (or, with none marked,
+   it's the gun's first profile); the others can say where they hit against it (L.zoff, MOA). */
+const gunProfs=rid=>rid?state.loads.filter(l=>l.rifleId===rid):[];
+function zeroAmmoOf(rid){const ps=gunProfs(rid);return ps.find(l=>l.zeroAmmo)||ps[0]||null;}
+function isZeroAmmo(L){const z=L&&zeroAmmoOf(L.rifleId);return !z||z.id===L.id;}
+// the ammo part of a profile's name, for a row under its gun
+function ammoLabel(L){if(L.nameAuto){const g=(()=>{try{const r=rifleOf(L);return (r&&r.name)||L.rifleName||"";}catch(e){return L.rifleName||"";}})(),n=L.name||"";
+  if(g&&n.startsWith(g+" - "))return n.slice(g.length+3);}return L.name||"Untitled profile";}
+const offUnit=L=>{try{return dopeOpts(L).unit==="mil"?"mil":"moa";}catch(e){return "moa";}};
+function zoffTxt(L){const A=ammoOff(L);if(!A)return "";const u=offUnit(L),k=u==="mil"?1/3.4377:1,UN=u==="mil"?" MIL":" MOA",f=v=>String(+(Math.abs(v)*k).toFixed(2));
+  const b=[];if(Math.abs(A.up)>=.005)b.push(f(A.up)+UN+(A.up>0?" high":" low"));if(Math.abs(A.right)>=.005)b.push(f(A.right)+UN+(A.right>0?" right":" left"));return b.join(", ");}
+// a new profile for the same gun: the gun's side of things (zeros, conditions, suppressor, chart length) comes from its zero ammo
+function addAmmoFor(rid){const src=zeroAmmoOf(rid);if(!src)return;
+  sweepNewProf();const L=freshScratch();L.id="u"+Date.now().toString(36);L.builtin=false;L.nameAuto=true;L.name="New profile";
+  ["rifleId","rifleName","partId","cart","cal","calUnit","twist","sh","z","zpb","adj","temp","alt","wind","step","stepM","lr","rng","angle","cor","canSel","canZero","dope","ret","sg","wbr"].forEach(k=>{if(src[k]!==undefined)L[k]=clone(src[k]);});
+  L.w=null;L.mv=null;L.bc=null;L.bcm=src.bcm||"G1";
+  state.loads.push(L);NEWPROF=L.id;state.cur=L.id;save();showTrajView("detail");fillInputs();trajHead();render();setInOpen(true);window.scrollTo(0,0);
+  try{$("f_ammoBtn").focus({preventScroll:true});}catch(e){}}
+window.RB_ADD_AMMO=addAmmoFor;
+// the profiles for this profile's gun, as Live target's ammo list (2.55)
+window.RB_GUN_AMMO=id=>{const L=state.loads.find(l=>l.id===id);if(!L||!L.rifleId)return [];const z=zeroAmmoOf(L.rifleId);return gunProfs(L.rifleId).sort((a,b)=>(b===z)-(a===z)).map(l=>({id:l.id,name:ammoLabel(l)}));};
+/* the Zero ammo card: which of the gun's ammo it was zeroed with, and where this one hits against it */
+function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!box)return;
+  const ps=L&&!L.sg&&L.rifleId&&!SCR?gunProfs(L.rifleId):[];sec.hidden=ps.length<2;if(sec.hidden){box.innerHTML="";return;}
+  const z=zeroAmmoOf(L.rifleId),gn=(()=>{try{const r=rifleOf(L);return (r&&r.name)||L.rifleName||"this gun";}catch(e){return "this gun";}})(),u=offUnit(L),UN=u==="mil"?"MIL":"MOA",k=u==="mil"?3.4377:1;
+  let h='<div class="field zafield"><label for="zaPick">'+escL(gn)+' is zeroed with</label><select id="zaPick">'+ps.map(p=>'<option value="'+escL(p.id)+'"'+(p===z?' selected':'')+'>'+escL(ammoLabel(p))+'</option>').join("")+'</select></div>';
+  if(z===L){const others=ps.filter(p=>p!==L);
+    h+='<p class="note">This is the zero ammo. The gun\'s other ammo: '+others.map(p=>'<button class="linkbtn" type="button" data-zaopen="'+escL(p.id)+'">'+escL(ammoLabel(p))+'</button> ('+escL(zoffTxt(p)||"no difference entered")+')').join(", ")+'.</p>';}
+  else{const o=L.zoff||{},up=num(o.up),rt=num(o.right),v=x=>x?String(+(Math.abs(x)/k).toFixed(2)):"";
+    h+='<div class="zoffgrid"><div class="field zafield"><label for="zoUp">At the zero, this ammo hits ('+UN+')</label><div class="zoffrow"><input id="zoUp" type="number" inputmode="decimal" step="any" min="0" value="'+v(up)+'" placeholder="0"><select id="zoUpD" aria-label="High or low"><option value="-"'+(up>0?'':' selected')+'>low</option><option value="+"'+(up>0?' selected':'')+'>high</option></select></div></div>'+
+      '<div class="field zafield"><label for="zoRt">and ('+UN+')</label><div class="zoffrow"><input id="zoRt" type="number" inputmode="decimal" step="any" min="0" value="'+v(rt)+'" placeholder="0"><select id="zoRtD" aria-label="Right or left"><option value="+"'+(rt<0?'':' selected')+'>right</option><option value="-"'+(rt<0?' selected':'')+'>left</option></select></div></div></div>'+
+      '<p class="note">Compared with '+escL(ammoLabel(z))+' at the zero. Shoot a group of each at your zero distance and type how far apart they are. The chart, range table, dope card and reticle include it.</p>';}
+  box.innerHTML=h;
+  $("zaPick").addEventListener("change",e=>{const id=e.target.value;ps.forEach(p=>{if(p.id===id){p.zeroAmmo=true;delete p.zoff;}else delete p.zeroAmmo;});save();fillAmmoOff(cur());render();});
+  box.querySelectorAll("[data-zaopen]").forEach(b=>b.addEventListener("click",()=>openTraj(b.dataset.zaopen)));
+  const rd=()=>{const c=cur(),a=num($("zoUp").value),b=num($("zoRt").value);c.zoff={up:a>0?Math.round(a*k*($("zoUpD").value==="+"?1:-1)*1000)/1000:0,right:b>0?Math.round(b*k*($("zoRtD").value==="+"?1:-1)*1000)/1000:0};
+    if(!c.zoff.up&&!c.zoff.right)delete c.zoff;save();render();};
+  ["zoUp","zoRt"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",rd);});["zoUpD","zoRtD"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",rd);});}
+/* the gun's other ammo (2.55): a profile isn't the ammo its gun was zeroed with, and hits L.zoff MOA up (+) or down and right (+) or left
+   of the zero there. Added to the suppressor's shift, so the chart, range table, dope card and reticle all include it. */
+function ammoOff(L){if(!L||!L.rifleId||!L.zoff||isZeroAmmo(L))return null;const up=num(L.zoff.up)||0,right=num(L.zoff.right)||0;return up||right?{up,right}:null;}
+function canAdj(L){const C=canAdj0(L),A=ammoOff(L);if(!A)return C;
+  if(!C)return {I:{cans:[]},sel:"off",zero:"off",up:A.up,right:A.right,fps:0,missing:null,name:"",ammo:A,canUp:0,canRight:0};
+  return Object.assign({},C,{up:C.up+A.up,right:C.right+A.right,ammo:A,canUp:C.up,canRight:C.right});}
 // the suppressor this profile is shot with ("" for none): what new range trips start with (2.43.8)
-function canSelOf(L){const C=canAdj(L);return C&&C.sel!=="off"?C.sel:"";}
+function canSelOf(L){const C=canAdj0(L);return C&&C.sel!=="off"?C.sel:"";}
 const canMoves=C=>!!C&&(Math.abs(C.up)>=.05||Math.abs(C.right)>=.05||Math.abs(C.fps)>=.5);
 function canAdjTxt(C){const f=v=>Math.abs(v).toFixed(1),b=[];if(Math.abs(C.up)>=.05)b.push(f(C.up)+" MOA "+(C.up>0?"higher":"lower"));if(Math.abs(C.right)>=.05)b.push(f(C.right)+" MOA "+(C.right>0?"right":"left"));
   if(Math.abs(C.fps)>=.5)b.push(U.n("fps",Math.abs(C.fps),0)+" "+U.u("fps")+" "+(C.fps>0?"faster":"slower"));return b.join(", ");}
 /* the Suppressor card (2.43.8): which of the gun's suppressors it's shot with and which it was zeroed with. Shown when you
    have suppressors; picks from the ones ticked on the gun's page (Gear & Ranges › Guns). */
-function fillCan(L){const box=$("canBox"),sec=$("secTCan"),jl=$("trajJumpCan");if(!box||!sec)return;const C=canAdj(L),any=window.RB_NCANS?RB_NCANS():0;
-  fillCan.k=C?JSON.stringify([C.sel,C.zero,C.up,C.right,C.fps,C.missing,C.I.cans.map(c=>c.id+c.name)]):"";
+function fillCan(L){const box=$("canBox"),sec=$("secTCan"),jl=$("trajJumpCan");if(!box||!sec)return;const C=canAdj0(L),any=window.RB_NCANS?RB_NCANS():0;
+  {const CA=canAdj(L);fillCan.k=CA?JSON.stringify([CA.sel,CA.zero,CA.up,CA.right,CA.fps,CA.missing,CA.I.cans.map(c=>c.id+c.name)]):"";}
   // no card for a barrel that isn't threaded (2.43.13), unless the gun already lists suppressors
   const show=!!C&&(C.I.cans.length>0||(any>0&&C.I.threaded));sec.hidden=!show;if(jl)jl.hidden=!show;if(!show){box.innerHTML="";return;}
   if(!C.I.cans.length){box.innerHTML='<p class="note" style="margin-top:0">No suppressors on <b>'+escL(C.gun.name||"this gun")+'</b>\'s list yet. Tick the ones you use on it on the gun\'s page, then pick here which one you\'re shooting with and which you zeroed with.</p><div class="row"><button class="btn" type="button" id="canGun">Open '+escL(C.gun.name||"the gun")+'</button></div>';
@@ -4757,7 +4819,7 @@ function fillCan(L){const box=$("canBox"),sec=$("secTCan"),jl=$("trajJumpCan");i
   box.querySelectorAll("[data-csel]").forEach(b=>b.addEventListener("click",()=>{const c=cur();c.canSel=b.dataset.csel;save();fillCan(c);render();}));
   box.querySelectorAll("[data-czero]").forEach(b=>b.addEventListener("click",()=>{const c=cur();if(b.dataset.czero==="off")delete c.canZero;else c.canZero=b.dataset.czero;save();fillCan(c);render();}));
   canSumFill(L);}
-function canSumFill(L){const n=$("canSum");if(!n)return;const C=canAdj(L);if(!C){n.textContent="";return;}
+function canSumFill(L){const n=$("canSum");if(!n)return;const C=canAdj0(L);if(!C){n.textContent="";return;}
   n.textContent=C.missing?"No shift measured yet for "+C.missing+" on this gun, so nothing is added. On a range trip with it, mark which groups (and chronograph strings) had it on and which didn't.":
     canMoves(C)?"Compared with your zero, it hits "+canAdjTxt(C)+". The chart, range table, dope card and reticle include it.":
     C.sel===C.zero?(C.sel==="off"?"No suppressor, the same as when you zeroed.":"The same suppressor you zeroed with, so nothing to add."):"The measured difference is too small to matter.";}
@@ -5348,7 +5410,12 @@ function renderDope(L,S,zs,path){
   box.innerHTML='<div class="dopehead"><div class="dopename">'+esc(L.name||"Load")+'</div><div class="dopemeta">'+
     (L.rifleName?esc(L.rifleName)+" · ":"")+(o.scope?esc(scopeName(o.scope))+(DOT?" ("+esc(dotDesc(o.scope))+")":"")+" · ":"")+(L.w>0?esc(L.w)+" gr · ":"")+U.s("fps",L.mv,0)+" · BC "+esc(L.bc)+(L.bcm==="G7"?" G7":"")+" · zero "+U.s("yd",za,0)+"</div>"+
     '<div class="dopemeta">'+U.s("F",L.temp==null?59:L.temp,0)+" · "+U.s("ft",L.alt==null?0:L.alt,0,true)+" · "+(BR.length?"full-value wind":"wind "+U.s("mph",L.wind||0,0)+(L.wind&&windClock(L)!==3&&windClock(L)!==9?" from "+windClock(L)+" o'clock":"")+(L.wind&&side?" (hold "+side+")":""))+(angleCos(L)<1?" · "+Math.abs(num(L.angle))+"° angle":"")+(corOn(L)?" · Coriolis "+Math.abs(num(L.cor.lat)).toFixed(1)+"°"+(num(L.cor.lat)<0?"S":"N")+(num(L.cor.az)!=null?" firing "+Math.round(num(L.cor.az))+"°":"")+" (in Up)":"")+" · "+esc(ds)+"</div>"+(TX===0?'<div class="dopetrans">Subsonic from the muzzle</div>':TX>0?'<div class="dopetrans"><i aria-hidden="true"></i>Transonic at '+transTxt(TX)+'</div>':'')+
-    (()=>{const C=canAdj(L);if(!canMoves(C))return '';const zn=C.zero==="off"?"zeroed without one":"zeroed with "+((C.I.cans.find(c=>c.id===C.zero)||{}).name||"one");return '<div class="dopetrans">'+esc((C.sel==="off"?"No suppressor":C.name)+" ("+zn+"): "+canAdjTxt(C)+" included"+(Math.abs(C.right)>=.05?" (the sideways part is in the reticle hold, not the Wind column)":""))+'</div>';})()+
+    (()=>{const C=canAdj(L);if(!canMoves(C))return '';const side=Math.abs(C.right)>=.05?" (the sideways part is in the reticle hold, not the Wind column)":"",out=[];
+      const C0=C.ammo?Object.assign({},C,{up:C.canUp,right:C.canRight}):C;
+      if(canMoves(C0)){const zn=C.zero==="off"?"zeroed without one":"zeroed with "+((C.I.cans.find(c=>c.id===C.zero)||{}).name||"one");out.push((C.sel==="off"?"No suppressor":C.name)+" ("+zn+"): "+canAdjTxt(C0)+" included");}
+      if(C.ammo)out.push("This ammo hits "+(zoffTxt(L)||canAdjTxt({up:C.ammo.up,right:C.ammo.right,fps:0}))+" against the gun's zero ammo: included");
+      return '<div class="dopetrans">'+esc(out.join(". ")+side)+'</div>';})()+
+
     (EX===0?'<div class="dopetrans">'+esc(DOPE.eff.why.replace(/^./,c=>c.toUpperCase()))+' from the muzzle</div>':EX>0?'<div class="dopetrans"><i class="ke" aria-hidden="true"></i>Effective range '+transTxt(EX)+'</div>':'')+"</div>"+
     (rows?'<div class="dopescroll" id="dopeScroll"><table class="dope"><thead><tr><th>'+(U.metric?"M":"Yd")+'</th>'+(DOT
       ?'<th>Hold<br>('+U.u("in")+')</th><th>Hold<br>(dots)</th>'+(BR.length?BR.map(v=>'<th>'+brLabel(v)+'<br>('+U.u("in")+')</th>').join(""):'<th>Wind<br>('+U.u("in")+')</th>')+(S.sg!=null?'<th>Spin R<br>('+U.u("in")+')</th>':'')+(corOn(L)?'<th>Cor R<br>('+U.u("in")+')</th>':'')
@@ -10450,8 +10517,11 @@ function liveDark(v,b){if(!b)return;let on=false;try{on=localStorage.getItem("rb
   const set=x=>{on=x;v.classList.toggle("lvdark",on);b.setAttribute("aria-pressed",String(on));b.textContent=on?"Light":"Dark";try{localStorage.setItem("rb.lvDark",on?"1":"0");}catch(e){}};
   set(on);b.addEventListener("click",()=>set(!on));}
 function openLive(o){
-  // o: {title, groups (this ladder's groups, in order), dist, dia, profile (a range trip's Shooting profile, for the reticle), save(dataUrl,w,h,measure) → Promise}
+  // o: {title, groups (this ladder's groups, in order), dist, dia, profile (a range trip's Shooting profile, for the reticle), save(dataUrl,w,h,measure) → Promise,
+  //     ammo (2.55: the gun's profiles, [{id,name}]; with two or more, each aim point says which it was shot with, as group.traj)}
   const groups=o.groups||[];
+  const ammoL=Array.isArray(o.ammo)&&o.ammo.length>1?o.ammo:null,ammoOf=[];let ammoCur=o.profile||(ammoL&&ammoL[0].id);
+  const AMMO_COL=["#1D9E75","#7F77DD","#D85A30","#378ADD","#D4537E","#BA7517"],ammoCol=id=>{const i=ammoL?ammoL.findIndex(x=>x.id===id):-1;return i>=0?AMMO_COL[i%AMMO_COL.length]:null;};
   const shotCount=g=>(g&&g.shots||[]).filter(x=>Number(x)>0).length||null;
   const v=document.createElement("div");v.className="viewer live";v.id="live";v.setAttribute("role","dialog");v.setAttribute("aria-label","Live target");
   v.innerHTML='<div class="lvtop"><button class="btn" id="lvClose" type="button">← Back</button><button class="btn lvchgo" id="lvChGoB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="lvChGo" type="button" hidden>Connect Athlon</button><b class="mtitle">Live target</b><button class="btn lvdarkb" id="lvDarkB" type="button" aria-pressed="false" title="Dark screen for Live target">Dark</button><button class="btn lvremote" id="lvRemote" type="button" aria-pressed="false">Remote</button><span class="lvchip" id="lvAimChip"></span></div>'+
@@ -10467,6 +10537,7 @@ function openLive(o){
       '<h3 class="lvh">Aim points</h3>'+
       '<div class="lvaimrow"><div class="lvaims" id="lvAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
         (groups.length?'<label class="lvgw">Charge for this aim<select id="lvGroup"></select></label>':'')+
+        (ammoL?'<label class="lvgw">Ammo for this aim<select id="lvAmmo">'+ammoL.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")+'</select></label>':'')+
         '<label>Shots per aim point<input id="lvWant" type="number" inputmode="numeric" min="1" step="1"></label>'+
         '<label>Distance ('+U.u("yd")+')<input id="lvDist" type="number" inputmode="numeric" step="any"></label></div></div>'+
       '<h3 class="lvh">At the bench</h3>'+
@@ -10960,13 +11031,14 @@ function openLive(o){
       else if(m.circle){const [cx,cy,cr]=m.circle;sh+='<circle cx="'+(cx*k).toFixed(1)+'" cy="'+(cy*k).toFixed(1)+'" r="'+(cr*k).toFixed(1)+'" fill="#4a4a4a"/>';}
       else if(m.path&&/^[MLZ0-9 .\-]+$/.test(m.path))sh+='<path d="'+m.path+'" transform="scale('+k.toFixed(4)+')" fill="#4a4a4a"/>';}
     let s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="3" fill="#f2f4f5" stroke="#777"/>'+sh+'</svg>';
-    s+=A.map((a,i)=>{const n=(holes[i]||[]).length,cls=i===aim?"cur":n?"done":"";return '<button type="button" class="lvap '+cls+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px" aria-label="Aim '+(i+1)+(n?', '+n+' shot'+(n===1?'':'s'):'')+'"'+(i===aim?' aria-current="true"':'')+'>'+(i+1)+'</button>';}).join("");
+    s+=A.map((a,i)=>{const n=(holes[i]||[]).length,cls=i===aim?"cur":n?"done":"",ac=ammoL&&(n||i===aim||ammoOf[i])?ammoCol(ammoOf[i]||ammoCur):null,an=ac?(ammoL.find(x=>x.id===(ammoOf[i]||ammoCur))||{}).name:"";return '<button type="button" class="lvap '+cls+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px'+(ac?';box-shadow:0 0 0 3px '+ac:'')+'" aria-label="Aim '+(i+1)+(n?', '+n+' shot'+(n===1?'':'s'):'')+(an?', '+esc(an):'')+'"'+(i===aim?' aria-current="true"':'')+'>'+(i+1)+'</button>';}).join("");
     box.innerHTML='<div class="lvapage" style="width:'+w+'px;height:'+h+'px">'+s+'</div>';
     box.querySelectorAll("[data-ap]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.ap;if(i!==aim)goAim(i);}));}
   function fillAim(){
     const g=grpFor(aim);want=shotCount(g)||want||null;
     const wi=$("lvWant");if(wi)wi.value=want||"";
     const gs=$("lvGroup");
+    {const am=$("lvAmmo");if(am)am.value=ammoOf[aim]||ammoCur;}
     if(gs){const used=new Map(aims().map((a,i)=>[a.groupId,i]));gs.innerHTML='<option value="">Not matched to a charge</option>'+groups.map((x,i)=>{const k=used.get(x.id);return '<option value="'+esc(x.id)+'">'+esc(gName(x,i))+(k!=null&&k!==aim?' (aim '+(k+1)+')':'')+'</option>';}).join("");gs.value=g?g.id:"";}
     renderStats();
   }
@@ -11226,6 +11298,9 @@ function openLive(o){
   if(num(RT.zero)>0)U.fill($("lvRetZero"),"yd",RT.zero,0,0);
   window.addEventListener("rb-retko",()=>{RTwait=false;});
   retCalc();
+  // the ammo for this aim (2.55): aims already shot keep theirs; this one and the ones after it take the new pick
+  {const am=$("lvAmmo");if(am)am.addEventListener("change",()=>{const prev=ammoCur;aims().forEach((a,i)=>{if(i!==aim&&(holes[i]||[]).length&&!ammoOf[i])ammoOf[i]=prev;});
+    ammoCur=am.value;ammoOf[aim]=am.value;aimMap();});}
   {const gs=$("lvGroup");if(gs)gs.addEventListener("change",()=>{const a=aims()[aim];if(!a)return;const id=gs.value||null;aims().forEach(x=>{if(x!==a&&x.groupId===id&&id)x.groupId=null;});a.groupId=id;fillAim();});}
   /* ----- microphone ----- */
   let actx=null,mic=null,micT=null,bg=0.01,lastBang=0,hold=0;
@@ -11303,7 +11378,7 @@ function openLive(o){
     aims().forEach((a,i)=>{const hs=holes[i]||[];if(!hs.length)return;const r=stats(i);
       const pts=[[a.cell[0],a.cell[1]],[a.cell[2],a.cell[1]],[a.cell[2],a.cell[3]],[a.cell[0],a.cell[3]]].map(([x,y])=>nrm([x,y]));
       const box=[Math.max(0,Math.min(...pts.map(p=>p[0]))),Math.max(0,Math.min(...pts.map(p=>p[1]))),Math.min(1,Math.max(...pts.map(p=>p[0]))),Math.min(1,Math.max(...pts.map(p=>p[1])))];
-      M.groups.push({id:"t"+Date.now().toString(36)+i,ai:i,groupId:a.groupId||null,aim:nrm([a.x,a.y]),box,want:want||null,shots:hs.map(nrm),hin:hs.map(([x,y])=>[+(x-a.x).toFixed(3),+(a.y-y).toFixed(3)]),...(hs.some(q=>q[2]>0)?{vel:hs.map(q=>q[2]>0?q[2]:null)}:{}),...(hs.some(q=>q[3])?{at:hs.map(q=>q[3]||null)}:{}),...(hs.some(q=>q[4])?{vat:hs.map(q=>q[4]||null)}:{}),n:hs.length,size:f3(r.size),moa:f3(moaOf(r.size)),mr:f3(r.mr),dx:f3(r.dx),dy:f3(r.dy)});});
+      M.groups.push({id:"t"+Date.now().toString(36)+i,ai:i,groupId:a.groupId||null,...(ammoL?{traj:ammoOf[i]||ammoCur}:{}),aim:nrm([a.x,a.y]),box,want:want||null,shots:hs.map(nrm),hin:hs.map(([x,y])=>[+(x-a.x).toFixed(3),+(a.y-y).toFixed(3)]),...(hs.some(q=>q[2]>0)?{vel:hs.map(q=>q[2]>0?q[2]:null)}:{}),...(hs.some(q=>q[3])?{at:hs.map(q=>q[3]||null)}:{}),...(hs.some(q=>q[4])?{vat:hs.map(q=>q[4]||null)}:{}),n:hs.length,size:f3(r.size),moa:f3(moaOf(r.size)),mr:f3(r.mr),dx:f3(r.dx),dy:f3(r.dy)});});
     return {data,W,H,M};
   }
   $("lvDone").addEventListener("click",save);
@@ -13317,6 +13392,20 @@ function tripAir(t){const A=window.RB_BTCHRONO&&RB_BTCHRONO.air();if(!A||TRIP_AI
   if(num(t.temp)==null&&A.tempF!=null){t.temp=U.metric?Math.round(U.from("F",Math.round(U.to("F",A.tempF)))*100)/100:Math.round(A.tempF);ch=true;}
   if((!t.wx||!t.wx.at)&&A.hpa!=null&&A.dAlt!=null){t.wx={rh:A.rh!=null?Math.round(A.rh):null,hpa:Math.round(A.hpa*10)/10,dAlt:Math.round(A.dAlt/10)*10,elev:null,at:Date.now(),range:"",src:"chrono"};ch=true;}
   return ch;}
+/* the range trip for another of the gun's ammo on the same day as trip t (2.55): the one at the same place, or any that day,
+   or a new one with t's place, distance, weather and suppressor */
+function tripForAmmo(t,tj){const same=trips.filter(x=>x.trajId===tj&&x.date===t.date);let T2=same.find(x=>(x.place||"")===(t.place||""))||same[0];
+  if(T2)return T2;const TL=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===tj)||{};
+  T2={id:newId(),trajId:tj,partId:t.partId||"",canId:t.canId||"",...gunBuild(TL.rifleId),date:t.date||todayISO(),place:t.place||"",distance:t.distance!=null?t.distance:null,rounds:null,
+    temp:t.temp!=null?t.temp:null,wind:t.wind||"",avgVel:null,sd:null,notes:"",created:Date.now()};
+  ["windMph","wclock","windNote","wx"].forEach(k=>{if(t[k]!==undefined)T2[k]=JSON.parse(JSON.stringify(t[k]));});
+  trips.push(T2);return T2;}
+// move these groups' velocities from trip a's chronograph strings to a chronograph string on trip b, then redo both averages
+function moveTripVel(a,b,gs){const vs=gs.flatMap(g=>Array.isArray(g.vel)?g.vel.filter(v=>num(v)>0).map(v=>Math.round(num(v))):[]);if(!vs.length)return;
+  const moved=[];vs.forEach(v=>{for(const x of (a.strings||[])){if(!x.chrono)continue;const k=(x.shots||[]).findIndex(q=>num(q)>0&&Math.abs(Math.round(num(q))-v)<=1);if(k>=0){moved.push(Math.round(num(x.shots[k])));x.shots.splice(k,1);return;}}moved.push(v);});
+  a.strings=(a.strings||[]).filter(x=>!x.chrono||(x.shots||[]).length);
+  b.strings=b.strings||[];b.strings.push({id:newId(),name:(window.RB_BTCHRONO&&RB_BTCHRONO.name&&RB_BTCHRONO.name())||"Chronograph",date:b.date||todayISO(),chrono:true,shots:moved});
+  [a,b].forEach(t=>{const all=(t.strings||[]).flatMap(o=>o.shots||[]),st=all.some(v=>v!=null)?stats({shots:all},null):null;t.avgVel=st?Math.round(st.avg):null;t.sd=st&&st.n>1?st.sd:null;t.updated=Date.now();});}
 function newTrip(){
   const T=tripTraj;if(!T)return;
   const prev=trips.filter(t=>t.trajId===T.id).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))[0];
@@ -13744,10 +13833,20 @@ function renderTrips(){
     // already connected for another trip (or none): its shots go to this one now (2.47.9)
     {const CH=window.RB_BTCHRONO;if(CH&&CH.state()!=="off"&&!String(CH.sinkKey()||"").startsWith("trip:"+t.id+":"))chronoGo(null,CH.kind()==="athlon"?"athlon":undefined);}
     startLive({title:(t.place||"Range trip")+(t.date?" · "+fmtDate(t.date):""),groups:[],dist:num(t.distance)||100,dia:C.dia,profile:t.trajId,
+      ammo:window.RB_GUN_AMMO?RB_GUN_AMMO(t.trajId):[],
       chrono:()=>chronoGo(null,"athlon"),
-      async save(data,w,h,M){const r=await API.post("/api/trips/"+id+"/photos",{data,w,h,caption:""});const ph=r&&r.photo;if(!ph)throw new Error("save");
-        const txt=measureText(M,null);await API.patch("/api/photos/"+ph.id,{measure:M,caption:txt});Object.assign(ph,{measure:M,caption:txt,w,h});
-        if(tripOpen===id){freshKeep(id);tripPhotos.push(ph);renderTripPhotos();openViewer(ph.id,tripCtx(t));}}});});
+      async save(data,w,h,M){
+        // a target shot with more than one ammo (2.55): each ammo's aim points go to that day's range trip for its profile (made if
+        // there isn't one), with the same picture, and their chronograph velocities move with them
+        const by=new Map();M.groups.forEach(g=>{const k=g.traj&&g.traj!==t.trajId&&((window.RB_TRAJ&&RB_TRAJ.all())||[]).some(x=>x.id===g.traj)?g.traj:t.trajId;if(!by.has(k))by.set(k,[]);by.get(k).push(g);});
+        let mine=null;const went=[];
+        for(const [tj,gs] of by){const T2=tj===t.trajId?t:tripForAmmo(t,tj),M2=Object.assign({},M,{groups:gs});
+          const r=await API.post("/api/trips/"+T2.id+"/photos",{data,w,h,caption:""});const ph=r&&r.photo;if(!ph)throw new Error("save");
+          const txt=measureText(M2,null);await API.patch("/api/photos/"+ph.id,{measure:M2,caption:txt});Object.assign(ph,{measure:M2,caption:txt,w,h});
+          if(T2===t)mine=ph;else{moveTripVel(t,T2,gs);went.push([T2,gs]);}}
+        if(went.length){queueTrips();const nm=tj=>(((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===tj)||{}).name||"the other ammo";
+          if(window.RB_NOTE)RB_NOTE(went.map(([T2,gs])=>"Aim"+(gs.length>1?"s ":" ")+gs.map(g=>(g.ai!=null?g.ai+1:"?")).join(", ")+" went to the range trip for "+nm(T2.trajId)+".").join(" "),false);}
+        if(tripOpen===id){freshKeep(id);if(mine){tripPhotos.push(mine);renderTripPhotos();openViewer(mine.id,tripCtx(t));}else renderTrips();}}});});
   // Print a target: the printable targets page in Tools (2.45.2)
   $("tripTgtGo").addEventListener("click",()=>{const T0=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===t.trajId)||{},g=rifles.find(r=>r.id===T0.rifleId);
     window.RB_TGT_TRIP={id:t.id,trajId:t.trajId,title:(t.date?fmtDate(t.date):"Range trip")+(t.place?" · "+t.place:""),
