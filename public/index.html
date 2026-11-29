@@ -4199,7 +4199,9 @@ function fillSelect(){
   const gunBox=G=>{const all=gunProfs(G.r.id),z=zeroAmmoOf(G.r.id),on=gfav(G),fold=GUN_FOLD.has(G.r.id);
     const arr=G.ls.sort((a,b)=>{const oa=num(a.ordN),ob=num(b.ordN);return (oa!=null&&ob!=null?oa-ob:oa!=null?-1:ob!=null?1:0)||(b===z)-(a===z)||coll.compare(ammoTitle(a),ammoTitle(b));});
     const cart=[...new Set(all.map(l=>String(l.cart||"").trim()).filter(Boolean))].join(", ");
-    const gt=gunTitle(G.r),vl=String(G.r.varLabel||"").trim(),sub=[vl&&vl.toLowerCase()!==cart.toLowerCase()?vl:"",cart,fold?arr.length+" ammo":z&&!z.sg&&zText(z)!=="none"?"Zeros "+zText(z):""].filter(Boolean).join(" · ");
+    const gt=gunTitle(G.r),vl=String(G.r.varLabel||"").trim(),sub=[vl&&vl.toLowerCase()!==cart.toLowerCase()?vl:"",cart,fold?arr.length+" ammo":z&&!z.sg&&zText(z)!=="none"?"Zeros "+zText(z):"",
+      /* range trips saved with any of this gun's ammo, just for info (2.55.28) */
+      (()=>{const n=window.RB_TRIPS?all.reduce((t,l)=>t+(RB_TRIPS.count(l.id)||0),0):0;return n?n+" range trip"+(n===1?"":"s"):"";})()].filter(Boolean).join(" · ");
     const pic=Q&&Q.pic?Q.pic(G.r.id):"";
     return '<section class="gungroup'+(fold?' folded':'')+'" data-gid="'+escL(G.r.id)+'" aria-label="'+escL(gt)+'"><div class="gunhead">'+(on&&favG.length>1?'<span class="gungrip" title="Drag to reorder your favorites" aria-hidden="true">'+GRIP_SVG+'</span>':'')+
       (pic?'<span class="gunpic">'+pic+'</span>':'')+'<div class="gunttl"><h3 class="gunname">'+escL(gt)+'</h3>'+(sub?'<div class="gunsub">'+escL(sub)+'</div>':'')+'</div>'+
