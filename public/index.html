@@ -6685,7 +6685,9 @@ async function flatJpeg(file,max,q){
       sw=ow+2*pad;sh=oh+2*pad;if(sw/sh>1.5)sh=Math.round(sw/1.5);else sw=Math.round(sh*1.5);
       sx=Math.round(x0+ow/2-sw/2);sy=Math.round(y0+oh/2-sh/2);}}
   const k2=Math.min(1,max/Math.max(sw,sh)),W=Math.round(sw*k2),H=Math.round(sh*k2),o=document.createElement("canvas");o.width=W;o.height=H;
-  const ox=o.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,W,H);ox.drawImage(c,sx,sy,sw,sh,0,0,W,H);
+  const ox=o.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,W,H);
+  /* the 3:2 box can reach past the picture's edges; Safari stretches a source box like that, so draw the whole picture shifted instead (2.54.2) */
+  ox.drawImage(c,0,0,w,h,-sx*k2,-sy*k2,w*k2,h*k2);
   return {data:o.toDataURL("image/jpeg",q),w:W,h:H};
 }
 const smallJpeg=file=>flatJpeg(file,900,.6);
