@@ -6513,7 +6513,7 @@ document.getElementById("rifHeadBack").addEventListener("click",()=>{if(partOpen
 let ammoReturnTraj=null,gunReturnTraj=null;
 // a profile's Edit button on its gun: open the gun, with a way back to the profile
 // for the shotgun profile page (2.48): a gun or ammo by id, and their one-line names
-window.RB_GEAR_FIND={gun:id=>rifles.find(r=>r.id===id)||null,ammo:id=>ammo.find(a=>a.id===id)||null,ammoName:a=>ammoTitle(a),gunLine:g=>rifleSummary(g)};
+window.RB_GEAR_FIND={gun:id=>rifles.find(r=>r.id===id)||null,ammo:id=>ammo.find(a=>a.id===id)||null,ammoName:a=>ammoLabel(a),gunLine:g=>rifleSummary(g)};
 /* a gun's name, sight height and twist from the Shooting list's pencil (2.55.3); a built gun's sight height and twist are its upper's */
 window.RB_GUN_QUICK={
   get(id){const r=rifles.find(x=>x.id===id);if(!r)return null;const up=r.build&&r.build.upperId?partById(r.build.upperId):null,t=up||r;
@@ -6922,7 +6922,7 @@ const AMMO_FIELDS=[["mfr","Manufacturer","text"],["name","Product line","text","
   ["_v","Velocity","group"],["boxVel","Velocity on the box (fps)","number"],["testBarrel","Box test barrel (in)","number","optional"],["measVel","Your measured velocity (fps)","number","optional"],
   ["_s","Supply","group"],["bought","Rounds bought","number"],["lowAt","Warn when fewer than","number"],["perBox","Rounds per box","number"],["price","Price per box ($)","number"],["lot","Lot number","text"],["notes","Notes","area"]];
 function ammoTrajSpec(a,g){const mv=num(a.measVel)||num(a.boxVel);
-  return {name:ammoTitle(a)+(g&&g.name?" · "+g.name:""),w:num(a.weight),mv,bc:num(a.bc),bcm:a.bcm==="G7"?"G7":"G1",cartridge:a.cartridge||"",cal:num(a.dia)>0?num(a.dia):guessDia({cartridge:a.cartridge||"",title:ammoTitle(a)}),calUnit:"in",
+  return {name:ammoLabel(a)+(g&&g.name?" · "+g.name:""),w:num(a.weight),mv,bc:num(a.bc),bcm:a.bcm==="G7"?"G7":"G1",cartridge:a.cartridge||"",cal:num(a.dia)>0?num(a.dia):guessDia({cartridge:a.cartridge||"",title:ammoLabel(a)}),calUnit:"in",
     sh:g?num(g.sightHeight):null,rifleId:g?g.id:null,rifleName:g?g.name:"",twist:g?num(g.twist):null,ammoId:a.id};}
 const isReload=a=>!!a&&a.kind==="reload";
 /* shotgun shells (2.48): ammo whose cartridge is a gauge gets these boxes instead of the bullet ones. Slugs keep a weight and BC,
@@ -7089,7 +7089,7 @@ function renderAmmo(root){
     // every load people can pick: the maker catalog plus loads shared here, grouped by caliber
     const calOf=ammoCalOf;
     const picks=[...AMMO_CATALOG.map(c=>({kind:"cat",cal:c.cart,c,key:c.item,label:c.mfr+" "+c.line+" "+c.bullet,search:catLabel(c)+" "+c.item})),
-      ...(window.GUEST?[]:sharedAmmo).map(x=>{const d=x.data||{};return {kind:"shared",cal:calOf(d.cartridge),x,key:x.id,label:[d.mfr,d.name||d.bullet].filter(Boolean).join(" ")+(d.weight?" "+d.weight+" gr":""),search:ammoTitle(d)+" "+(d.bullet||"")+" "+x.by};})];
+      ...(window.GUEST?[]:sharedAmmo).map(x=>{const d=x.data||{};return {kind:"shared",cal:calOf(d.cartridge),x,key:x.id,label:[d.mfr,d.name||d.bullet].filter(Boolean).join(" ")+(d.weight?" "+d.weight+" gr":""),search:ammoLabel(d)+" "+(d.bullet||"")+" "+x.by};})];
     const shdel=el=>el.querySelectorAll("[data-shdel]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();arm(b,"shd"+b.dataset.shdel,"Tap again",()=>{const own=ammo.find(a=>a.id===b.dataset.shdel);if(own){own.shared=false;queueAmmo();}unshare(b.dataset.shdel).then(()=>renderRifles());});}));
     if(ammoAdding){
       root.innerHTML=addScreenHtml({title:"Add ammo",q:ammoCatQ,ph:"Search: 6.5 creedmoor, hornady, 168…",own:"+ Enter factory ammo yourself",
@@ -7117,8 +7117,8 @@ function renderAmmo(root){
         const m=[a.locked?'<span class="sharetag">Locked</span>':'',a.shared?'<span class="sharetag">Shared</span>':'',u.onHand!=null?(u.low?'<span class="lowtag">Low: '+u.onHand.toLocaleString()+' left</span>':u.onHand.toLocaleString()+' rounds on hand'):"",u.ppr!=null?"$"+u.ppr.toFixed(2)+"/round":"",u.loadsUsing.length?"in "+u.loadsUsing.length+" Shooting profile"+(u.loadsUsing.length===1?"":"s"):""].filter(Boolean).join(" · ");
         const tu=rl?null:thumbOf(a);
         const icon=rl?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21V9l3-5 3 5v12z"/><path d="M9 15h6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="1.5"/><path d="M4 10h16M9 6v4M15 6v4"/></svg>';
-        return '<button class="loaditem withthumb" type="button" data-aopen="'+esc(a.id)+'"><span class="lthumb">'+(tu?'<img alt="" loading="lazy" src="'+esc(tu)+'">':gearPh(ammoPicName(a)))+'</span><span class="ltext"><span class="t">'+esc(ammoTitle(a))+(ammoSub(a)?' <span class="chip subchip">Subsonic</span>':'')+'</span>'+(d?'<span class="d">'+esc(d)+'</span>':'')+(m?'<span class="m">'+m+'</span>':'')+'</span></button>';};
-    const bySort=(x,y)=>ammoTitle(x).localeCompare(ammoTitle(y),undefined,{numeric:true});
+        return '<button class="loaditem withthumb" type="button" data-aopen="'+esc(a.id)+'"><span class="lthumb">'+(tu?'<img alt="" loading="lazy" src="'+esc(tu)+'">':gearPh(ammoPicName(a)))+'</span><span class="ltext"><span class="t">'+esc(ammoLabel(a))+(ammoSub(a)?' <span class="chip subchip">Subsonic</span>':'')+'</span>'+(d?'<span class="d">'+esc(d)+'</span>':'')+(m?'<span class="m">'+m+'</span>':'')+'</span></button>';};
+    const bySort=(x,y)=>ammoLabel(x).localeCompare(ammoLabel(y),undefined,{numeric:true});
     const relA=ammo.filter(isReload).sort(bySort),facA=ammo.filter(a=>!isReload(a)).sort(bySort);
     if(relA.length)h+='<section class="card" aria-label="Reloaded ammo"><h2>Reloaded ammo</h2><div class="cartgroup">'+relA.map(ammoRow).join("")+'</div></section>';
     if(facA.length)h+='<section class="card" aria-label="Factory ammo"><h2>Factory ammo</h2><div class="cartgroup">'+facA.map(ammoRow).join("")+'</div></section>';
@@ -7190,7 +7190,7 @@ function renderAmmo(root){
       // ammo saved before this, with its cartridge but no diameter: filled in when it's opened
       if(a.cartridge&&!(num(a.dia)>0)){fillDia(RB_CARTS.find(String(a.cartridge).trim()));note();}}}
   FIELDS.forEach(([k,lab,t])=>{const el=$("af_"+k);if(!el)return;
-    el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{a[k]=t==="number"?readU(el,k,FIELD_U,a[k]):el.value;queueAmmo();if(a.shared&&SHARE_KEYS.includes(k))pushShared(a);$("rifTitle").textContent=ammoTitle(a);if(k==="bought"||k==="lowAt"||k==="price"||k==="perBox"||k==="cpr"||k==="charge")draw();});});
+    el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{a[k]=t==="number"?readU(el,k,FIELD_U,a[k]):el.value;queueAmmo();if(a.shared&&SHARE_KEYS.includes(k))pushShared(a);$("rifTitle").textContent=ammoLabel(a);if(k==="bought"||k==="lowAt"||k==="price"||k==="perBox"||k==="cpr"||k==="charge")draw();});});
   if(RL){bindReloadSrc(a);
     const openComp=(kind,id)=>{compKind=kind;compOpen=id;compReturnAmmo=a.id;compReturn=null;showTab("brass");renderComps();window.scrollTo(0,0);};
     Object.keys(RELOAD_PICK).forEach(k=>{const [kind,key]=RELOAD_PICK[k],s=$("rp_"+k);if(!s)return;s.addEventListener("change",()=>{
@@ -7218,10 +7218,10 @@ function renderAmmo(root){
   if(ALOCK){["af_name","af_cartridge","af_charge","af_coal","rp_bullet","rp_powder","rp_primer","rp_brass","relFrom"].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
     root.querySelectorAll("[data-redit],#relFromGo,#relRefill").forEach(el=>el.hidden=true);}
   {const d=$("ammoDup");if(d)d.addEventListener("click",()=>{const c=JSON.parse(JSON.stringify(a));c.id=newAmmoId();delete c.locked;delete c.loadId;delete c.bought;delete c.shared;
-    c.name=(a.name||ammoTitle(a))+" (copy)";ammo.push(c);queueAmmo();ammoOpen=c.id;renderRifles();window.scrollTo(0,0);const n=$("af_name");if(n){n.focus();n.select();}});}
+    c.name=(a.name||ammoLabel(a))+" (copy)";ammo.push(c);queueAmmo();ammoOpen=c.id;renderRifles();window.scrollTo(0,0);const n=$("af_name");if(n){n.focus();n.select();}});}
   const del=$("ammoDel");
   if(del)del.addEventListener("click",()=>{const i=ammo.indexOf(a);ammo=ammo.filter(x=>x.id!==a.id);ammoOpen=null;queueAmmo();renderRifles();window.scrollTo(0,0);
-    RB_UNDO("Deleted "+ammoTitle(a),()=>{ammo.splice(Math.min(i,ammo.length),0,a);queueAmmo();renderRifles();},()=>{if(a.shared)unshare(a.id);});});
+    RB_UNDO("Deleted "+ammoLabel(a),()=>{ammo.splice(Math.min(i,ammo.length),0,a);queueAmmo();renderRifles();},()=>{if(a.shared)unshare(a.id);});});
 }
 // a new item that's still empty when you leave it is dropped, so a stray tap on + Add doesn't leave a blank row (2.30.4).
 // FRESH: id -> {snap (the item as it was made), list(), open(), save(), remove(id)?}; checked by sweepFresh() each time a list draws.
@@ -7259,7 +7259,7 @@ function renderRifles(){
     const a0=ammoOpen&&ammo.find(x=>x.id===ammoOpen);
     renderAmmo(root);
     const a1=ammoOpen&&ammo.find(x=>x.id===ammoOpen);
-    if(a1)gearHead(ammoTitle(a1),"‹ Ammo");else if(!ammoAdding)gearHead(null);
+    if(a1)gearHead(ammoLabel(a1),"‹ Ammo");else if(!ammoAdding)gearHead(null);
     return;
   }
   const usedBy=id=>[...loads.entries()].filter(([lid,L])=>isMine(lid)&&L.rifleId===id);
@@ -8541,7 +8541,7 @@ const CK={
 const fmtQty=(kind,v)=>v==null?"":kind==="powders"?U.s("lb",v,2):Math.round(v).toLocaleString()+" "+CK[kind].unit;
 const isLow=c=>num(c.onHand)!=null&&num(c.lowAt)!=null&&num(c.onHand)<num(c.lowAt);
 function lowStock(){const out=[];["bullets","powders","primers","brass"].forEach(k=>(comps[k]||[]).forEach(c=>{if(isLow(c))out.push({kind:k,c,label:CK[k].label(c),left:fmtQty(k,num(c.onHand))});}));
-  ammo.forEach(a=>{const u=ammoUse(a);if(u.low)out.push({kind:"ammo",c:a,label:ammoTitle(a),left:u.onHand.toLocaleString()+" rounds"});});return out;}
+  ammo.forEach(a=>{const u=ammoUse(a);if(u.low)out.push({kind:"ammo",c:a,label:ammoLabel(a),left:u.onHand.toLocaleString()+" rounds"});});return out;}
 // how many times a brass lot has been loaded: the starting count plus every batch logged with it
 function lotBatches(id){const out=[];loads.forEach((L,lid)=>{if(!isMine(lid))return;(L.batches||[]).forEach(b=>{if(b.lotId===id)out.push({L,lid,b});});
   (L.ladders||[]).forEach(l=>{const g=l.logged;if(g&&g.lotId===id)out.push({L,lid,b:{id:l.id,date:g.at,n:g.n,lotId:id,ladder:true}});});});return out;}
@@ -8819,7 +8819,7 @@ window.RB_LIBPAGE=(function(){
     const L=D.list(),words=lc(q).replace(/[^a-z0-9.]+/g," ").split(" ").filter(Boolean);
     const all=L.map((x,i)=>({i,x,t:D.label(x),d:D.sub(x),g:D.group(x),gk:D.gk?D.gk(x):0,words:(D.words?D.words(x):"")+(LIBED.changed(kind,i).length?" edited":"")}));
     if(kind==="ammo"&&sharedTabOn())sharedAmmo.forEach(x=>{const d=x.data||{},cal=ammoCalOf(d.cartridge);
-      all.push({i:"sh:"+x.id,sh:x,x:d,t:shLabel(d),d:shSub(x),g:cal,gk:num(d.dia)||(window.RB_CARTS&&RB_CARTS.dia(cal))||0,words:ammoTitle(d)+" "+(d.bullet||"")+" "+(d.cartridge||"")+" "+x.by+" shared"});});
+      all.push({i:"sh:"+x.id,sh:x,x:d,t:shLabel(d),d:shSub(x),g:cal,gk:num(d.dia)||(window.RB_CARTS&&RB_CARTS.dia(cal))||0,words:ammoLabel(d)+" "+(d.bullet||"")+" "+(d.cartridge||"")+" "+x.by+" shared"});});
     // in group order first (2.43.9), so the first page shows whole groups from the top instead of the list's own order
     let hit=all.filter(it=>it.i===open||words.every(w=>addMatch(it,w,D.num))),tabs="";
     // factory ammo: Rifle / Pistol / Shotgun tabs; a search looks through all three (2.47.40)
@@ -9040,7 +9040,7 @@ function renderTargets(root){
 }
 function compRetHtml(){
   const am=compReturnAmmo&&ammo.find(x=>x.id===compReturnAmmo),ld=!am&&compReturn&&loads.get(compReturn);
-  if(am)return '<div class="row"><button class="btn" type="button" id="compRet">‹ Back to '+esc(ammoTitle(am))+'</button></div>';
+  if(am)return '<div class="row"><button class="btn" type="button" id="compRet">‹ Back to '+esc(ammoLabel(am))+'</button></div>';
   if(ld)return '<div class="row"><button class="btn" type="button" id="compRet">‹ Back to '+esc(ld.title||"the load")+'</button></div>';
   return '';
 }
@@ -14546,7 +14546,7 @@ function renderHome(){
       const fa=ammo.filter(a=>!mine.some(t=>t.ammoId===a.id)&&fitsG(a.cartridge)&&(!g||RB_CARTS.shellFits(g.chamber,a.len)));
       h+='<div class="rdhead"><b>Range trip</b>'+(g?' with '+esc(g.name||"Unnamed gun"):'')+' · What are you shooting?'+(rifles.length?' <button class="linkbtn" type="button" id="hGunBack">Change gun</button>':'')+'</div>';
       if(mine.length)h+='<div class="cartgroup">'+mine.map(t=>card('data-hpick="'+esc(t.id)+'"',(t.fav?"★ ":"")+t.name,t.cart)).join("")+'</div>';
-      if(fa.length)h+='<p class="note rdsub">'+(gcart?esc(gcart)+' ammunition':'Ammunition')+(g?' (makes a Shooting profile for this gun)':'')+'</p><div class="cartgroup">'+fa.map(a=>card('data-hammo="'+esc(a.id)+'"',ammoTitle(a),a.cartridge||"")).join("")+'</div>';
+      if(fa.length)h+='<p class="note rdsub">'+(gcart?esc(gcart)+' ammunition':'Ammunition')+(g?' (makes a Shooting profile for this gun)':'')+'</p><div class="cartgroup">'+fa.map(a=>card('data-hammo="'+esc(a.id)+'"',ammoLabel(a),a.cartridge||"")).join("")+'</div>';
       // factory ammo you don't have yet, from the catalog: the gun's cartridge first, or search all of it (2.17)
       h+='<p class="note rdsub">Factory ammo from the catalog</p><div class="field" style="max-width:420px;margin-bottom:6px"><input id="hCatQ" class="name" type="search" autocomplete="off" placeholder="Search maker, bullet or cartridge" aria-label="Search the factory ammo catalog"></div><div class="cartgroup" id="hCatList"></div>';
       if(rest.length)h+='<p class="note rdsub">Other Shooting profiles</p><div class="cartgroup">'+rest.map(t=>card('data-hpick="'+esc(t.id)+'"',(t.fav?"★ ":"")+t.name,t.cart)).join("")+'</div>';
@@ -14624,7 +14624,7 @@ function renderHome(){
     const birdshot=isShell(a)&&!/slug|sabot/.test(a.shotType||"");
     if(ex){dayPart(ex.id);RB_TRAJ.open(ex.id);startDay();return;}
     // shotgun shells other than slugs (2.48): no Shooting profile, just the gun and the shells for the trip
-    if(birdshot){showTab("traj");window.TRAJ_ADD({name:(g?(g.nick||g.name||"Shotgun")+" · ":"")+ammoTitle(a),w:0,mv:num(a.boxVel)||0,rifleId:g?g.id:null,rifleName:g?g.name:"",cartridge:a.cartridge,ammoId:a.id,sg:true});startDay();return;}
+    if(birdshot){showTab("traj");window.TRAJ_ADD({name:(g?(g.nick||g.name||"Shotgun")+" · ":"")+ammoLabel(a),w:0,mv:num(a.boxVel)||0,rifleId:g?g.id:null,rifleName:g?g.name:"",cartridge:a.cartridge,ammoId:a.id,sg:true});startDay();return;}
     const sp=ammoTrajSpec(a,gunSpec(g));if(g&&homePick&&homePick.part!==undefined){sp.partId=homePick.part;const pp=parts.find(p=>p.id===homePick.part);const eg=effGun(g,pp);if(pp){sp.sh=num(eg.sightHeight);sp.twist=num(eg.twist);sp.rifleName=eg.name;}}
     if(!(sp.w>0&&sp.mv>0&&num(a.bc)>0)){const e=$("hPickErr");e.hidden=false;e.innerHTML=(isShell(a)?'That slug needs its slug weight, BC and a velocity first.':'That ammo needs its bullet weight, BC and a velocity first.')+' <button class="linkbtn" type="button" id="hFixAmmo">Open it</button>';
       $("hFixAmmo").addEventListener("click",()=>{homePick=false;showTab("rifles");gunArea="ammo";rifleOpen=null;ammoOpen=a.id;renderRifles();window.scrollTo(0,0);});return;}
@@ -14745,7 +14745,7 @@ function restore(w){return firstLoad.then(()=>{
 });}
 // guns for the shot timer's run log (2.43.7)
 window.RB_GUNS=()=>rifles.map(gunSpec).map(r=>({id:r.id,name:r.name||"Gun",cart:r.cartridge||""}));
-window.RB_AMMOS=()=>ammo.filter(a=>!a.sharedFrom||true).map(a=>({id:a.id,name:ammoTitle(a),cart:a.cartridge||""}));
+window.RB_AMMOS=()=>ammo.filter(a=>!a.sharedFrom||true).map(a=>({id:a.id,name:ammoLabel(a),cart:a.cartridge||""}));
 window.RB_GUNBARRELS=gid=>partsOf(gid).map(p=>({id:p.id,name:partName(p)}));
 // training sessions (Training tab, 2.43.9): what each one fired, for the round counts below
 const trainUse=()=>(window.RB_TRAIN&&RB_TRAIN.use?RB_TRAIN.use():[]);
@@ -14754,7 +14754,7 @@ function toolData(){
   return {bullets:comps.bullets.map(c=>({id:c.id,label:[c.mfr,c.name,num(c.weight)>0?num(c.weight)+" gr":""].filter(Boolean).join(" "),w:num(c.weight),d:num(c.caliber),l:num(c.length)})).filter(b=>b.w>0),
     rifles:rifles.map(gunSpec).map(r=>({id:r.id,label:r.name||"Gun",twist:num(r.twist)})).filter(r=>r.twist>0),
     guns:rifles.map(gunSpec).map(r=>({id:r.id,label:r.name||"Gun",sh:num(r.sightHeight),twist:num(r.twist),cart:r.cartridge||""})),
-    ammo:ammo.map(a=>({id:a.id,label:ammoTitle(a),w:num(a.weight),bc:num(a.bc),bcm:a.bcm==="G7"?"G7":"G1",mv:num(a.measVel)||num(a.boxVel),d:num(a.dia),cart:a.cartridge||"",reload:a.kind==="reload"})).filter(a=>a.w>0&&a.bc>0&&a.mv>0),
+    ammo:ammo.map(a=>({id:a.id,label:ammoLabel(a),w:num(a.weight),bc:num(a.bc),bcm:a.bcm==="G7"?"G7":"G1",mv:num(a.measVel)||num(a.boxVel),d:num(a.dia),cart:a.cartridge||"",reload:a.kind==="reload"})).filter(a=>a.w>0&&a.bc>0&&a.mv>0),
     loads:[...loads].filter(([id])=>isMine(id)).map(([id,L])=>{const pw=L.powderId&&comps.powders.find(x=>x.id===L.powderId),u=unitCost("powders",pw);
       return {id,label:L.title||"Untitled load",charge:loadCharge(L),perLb:u?u*7000:null,powder:pw?[pw.mfr,pw.name].filter(Boolean).join(" "):(L.powder&&L.powder.type)||""};}).filter(x=>x.charge>0)};
 }
