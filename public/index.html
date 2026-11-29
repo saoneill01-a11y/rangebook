@@ -2322,7 +2322,8 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p class="webonly"><b>What you need:</b> Bluetooth works from a web page in Chrome or Edge (Android phones, Windows, Mac and Chromebooks) and, on an iPhone or iPad (where Safari and Chrome can't), in the <a href="https://apps.apple.com/app/id6837895002" target="_blank" rel="noopener">Range Book app</a> from the App Store or the free <b>Bluefy</b> app. In a browser, Range Book also has to be open through its <b>https://</b> address, the one you use away from home. In Bluefy, open that address and sign in once; Bluefy keeps its own sign-in. Close Athlon's own app first: the Athlon talks to one app at a time.</p>
       <p class="apponly"><b>What you need:</b> nothing extra. In the Range Book app on your iPhone or iPad, Bluetooth just works: the first time you connect, allow Range Book to use Bluetooth. On a computer or an Android phone, use Chrome or Edge. Close Athlon's own app first: the Athlon talks to one app at a time.</p>
       <p><b>Connecting:</b> switch the chronograph on and tap <b>Connect chronograph</b>: in <a class=goto href=#go data-go=tools:btchrono>Tools › Chronographs</a>, or under <b>More</b> on a group in a ladder test. On a range trip, tap <b>Connect Athlon</b> in the bar at the top. Pick <b>RB BLIPR</b> in the list the first time. In Tools › Chronographs, <b>Connect Athlon Rangecraft</b> connects an Athlon Rangecraft instead (it shows as <b>AthlonVPR…</b>); its shots come in the same way, and what it sends is kept in a message log. Range Book isn't made by, affiliated with, or endorsed or supported by Athlon Optics; Athlon and Rangecraft are their trademarks, used only to say which chronograph this works with. Athlon hasn't approved this connection and could change how the Athlon works at any time, so use it at your own risk. While it's connected a small pill at the bottom right shows the last velocity and the battery; tap it for the settings. If it drops out (out of range, or the phone locked), Range Book reconnects by itself and asks for any shots it missed.</p>
-      <p><b>Two chronographs at once:</b> with one connected, tap <b>+ Connect a second chronograph</b> in <a class=goto href=#go data-go=tools:btchrono>Tools › Chronograph</a>, for example BLIPR and an Athlon side by side. The main one counts shots, feeds Live target and sets the trip's velocity; the second one's reading is put beside each shot that came within 1.5 seconds (a — if it missed one). A range trip's string then has a fold with the second one's average, SD and ES, how far apart they read, and the shots side by side. <b>Make main</b> swaps them. Exports use the main one.</p>
+      <p><b>Two chronographs at once:</b> with one connected, tap <b>+ Connect a second chronograph</b> in <a class=goto href=#go data-go=tools:btchrono>Tools › Chronograph</a>, for example BLIPR and an Athlon side by side. The main one counts shots, feeds Live target and sets the trip's velocity; the second one's reading is put beside each shot that came within 1.5 seconds (a — if it missed one). A range trip's string then has a fold with the second one's average, SD and ES, how far apart they read, and the shots side by side. <b>Make main</b> swaps them. Exports use the main one. Range Book also notes when each reading came in: <b>Copy the timing log</b> in that fold copies every shot from both, with the time each arrived and the gap between them, to paste into a spreadsheet.</p>
+      <p><b>Tenths:</b> BLIPR and the Athlon measure to 0.1 fps, and Range Book keeps the tenths. To see them, turn on <b>Show tenths</b> in the chronograph's Settings (tap the chronograph pill at the bottom of the screen).</p>
       <p><b>Each shot:</b> its velocity shows big at the top of the screen for a moment. A red outline means no range trip or Live target is open to keep it. If a trip's shots are going somewhere else, tap <b>Send them to this trip</b>. After you save a Live target, Range Book asks whether to disconnect the Athlon or keep it connected.</p>
       <ul>
         <li><b>Range trip:</b> <b>Connect Athlon</b> starts a new string (named Athlon and the time) and each shot fills its next box. <b>Send shots here</b> on any string sends them there instead; <b>Disconnect Athlon</b> stops. The trip's average and SD update as you go, even with the trip closed. If the chronograph has the sensor kit and the trip's temperature or weather is empty, they fill in from it, and each string notes the ammo temperature.</li>
@@ -3029,7 +3030,8 @@ window.RB_BTCHRONO=(function(){
   const PAIR_MS=1500;
   // the session: strings of shots, newest last. Kept in memory only (a range trip or ladder is where they're saved).
   const S={strings:[{id:"s1",name:"String 1",at:Date.now(),shots:[]}],n:1};
-  let P={pos:{},win:null};   // saved in prefs: radar position per gun (metres), manual window (fps)
+  let P={pos:{},win:null};   // saved in prefs: radar position per gun (metres), manual window (fps); tenths: show velocities to 0.1 (2.55.30)
+  const DV=()=>P.tenths?1:0;
   const savePrefs=()=>{if(window.RB_PREFS_SAVE)RB_PREFS_SAVE();};
 
   /* ----- can this browser do it? ----- */
@@ -3119,7 +3121,7 @@ window.RB_BTCHRONO=(function(){
     last=s;
     note="";
     const cur=S.strings[S.strings.length-1];cur.shots.push(s);
-    if(!s.test){const i=pend2.findIndex(r=>Math.abs(r.at-s.at)<=PAIR_MS);if(i>=0){s.v2=pend2[i].v;pend2.splice(i,1);}}
+    if(!s.test){const i=pend2.findIndex(r=>Math.abs(r.at-s.at)<=PAIR_MS);if(i>=0){s.v2=pend2[i].v;s.at2=pend2[i].at;pend2.splice(i,1);}}
     s.sinkTo=sink;
     // a test shot only shows here and on the pill; it never goes into a trip or ladder
     if(s.test)note="Test shot: it isn't saved anywhere and doesn't count in the string's numbers.";
@@ -3132,11 +3134,11 @@ window.RB_BTCHRONO=(function(){
   let big=null,bigT=null,bigS=null;
   function bigShot(s){
     if(!document.body)return;if(!big){big=document.createElement("div");big.className="chbig";big.setAttribute("role","status");document.body.appendChild(big);}
-    const u=U(),v=u?u.n("fps",s.v,0):Math.round(s.v),live=!!document.getElementById("lvCan")||!!document.getElementById("wCam");
+    const u=U(),v=u?u.n("fps",s.v,DV()):Math.round(s.v),live=!!document.getElementById("lvCan")||!!document.getElementById("wCam");
     // the chronograph's name over the number; a line under it only when the shot isn't kept, outlined red when nothing saves it
     const kept=!!(sink&&sink.label)||live,nm=isAth()?"Athlon":chName();bigS=s;
-    const v2=s.v2!=null?(u?u.n("fps",s.v2,0):Math.round(s.v2)):null;
-    big.innerHTML=(v2!=null?'<div class="chbig2"><div><em>'+esc(nm)+'</em><b>'+esc(Number(v).toLocaleString())+'</b></div><div><em>'+esc(name2())+'</em><b>'+esc(Number(v2).toLocaleString())+'</b></div></div><span class="chbigd">'+esc(u?u.u("fps"):"fps")+' · '+Math.abs(Math.round(v2-v))+' apart</span>':
+    const v2=s.v2!=null?(u?u.n("fps",s.v2,DV()):Math.round(s.v2)):null;
+    big.innerHTML=(v2!=null?'<div class="chbig2"><div><em>'+esc(nm)+'</em><b>'+esc(Number(v).toLocaleString())+'</b></div><div><em>'+esc(name2())+'</em><b>'+esc(Number(v2).toLocaleString())+'</b></div></div><span class="chbigd">'+esc(u?u.u("fps"):"fps")+' · '+(Math.round(Math.abs(v2-v)*10)/10)+' apart</span>':
       '<em>'+esc(nm)+'</em><b>'+esc(Number(v).toLocaleString())+' <small>'+esc(u?u.u("fps"):"fps")+'</small></b>')+
       (s.test?'<span>Test shot: not saved</span>':kept?'':'<span>Not saved anywhere: no range trip or Live target is open</span>');
     big.classList.toggle("lost",!s.test&&!kept);big.classList.add("on");clearTimeout(bigT);bigT=setTimeout(()=>big.classList.remove("on"),2600);}
@@ -3294,8 +3296,10 @@ window.RB_BTCHRONO=(function(){
   function gone(ev){if(ev&&ev.target===dev2)lost2();else if(!ev||ev.target===dev)lost();}
   function reading2(v){if(!(v>0))return;const r={v:Math.round(v*10)/10,at:Date.now()};last2=r;
     const cur=S.strings[S.strings.length-1],s=[...cur.shots].reverse().find(x=>x.ok&&!x.test&&x.v2==null&&Math.abs(x.at-r.at)<=PAIR_MS);
-    if(s){s.v2=r.v;if(s.sinkTo&&s.sinkTo.second)try{s.sinkTo.second(s);}catch(e){console.error("chrono second",e);}if(big&&bigS===s&&big.classList.contains("on"))bigShot(s);}
-    else{pend2.push(r);const t=Date.now();while(pend2.length&&t-pend2[0].at>PAIR_MS*2)pend2.shift();}
+    if(s){s.v2=r.v;s.at2=r.at;if(s.sinkTo&&s.sinkTo.second)try{s.sinkTo.second(s);}catch(e){console.error("chrono second",e);}if(big&&bigS===s&&big.classList.contains("on"))bigShot(s);}
+    else{pend2.push(r);r.sinkTo=sink;const t=Date.now();while(pend2.length&&t-pend2[0].at>PAIR_MS*2)pend2.shift();
+      // never matched a main shot: still kept in the trip's timing log
+      setTimeout(()=>{const i=pend2.indexOf(r);if(i<0)return;if(r.sinkTo&&r.sinkTo.lone2)try{r.sinkTo.lone2(r);}catch(e){console.error(e);}},PAIR_MS+50);}
     emit();}
   // listeners come off before a reconnect or a swap, so a device never feeds its old role
   function unbind2(){L2.splice(0).forEach(([c,f])=>{try{c.removeEventListener("characteristicvaluechanged",f);}catch(e){}});}
@@ -3398,7 +3402,7 @@ window.RB_BTCHRONO=(function(){
     if(state==="off"){pill.hidden=true;return;}
     const stale=state==="on"&&Date.now()-lastRx>9000,u=U();
     const dot=state==="on"&&!stale?(st&&st.arm===0?"pause":"on"):"lost";
-    const v=last&&last.ok?(u?u.n("fps",last.v,0):Math.round(last.v)):null;
+    const v=last&&last.ok?(u?u.n("fps",last.v,DV()):Math.round(last.v)):null;
     pill.hidden=false;pill.dataset.dot=dot;
     pill.innerHTML='<i aria-hidden="true"></i><span class="hv">'+(state==="picking"?"Choose the chronograph…":state==="connecting"?"Connecting…":state==="lost"||stale?"Chronograph out of reach":v!=null?esc(v.toLocaleString())+' <small>'+esc(u?u.u("fps"):"fps")+'</small>':st&&st.arm===0?"Paused":"Listening")+'</span>'+
       (st&&num(st.bat)>=0&&state==="on"?'<span class="hb">'+Math.round(st.bat)+'%</span>':'');
@@ -3437,6 +3441,7 @@ window.RB_BTCHRONO=(function(){
         (note?'<p class="note" role="status">'+esc(note)+'</p>':'')+
         '<p class="note">Range Book takes each shot from the Athlon as you fire and sets its clock; its other settings stay on the Athlon. A shot fired while the link was down comes over when it reconnects. Range Book works out the string\'s numbers itself.</p>'+
         '<p class="note">Range Book isn\'t made by, affiliated with, or endorsed or supported by Athlon Optics. Athlon and Rangecraft are their trademarks, used here only to say which chronograph this works with. It talks to the Athlon the way Athlon\'s own app does, but Athlon hasn\'t approved it and could change how the Athlon works at any time; use it at your own risk.</p>'+
+        '<label class="switch" for="chsTen"><input id="chsTen" type="checkbox" role="switch"'+(P.tenths?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Show tenths</b><span class="note">Velocities to 0.1 fps (2,648.3), as BLIPR and the Athlon measure them. Saved shots keep their tenths either way.</span></span></label>'+
         '<div class="row"><button class="btn" type="button" id="chsOff2">Disconnect</button><button class="btn" type="button" id="chsTool">Open the Chronograph tool</button><button class="btn danger" type="button" id="chsForget">Use a different chronograph</button></div>';
       if(box._h!==ha){box._h=ha;box.innerHTML=ha;bindCommon(box);
         const e=box.querySelector("#chsDetach");if(e)e.addEventListener("click",()=>{if(sink)detach(sink.key);});
@@ -3448,7 +3453,7 @@ window.RB_BTCHRONO=(function(){
     const pos=((g&&P.pos[g])||P.pos._)||cp[0]==null||cp[1]==null?posFor(g):{lat:cp[0],behind:cp[1]};
     const inU=v=>u.n("in",v/0.0254,1);
     let h='<div class="chdev"><div><b>'+esc(dev&&dev.name||"RB BLIPR")+'</b> <span class="note">'+(s.arm===0?"paused":"listening")+'</span></div>'+
-      '<div class="note">'+[num(s.bat)>=0?"Battery "+Math.round(s.bat)+"% ("+num(s.bv).toFixed(2)+" V)":"Battery gauge not wired",s.sd?"SD card OK":"No SD card",s.t===0?"Radar board not answering":"",num(s.ovr)>0?num(s.ovr)+" missed samples":"","Firmware "+esc(s.fw||"?")+" / "+esc(s.efw||"?")].filter(Boolean).join(" · ")+'</div>'+
+      '<div class="note">'+[num(s.bat)>=0?"Battery "+Math.round(s.bat)+"%"+(num(s.bv)!=null?" ("+num(s.bv).toFixed(2)+" V)":""):"Battery gauge not wired",s.sd?"SD card OK":"No SD card",s.t===0?"Radar board not answering":"",num(s.ovr)>0?num(s.ovr)+" missed samples":"","Firmware "+esc(s.fw||"?")+" / "+esc(s.efw||"?")].filter(Boolean).join(" · ")+'</div>'+
       (sink?'<div class="note">Shots go to <b>'+esc(sink.label||"")+'</b> <button class="linkbtn" type="button" id="chsDetach">Stop</button></div>':'')+'</div>';
     if(note)h+='<p class="note" role="status">'+esc(note)+'</p>';
     h+='<div class="row"><button class="btn'+(s.arm===0?' primary':'')+'" type="button" id="chsArm">'+(s.arm===0?"Start listening":"Pause")+'</button><button class="btn" type="button" id="chsTest">Test shot</button><button class="btn" type="button" id="chsOff2">Disconnect</button><button class="btn" type="button" id="chsTool">Open the Chronograph tool</button></div>';
@@ -3492,7 +3497,7 @@ window.RB_BTCHRONO=(function(){
       '<label class="switch" for="chsAnim"><input id="chsAnim" type="checkbox" role="switch"'+(num(c.anim)===1?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Bullet animation after each shot</b><span class="note">A bullet flies across the chronograph\'s screen and writes the velocity behind it. Needs chronograph firmware 0.2.2.</span></span></label>'+
       '<h3>Show each shot for</h3><p class="note">After each shot the chronograph\'s screen shows the reading, then goes dark while it waits for the next one. While the screen is lit, BLIPR hears a little less, so a quiet shot (like a .22) fired then could be missed.'+(c.show==null?' Needs Bluetooth board firmware 0.2.15.':'')+'</p>'+
       '<div class="segtabs" role="radiogroup" aria-label="Show each shot for">'+[[3,"3 s"],[5,"5 s"],[10,"10 s"],[0,"Until the next shot"]].map(([v,t])=>'<button type="button" role="radio" data-chshow="'+v+'" aria-selected="'+((num(c.show)==null?3:num(c.show))===v)+'">'+t+'</button>').join("")+'</div>'+
-      '<h3>More</h3>'+
+      '<h3>More</h3>'+'<label class="switch" for="chsTen"><input id="chsTen" type="checkbox" role="switch"'+(P.tenths?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Show tenths</b><span class="note">Velocities to 0.1 fps (2,648.3), as BLIPR and the Athlon measure them. Saved shots keep their tenths either way.</span></span></label>'+
       '<label class="switch" for="chsSave"><input id="chsSave" type="checkbox" role="switch"'+(num(c.save)!==0?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Save raw radar recordings</b><span class="note">Each shot\'s recording goes on the SD card, to send to Claude if readings look wrong.</span></span></label>'+
       '<div class="grid chgrid"><div class="field"><label for="chsBat">Battery voltage from a multimeter</label><input id="chsBat" type="number" inputmode="decimal" step="0.01" placeholder="3.95"></div>'+
       '<div class="field"><label for="chsTrig">Trigger sensitivity (dB)</label><input id="chsTrig" type="number" inputmode="decimal" step="0.5" value="'+esc(num(c.trig)!=null?num(c.trig):"")+'"><span class="note">Lower catches quieter guns; higher ignores more noise. 9 is the usual.</span></div></div>'+
@@ -3556,6 +3561,7 @@ window.RB_BTCHRONO=(function(){
       '<div class="row"><button class="btn'+(newer?' primary':'')+'" type="button" id="chsFw">'+(newer?'Update the Bluetooth board to '+esc(v):'Reinstall '+esc(v))+'</button></div>';
   }
   function bindCommon(box){
+    const tn=box.querySelector("#chsTen");if(tn)tn.addEventListener("change",()=>{P.tenths=tn.checked;savePrefs();emit();if(window.RB_TRIPS&&RB_TRIPS.changed)RB_TRIPS.changed();});
     const g=box.querySelector("#chsGo");if(g)g.addEventListener("click",()=>connect().catch(e=>{note=e.message;emit();}));
     box.querySelectorAll("#chsOff,#chsOff2").forEach(o=>o.addEventListener("click",()=>disconnect(false)));
     const t=box.querySelector("#chsTool");if(t)t.addEventListener("click",()=>{closeSheet();if(window.RB_TOOLS)RB_TOOLS.open("btchrono");});
@@ -3569,7 +3575,7 @@ window.RB_BTCHRONO=(function(){
   function toolDraw(){
     const root=$("btRoot");if(!root||root.closest("[hidden]"))return;
     const u=U(),w=support(),on=state==="on",cur=S.strings[S.strings.length-1],ss=strStats(cur.shots),A=air(),s=st||{};
-    const fps=v=>esc(u.n("fps",v,0).toLocaleString());
+    const fps=v=>esc(u.n("fps",v,0).toLocaleString()),fpsD=v=>esc(u.n("fps",v,DV()).toLocaleString());
     // 1. the device
     let h='<section class="card" aria-label="The chronograph"><h2>Device</h2>';
     if(w)h+='<p class="note">'+esc(supportMsg(w))+'</p>';
@@ -3595,9 +3601,9 @@ window.RB_BTCHRONO=(function(){
       if(note2)h+='<p class="note" role="status">'+esc(note2)+'</p>';}
     h+='</section>\u0001';
     // 2. the live string
-    h+='<section class="card" aria-label="Live string"><div class="chlast" aria-live="polite">'+(last&&last.ok?'<span class="v">'+fps(last.v)+'</span><span class="u">'+esc(u.u("fps"))+'</span><span class="note">'+(cur.shots.includes(last)?'Shot '+(cur.shots.indexOf(last)+1):'Last shot')+(last.test?' (test)':'')+'</span>':'<span class="note">'+(on?'Waiting for a shot…':'The last velocity shows here, big enough to read from the bench.')+'</span>')+'</div>'+
+    h+='<section class="card" aria-label="Live string"><div class="chlast" aria-live="polite">'+(last&&last.ok?'<span class="v">'+fpsD(last.v)+'</span><span class="u">'+esc(u.u("fps"))+'</span><span class="note">'+(cur.shots.includes(last)?'Shot '+(cur.shots.indexOf(last)+1):'Last shot')+(last.test?' (test)':'')+'</span>':'<span class="note">'+(on?'Waiting for a shot…':'The last velocity shows here, big enough to read from the bench.')+'</span>')+'</div>'+
       '<h3>'+esc(cur.name)+'</h3>'+
-      (cur.shots.length?'<div class="shots" data-shotset="bt_'+esc(cur.id)+'">'+cur.shots.map((x,k)=>'<div class="shot"><label for="bts_'+k+'">'+(k+1)+'</label><input id="bts_'+k+'" type="number" readonly value="'+esc(u.n("fps",x.v,0))+'"'+(x.test?' title="Test shot"':'')+'></div>').join("")+'</div>':'<p class="note">No shots in this string yet.</p>')+
+      (cur.shots.length?'<div class="shots" data-shotset="bt_'+esc(cur.id)+'">'+cur.shots.map((x,k)=>'<div class="shot"><label for="bts_'+k+'">'+(k+1)+'</label><input id="bts_'+k+'" type="number" readonly value="'+esc(u.n("fps",x.v,DV()))+'"'+(x.test?' title="Test shot"':'')+'></div>').join("")+'</div>':'<p class="note">No shots in this string yet.</p>')+
       (ss?'<div class="stats"><span>Avg <b>'+fps(ss.avg)+'</b></span>'+(ss.sd!=null?'<span>SD <b>'+esc(u.n("fps",ss.sd,1))+'</b></span><span>ES <b>'+fps(ss.es)+'</b></span>':'')+'<span>Low <b>'+fps(ss.lo)+'</b></span><span>High <b>'+fps(ss.hi)+'</b></span><span><b>'+ss.n+'</b> shots</span></div>':'')+
       (()=>{const p=cur.shots.filter(x=>x.ok&&!x.test&&x.v2!=null);if(!p.length)return "";const q=strStats(p.map(x=>({ok:true,v:x.v2}))),d=p.reduce((a,x)=>a+x.v2-x.v,0)/p.length;
         return '<p class="note">'+esc(name2())+': avg <b>'+fps(q.avg)+'</b>'+(q.sd!=null?' · SD <b>'+esc(u.n("fps",q.sd,1))+'</b> · ES <b>'+fps(q.es)+'</b>':'')+' · '+p.length+' of '+ss.n+' shots · reads '+esc(u.n("fps",Math.abs(d),0))+' '+esc(u.u("fps"))+' '+(d>=0?"higher":"lower")+'</p>';})()+
@@ -3647,7 +3653,7 @@ window.RB_BTCHRONO=(function(){
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{note="Copied the Athlon message log ("+RAW.length+" lines).";emit();},()=>{note="Couldn't copy here.";emit();});});
     on_("btUndo",()=>{const x=cur.shots.pop();if(!x)return;last=cur.shots[cur.shots.length-1]||null;emit();
       if(window.RB_UNDO)RB_UNDO("Removed shot "+(cur.shots.length+1),()=>{cur.shots.push(x);last=x;emit();});});
-    on_("btCopy",()=>{const t=cur.shots.filter(x=>x.ok).map(x=>u.n("fps",x.v,0)).join("\n");
+    on_("btCopy",()=>{const t=cur.shots.filter(x=>x.ok).map(x=>u.n("fps",x.v,DV())).join("\n");
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{note="Copied "+cur.shots.length+" velocities.";emit();},()=>{note="Couldn't copy here.";emit();});});
     const saveBox=id=>{const x=S.strings.find(o=>o.id===id),b=$("btSaveBox");if(!x||!b)return;
       const TL=window.RB_TRIPS&&RB_TRIPS.list?RB_TRIPS.list():[];
@@ -3656,7 +3662,7 @@ window.RB_BTCHRONO=(function(){
       $("btTripNo").addEventListener("click",()=>{b.innerHTML="";});
       $("btTripGo").addEventListener("click",()=>{const tid=$("btTrip").value,sh=x.shots.filter(o=>o.ok);
         const am=sh.filter(o=>o.ammo!=null);
-        const ok=RB_TRIPS.addString(tid,{name:chName()+" · "+x.name,shots:sh.map(o=>Math.round(o.v)),shots2:sh.some(o=>o.v2!=null)?sh.map(o=>o.v2!=null?Math.round(o.v2):null):null,chrono2:name2(),ammoF:am.length?Math.round(am.reduce((a,o)=>a+o.ammo,0)/am.length):null},air());
+        const ok=RB_TRIPS.addString(tid,{name:chName()+" · "+x.name,shots:sh.map(o=>Math.round(o.v*10)/10),shots2:sh.some(o=>o.v2!=null)?sh.map(o=>o.v2!=null?Math.round(o.v2*10)/10:null):null,chrono2:name2(),ammoF:am.length?Math.round(am.reduce((a,o)=>a+o.ammo,0)/am.length):null},air());
         b.innerHTML='<p class="note">'+(ok?'Saved to the range trip.':'That range trip is gone.')+'</p>';});};
     on_("btSave",()=>saveBox(cur.id));
     // Save to testing (2.44.1): a testing session keeps the string without a range trip; the Testing card below lists them
@@ -3695,8 +3701,9 @@ window.RB_BTCHRONO=(function(){
     connect,disconnect,send,settings,attach,detach,connect2,disconnect2,swap,state2:()=>state2,name2,sinkKey:()=>sink?sink.key:null,sink:()=>sink,paint,askKeep,
     sub(f){subs.add(f);return ()=>subs.delete(f);},
     showTool(){toolDraw();if(window.RB_TESTING)RB_TESTING.show();},
-    prefs(){return Object.keys(P.pos).length||P.win?JSON.parse(JSON.stringify(P)):undefined;},   // P.win: from before 2.44.2, kept but not used
-    loadPrefs(o){if(o&&typeof o==="object")P={pos:o.pos&&typeof o.pos==="object"?o.pos:{},win:o.win&&o.win.lo>0?o.win:null};},
+    prefs(){return Object.keys(P.pos).length||P.win||P.tenths?JSON.parse(JSON.stringify(P)):undefined;},
+    dec:DV,   // P.win: from before 2.44.2, kept but not used
+    loadPrefs(o){if(o&&typeof o==="object")P={pos:o.pos&&typeof o.pos==="object"?o.pos:{},win:o.win&&o.win.lo>0?o.win:null,tenths:!!o.tenths};},
     // for tests: what the module has seen
     _session:()=>S
   };
@@ -13735,8 +13742,9 @@ function openTrip(id,from){
 let TRIP_HOOK=null;
 /* a second chronograph's velocities (2.55.29): x.shots2 sits beside x.shots, same places, null where it read nothing.
    Only the main column (x.shots) counts anywhere else: averages, shot matching, exports. */
-function put2(x,k,v){x.shots2=Array.isArray(x.shots2)?x.shots2:[];while(x.shots2.length<k)x.shots2.push(null);x.shots2[k]=Math.round(v);
+function put2(x,k,v){x.shots2=Array.isArray(x.shots2)?x.shots2:[];while(x.shots2.length<k)x.shots2.push(null);x.shots2[k]=Math.round(v*10)/10;
   if(!x.chrono2&&window.RB_BTCHRONO)x.chrono2=RB_BTCHRONO.name2();}
+const VD=()=>window.RB_BTCHRONO&&RB_BTCHRONO.dec?RB_BTCHRONO.dec():0;
 const cut2=(x,ks)=>Array.isArray(x.shots2)?removeShots(x.shots2,ks):[];
 const back2=(x,g)=>{if(g&&g.length&&Array.isArray(x.shots2))restoreShots(x.shots2,g);};
 function tripChronoSink(tid,sid){
@@ -13745,11 +13753,12 @@ function tripChronoSink(tid,sid){
   const S={key:"trip:"+tid+":"+sid,label:(T0.place||"Range trip")+(T0.date?" · "+fmtDate(T0.date):""),gunId:TL&&TL.rifleId||null,expect:sp&&num(sp.mv)||null,
     shot(s){const t=trips.find(o=>o.id===tid);if(!t)return;t.strings=t.strings||[];let x=t.strings.find(o=>o.id===sid);
       if(!x){x={id:sid,name:(window.RB_BTCHRONO?RB_BTCHRONO.name():"BLIPR"),date:t.date||todayISO(),chrono:true,shots:[]};t.strings.push(x);}
-      x.shots=x.shots||[];let k=x.shots.indexOf(null);const v=Math.round(s.v);if(k>=0)x.shots[k]=v;else{x.shots.push(v);k=x.shots.length-1;}
+      x.shots=x.shots||[];let k=x.shots.indexOf(null);const v=Math.round(s.v*10)/10;if(k>=0)x.shots[k]=v;else{x.shots.push(v);k=x.shots.length-1;}
       s.tripAt={tid,sid,k};if(s.v2!=null)put2(x,k,s.v2);
       // every velocity with the time it came in (2.47.9), kept apart from the strings so editing them doesn't touch it:
       // for matching shots and velocities up later, or working out what went wrong
-      t.chronoLog=t.chronoLog||[];t.chronoLog.push({v:Math.round(s.v*10)/10,at:s.at||Date.now(),n:s.n!=null?s.n:undefined,s:sid});if(t.chronoLog.length>2000)t.chronoLog.splice(0,t.chronoLog.length-2000);
+      t.chronoLog=t.chronoLog||[];t.chronoLog.push({v:Math.round(s.v*10)/10,at:s.at||Date.now(),n:s.n!=null?s.n:undefined,s:sid,c:RB_BTCHRONO.name(),
+        v2:s.v2!=null?s.v2:undefined,at2:s.at2||undefined,c2:s.v2!=null?RB_BTCHRONO.name2():undefined});if(t.chronoLog.length>2000)t.chronoLog.splice(0,t.chronoLog.length-2000);
       if(s.ammo!=null){x.ammoN=(x.ammoN||0)+1;x.ammoF=Math.round(((num(x.ammoF)||0)*(x.ammoN-1)+s.ammo)/x.ammoN*10)/10;}
       const aired=tripAir(t);t.updated=Date.now();
       if(tripOpen===tid&&TRIP_HOOK&&TRIP_HOOK.id===tid&&$("tripChrono")){const a=document.activeElement;TRIP_HOOK.totals();TRIP_HOOK.render(a&&a.id&&a.id.startsWith("ts_")?a.id:null);if(aired)TRIP_HOOK.fields();}
@@ -13757,8 +13766,12 @@ function tripChronoSink(tid,sid){
       queueTrips();},
     // the second chronograph's reading for a shot already saved (2.55.29)
     second(s){const p=s.tripAt,t=p&&trips.find(o=>o.id===p.tid),x=t&&(t.strings||[]).find(o=>o.id===p.sid);if(!x||s.v2==null)return;
-      if(Math.round(num(x.shots[p.k]))!==Math.round(s.v))return;put2(x,p.k,s.v2);t.updated=Date.now();queueTrips();
+      if(Math.round(num(x.shots[p.k]))!==Math.round(s.v))return;put2(x,p.k,s.v2);
+      const e=(t.chronoLog||[]).find(o=>o.at===s.at&&o.s===p.sid);if(e){e.v2=s.v2;e.at2=s.at2;e.c2=RB_BTCHRONO.name2();}
+      t.updated=Date.now();queueTrips();
       if(tripOpen===t.id&&TRIP_HOOK&&TRIP_HOOK.id===t.id&&$("tripChrono")){const a=document.activeElement;TRIP_HOOK.render(a&&a.id&&a.id.startsWith("ts_")?a.id:null);}},
+    // a second-chronograph reading with no main shot near it: only the timing log keeps it
+    lone2(r){const t=trips.find(o=>o.id===tid);if(!t)return;t.chronoLog=t.chronoLog||[];t.chronoLog.push({s:sid,v2:r.v,at2:r.at,c2:RB_BTCHRONO.name2()});t.updated=Date.now();queueTrips();},
     env(){const t=trips.find(o=>o.id===tid);if(t&&tripAir(t)){t.updated=Date.now();queueTrips();if(tripOpen===tid&&TRIP_HOOK&&TRIP_HOOK.id===tid)TRIP_HOOK.fields();}}};
   return S;
 }
@@ -14113,10 +14126,17 @@ function renderTrips(){
   // two chronographs on one string (2.55.29): a line with the second one's numbers, and the shots side by side when opened
   const cmp2=x=>{const a=x.shots||[],b=Array.isArray(x.shots2)?x.shots2:[],P=a.map((v,k)=>[num(v),num(b[k])]).filter(p=>p[0]>0&&p[1]>0);if(!P.length)return "";
     const B=P.map(p=>p[1]),n=B.length,av=B.reduce((q,v)=>q+v,0)/n,sd=n>1?Math.sqrt(B.reduce((q,v)=>q+(v-av)*(v-av),0)/(n-1)):null,es=Math.max(...B)-Math.min(...B),d=P.reduce((q,p)=>q+p[1]-p[0],0)/n;
-    const f=v=>esc(U.n("fps",v,0).toLocaleString()),m=esc(x.name&&/athlon/i.test(x.name)?"Athlon":"BLIPR"),o=esc(x.chrono2||"Second");
+    const f=v=>esc(U.n("fps",v,VD()).toLocaleString()),m=esc(x.name&&/athlon/i.test(x.name)?"Athlon":"BLIPR"),o=esc(x.chrono2||"Second");
     return '<details class="cmp2"><summary><b>'+o+'</b> avg '+f(av)+(sd!=null?' · SD '+esc(U.n("fps",sd,1))+' · ES '+f(es):'')+' · reads '+f(Math.abs(d))+' '+esc(U.u("fps"))+' '+(d>=0?'higher':'lower')+'</summary>'+
       '<table class="cmp2t"><thead><tr><th>Shot</th><th>'+m+'</th><th>'+o+'</th><th>Diff</th></tr></thead><tbody>'+
-      a.map((v,k)=>{const p=num(v),q=num(b[k]);if(!(p>0))return "";return '<tr><td>'+(k+1)+'</td><td>'+f(p)+'</td><td>'+(q>0?f(q):'—')+'</td><td>'+(q>0?(q-p>=0?'+':'−')+f(Math.abs(q-p)):'')+'</td></tr>';}).join("")+'</tbody></table></details>';};
+      a.map((v,k)=>{const p=num(v),q=num(b[k]);if(!(p>0))return "";return '<tr><td>'+(k+1)+'</td><td>'+f(p)+'</td><td>'+(q>0?f(q):'—')+'</td><td>'+(q>0?(q-p>=0?'+':'−')+f(Math.abs(q-p)):'')+'</td></tr>';}).join("")+'</tbody></table>'+
+      ((t.chronoLog||[]).some(o=>o.s===x.id&&o.at2)?'<div class="row"><button class="linkbtn" type="button" data-clog="'+esc(x.id)+'">Copy the timing log</button><span class="note" id="clog_'+esc(x.id)+'"></span></div>':'')+'</details>';};
+  // each shot as it came in from both chronographs, with the gap between them, as CSV for a spreadsheet (2.55.30)
+  const copyLog=sid=>{const L=(t.chronoLog||[]).filter(o=>o.s===sid).sort((a,b)=>(a.at||a.at2)-(b.at||b.at2)),T=ms=>ms?new Date(ms).toISOString():"";
+    const c1=(L.find(o=>o.c)||{}).c||"Main",c2=(L.find(o=>o.c2)||{}).c2||"Second";
+    const rows=[["shot",c1+" fps",c1+" time",c2+" fps",c2+" time",c2+" after "+c1+" (ms)"]].concat(L.map((o,i)=>[o.v!=null?String(L.slice(0,i+1).filter(q=>q.v!=null).length):"",o.v!=null?o.v:"",T(o.at),o.v2!=null?o.v2:"",T(o.at2),o.at&&o.at2?o.at2-o.at:""]));
+    const txt=rows.map(r=>r.join(",")).join("\n"),n=$("clog_"+sid);
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{if(n)n.textContent="Copied "+L.length+" lines. Paste into a spreadsheet.";},()=>{if(n)n.textContent="Couldn't copy here.";});};
   const renderChrono=focusId=>{
     const box=$("tripChrono");if(!box)return;if(sgJoin(t)){t.updated=Date.now();chronoTotals();queueTrips();}const S=t.strings||[];
     if(!S.length){box.innerHTML='<p class="note">Import a chronograph file, or tap <b>+ Type in shots</b>.</p>';if(window.RB_BTCHRONO)RB_BTCHRONO.paint();return;}
@@ -14126,7 +14146,7 @@ function renderTrips(){
         (t.canId?'<span class="note strcan">Suppressor</span><div class="segtabs small" role="radiogroup" aria-label="Suppressor on this string">'+[[1,"On"],[0,"Off"]].map(([v,tx])=>'<button type="button" role="radio" data-scan="'+i+'" data-v="'+v+'" aria-checked="'+(canOnS(t,x)===!!v)+'" aria-selected="'+(canOnS(t,x)===!!v)+'">'+tx+'</button>').join("")+'</div>':'')+
         '<button class="btn small" type="button" data-btstr="'+i+'" data-btkey="trip:'+esc(t.id)+':'+esc(x.id)+'" data-bt0="" data-bt1="Send shots here" data-bt2="Shots go here" hidden>Send shots here</button><button class="btn small danger" type="button" data-sdel="'+i+'" aria-label="Remove this string">Remove</button></div>'+
         '<div class="tstrstats" id="tss_'+esc(x.id)+'">'+strStats(x)+'</div>'+
-        '<div class="shots" data-shotset="'+esc(x.id)+'">'+(x.shots||[]).map((v,k)=>'<div class="shot" data-k="'+k+'"><label for="ts_'+esc(x.id)+'_'+k+'">'+(k+1)+'</label><input id="ts_'+esc(x.id)+'_'+k+'" data-ts="'+i+'" data-k="'+k+'" type="number" inputmode="numeric" step="1" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",Number(v),0)))+'"></div>').join("")+'</div>'+
+        '<div class="shots" data-shotset="'+esc(x.id)+'">'+(x.shots||[]).map((v,k)=>'<div class="shot" data-k="'+k+'"><label for="ts_'+esc(x.id)+'_'+k+'">'+(k+1)+'</label><input id="ts_'+esc(x.id)+'_'+k+'" data-ts="'+i+'" data-k="'+k+'" type="number" inputmode="numeric" step="1" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",Number(v),VD())))+'"></div>').join("")+'</div>'+
         shotPickBar(x.id)+cmp2(x)+
         (x.chrono?'':'<div class="row"><button class="btn" type="button" data-taddshot="'+i+'">+ Shot</button></div>')+'</div>';});
     h+='<p class="note">Tap a velocity to fix it; empty it to delete that shot.</p><p class="note tssloose" id="tssLoose" hidden></p>';
@@ -14135,7 +14155,7 @@ function renderTrips(){
     const changed=()=>{t.updated=Date.now();chronoTotals();queueTrips();};
     box.querySelectorAll("[data-scan]").forEach(b=>b.addEventListener("click",()=>{const x=t.strings[+b.dataset.scan];if(!x)return;if(b.dataset.v==="1")delete x.can;else x.can=false;changed();renderChrono();drawTripAll(t);canPing();}));
     box.querySelectorAll("[data-ts]").forEach(inp=>{
-      inp.addEventListener("input",()=>{const x=t.strings[+inp.dataset.ts];if(!x)return;const n=num(inp.value);x.shots[+inp.dataset.k]=n==null?null:Math.round(U.from("fps",n));changed();
+      inp.addEventListener("input",()=>{const x=t.strings[+inp.dataset.ts];if(!x)return;const n=num(inp.value);x.shots[+inp.dataset.k]=n==null?null:Math.round(U.from("fps",n)*10)/10;changed();
         const e1=$("tss_"+x.id);if(e1)e1.innerHTML=strStats(x);const e2=$("tssAll");if(e2)e2.textContent=allStats();});
       // an emptied box deletes that shot when you leave it (2.46), with Undo
       inp.addEventListener("change",()=>{if(inp.value.trim()!=="")return;const x=t.strings[+inp.dataset.ts],k=+inp.dataset.k;if(!x||k>=(x.shots||[]).length)return;
@@ -14144,6 +14164,7 @@ function renderTrips(){
       inp.addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const i=+inp.dataset.ts,k=+inp.dataset.k,x=t.strings[i];if(!x)return;
         if(k===x.shots.length-1){x.shots.push(null);changed();renderChrono("ts_"+x.id+"_"+(k+1));return;}
         const nx=$("ts_"+x.id+"_"+(k+1));if(nx)nx.focus();});});
+    box.querySelectorAll("[data-clog]").forEach(b=>b.addEventListener("click",()=>copyLog(b.dataset.clog)));
     box.querySelectorAll("[data-taddshot]").forEach(b=>b.addEventListener("click",()=>{const x=t.strings[+b.dataset.taddshot];if(!x)return;x.shots=x.shots||[];x.shots.push(null);changed();renderChrono("ts_"+x.id+"_"+(x.shots.length-1));}));
     bindShotPick(box,(sid,ks)=>{const x=(t.strings||[]).find(o=>o.id===sid);if(!x)return;const gone=removeShots(x.shots,ks),g2=cut2(x,ks);changed();renderChrono();
       RB_UNDO("Deleted "+shotsLabel(gone),()=>{restoreShots(x.shots,gone);back2(x,g2);t.updated=Date.now();chronoTotals();queueTrips();if(tripOpen===t.id)renderChrono();});});
