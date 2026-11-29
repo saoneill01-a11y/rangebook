@@ -1899,10 +1899,10 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div class="field dunit"><label for="d_unitBtn">MOA / MIL</label><button type="button" id="d_unitBtn" class="unitbtn"><span id="d_unitTxt">MOA</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.5-3.5"/><path d="M20 16H5l3.5 3.5"/></svg></button><select id="d_unit" hidden tabindex="-1" aria-hidden="true"><option value="moa">MOA</option><option value="mil">MIL</option></select></div>
     </div>
     <p class="note" id="d_unitNote" hidden></p>
-    <p class="note dopehint">Tap a distance on the card to see it on the reticle.</p>
     <p class="zeronote" id="dopeZero" aria-live="polite"></p>
     <p class="spinoff" id="dopeSpin" hidden></p>
     <div class="dopecombo"><div id="dopeCard" class="dopecard"></div><div class="retpane" id="retPane" aria-live="polite"><div id="retBox" class="retbox"></div></div></div>
+    <p class="note dopehint">Tap a distance on the card to see it on the reticle.</p>
     <div class="bdcbox" id="bdcBox" hidden></div>
     <div class="row"><button class="btn primary" id="dopeField" type="button">Field mode</button><button class="btn" id="dopePrint" type="button">Print dope card</button></div>
     <details class="moredet" id="dopeMore"><summary>More</summary><div class="row"><button class="btn" id="rtLookGo" type="button">Change how the reticle looks</button><button class="btn" id="hitTool" type="button">Hit chance at a distance</button></div>
@@ -5617,7 +5617,7 @@ function renderDope(L,S,zs,path){
   {const ub=$("d_unitBtn"),U2=o.unit==="mil"?"MIL":"MOA",O2=o.unit==="mil"?"MOA":"MIL";$("d_unitTxt").textContent=U2;ub.disabled=!!o.scope;
     ub.setAttribute("aria-label","Scope clicks in "+U2+(o.scope?", set by the gun's scope":". Tap for "+O2));ub.title=o.scope?"Set by the gun's scope":"Tap for "+O2;}
   {const sn=$("d_unitNote");if(sn){sn.hidden=!o.scope;if(DOT){sn.innerHTML='Set by the '+(o.scope.kind==="holo"?'holographic sight':'red dot')+' on this gun: <b>'+escL(scopeName(o.scope))+'</b> ('+escL(dotDesc(o.scope))+'). It has no turrets to dial, so the card says how far to hold the dot over the target: in '+(U.metric?'cm':'inches')+' and in dot widths.';}
-    else if(o.scope){const rU=o.scope.unit==="mil"?"mil":"moa";sn.innerHTML='Set by the scope on this gun: <b>'+escL(scopeName(o.scope))+'</b>'+(num(o.scope.click)>0?' ('+o.scope.click+' '+(o.unit==="mil"?"MIL":"MOA")+' clicks)':' (click value not published: check your turrets)')+'.'+(rU!==o.unit?' Its reticle is in '+(rU==="mil"?"MIL":"MOA")+', so the reticle holds are in '+(rU==="mil"?"MIL":"MOA")+'.':'');}}}
+    else if(o.scope){const rU=o.scope.unit==="mil"?"mil":"moa";sn.innerHTML='Scope: <b>'+escL(scopeName(o.scope))+'</b>'+(num(o.scope.click)>0?' ('+o.scope.click+' '+(o.unit==="mil"?"MIL":"MOA")+' clicks)':' (click value not published: check your turrets)')+'.'+(rU!==o.unit?' Its reticle is in '+(rU==="mil"?"MIL":"MOA")+', so the reticle holds are in '+(rU==="mil"?"MIL":"MOA")+'.':'');}}}
   const today=new Date();const ds=today.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
   const keepTop=($("dopeScroll")||{}).scrollTop||0;
   box.innerHTML='<div class="dopehead"><div class="dopename">'+esc(L.name||"Load")+'</div><div class="dopemeta">'+
