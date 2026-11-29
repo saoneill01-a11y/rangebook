@@ -874,6 +874,7 @@ body,input,textarea,select{font-feature-settings:"calt" 0}
 .lvlens[hidden]{display:none}
 .lvchgo{width:100%}
 .lvchgo[hidden]{display:none!important}
+@media (max-width:480px){.lvchgo .lvlong{display:none}}
 .lvmic{display:flex;gap:10px;align-items:flex-start;color:#ccc;font-size:calc(14px*var(--fs));cursor:pointer}
 .lvmic input{position:absolute;opacity:0;width:1px;height:1px}
 .lvtog{flex:none;width:42px;height:24px;border-radius:12px;background:#444;position:relative;transition:background .15s}
@@ -2182,7 +2183,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>Or start it on your iPad, with the phone as its camera:</b> on the phone, open <a class=goto href=#go data-go=tools:live>Tools › Live target</a> and tap <b>Be the camera for your iPad</b>, aim it at the target and leave it (the screen goes dark after 30 seconds to save battery; tap it to see the camera). On the iPad, start Live target the usual way (from a ladder, a range trip or Tools › Live target) and pick <b>The iPhone on your scope</b> when it asks <b>Which camera?</b>. The phone starts by itself with that setup: the ladder's charges, the distance and shots, and the trip's Shooting profile for the reticle. The iPad has <b>Shot</b>, <b>Undo</b>, the aim point drawing and <b>Save or discard</b>, <b>Listen for shots</b> with the iPad's own microphone, and <b>Show my reticle</b> with its profile and zero. Saving puts the target where you started it on the iPad. To change guns, loads or profiles, tap <b>Save or discard</b> on the iPad, then start Live target again from the new place: the phone goes back to waiting in between and keeps its camera open, so you never have to touch it. Pick the phone's lens when you set it up, before it goes on the scope. <b>Keep the picture on</b> shows the target on the phone too, zoomed to the aim point, while the iPad runs the session.</p>
       <p><b>A Longshot camera</b> (in the <a href="https://apps.apple.com/app/id6837895002" target="_blank" rel="noopener">Range Book app</a> for iPhone and iPad): when Live target asks <b>Which camera?</b>, pick <b>Longshot</b>. The first time, it asks which Longshot model you have, then joins the camera's own Wi-Fi for you (iOS asks once). The camera sends its picture to one device at a time, so close the Longshot app on your phone first (or turn off that phone's Wi-Fi). From there it works like any other camera: aim, <b>Find target</b>, and each hole is marked as it lands, with its velocity when the Athlon is connected. Range Book isn't made by, affiliated with, or endorsed by Longshot.</p>
       <p><b>Control it from your iPad</b> (or any phone, tablet or computer signed in to your account), so you don't touch the phone on the scope: on the phone's Live target screen, tap <b>Remote</b>. On the iPad, open <a class=goto href=#go data-go=tools:live>Tools › Live target</a> and tap <b>Watch</b>. The iPad shows the phone's screen, updated about twice a second, with the group numbers, and its <b>Shot</b>, <b>Undo</b>, <b>Whole target</b>, the aim point drawing and <b>Save or discard</b> work the phone. Tapping a hole on the iPad's picture adds or removes a mark on the phone. Both need a signal to reach your Range Book (an iPad on the iPhone's hotspot counts). Keep the phone's screen on. Tap <b>Remote</b> again on the phone to stop sharing; nothing from it is kept.</p>
-      <p><b>Chronograph finds each shot</b> shows when a Bluetooth chronograph (BLIPR or an Athlon Rangecraft) is connected to the device running the session: the phone, or the iPad when the phone is its camera. Each time the chronograph measures a shot, Range Book looks for the new hole by itself and puts that velocity on it, so you don't tap <b>Shot</b>. At long range it first waits for the bullet's time of flight (worked out from the trip's Shooting profile, or from the velocity and distance), so the hole is there when it looks. With it off (or with <b>Listen for shots</b> doing the finding), the velocity still goes on the hole that was just found. If no hole turns up, tap the hole on the picture and the velocity goes on it. A saved target shows each hole's velocity under <b>Shot by shot</b>, with whether the faster shots hit higher or lower. Live target has its own <b>Connect Athlon</b> button at the top. Started from a range trip, the velocities also fill a string on the trip.</p>
+      <p><b>Chronograph finds each shot</b> shows when a Bluetooth chronograph (BLIPR or an Athlon Rangecraft) is connected to the device running the session: the phone, or the iPad when the phone is its camera. Each time the chronograph measures a shot, Range Book looks for the new hole by itself and puts that velocity on it, so you don't tap <b>Shot</b>. At long range it first waits for the bullet's time of flight (worked out from the trip's Shooting profile, or from the velocity and distance), so the hole is there when it looks. With it off (or with <b>Listen for shots</b> doing the finding), the velocity still goes on the hole that was just found. If no hole turns up, tap the hole on the picture and the velocity goes on it. A saved target shows each hole's velocity under <b>Shot by shot</b>, with whether the faster shots hit higher or lower. Live target has its own <b>Connect BLIPR</b> and <b>Connect Athlon</b> buttons at the top (on a phone they just say <b>BLIPR</b> and <b>Athlon</b>). Once one is connected, its button says <b>Disconnect BLIPR</b> (or <b>Disconnect Athlon</b>): tap it to disconnect. Started from a range trip, the velocities also fill a string on the trip.</p>
       <p><b>Listen for shots</b> uses the microphone: each loud bang counts as a shot, so you don't have to tap <b>Shot</b>. Turn it on only when nobody is shooting near you, because their shots count too. The bar next to it shows how loud the last sound was, and the white mark is how loud a shot has to be. Pick a <b>Sensitivity</b>: <b>Normal</b> for an unsuppressed rifle, <b>Suppressed</b> for a rifle with a suppressor (still loud, but less of a crack), or <b>Quiet .22</b> for a suppressed .22 or subsonic loads. If your shots don't reach the mark, pick the next one. The more sensitive it is, the more other noises count, so use the least sensitive one that hears every shot. It remembers your choice.</p>
       <p>It works best in good, even light. At long distances a phone may not see small holes clearly; add them by tapping. Keep the phone and scope still: if the page moves a lot, wait a moment for it to find the corners again.</p>
       <h3>Shot by shot: which shots were fast or slow</h3>
@@ -10451,7 +10452,7 @@ function openLive(o){
   const groups=o.groups||[];
   const shotCount=g=>(g&&g.shots||[]).filter(x=>Number(x)>0).length||null;
   const v=document.createElement("div");v.className="viewer live";v.id="live";v.setAttribute("role","dialog");v.setAttribute("aria-label","Live target");
-  v.innerHTML='<div class="lvtop"><button class="btn" id="lvClose" type="button">← Back</button><button class="btn lvchgo" id="lvChGo" type="button" hidden>Connect Athlon</button><b class="mtitle">Live target</b><button class="btn lvdarkb" id="lvDarkB" type="button" aria-pressed="false" title="Dark screen for Live target">Dark</button><button class="btn lvremote" id="lvRemote" type="button" aria-pressed="false">Remote</button><span class="lvchip" id="lvAimChip"></span></div>'+
+  v.innerHTML='<div class="lvtop"><button class="btn" id="lvClose" type="button">← Back</button><button class="btn lvchgo" id="lvChGoB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="lvChGo" type="button" hidden>Connect Athlon</button><b class="mtitle">Live target</b><button class="btn lvdarkb" id="lvDarkB" type="button" aria-pressed="false" title="Dark screen for Live target">Dark</button><button class="btn lvremote" id="lvRemote" type="button" aria-pressed="false">Remote</button><span class="lvchip" id="lvAimChip"></span></div>'+
     '<div class="lvmain"><div class="lvleft"><div class="lvcam" id="lvCam"><canvas id="lvCan"></canvas><canvas id="lvThumb" class="lvthumb" hidden></canvas>'+
       '<div class="lvstat"><span class="lvpill warn" id="lvAng" hidden><i></i><span></span></span><span class="lvpill" id="lvStat"><i></i><span></span></span></div>'+
       '<div class="lvbtns"><button class="btn lvview" id="lvView" type="button" hidden>Whole target</button><button class="btn lvmanual" id="lvFind" type="button" hidden>Find target again</button><button class="btn lvmanual" id="lvManual" type="button">Not a Range Book target?</button><button class="btn lvauto" id="lvAuto" type="button" hidden>Find corners automatically</button></div><button class="btn lvmdone" id="lvMDone" type="button" hidden>Done</button></div>'+
@@ -10835,10 +10836,10 @@ function openLive(o){
   function chNext(){const q=chQ;chQ=null;if(!q||closed||!lock||!ref||busy||pend||Date.now()-q.at>15000)return;pendVel={v:q.v,at:q.at};lastV=q.v;shot("chrono");}
   const chOn=()=>{try{return localStorage.getItem("rb.liveChrono")!=="0";}catch(e){return true;}};
   const unCh=window.RB_BTCHRONO?RB_BTCHRONO.onShot(s=>chronoVel(s.v,chOn())):null;
-  const chUI=()=>{liveChPaint($("lvChGo"));const l=$("lvChL");if(!l||!window.RB_BTCHRONO)return;const on=RB_BTCHRONO.state()!=="off";l.hidden=!on;$("lvCh").checked=chOn();
+  const chUI=()=>{liveChPaint($("lvChGo"),"athlon");liveChPaint($("lvChGoB"),"blipr");const l=$("lvChL");if(!l||!window.RB_BTCHRONO)return;const on=RB_BTCHRONO.state()!=="off";l.hidden=!on;$("lvCh").checked=chOn();
     const ml=$("lvMicL");if(ml)ml.hidden=on&&!$("lvMic").checked;};
   const unChUI=window.RB_BTCHRONO?RB_BTCHRONO.sub(chUI):null;
-  $("lvChGo").addEventListener("click",()=>liveChGo(setStat));
+  $("lvChGo").addEventListener("click",()=>liveChGo(setStat,"athlon"));$("lvChGoB").addEventListener("click",()=>liveChGo(setStat,"blipr"));
   $("lvCh").addEventListener("change",e=>{try{localStorage.setItem("rb.liveChrono",e.target.checked?"1":"0");}catch(x){}});chUI();
   /* ----- zoom: the aim point, widened to fit every hole of this aim ----- */
   function zoomBox(){
@@ -11470,7 +11471,7 @@ function openWatch(id,dev,host){
   clearTimeout(watchTimer);
   const HO=host&&host.o?host.o:null; // started here, with the phone as the camera (2.37)
   const v=document.createElement("div");v.className="viewer live watch";v.id="liveWatch";v.setAttribute("role","dialog");v.setAttribute("aria-label","Watching Live target");
-  v.innerHTML='<div class="lvtop"><button class="btn" id="wClose" type="button">← Back</button><button class="btn lvchgo" id="wChGo" type="button" hidden>Connect Athlon</button><b class="mtitle">'+(HO?'Live target · '+esc(dev||"phone")+' camera':'Watching the '+esc(dev||"phone"))+'</b><span class="lvchip" id="wVia" hidden></span><span class="lvchip" id="wChip"></span><button class="btn lvdarkb" id="wDarkB" type="button" aria-pressed="false" title="Dark screen for Live target">Dark</button></div>'+
+  v.innerHTML='<div class="lvtop"><button class="btn" id="wClose" type="button">← Back</button><button class="btn lvchgo" id="wChGoB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="wChGo" type="button" hidden>Connect Athlon</button><b class="mtitle">'+(HO?'Live target · '+esc(dev||"phone")+' camera':'Watching the '+esc(dev||"phone"))+'</b><span class="lvchip" id="wVia" hidden></span><span class="lvchip" id="wChip"></span><button class="btn lvdarkb" id="wDarkB" type="button" aria-pressed="false" title="Dark screen for Live target">Dark</button></div>'+
     '<div class="lvmain"><div class="lvleft"><div class="lvcam" id="wCam"><img id="wImg" alt="The phone\'s Live target screen"><div class="lvstat"><span class="lvpill warn" id="wAng" hidden><i></i><span></span></span><span class="lvpill busy" id="wStat"><i></i><span>Connecting…</span></span></div>'+
       '<div class="lvbtns"><button class="btn lvview" id="wView" type="button" hidden>Whole target</button><button class="btn lvmanual" id="wFind" type="button" hidden>Find target again</button><button class="btn lvmanual" id="wManual" type="button" hidden></button><button class="btn lvauto" id="wAuto" type="button" hidden>Find corners automatically</button></div><button class="btn lvmdone" id="wMDone" type="button" hidden>Done</button></div>'+
       '<div class="lvstats lvstrip" id="wStats"></div></div>'+
@@ -11568,10 +11569,10 @@ function openWatch(id,dev,host){
   // the chronograph on this device (2.44.7): each velocity goes to the phone, which puts it on the hole
   const chOn=()=>{try{return localStorage.getItem("rb.liveChrono")!=="0";}catch(e){return true;}};
   const unCh=window.RB_BTCHRONO?RB_BTCHRONO.onShot(s=>{if(closed)return;cmd({cmd:"chrono",v:s.v,trig:chOn()});$("wChV").textContent="Last: "+U.s("fps",s.v,0);}):null;
-  const chUI=()=>{liveChPaint($("wChGo"));const l=$("wChL");if(!l||!window.RB_BTCHRONO)return;const on=RB_BTCHRONO.state()!=="off";l.hidden=!on;$("wCh").checked=chOn();
+  const chUI=()=>{liveChPaint($("wChGo"),"athlon");liveChPaint($("wChGoB"),"blipr");const l=$("wChL");if(!l||!window.RB_BTCHRONO)return;const on=RB_BTCHRONO.state()!=="off";l.hidden=!on;$("wCh").checked=chOn();
     const ml=$("whMicL"),mi=$("whMic");if(ml)ml.hidden=on&&!(mi&&mi.checked);};
   const unChUI=window.RB_BTCHRONO?RB_BTCHRONO.sub(chUI):null;
-  $("wChGo").addEventListener("click",()=>liveChGo(setStat));
+  $("wChGo").addEventListener("click",()=>liveChGo(setStat,"athlon"));$("wChGoB").addEventListener("click",()=>liveChGo(setStat,"blipr"));
   $("wCh").addEventListener("change",e=>{try{localStorage.setItem("rb.liveChrono",e.target.checked?"1":"0");}catch(x){}});chUI();
   const close=()=>{closed=true;if(unCh)unCh();if(unChUI)unChUI();if(HO)hostStop();document.removeEventListener("keydown",onKey);v.remove();watchList();};
   const onKey=e=>{if(e.key==="Escape")(HO?hostBack():close());};document.addEventListener("keydown",onKey);
@@ -11658,13 +11659,21 @@ const LIVE_SENS={normal:{pk:.35,x:8},supp:{pk:.15,x:6},quiet:{pk:.06,x:5}};
 const LIVE_CAM_KEY="rb.liveCam";
 /* Connect Athlon inside Live target (2.47.9): shows while no chronograph is connected (in the Range Book app, or Chrome or
    Edge). From a range trip it connects the same way as the trip's own button, so the shots also go into the trip's string. */
-let LIVE_CHRONO_GO=null;
-function liveChPaint(b){const C=window.RB_BTCHRONO;if(!b)return;if(!C||!C.supported()){b.hidden=true;return;}
-  const s=C.state();b.hidden=s==="on"&&!b.closest(".lvtop");b.disabled=s!=="off";
-  b.textContent=s==="off"?"Connect Athlon":s==="on"?"Athlon connected":s==="picking"?"Pick the Athlon in the list…":"Connecting to the Athlon…";}
-async function liveChGo(say){const C=window.RB_BTCHRONO;if(!C)return;
-  try{await C.connect("athlon");if(LIVE_CHRONO_GO)await LIVE_CHRONO_GO();
-    if(C.state()==="on")say("Athlon connected. With Chronograph finds each shot on, each velocity looks for its hole.","");}
+let LIVE_CHRONO_GO=null,LIVE_CH_KIND=null;
+/* (2.54.2) a Connect BLIPR button beside it, and once one is connected, its button disconnects it; the other one hides
+   until it's disconnected */
+function liveChPaint(b,k){const C=window.RB_BTCHRONO;if(!b)return;k=k||"athlon";if(!C||!C.supported()||(k==="blipr"&&!window.RB_BLIPR)){b.hidden=true;return;}
+  const s=C.state(),cur=s==="picking"?LIVE_CH_KIND:(C.kind()==="athlon"?"athlon":"blipr"),nm=k==="athlon"?"Athlon":"BLIPR";
+  b.hidden=(s!=="off"&&cur!==k)||(s==="on"&&!b.closest(".lvtop"));b.disabled=s==="picking";
+  // (on a phone, just the name while nothing's connected, so the bar stays one row)
+  if(s==="off"){b.innerHTML='<span class="lvlong">Connect </span>'+nm;b.setAttribute("aria-label","Connect "+nm);return;}
+  b.removeAttribute("aria-label");
+  b.textContent=s==="on"?"Disconnect "+nm:s==="picking"?"Pick the "+nm+" in the list…":s==="connecting"?"Connecting to the "+nm+"… (tap to stop)":nm+": reconnecting… (tap to stop)";}
+async function liveChGo(say,k){const C=window.RB_BTCHRONO;if(!C)return;k=k||"athlon";
+  if(C.state()!=="off"&&C.state()!=="picking"){const nm=C.name();C.disconnect(false);say(nm+" disconnected.","");return;}
+  const nm=k==="athlon"?"Athlon":"BLIPR";LIVE_CH_KIND=k;
+  try{await C.connect(k);if(LIVE_CHRONO_GO)await LIVE_CHRONO_GO();
+    if(C.state()==="on")say(nm+" connected. With Chronograph finds each shot on, each velocity looks for its hole.","");}
   catch(e){if(e&&e.message)say(e.message,"bad");}}
 async function startLive(o){
   LIVE_CHRONO_GO=o.chrono||null;
