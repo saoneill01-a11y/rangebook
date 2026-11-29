@@ -6646,9 +6646,13 @@ document.getElementById("rifHeadBack").addEventListener("click",()=>{if(partOpen
   if(magOpen&&magFromGun&&rifles.some(r=>r.id===magFromGun)){gunArea="guns";rifleOpen=magFromGun;magOpen=null;magFromGun=null;renderRifles();window.scrollTo(0,0);return;}
   if(canAdding&&canForGun&&rifles.some(r=>r.id===canForGun)){gunArea="guns";rifleOpen=canForGun;canAdding=false;canForGun=null;canFromGun=null;renderRifles();window.scrollTo(0,0);return;}
   if(canOpen&&canFromGun&&rifles.some(r=>r.id===canFromGun)){gunArea="guns";rifleOpen=canFromGun;canOpen=null;canFromGun=null;renderRifles();window.scrollTo(0,0);return;}
+  {const id=ammoOpen&&retTraj(ammoReturnTraj)?ammoReturnTraj:rifleOpen&&retTraj(gunReturnTraj)?gunReturnTraj:null;
+    if(id){ammoOpen=null;rifleOpen=null;ammoReturnTraj=null;gunReturnTraj=null;renderRifles();RB_TRAJ.open(id);return;}}
   canOpen=null;canFromGun=null;canAdding=false;canForGun=null;ammoAdding=false;invOpen=null;magOpen=null;magFromGun=null;gnoteOpen=null;gnConfirm=false;
   rifleOpen=null;ammoOpen=null;ammoReturnTraj=null;gunReturnTraj=null;scopeOpen=null;scopeAdding=false;scopeFromGun=null;rangeOpen=null;renderRifles();gearBackToList();});
 let ammoReturnTraj=null,gunReturnTraj=null;
+/* opened from a Shooting profile: the ‹ back link (and the floating bubble) go back to that profile */
+const retTraj=id=>id&&window.RB_TRAJ?RB_TRAJ.all().find(x=>x.id===id)||null:null;
 // a profile's Edit button on its gun: open the gun, with a way back to the profile
 // for the shotgun profile page (2.48): a gun or ammo by id, and their one-line names
 window.RB_GEAR_FIND={gun:id=>rifles.find(r=>r.id===id)||null,ammo:id=>ammo.find(a=>a.id===id)||null,ammoName:a=>ammoLabel(a),gunLine:g=>rifleSummary(g)};
@@ -7270,7 +7274,7 @@ function renderAmmo(root){
   const a=ammo.find(x=>x.id===ammoOpen),RL=isReload(a),SH=isShell(a),FIELDS=RL?RELOAD_FIELDS:SH?SHELL_FIELDS:AMMO_FIELDS;
   const ALOCK=RL&&!!a.locked;
   if(RL&&!ALOCK){const before=JSON.stringify(a);Object.keys(RELOAD_PICK).forEach(k=>{const key=RELOAD_PICK[k][1];if(a[key]&&(comps[RELOAD_PICK[k][0]]||[]).some(c=>c.id===a[key]))applyReloadPick(a,k,a[key]);});if(JSON.stringify(a)!==before)queueAmmo();}
-  {const T=ammoReturnTraj&&window.RB_TRAJ&&RB_TRAJ.all().find(x=>x.id===ammoReturnTraj);h=T?'<div class="row"><button class="btn" type="button" id="ammoRetTraj">‹ Back to '+esc(T.name)+'</button></div>':'';}
+  h="";
   h+='<div class="row"><span class="savestate" id="rifleState"></span>'+(RL?'<label class="toggle lockt" style="margin-left:auto"><input type="checkbox" id="ammoLock"'+(ALOCK?' checked':'')+'> <span>Locked</span></label>':'')+'</div>'+
     (ALOCK?'<div class="banner lockbanner">This ammo is locked, so its recipe (name, cartridge, bullet, powder, charge, primer, brass and COAL) can\'t be changed. You can still update the rounds, velocity and notes. Turn off <b>Locked</b> to change the recipe, or <b>Duplicate</b> it to make a new one.</div>':'')+
     '<section class="card" aria-label="Ammo details"><h2>Details</h2><div class="grid">';
@@ -7351,7 +7355,6 @@ function renderAmmo(root){
   {const bi=$("boxIn");if(bi)bi.addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";uploadBox(a,f);});
     root.querySelectorAll("[data-bxdel]").forEach(b=>b.addEventListener("click",()=>(()=>{const id=b.dataset.bxdel,bx=boxes.find(x=>x.id===id);boxes=boxes.filter(x=>x.id!==id);renderRifles();
       RB_UNDO("Deleted box photo",()=>{if(bx){boxes.unshift(bx);renderRifles();}},()=>API.del("/api/boxphotos/"+id).catch(onWriteError));})()));}
-  {const rt=$("ammoRetTraj");if(rt)rt.addEventListener("click",()=>{const id=ammoReturnTraj;ammoReturnTraj=null;if(window.RB_TRAJ)RB_TRAJ.open(id);});}
   {const lk=$("ammoLock");if(lk)lk.addEventListener("change",()=>{a.locked=lk.checked;queueAmmo();renderRifles();});}
   if(ALOCK){["af_name","af_cartridge","af_charge","af_coal","rp_bullet","rp_powder","rp_primer","rp_brass","relFrom"].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
     root.querySelectorAll("[data-redit],#relFromGo,#relRefill").forEach(el=>el.hidden=true);}
@@ -7397,7 +7400,7 @@ function renderRifles(){
     const a0=ammoOpen&&ammo.find(x=>x.id===ammoOpen);
     renderAmmo(root);
     const a1=ammoOpen&&ammo.find(x=>x.id===ammoOpen);
-    if(a1)gearHead(ammoLabel(a1),"‹ Ammo");else if(!ammoAdding)gearHead(null);
+    if(a1){const T=retTraj(ammoReturnTraj);gearHead(ammoLabel(a1),T?"‹ Profile":"‹ Ammo");}else if(!ammoAdding)gearHead(null);
     return;
   }
   const usedBy=id=>[...loads.entries()].filter(([lid,L])=>isMine(lid)&&L.rifleId===id);
@@ -7448,7 +7451,7 @@ function renderRifles(){
     if(r.mfr==null&&r.model==null){const sp=splitGunName(r.name);r.mfr=sp.mfr;r.model=sp.model;}
     const sibs=buildSibs(r),isVar=!!(r.build&&r.build.lowerId);
     const isFav=sibs.some(x=>x.fav);
-    {const T=gunReturnTraj&&window.RB_TRAJ&&RB_TRAJ.all().find(x=>x.id===gunReturnTraj);h=T?'<div class="row"><button class="btn" type="button" id="gunRetTraj">‹ Back to '+esc(T.name)+'</button></div>':'';}
+    h="";
     h+='<div class="row"><button class="btn favbtn" type="button" id="rfFav" data-id="'+esc(r.id)+'" aria-pressed="'+isFav+'">'+favSvg(isFav)+(isFav?' Favorite':' Add to favorites')+'</button><span class="savestate" id="rifleState"></span></div>'+
       (isVar?'<section class="card" aria-label="Uppers on this gun" id="secVars"><h2>Uppers</h2><div class="vartabs" role="group" aria-label="Variation">'+
         sibs.map(x=>'<button type="button" data-rvartab="'+esc(x.id)+'" aria-pressed="'+(x===r)+'">'+esc(x.varLabel||"No upper yet")+'</button>').join("")+
@@ -7531,7 +7534,7 @@ function renderRifles(){
   if(rifleOpen&&window.foldAll)foldAll(root,"gun");
   else if(!rifleOpen&&window.foldCard){foldCard($("secLU"),"guns_lu");foldCard($("secParts"),"guns_bar");} // only needed when you build a gun (2.46)
   if(!rifleOpen&&window.RB_FILTER)RB_FILTER(root.querySelector('[aria-label="Guns list"]'),"guns");
-  {const r0=rifleOpen&&rifles.find(x=>x.id===rifleOpen);$("rifSeg").hidden=!!r0;$("rifHeadBack").hidden=!r0;$("rifHeadBack").textContent="‹ Guns";$("rifSub").hidden=!!r0;$("rifTitle").textContent=r0?(r0.build&&r0.build.lowerId?buildName(r0):(r0.name||"Unnamed gun")):"Gear & Ranges";}
+  {const r0=rifleOpen&&rifles.find(x=>x.id===rifleOpen);$("rifSeg").hidden=!!r0;$("rifHeadBack").hidden=!r0;{const T=retTraj(gunReturnTraj);$("rifHeadBack").textContent=T?"‹ Profile":"‹ Guns";}$("rifSub").hidden=!!r0;$("rifTitle").textContent=r0?(r0.build&&r0.build.lowerId?buildName(r0):(r0.name||"Unnamed gun")):"Gear & Ranges";}
   if(window.TRAJ_RIFLES)window.TRAJ_RIFLES(rifles.map(gunSpec));
   const addBtn=$("rifleAdd");
   if(addBtn)addBtn.addEventListener("click",()=>{const r={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:"",mfr:"",model:"",barrel:null,twist:null,sightHeight:null,notes:"",typeChecked:true};rifles.push(r);freshAdd(r,{list:()=>rifles,open:()=>rifleOpen===r.id,save:queueRifles});queueRifles();rifleOpen=r.id;renderRifles();window.scrollTo(0,0);const el=$("rf_mfr");if(el)el.focus();});
@@ -7539,7 +7542,6 @@ function renderRifles(){
   root.querySelectorAll("[data-gkind]").forEach(b=>b.addEventListener("click",()=>{gunKind=b.dataset.gkind;try{localStorage.setItem("rb.gunkind",gunKind);}catch(e){}renderRifles();}));
   {const fg=$("gFavs");if(fg&&fg.querySelectorAll(".gtile").length>1)RB_SORT(fg,".gtile","data-gfid",ids=>{ids.forEach((id,i)=>{const r=rifles.find(x=>x.id===id);if(r)buildSibs(r).forEach(x=>{x.favN=i;});});queueRifles();renderRifles();});}
   {const fb=$("rfFav");if(fb)fb.addEventListener("click",()=>{toggleFav(fb.dataset.id);renderRifles();});}
-  {const rt=$("gunRetTraj");if(rt)rt.addEventListener("click",()=>{const id=gunReturnTraj;gunReturnTraj=null;if(window.RB_TRAJ)RB_TRAJ.open(id);});}
   root.querySelectorAll("[data-ropen]").forEach(b=>b.addEventListener("click",e=>{const v=e.target.closest("[data-rvar]");rifleOpen=v?v.dataset.rvar:b.dataset.ropen;renderRifles();window.scrollTo(0,0);}));
   root.querySelectorAll("[data-ptopen]").forEach(b=>b.addEventListener("click",()=>{partFromGun=rifleOpen||null;partOpen=b.dataset.ptopen;rifleOpen=null;renderRifles();window.scrollTo(0,0);}));
   root.querySelectorAll("[data-ptnew]").forEach(b=>b.addEventListener("click",()=>newPart(b.dataset.ptnew,b.dataset.ptgun||"")));
