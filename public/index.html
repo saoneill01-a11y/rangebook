@@ -825,6 +825,9 @@ body,input,textarea,select{font-feature-settings:"calt" 0}
 .lvapage{position:relative}
 .lvapage svg{display:block}
 .lvap{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #b9a88f;background:#d8c8ae;color:#333;font:inherit;font-weight:800;font-size:calc(11px*var(--fs));display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.lvapg{position:absolute;transform:translateX(-50%);font-size:calc(9.5px*var(--fs));font-weight:700;line-height:1.1;color:var(--fg);background:var(--surface);border-radius:3px;padding:0 2px;white-space:nowrap;pointer-events:none} /* the charge under each aim point (2.55.46) */
+.tripsess.ladsess{position:static;box-shadow:none;margin:6px 0 4px}
+.ladmsg:empty{display:none}
 .lvap.done{background:#6f9a6f;border-color:#6f9a6f;color:#fff}
 .lvap.cur{background:#e0a24a;border-color:#fff;color:#111;box-shadow:0 0 0 3px rgba(224,162,74,.55)}
 .lvtop .lvchgo{width:auto}
@@ -1124,7 +1127,6 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
 .hquick ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.hmore{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.hmore>summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .cmpsrc{position:relative}.cmpres{position:absolute;left:0;right:0;top:100%;z-index:20;max-height:280px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column}
 .cmpopt{text-align:left;border:0;background:none;color:var(--fg);font:inherit;padding:7px 8px;border-radius:6px;cursor:pointer}.cmpopt:hover,.cmpopt:focus{background:var(--accent-soft)}.cmpopt .k{font-size:calc(11px*var(--fs));color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.ladath{margin:6px 0 10px}
 .acgrp{margin:10px 2px -4px;font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* Account and Admin tiles (2.50): rows with a label and a button, small titles inside a tile, Import and Export boxes, the user list */
 .acrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
@@ -2171,7 +2173,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>Range Book can watch a printed Range Book target through your phone's camera and mark each shot as it lands. Put the phone on the spotting scope with an adapter so it holds still, and aim the scope so the whole page and all four corner squares are in the picture. It needs Range Book's https address (the camera doesn't work on a plain http address).</p>
       <p>The camera doesn't have to be straight on. Live target uses the corner squares to work out how the paper is tilted and measures every shot on the flattened target, so the group size and MOA are right from off to the side too. Up to about 30° makes no real difference, and 30° to 45° works well (zoom in a little). From 45° to 60° the holes look like thin ovals, so touching holes are harder to tell apart. Past about 60° it often can't find the corner squares at all. You don't have to guess: once it finds the target, Live target works out the angle and shows a note on the camera picture from about 45° and a red warning from about 60° (an iPad watching it shows them too). It counts tilting up or down the same as side to side. Keep the paper flat: staple or tape all four corners. The ⓘ next to <b>Camera off to the side?</b> in Tools › Live target says the same.</p>
       <ol>
-        <li>In a ladder, tap <b>Live target</b> (next to <b>+ Photo</b>). From a range trip, tap <b>Live target</b> in the bar at the top of the trip. To use it without a load, open <a class=goto href=#go data-go=tools:live>Tools › Live target</a>.</li>
+        <li>In a ladder, tap <b>Live target</b> in the bar at the top of the ladder. Each aim point shows its charge, and the shots per aim point come from the ladder's shot boxes. From a range trip, tap <b>Live target</b> in the bar at the top of the trip. To use it without a load, open <a class=goto href=#go data-go=tools:live>Tools › Live target</a>.</li>
         <li>Allow the camera. On a phone with more than one back lens, pick the lens when you start: tap <b>This iPhone's camera</b> and then the lens (<b>Main (1×)</b> is best up close to the eyepiece). Live target stays on that lens and never switches by itself; the pick is remembered on that phone. Through a spotting scope the page often looks gray and washed out; Range Book allows for that, but zoom the scope so the page fills more of the view if it can't find the corner squares. When it finds the four corner squares it says <b>Target locked</b> and zooms in on aim point 1. It still watches the whole page, and widens the view by itself if a shot lands outside the zoom. Tap <b>Whole target</b> (or the small picture in the corner) to see the whole page, and <b>Zoom to aim</b> to go back.</li>
         <li>Aim and focus the scope so the whole page and all four corner squares are in the picture, then tap <b>Find target</b>. Range Book doesn't look for the page until you tap it, so it can't lock onto a half-aimed, blurry picture while you set up. If it can't find the page in a couple of seconds, it says so; adjust and tap again. Once found, it follows the page by itself. If the camera moves a lot, aim again and tap <b>Find target again</b>.</li>
         <li>Check <b>Charge for this aim</b>, <b>Shots per aim point</b> and <b>Distance</b>. From a range trip on a gun with more than one ammo (more than one Shooting profile for that gun), <b>Ammo for this aim</b> says which ammo each aim point is shot with. Aim points already shot keep theirs; the one you're on and the ones after it take the new pick, and the aim points on the small drawing get a ring in that ammo's color. When you save, each ammo's aim points go to that day's range trip for its profile (made for you, with the same place, distance and weather, if there isn't one), each with the same picture and only its own groups measured, and their chronograph velocities move with them.</li>
@@ -2331,7 +2333,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>Each shot:</b> its velocity shows big at the top of the screen for a moment. A red outline means no range trip or Live target is open to keep it. If a trip's shots are going somewhere else, tap <b>Send them to this trip</b>. After you save a Live target, Range Book asks whether to disconnect the Athlon or keep it connected.</p>
       <ul>
         <li><b>Range trip:</b> <b>Connect Athlon</b> starts a new string (named Athlon and the time) and each shot fills its next box. <b>Send shots here</b> on any string sends them there instead; <b>Disconnect Athlon</b> stops. The trip's average and SD update as you go, even with the trip closed. If the chronograph has the sensor kit and the trip's temperature or weather is empty, they fill in from it, and each string notes the ammo temperature.</li>
-        <li><b>Ladder test:</b> <b>Connect Athlon</b> at the top of a ladder fills the first group still waiting for shots, then the next. Or <b>More</b> › <b>Connect chronograph</b> on a group fills that group's empty boxes, then moves on to the next group in the same ladder (the one with the outline). The ladder's temperature fills in from the sensors if it's empty.</li>
+        <li><b>Ladder test:</b> <b>Connect BLIPR</b> or <b>Connect Athlon</b> at the top of a ladder fills the first group still waiting for shots, then the next. In Live target, the shots go into the charge of the aim point you're shooting. Or <b>More</b> › <b>Connect chronograph</b> on a group fills that group's empty boxes, then moves on to the next group in the same ladder (the one with the outline). The ladder's temperature fills in from the sensors if it's empty.</li>
         <li><b>Live target:</b> with <b>Chronograph finds each shot</b> on, each shot the chronograph measures starts the search for its hole, and its velocity goes on that hole.</li>
         <li><b>Tools › Chronographs:</b> works on its own, with no trip or ladder: the last velocity in big numbers, the string so far with its average, SD, spread, low and high, <b>New string</b>, <b>− Last shot</b>, <b>Copy</b>, <b>Save to a range trip</b> and <b>Save to testing</b>. Every shot also shows here wherever it went. These strings are kept until you close Range Book.</li>
         <li><b>Testing:</b> <b>Save to testing</b> keeps a string without a range trip, in a testing session: pick one you already have (today's is picked for you) or start a new one with what you're testing, the gun, the ammo or load and notes. The <b>Testing</b> card under Tools › Chronographs lists your testing sessions, newest first; tap one to see each string's shots, average, SD, ES, low and high (and all its strings together), change its details, copy the velocities, remove a string or delete the session.</li>
@@ -3412,7 +3414,7 @@ window.RB_BTCHRONO=(function(){
     document.querySelectorAll("[data-athbtn]").forEach(el=>{const t=state==="off"||state==="picking"?"Connect Athlon":isAth()?(state==="on"?"Disconnect Athlon":"Athlon: reconnecting… (tap to stop)"):"";
       const b=el.querySelector("b"),sp=el.querySelector("span");
       if(b){const bt=state==="off"||state==="picking"?"Connect Athlon":isAth()?"Athlon":"BLIPR",
-          st2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":!isAth()?"connected":state!=="on"?"reconnecting… tap to pick again":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"",el.id==="tripAth"?"settings":"connected"].filter(Boolean).join(" · ");el.title=el.id==="tripAth"?"Tap for the Athlon's settings (Disconnect is there)":"Tap to disconnect the Athlon";
+          st2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":!isAth()?"connected":state!=="on"?"reconnecting… tap to pick again":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"",(el.id==="tripAth"||el.dataset.ladch)?"settings":"connected"].filter(Boolean).join(" · ");el.title=el.id==="tripAth"?"Tap for the Athlon's settings (Disconnect is there)":"Tap to disconnect the Athlon";
         if(b.textContent!==bt)b.textContent=bt;if(sp&&sp.textContent!==st2)sp.textContent=st2;el.disabled=!isAth()&&state!=="off"&&state!=="picking";
         // (2.55.34) a page with its own Connect BLIPR button shows the BLIPR there: this one steps aside
         el.hidden=!isAth()&&state!=="off"&&state!=="picking"&&!!document.querySelector("[data-bliprbtn]");}
@@ -6508,6 +6510,8 @@ function stats(g,L){
 }
 const fmtDate=d=>{if(!d)return "";const p=d.split("-");if(p.length!==3)return d;const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return M[+p[1]-1]+" "+(+p[2])+", "+p[0];};
 const gName=(g,i)=>g.label?g.label:(g.charge!=null?g.charge+" gr":"Group "+(i+1));
+// the charge alone, for the little label under an aim point in Live target (2.55.46)
+const chargeShort=g=>g.charge!=null&&g.charge!==""?g.charge+" gr":(g.label||"");
 // pressure signs noted on a charge (a notebook, not a pressure gauge)
 const PRESS=[["flat","Flat primer"],["crater","Cratered primer"],["eject","Ejector mark"],["bolt","Heavy bolt lift"],["sticky","Sticky extraction"],["pocket","Loose primer pocket"]];
 const pressList=g=>{const p=g&&g.press||{};const out=PRESS.filter(([k])=>p[k]).map(([,n])=>n);if(num(g&&g.headExp)>0)out.push("case head +"+U.n("dim",g.headExp,U.m("dim")?3:4)+" "+U.u("dim"));return out;};
@@ -9995,7 +9999,7 @@ function normMeasure(m){
 }
 function tgLabel(tg,k,L){
   const gs=(L&&L.groups)||[],i=gs.findIndex(g=>g.id===tg.groupId);
-  return i>=0?gName(gs[i],i):tg.ai!=null?"Aim "+(tg.ai+1):"Group "+(k+1);
+  return i>=0?(tg.ai!=null?"Aim "+(tg.ai+1)+" · "+(gs[i].charge!=null&&gs[i].charge!==""?gs[i].charge+" gr"+(gs[i].label?" ("+gs[i].label+")":""):gName(gs[i],i)):gName(gs[i],i)):tg.ai!=null?"Aim "+(tg.ai+1):"Group "+(k+1);
 }
 function tgLine(tg,M,label){
   if(tg.size==null)return label+": "+(tg.shots||[]).length+" shot"+((tg.shots||[]).length===1?"":"s")+" marked";
@@ -10600,7 +10604,8 @@ function openMeasure(pid,C){
   const perOf=(t,f)=>{const [a,b]=PER[f],v=(t.shots||[]).map(q=>{const x=a.has(q)?a.get(q):b.get(q[0]+","+q[1]);return x>0?x:null;});return v.some(x=>x)?v:undefined;};
   const velOf=t=>perOf(t,"vel");
   M.groups.forEach(t=>{if(t.groupId&&!lgroups.some(g=>g.id===t.groupId))t.groupId=null;});
-  const shotCount=g=>(g&&g.shots||[]).filter(x=>Number(x)>0).length||null;
+  // shots per aim point: the charge's shot boxes in the ladder (2.55.46: empty boxes count too, so a planned ladder sets it)
+  const shotCount=g=>(g&&g.shots||[]).length||null;
   const nextGroupId=()=>{const used=new Set(M.groups.map(t=>t.groupId).filter(Boolean));const g=lgroups.find(g=>!used.has(g.id));return g?g.id:null;};
   const newTg=()=>{const gid=nextGroupId(),g=lgroups.find(x=>x.id===gid);
     return {id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),groupId:gid,aim:null,box:null,shots:[],want:shotCount(g)};};
@@ -10933,7 +10938,8 @@ function openLive(o){
   const groups=o.groups||[];
   const ammoL=Array.isArray(o.ammo)&&o.ammo.length>1?o.ammo:null,ammoOf=[];let ammoCur=o.profile||(ammoL&&ammoL[0].id);
   const AMMO_COL=["#1D9E75","#7F77DD","#D85A30","#378ADD","#D4537E","#BA7517"],ammoCol=id=>{const i=ammoL?ammoL.findIndex(x=>x.id===id):-1;return i>=0?AMMO_COL[i%AMMO_COL.length]:null;};
-  const shotCount=g=>(g&&g.shots||[]).filter(x=>Number(x)>0).length||null;
+  // shots per aim point: the charge's shot boxes in the ladder (2.55.46: empty boxes count too, so a planned ladder sets it)
+  const shotCount=g=>(g&&g.shots||[]).length||null;
   const v=document.createElement("div");v.className="viewer live";v.id="live";v.setAttribute("role","dialog");v.setAttribute("aria-label","Live target");
   v.innerHTML='<div class="lvtop"><button class="btn" id="lvClose" type="button">← Back</button><button class="btn lvchgo" id="lvChGoB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="lvChGo" type="button" hidden>Connect Athlon</button><button class="btn lvchgo" type="button" data-c2btn hidden>+ Second chronograph</button><b class="mtitle">Live target</b><button class="btn lvdarkb" id="lvDarkB" type="button" aria-pressed="false" title="Dark screen for Live target">Dark</button><button class="btn lvremote" id="lvRemote" type="button" aria-pressed="false">Remote</button><span class="lvchip" id="lvAimChip"></span></div>'+
     '<div class="lvmain"><div class="lvleft"><div class="lvcam" id="lvCam"><canvas id="lvCan"></canvas><canvas id="lvThumb" class="lvthumb" hidden></canvas>'+
@@ -10992,7 +10998,7 @@ function openLive(o){
   let dist=num(o.dist)>0?num(o.dist):100,dia=num(o.dia)>0?num(o.dia):.308,lastRefresh=0,wake=null;
   const aims=()=>lock?lock.layout.aims:[];
   const grpFor=i=>{const a=aims()[i];return a&&a.groupId!==undefined?groups.find(g=>g.id===a.groupId)||null:groups[i]||null;};
-  const aimLabel=i=>{const g=grpFor(i);return g?gName(g,groups.indexOf(g)):"Aim "+(i+1);};
+  const aimLabel=i=>{const g=grpFor(i);return g?(chargeShort(g)||gName(g,groups.indexOf(g))):"Aim "+(i+1);};
   // the camera angle (2.41.2): a note from 45°, a warning from 60°, with a little slack so it doesn't flicker at the line
   let ang={deg:null,lvl:0,t:"",k:""};
   function angleCheck(){rotCheck();const d=lock?tiltDeg(lock.corners,lock.fid):null;if(d==null){ang={deg:null,lvl:0,t:"",k:""};}
@@ -11442,11 +11448,11 @@ function openLive(o){
       else if(m.circle){const [cx,cy,cr]=m.circle;sh+='<circle cx="'+(cx*k).toFixed(1)+'" cy="'+(cy*k).toFixed(1)+'" r="'+(cr*k).toFixed(1)+'" fill="#4a4a4a"/>';}
       else if(m.path&&/^[MLZ0-9 .\-]+$/.test(m.path))sh+='<path d="'+m.path+'" transform="scale('+k.toFixed(4)+')" fill="#4a4a4a"/>';}
     let s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="3" fill="#f2f4f5" stroke="#777"/>'+sh+'</svg>';
-    s+=A.map((a,i)=>{const n=(holes[i]||[]).length,cls=i===aim?"cur":n?"done":"",ac=ammoL&&(n||i===aim||ammoOf[i])?ammoCol(ammoOf[i]||ammoCur):null,an=ac?(ammoL.find(x=>x.id===(ammoOf[i]||ammoCur))||{}).name:"";return '<button type="button" class="lvap '+cls+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px'+(ac?';box-shadow:0 0 0 3px '+ac:'')+'" aria-label="Aim '+(i+1)+(n?', '+n+' shot'+(n===1?'':'s'):'')+(an?', '+esc(an):'')+'"'+(i===aim?' aria-current="true"':'')+'>'+(i+1)+'</button>';}).join("");
+    s+=A.map((a,i)=>{const n=(holes[i]||[]).length,cls=i===aim?"cur":n?"done":"",ac=ammoL&&(n||i===aim||ammoOf[i])?ammoCol(ammoOf[i]||ammoCur):null,an=ac?(ammoL.find(x=>x.id===(ammoOf[i]||ammoCur))||{}).name:"";return '<button type="button" class="lvap '+cls+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px'+(ac?';box-shadow:0 0 0 3px '+ac:'')+'" aria-label="Aim '+(i+1)+(n?', '+n+' shot'+(n===1?'':'s'):'')+(an?', '+esc(an):'')+'"'+(i===aim?' aria-current="true"':'')+'>'+(i+1)+'</button>'+(grpFor(i)?'<span class="lvapg" style="left:'+(a.x*k)+'px;top:'+(a.y*k+r+1)+'px">'+esc(chargeShort(grpFor(i)))+'</span>':'');}).join("");
     box.innerHTML='<div class="lvapage" style="width:'+w+'px;height:'+h+'px">'+s+'</div>';
     box.querySelectorAll("[data-ap]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.ap;if(i!==aim)goAim(i);}));}
   function fillAim(){
-    const g=grpFor(aim);want=shotCount(g)||want||null;
+    const g=grpFor(aim);want=shotCount(g)||want||null;if(o.aimGroup)o.aimGroup(g);
     const wi=$("lvWant");if(wi)wi.value=want||"";
     const gs=$("lvGroup");
     {const am=$("lvAmmo");if(am)am.value=ammoOf[aim]||ammoCur;}
@@ -12287,11 +12293,22 @@ function cameraStandby(){
   })();
 }
 window.RB_CAMERA=cameraStandby;
+// (2.55.46) a connected chronograph's shots go into this ladder: into group g, or the first one still waiting for shots
+function ladderAttach(lid,lad,g){const L=loads.get(lid),C=window.RB_BTCHRONO;if(!L||!C||C.state()==="off")return null;
+  const gs=ladderGroups(L,lad);g=g||gs.find(x=>(x.shots||[]).indexOf(null)>=0||!(x.shots||[]).length)||gs[0];if(!g)return null;
+  if(C.sinkKey()!=="lad:"+lid+":"+g.id){const sk=ladChronoSink(lid,g.id);if(sk)C.attach(sk);}return g;}
+// "5 shots per charge" (the most boxes in any of its groups), for the Live target button
+function ladderShotsNote(L,lad){const n=Math.max(0,...ladderGroups(L,lad).map(g=>(g.shots||[]).length));return n?n+" shot"+(n===1?"":"s")+" per charge":"find each shot";}
 function liveForLadder(lid){
   const id=openId,L=loads.get(id);if(!L||!isMine(id))return;
   const lad=(L.ladders||[]).find(l=>l.id===lid)||null,gs=(L.groups||[]).filter(g=>lad?g.ladderId===lid:true);
   const d0=lad&&num(lad.dist)>0?num(lad.dist):(gs.find(g=>num(g.distance)>0)||{}).distance;
+  // (2.55.46) a chronograph connected here (or from Live target's own Connect buttons) fills the charge of the aim point being shot
+  let curG=null;const toHere=()=>{if(lad)ladderAttach(id,lad,curG);};
+  {const C=window.RB_BTCHRONO;if(C&&C.state()!=="off")toHere();}
   startLive({title:(L.title||"Load")+(lad?" · "+ladderName(L,lad):""),groups:gs,dist:num(d0)||100,dia:guessDia(L),
+    chrono:async()=>toHere(),
+    aimGroup(g){curG=g||null;const C=window.RB_BTCHRONO;if(g&&C&&C.state()!=="off"&&String(C.sinkKey()||"").startsWith("lad:"+id+":"))toHere();},
     async save(data,w,h,M){
       const r=await API.post("/api/loads/"+id+"/photos",{data,w,h,caption:"",ladderId:lid||null});const ph=r&&r.photo;if(!ph)throw new Error("save");
       const txt=measureText(M,L);await API.patch("/api/photos/"+ph.id,{measure:M,caption:txt});
@@ -12605,7 +12622,12 @@ function renderDetail(){
         return '<div class="field wide"><label for="lt_'+lad.id+'_part">Barrel</label><select id="lt_'+lad.id+'_part" class="fieldselect" data-ladpart="'+lad.id+'"><option value="">The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(cur===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+
           (cur&&!ps.some(p=>p.id===cur)?'<option value="'+esc(cur)+'" selected>'+esc((parts.find(p=>p.id===cur)&&partName(parts.find(p=>p.id===cur)))||"Another barrel")+'</option>':'')+'</select></div>';})()+'</div>';
     // the Athlon on a ladder (2.46.3): its shots fill the first group still waiting for shots, then the next, in ladder order
-    if(lg.length)h+='<div class="row ladath edit-only"><button class="btn primary" type="button" data-athlad="'+lad.id+'" data-athbtn>Connect Athlon</button><span class="note" id="lam_'+lad.id+'"></span></div>';
+    // (2.55.46) like a range trip's bar: Connect BLIPR, Connect Athlon and Live target at the top of the ladder
+    if(lg.length&&canEdit)h+='<div class="tripsess ladsess" role="group" aria-label="Shoot this ladder">'+
+      (window.RB_BLIPR?'<button class="sbtn" type="button" data-ladch="blipr" data-lad="'+lad.id+'" data-bliprbtn><b>Connect BLIPR</b><span>tap to connect</span></button>':'')+
+      '<button class="sbtn" type="button" data-ladch="athlon" data-lad="'+lad.id+'" data-athbtn><b>Connect Athlon</b><span>tap to connect</span></button>'+
+      '<button class="sbtn" type="button" data-ladlive="'+lad.id+'"><b>Live target</b><span>'+esc(ladderShotsNote(L,lad))+'</span></button></div>'+
+      '<p class="note ladmsg" id="lam_'+lad.id+'" aria-live="polite"></p>';
     h+='<div id="llog_'+lad.id+'">'+ladderLogHtml(L,lad)+'</div>';
     if(!lg.length)h+='<p class="ladempty">No groups in this ladder yet.</p>';
     lg.forEach(g=>{
@@ -12772,13 +12794,17 @@ function renderDetail(){
     if(RB_BTCHRONO.sinkKey()==="lad:"+lid+":"+gid){RB_BTCHRONO.detach("lad:"+lid);return;}
     try{await RB_BTCHRONO.connect();}catch(e){if(e.message)alertNote(b,e.message);return;}
     const sk=ladChronoSink(lid,gid);if(sk)RB_BTCHRONO.attach(sk);}));
-  $("relRoot").querySelectorAll("[data-athlad]").forEach(b=>b.addEventListener("click",async()=>{
-    const C=window.RB_BTCHRONO;if(!C)return;const lid=openId,lad=(L.ladders||[]).find(x=>x.id===b.dataset.athlad),msg=$("lam_"+b.dataset.athlad);if(!lad)return;
-    if(C.kind()==="athlon"&&C.state()!=="off"){C.disconnect(false);if(msg)msg.textContent="Disconnected the Athlon.";return;}
-    try{await C.connect("athlon");}catch(e){if(e.message&&msg)msg.textContent=e.message;return;}
-    const gs=ladderGroups(L,lad),g=gs.find(x=>(x.shots||[]).indexOf(null)>=0||!(x.shots||[]).length)||gs[0];if(!g)return;
-    const sk=ladChronoSink(lid,g.id);if(sk)C.attach(sk);
-    const m2=$("lam_"+lad.id);if(m2)m2.textContent="Shots go into "+gName(g,L.groups.indexOf(g))+", then the next group.";}));
+  // (2.55.46) Connect BLIPR / Connect Athlon on a ladder: its shots fill the first group still waiting for shots, then the next.
+  // Connected: a tap opens its settings (Disconnect is there), or sends its shots here if they were going somewhere else.
+  $("relRoot").querySelectorAll("[data-ladch]").forEach(b=>b.addEventListener("click",async()=>{
+    const C=window.RB_BTCHRONO;if(!C)return;const lid=openId,lad=(L.ladders||[]).find(x=>x.id===b.dataset.lad),msg=$("lam_"+b.dataset.lad),want=b.dataset.ladch;if(!lad)return;
+    const mineKind=C.state()!=="off"&&C.state()!=="picking"&&(want==="athlon")===(C.kind()==="athlon");
+    const here=()=>ladderGroups(L,lad).some(g=>C.sinkKey()==="lad:"+lid+":"+g.id);
+    if(mineKind&&C.state()==="on"&&here()){C.settings();return;}
+    if(mineKind&&C.state()!=="on")C.disconnect(true);
+    if(!(mineKind&&C.state()==="on")){try{await C.connect(want);}catch(e){if(e.message&&msg)msg.textContent=e.message;return;}}
+    const g=ladderAttach(lid,lad);const m2=$("lam_"+lad.id);if(m2&&g)m2.textContent="Shots go into "+gName(g,L.groups.indexOf(g))+", then the next charge.";}));
+  $("relRoot").querySelectorAll("[data-ladlive]").forEach(b=>b.addEventListener("click",()=>liveForLadder(b.dataset.ladlive)));
   if(window.RB_BTCHRONO)RB_BTCHRONO.paint();
   // importTarget: a group's id (fill it, then the next empty groups in its ladder) or {lad} (new groups in that ladder)
   let importTarget=null;

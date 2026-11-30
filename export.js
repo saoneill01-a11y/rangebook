@@ -179,7 +179,9 @@ function normMeasure(m) {
   if (Array.isArray(m.groups)) return m;
   return { a: m.a, b: m.b, scaleIn: m.scaleIn, dia: m.dia, distance: m.distance, groups: m.shots && m.shots.length ? [{ groupId: m.groupId, aim: m.aim, shots: m.shots, n: m.n, size: m.size, moa: m.moa, mr: m.mr, dx: m.dx, dy: m.dy }] : [] };
 }
-function tgName(t, k, L) { const gs = (L && L.groups) || []; const i = gs.findIndex((g) => g.id === t.groupId); return i >= 0 ? gName(gs[i], i) : "Group " + (k + 1); }
+// a Live target aim point matched to a charge: "Aim 3 · 41.5 gr", with its label after it if it has one
+const chargeName = (g, i) => (g.charge != null && g.charge !== "" ? g.charge + " gr" + (g.label ? " (" + g.label + ")" : "") : gName(g, i));
+function tgName(t, k, L) { const gs = (L && L.groups) || []; const i = gs.findIndex((g) => g.id === t.groupId); return i >= 0 ? (t.ai != null ? "Aim " + (t.ai + 1) + " · " + chargeName(gs[i], i) : gName(gs[i], i)) : t.ai != null ? "Aim " + (t.ai + 1) : "Group " + (k + 1); }
 const numv = (v) => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 // units: the account's choice (More → Account → Units). Data is stored imperial; exports convert it the same way the app does. Grains stay grains.
 let METRIC = false;
