@@ -3455,8 +3455,16 @@ window.RB_BTCHRONO=(function(){
       sh.addEventListener("click",e=>{if(e.target.closest("[data-chclose]"))closeSheet();});
       sh.addEventListener("input",e=>{if(e.target.tagName==="INPUT")e.target.dataset.dirty="1";});
       document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sh&&!sh.hidden)closeSheet();});}
-    sh.hidden=false;requestAnimationFrame(()=>sh.classList.add("on"));drawSet();}
-  function closeSheet(){if(!sh)return;sh.classList.remove("on");setTimeout(()=>{if(sh&&!sh.classList.contains("on"))sh.hidden=true;},180);}
+    sh.hidden=false;requestAnimationFrame(()=>sh.classList.add("on"));
+    // (2.55.42) BLIPR doesn't listen while its settings are open: each tap makes its Bluetooth board answer, and in the
+    // rifle ranges those radio bursts set its trigger off ("no read"). It listens again when the sheet closes.
+    if(state==="on"&&!isAth()&&st&&st.arm!==0){setPaused=true;st.arm=0;send("DISARM").then(()=>send("STATUS"));}
+    drawSet();}
+  let setPaused=false;
+  const resumeIfPaused=()=>{if(setPaused&&state==="on"&&!isAth()){setPaused=false;send("ARM").then(()=>send("STATUS"));}};
+  function closeSheet(){if(!sh)return;sh.classList.remove("on");setTimeout(()=>{if(sh&&!sh.classList.contains("on"))sh.hidden=true;},180);resumeIfPaused();}
+  // closed while the link was down: listen again once it's back
+  subs.add(()=>{if(setPaused&&sh&&sh.hidden)resumeIfPaused();});
   subs.add(()=>{if(sh&&!sh.hidden&&!(document.activeElement&&document.activeElement.tagName==="INPUT"&&sh.contains(document.activeElement)))drawSet();});
   const calIn=(id,v)=>'<input id="'+id+'" type="number" inputmode="decimal" step="any" placeholder="'+esc(U().u("fps"))+'" value="'+(v==null?"":esc(U().n("fps",v,1)))+'">';
   const fpsIn=(id,v,ph)=>'<input id="'+id+'" type="number" inputmode="numeric" step="1" placeholder="'+esc(ph||"")+'" value="'+(v==null?"":esc(U().n("fps",v,0)))+'">';
@@ -3488,7 +3496,7 @@ window.RB_BTCHRONO=(function(){
     // the boxes show this gun's saved position, or BLIPR's own when none is saved
     const pos=((g&&P.pos[g])||P.pos._)||cp[0]==null||cp[1]==null?posFor(g):{lat:cp[0],behind:cp[1]};
     const inU=v=>u.n("in",v/0.0254,1);
-    let h='<div class="chdev"><div><b>'+esc(dev&&dev.name||"RB BLIPR")+'</b> <span class="note">'+(s.arm===0?"paused":"listening")+'</span></div>'+
+    let h='<div class="chdev"><div><b>'+esc(dev&&dev.name||"RB BLIPR")+'</b> <span class="note">'+(s.arm===0?(setPaused?"paused while this is open":"paused"):"listening")+'</span></div>'+
       '<div class="note">'+[num(s.bat)>=0?"Battery "+Math.round(s.bat)+"%"+(num(s.bv)!=null?" ("+num(s.bv).toFixed(2)+" V)":""):"Battery gauge not wired",s.sd?"SD card OK":"No SD card",s.t===0?"Radar board not answering":"",num(s.ovr)>0?num(s.ovr)+" missed samples":"","Firmware "+esc(s.fw||"?")+" / "+esc(s.efw||"?")].filter(Boolean).join(" · ")+'</div>'+
       (sink?'<div class="note">Shots go to <b>'+esc(sink.label||"")+'</b> <button class="linkbtn" type="button" id="chsDetach">Stop</button></div>':'')+'</div>';
     if(note)h+='<p class="note" role="status">'+esc(note)+'</p>';
@@ -3554,7 +3562,7 @@ window.RB_BTCHRONO=(function(){
     const on_=(id,ev,f)=>{const e=box.querySelector("#"+id);if(e)e.addEventListener(ev,f);};
     {const ad=box.querySelector(".chadv");if(ad)ad.addEventListener("toggle",()=>{chAdvOpen=ad.open;});}
     on_("chsDetach","click",()=>{if(sink)detach(sink.key);});
-    on_("chsArm","click",()=>send(st&&st.arm===0?"ARM":"DISARM").then(()=>send("STATUS")));
+    on_("chsArm","click",()=>{setPaused=false;send(st&&st.arm===0?"ARM":"DISARM").then(()=>send("STATUS"));});
     on_("chsTest","click",()=>send("TEST"));
     box.querySelectorAll("[data-winp]").forEach(bt=>bt.addEventListener("click",()=>{const w=WIN_PRESETS[+bt.dataset.winp];if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity range set to "+U().s("fps",w[1],0,true)+" to "+U().s("fps",w[2],0,true)+".";sendWin(w[1],w[2]);}));
     on_("chsWinLoad","click",()=>{const w=winFor(sink);if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity range set to "+U().s("fps",w[0],0,true)+" to "+U().s("fps",w[1],0,true)+".";sendWin(w[0],w[1]);});
