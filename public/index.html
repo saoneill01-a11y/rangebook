@@ -364,6 +364,7 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 /* the sample loads (a new install's example 6.5 Creedmoor) carry a warning that the numbers are made up */
 .samplebanner{background:var(--surface);border:2px solid var(--warn);color:var(--fg);margin:0 0 12px;line-height:1.45}
 .samplebanner b{color:var(--warn)}
+.samplebanner.gunsample{margin:0 0 10px;padding:8px 10px;font-size:calc(13px*var(--fs))}
 /* Tools: one calculator at a time under the menu bar */
 @media (max-width:760px){#tab-tools{display:none!important}}
 .toolsub{font-size:calc(15px*var(--fs));margin:16px 0 8px}
@@ -4338,7 +4339,9 @@ function fillSelect(){
       /* range trips saved with any of this gun's ammo, just for info (2.55.28) */
       (()=>{const n=window.RB_TRIPS?all.reduce((t,l)=>t+(RB_TRIPS.count(l.id)||0),0):0;return n?n+" range trip"+(n===1?"":"s"):"";})()].filter(Boolean).join(" · ");
     const pic=Q&&Q.pic?Q.pic(G.r.id):"";
-    return '<section class="gungroup'+(fold?' folded':'')+'" data-gid="'+escL(G.r.id)+'" aria-label="'+escL(gt)+'"><div class="gunhead">'+(on&&favG.length>1?'<span class="gungrip" title="Drag to reorder your favorites" aria-hidden="true">'+GRIP_SVG+'</span>':'')+
+    return '<section class="gungroup'+(fold?' folded':'')+'" data-gid="'+escL(G.r.id)+'" aria-label="'+escL(gt)+'">'+
+      // (2.55.48) the made-up sample gun (guest mode) says so at the top of its box, like the profile itself
+      (all.some(l=>l.sample)||String(G.r.id).startsWith("demo-")?'<div class="banner samplebanner gunsample" role="note"><b>Sample data.</b> A made-up gun and ammo to show how Range Book works. Not real load data.</div>':'')+'<div class="gunhead">'+(on&&favG.length>1?'<span class="gungrip" title="Drag to reorder your favorites" aria-hidden="true">'+GRIP_SVG+'</span>':'')+
       (pic?'<span class="gunpic">'+pic+'</span>':'')+'<div class="gunttl"><h3 class="gunname">'+escL(gt)+'</h3>'+(sub?'<div class="gunsub">'+escL(sub)+'</div>':'')+'</div>'+
       (window.GUEST||!Q?'':'<button type="button" class="gunbtn gunstar" data-gfav="'+escL(G.r.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove '+escL(gt)+' from favorites':'Add '+escL(gt)+' to favorites')+'" title="'+(on?'Favorite':'Mark as a favorite')+'">'+TSTAR(on)+'</button>'+
        '<button class="gunbtn" type="button" data-gedit="'+escL(G.r.id)+'" aria-label="Edit '+escL(gt)+'" title="Edit the gun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>')+
@@ -6691,7 +6694,7 @@ function renderList(){
       gs.forEach((g,i)=>{const mo=groupMoa(g);if(mo!=null&&(!best||mo<best.v))best={v:mo,g,i};const st=stats(g,L);if(st&&st.n>=3&&(!bestSd||st.sd<bestSd.sd))bestSd={sd:st.sd,g,i};});
       const bestTxt=[best?'<b>'+best.v.toFixed(2)+' MOA</b> at '+esc(gName(best.g,best.i)):'',bestSd?'<b>SD '+bestSd.sd.toFixed(1)+'</b> at '+esc(gName(bestSd.g,bestSd.i)):''].filter(Boolean).join(' · ');
       const thumb=(m.photoUrl||m.photoId)?'<img alt="" loading="lazy" src="'+esc(m.photoUrl||("/api/photos/"+m.photoId))+'">':'<img alt="" loading="lazy" class="gph gearph" src="/img/gear/ammo-reload.jpg">';
-      return '<button class="loaditem withthumb" type="button" data-open="'+esc(id)+'"><span class="lthumb">'+thumb+'</span><span class="ltext"><span class="t">'+esc(L.title||"Untitled load")+(L.subsonic?' <span class="chip subchip">Subsonic</span>':'')+(recipeMismatch(L)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+
+      return '<button class="loaditem withthumb" type="button" data-open="'+esc(id)+'"><span class="lthumb">'+thumb+'</span><span class="ltext"><span class="t">'+esc(L.title||"Untitled load")+(L.sample?' <span class="chip warnchip">Sample data</span>':'')+(L.subsonic?' <span class="chip subchip">Subsonic</span>':'')+(recipeMismatch(L)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+
         (comp?'<span class="d">'+esc(comp)+'</span>':'')+
         (bestTxt?'<span class="best">Best: '+bestTxt+'</span>':'')+
         '<span class="m">'+gs.length+' group'+(gs.length===1?'':'s')+' · '+shot.length+' with velocities'+(dates.length?' · last '+esc(fmtDate(dates[dates.length-1])):'')+tag+'</span></span></button>';
@@ -15287,7 +15290,8 @@ if("serviceWorker" in navigator&&window.isSecureContext){
 /* ---------- guest mode: everything lives in this page's memory and is gone on reload ---------- */
 function exampleLoad(){
   const g=(id,date,charge,shots)=>({id,date,charge,label:"",weight:null,shots});
-  return {title:"Example: .308 Win ladder test",cartridge:"308 Winchester",bullet:{type:"168 gr HPBT Match",mfr:"Example"},bc:0.462,
+  // (2.55.48) sample:true, so its page carries the made-up-data warning like the sample load on a new Range Book
+  return {sample:true,title:"Example: .308 Win ladder test",cartridge:"308 Winchester",bullet:{type:"168 gr HPBT Match",mfr:"Example"},bc:0.462,
     primer:{type:"Large Rifle",mfr:"Example"},powder:{type:"Example powder",mfr:""},case:{type:"308 Win",mfr:"Example"},
     caseLength:2.005,coal:2.800,bulletGrains:168,order:1,
     notes:"This is an example load so you can see how the Reloading tab works. Change anything you like. Nothing is saved in guest mode.",
