@@ -32,7 +32,7 @@ With `HOSTED=true`, Range Book adds:
 | `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY` | | The Stripe price ids (`price_…`) for the two plans |
 | `STRIPE_TAX` | `false` | `true` has Stripe Tax work out sales tax at checkout and add it on top of the price; checkout then asks for the customer's address. Turn on Stripe Tax and add your registrations in Stripe first |
 
-Also set `COOKIE_SECURE=true` and `TRUST_PROXY=true` (behind Fly's proxy, Cloudflare or a reverse proxy), and keep secrets out of files: on Fly, use `fly secrets set`.
+Also set `COOKIE_SECURE=true` and `TRUST_PROXY=true` (behind Fly's proxy or a reverse proxy; `TRUST_PROXY=cloudflare` behind Cloudflare), and keep secrets out of files: on Fly, use `fly secrets set`.
 
 ## The test server on Fly.io
 

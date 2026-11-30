@@ -148,7 +148,7 @@ Don't forward port 9090 on your router. Use one of these instead:
 
 - **VPN (simplest):** WireGuard or Tailscale. Your phone connects home, then you use the same `http://YOUR-SERVER-IP:9090` address.
 - **Reverse proxy with https:** Nginx Proxy Manager, SWAG, Caddy or Traefik. Add `-e COOKIE_SECURE=true -e TRUST_PROXY=true` to the container.
-- **Cloudflare Tunnel:** gives you an https address with nothing opened on your router. Point the tunnel at `http://YOUR-SERVER-IP:9090` and add `-e COOKIE_SECURE=true -e TRUST_PROXY=true`. You can put Cloudflare Access in front of it for extra protection.
+- **Cloudflare Tunnel:** gives you an https address with nothing opened on your router. Point the tunnel at `http://YOUR-SERVER-IP:9090` and add `-e COOKIE_SECURE=true -e TRUST_PROXY=cloudflare`. You can put Cloudflare Access in front of it for extra protection.
 
 An **https** address is what lets a phone use Range Book **offline**, share its location for **Use the weather where I am** and **I'm here now**, keep the screen awake in **Field mode**, and use the **Copy** buttons. On a plain `http://` home-network address everything else works the same, and with `COOKIE_SECURE=true` you can sign in on both addresses. Plain `http://` isn't encrypted, so use it only on a network you trust.
 
@@ -165,7 +165,7 @@ Weather and range addresses are looked up straight from the browser: the weather
 | `PORT` | `9090` | Port inside the container |
 | `SESSION_DAYS` | `30` | How long people stay signed in |
 | `COOKIE_SECURE` | `false` | Set `true` when you reach it through https. The cookie is then https-only on https visits, and a home-network `http://` address still works |
-| `TRUST_PROXY` | `false` | Set `true` behind a reverse proxy or tunnel, so sign-in limits see real addresses |
+| `TRUST_PROXY` | `false` | Set `true` behind a reverse proxy (Nginx, Caddy, Traefik), or `cloudflare` behind a Cloudflare Tunnel or Cloudflare's proxy, so sign-in limits see real addresses. Use `cloudflare` only when Cloudflare is the only way in |
 | `IMPORT_SEED` | `true` | A new install's first account gets a made-up sample 6.5 Creedmoor ladder to show how things work. Set `false` to start with an empty Reloading list |
 | `RESET_ADMIN_PASSWORD` | *(blank)* | Emergency reset for the admin account (see below) |
 | `BACKUP_HOUR` | `3` | Hour of the night (0–23, server time) for the automatic backup |

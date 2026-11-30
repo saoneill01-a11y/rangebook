@@ -34,7 +34,10 @@ const SOURCE_URL = /^https?:\/\/[^\s"'<>]+$/.test(process.env.SOURCE_URL || "") 
 const APP_VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "public", "changelog.json"), "utf8")).releases[0].version; } catch { return "dev"; } })();
 const COOKIE_SECURE = /^(1|true|yes)$/i.test(process.env.COOKIE_SECURE || "");
 const SESSION_DAYS = Math.max(1, parseInt(process.env.SESSION_DAYS || "30", 10));
-const TRUST_PROXY = /^(1|true|yes)$/i.test(process.env.TRUST_PROXY || "");
+const TRUST_PROXY = /^(1|true|yes|cloudflare)$/i.test(process.env.TRUST_PROXY || "");
+// TRUST_PROXY=cloudflare: only Cloudflare reaches this server (a tunnel, or Cloudflare's proxy), so its CF-Connecting-IP
+// header is the visitor's address. With plain true it's ignored, since behind Nginx or Caddy a visitor could send any.
+const TRUST_CF = /^cloudflare$/i.test(process.env.TRUST_PROXY || "");
 const COOKIE = "rb_session";
 const PHOTO_DIR = path.join(DATA_DIR, "photos");
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
@@ -439,7 +442,7 @@ function clientIp(req) {
   // on Fly there's no Cloudflare in front, so a CF-Connecting-IP header came from the visitor and could say anything;
   // Fly-Client-IP is set by Fly's own proxy, which replaces any copy the visitor sent
   if (TRUST_PROXY && ON_FLY && req.headers["fly-client-ip"]) return String(req.headers["fly-client-ip"]).trim();
-  if (TRUST_PROXY && !ON_FLY && req.headers["cf-connecting-ip"]) return String(req.headers["cf-connecting-ip"]).trim(); // Cloudflare tunnel
+  if (TRUST_CF && !ON_FLY && req.headers["cf-connecting-ip"]) return String(req.headers["cf-connecting-ip"]).trim(); // Cloudflare tunnel or proxy
   // the last address is the one your own proxy added (Nginx, Caddy and Traefik append; anything before it came from the client)
   if (TRUST_PROXY && req.headers["x-forwarded-for"]) { const xs = String(req.headers["x-forwarded-for"]).split(","); return xs[xs.length - 1].trim(); }
   return req.socket.remoteAddress || "?";
