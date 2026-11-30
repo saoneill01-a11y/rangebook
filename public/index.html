@@ -3412,7 +3412,7 @@ window.RB_BTCHRONO=(function(){
     document.querySelectorAll("[data-athbtn]").forEach(el=>{const t=state==="off"||state==="picking"?"Connect Athlon":isAth()?(state==="on"?"Disconnect Athlon":"Athlon: reconnecting… (tap to stop)"):"";
       const b=el.querySelector("b"),sp=el.querySelector("span");
       if(b){const bt=state==="off"||state==="picking"?"Connect Athlon":isAth()?"Athlon":"BLIPR",
-          st2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":!isAth()?"connected":state!=="on"?"reconnecting…":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"",el.id==="tripAth"?"settings":"connected"].filter(Boolean).join(" · ");el.title=el.id==="tripAth"?"Tap for the Athlon's settings (Disconnect is there)":"Tap to disconnect the Athlon";
+          st2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":!isAth()?"connected":state!=="on"?"reconnecting… tap to pick again":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"",el.id==="tripAth"?"settings":"connected"].filter(Boolean).join(" · ");el.title=el.id==="tripAth"?"Tap for the Athlon's settings (Disconnect is there)":"Tap to disconnect the Athlon";
         if(b.textContent!==bt)b.textContent=bt;if(sp&&sp.textContent!==st2)sp.textContent=st2;el.disabled=!isAth()&&state!=="off"&&state!=="picking";
         // (2.55.34) a page with its own Connect BLIPR button shows the BLIPR there: this one steps aside
         el.hidden=!isAth()&&state!=="off"&&state!=="picking"&&!!document.querySelector("[data-bliprbtn]");}
@@ -3423,7 +3423,7 @@ window.RB_BTCHRONO=(function(){
     document.querySelectorAll("[data-bliprbtn]").forEach(el=>{const idle=state==="off"||state==="picking",mine=!idle&&!isAth();
       el.hidden=!idle&&!mine;if(el.hidden)return;
       const b=el.querySelector("b"),sp=el.querySelector("span"),bt=idle?"Connect BLIPR":"BLIPR",
-        s2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":state!=="on"?"reconnecting…":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"","settings"].filter(Boolean).join(" · ");
+        s2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":state!=="on"?"reconnecting… tap to pick again":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"","settings"].filter(Boolean).join(" · ");
       if(b&&b.textContent!==bt)b.textContent=bt;if(sp&&sp.textContent!==s2)sp.textContent=s2;
       el.title=mine?"Tap for BLIPR's settings (Disconnect is there)":"";el.classList.toggle("bton",mine&&state==="on");});
   }
@@ -14255,10 +14255,14 @@ function renderTrips(){
   // Connect Athlon / Disconnect Athlon (2.44.7): its shots fill a new string here, the same as Connect chronograph
   if($("tripBlipr"))$("tripBlipr").addEventListener("click",()=>{const C=window.RB_BTCHRONO;if(!C)return;
     // connected: its settings (velocity window, where it sits, Disconnect) (2.55.35)
-    if(C.kind()!=="athlon"&&C.state()!=="off"&&C.state()!=="picking"){C.settings();return;}
+    if(C.kind()!=="athlon"&&C.state()==="on"){C.settings();return;}
+    // (2.55.44) still reconnecting (BLIPR was switched off and on, say): stop that and pick it again from this tap
+    // (forget the old link, so it's a fresh pick: reusing it is what kept failing after a restart)
+    if(C.kind()!=="athlon"&&C.state()!=="off"&&C.state()!=="picking")C.disconnect(true);
     chronoGo(null,"blipr");});
   $("tripAth").addEventListener("click",()=>{const C=window.RB_BTCHRONO;if(!C)return;
-    if(C.kind()==="athlon"&&C.state()!=="off"&&C.state()!=="picking"){C.settings();return;}
+    if(C.kind()==="athlon"&&C.state()==="on"){C.settings();return;}
+    if(C.kind()==="athlon"&&C.state()!=="off"&&C.state()!=="picking")C.disconnect(true);
     chronoGo(null,"athlon");});
   // typing velocities in yourself: a new "Typed in" string with 5 empty boxes, like a new group
   $("tripShotAdd").addEventListener("click",()=>{t.strings=t.strings||[];const x={id:newId(),name:"Typed in",date:t.date||null,manual:true,shots:[null,null,null,null,null]};
