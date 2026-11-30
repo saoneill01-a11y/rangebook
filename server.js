@@ -43,6 +43,8 @@ const BACKUP_HOUR = Math.min(23, Math.max(0, parseInt(process.env.BACKUP_HOUR ||
 // a hosted, paid Range Book (HOSTED=true, 2.54): sign-up, email, Stripe billing. Off for everyone who runs their own.
 const HCFG = HOSTED_KIT.config();
 const HOSTED = HCFG.hosted;
+// emailed links (reset a password, confirm an address) must point at our own address, never at whatever Host a request claims
+if (HOSTED && !HCFG.publicUrl) { console.error("Hosted mode needs PUBLIC_URL (like https://app.rangebook.org) so emailed links point at the right site. Set it and start again."); process.exit(1); }
 const NO_HOSTED_SHARING = "Sharing with other people isn't available on hosted Range Book yet.";
 
 fs.mkdirSync(PHOTO_DIR, { recursive: true });
@@ -387,7 +389,8 @@ function importSeed(uid, seed, uname) {
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
 function parseCookies(req) {
   const out = {};
-  (req.headers.cookie || "").split(";").forEach((p) => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
+  // one badly made cookie (a stray % from some other page on this address) is skipped instead of breaking every request
+  (req.headers.cookie || "").split(";").forEach((p) => { const i = p.indexOf("="); if (i > 0) { const v = p.slice(i + 1).trim(); try { out[p.slice(0, i).trim()] = decodeURIComponent(v); } catch { out[p.slice(0, i).trim()] = v; } } });
   return out;
 }
 // Did this request reach us over https? Direct TLS, or (with TRUST_PROXY) the Cloudflare tunnel, which says so in its headers.
@@ -431,17 +434,21 @@ setInterval(() => { const t = now(); for (const [k, f] of fails) if (t - f.first
 
 /* ---------------- login throttling ---------------- */
 const fails = new Map();
+const ON_FLY = !!process.env.FLY_APP_NAME; // Fly sets this on every machine
 function clientIp(req) {
-  if (TRUST_PROXY && req.headers["cf-connecting-ip"]) return String(req.headers["cf-connecting-ip"]).trim(); // Cloudflare tunnel
+  // on Fly there's no Cloudflare in front, so a CF-Connecting-IP header came from the visitor and could say anything;
+  // Fly-Client-IP is set by Fly's own proxy, which replaces any copy the visitor sent
+  if (TRUST_PROXY && ON_FLY && req.headers["fly-client-ip"]) return String(req.headers["fly-client-ip"]).trim();
+  if (TRUST_PROXY && !ON_FLY && req.headers["cf-connecting-ip"]) return String(req.headers["cf-connecting-ip"]).trim(); // Cloudflare tunnel
   // the last address is the one your own proxy added (Nginx, Caddy and Traefik append; anything before it came from the client)
   if (TRUST_PROXY && req.headers["x-forwarded-for"]) { const xs = String(req.headers["x-forwarded-for"]).split(","); return xs[xs.length - 1].trim(); }
   return req.socket.remoteAddress || "?";
 }
-function throttled(key) {
+function throttled(key, max = 10) {
   const f = fails.get(key);
   if (!f) return false;
   if (now() - f.first > 15 * 60000) { fails.delete(key); return false; }
-  return f.n >= 10;
+  return f.n >= max;
 }
 function noteFail(key) {
   const f = fails.get(key);
@@ -707,12 +714,13 @@ async function api(req, res, url) {
   if (p === "/api/login" && method === "POST") {
     const { username, password } = await readJson(req);
     const uname = String(username || "").trim().slice(0, 120); // usernames are at most 40 and emails 120; keeps the throttle key small
-    const key = clientIp(req) + "|" + uname.toLowerCase();
-    if (throttled(key)) throw new HttpError(429, "Too many failed sign-ins. Wait 15 minutes and try again.");
+    const ip = clientIp(req), key = ip + "|" + uname.toLowerCase(), ipKey = "li:" + ip;
+    // 10 wrong passwords for one account from one address, or 30 for any accounts from one address, and it waits 15 minutes
+    if (throttled(key) || throttled(ipKey, 30)) throw new HttpError(429, "Too many failed sign-ins. Wait 15 minutes and try again.");
     // a username, or (2.54) the account's email address
     const u = q("SELECT * FROM users WHERE username=?").get(uname) || (uname.includes("@") ? q("SELECT * FROM users WHERE email=? COLLATE NOCASE").get(uname) : null);
     const ok = await verifyPasswordAsync(String(password || ""), u ? u.pass : DUMMY_HASH);
-    if (!u || !ok || u.disabled) { noteFail(key); throw new HttpError(401, u && ok && u.disabled ? "This account is turned off. Ask the admin to turn it back on." : "Wrong username or password."); }
+    if (!u || !ok || u.disabled) { noteFail(key); noteFail(ipKey); throw new HttpError(401, u && ok && u.disabled ? "This account is turned off. Ask the admin to turn it back on." : "Wrong username or password."); }
     fails.delete(key);
     q("UPDATE users SET last_login=? WHERE id=?").run(now(), u.id);
     createSession(req, res, u.id);

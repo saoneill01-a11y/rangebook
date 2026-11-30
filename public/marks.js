@@ -233,7 +233,7 @@
       const ud = t.dy == null ? "" : Math.abs(t.dy) < 0.005 ? "centered" : f.len(Math.abs(t.dy), 2) + " " + (t.dy > 0 ? "high" : "low");
       const lrS = t.dx == null ? "" : Math.abs(t.dx) < 0.005 ? "0" : f.lenN(Math.abs(t.dx), 2) + (t.dx > 0 ? " R" : " L"), udS = t.dy == null ? "" : Math.abs(t.dy) < 0.005 ? "0" : f.lenN(Math.abs(t.dy), 2) + (t.dy > 0 ? " high" : " low");
       let sum = "";
-      if (V.length) { const avg = V.reduce((a, b) => a + b, 0) / V.length, sd = V.length > 1 ? Math.sqrt(V.reduce((a, b) => a + (b - avg) ** 2, 0) / (V.length - 1)) : null;
+      if (V.length) { const avg = V.reduce((a, b) => a + b, 0) / V.length, sd = V.length > 1 ? Math.sqrt(V.reduce((a, b) => a + (b - avg) ** 2, 0) / V.length) : null; // population SD, like the rest of Range Book
         sum = "avg " + f.fps(avg) + (sd != null ? " · SD " + f.fpsSd(sd) + " · ES " + f.fps(Math.max(...V) - Math.min(...V)) : "") + " " + f.fpsU; }
       groups.push({ name: f.name(t, k), color: COLORS[k % COLORS.length], shots: S, vel, velTxt: vel.map((v) => (v > 0 ? f.fps(v) : "–")),
         aim: t.aim ? [t.aim[0] * w, t.aim[1] * h] : null, n,

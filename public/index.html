@@ -13420,7 +13420,7 @@ function tripShotGroups(){
 function sgStats(G){const P=G.pts,n=P.length,c=[P.reduce((a,q)=>a+q[0],0)/n,P.reduce((a,q)=>a+q[1],0)/n];let es=0,pa=P[0],pb=P[0];
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);if(d>es){es=d;pa=P[i];pb=P[j];}}
   const v=P.map(q=>q[2]).filter(x=>x>0),va=v.length?v.reduce((a,x)=>a+x,0)/v.length:null;
-  const vsd=v.length>1?Math.sqrt(v.reduce((a,x)=>a+(x-va)**2,0)/(v.length-1)):null;
+  const vsd=v.length>1?Math.sqrt(v.reduce((a,x)=>a+(x-va)**2,0)/v.length):null; // population SD, like everywhere else (2.55.50)
   return {n,c,size:n>1?es:null,mid:[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2],va,vsd,ves:v.length>1?Math.max(...v)-Math.min(...v):null,lo:v.length?Math.min(...v):null,hi:v.length?Math.max(...v):null};}
 // slow (blue) to fast (red) against the group's own average
 function sgHeat(v,st){if(!(v>0)||st.va==null)return "var(--accent)";const t=Math.max(-1,Math.min(1,(v-st.va)/Math.max(1,(st.hi-st.lo)/2))),a=[154,161,156],b=t<0?[47,109,181]:[200,64,47],u=Math.abs(t);
@@ -14210,7 +14210,7 @@ function renderTrips(){
     bar.querySelector("[data-lx]").addEventListener("click",()=>{SG_LOOSE[t.id]=null;looseMarks();});};
   // two chronographs on one string (2.55.29): a line with the second one's numbers, and the shots side by side when opened
   const cmp2=x=>{const a=x.shots||[],b=Array.isArray(x.shots2)?x.shots2:[],N=Math.max(a.length,b.length),P=[...Array(N).keys()].map(k=>[num(a[k]),num(b[k])]),P2=P.filter(p=>p[0]>0&&p[1]>0),B=P.filter(p=>p[1]>0).map(p=>p[1]);if(!B.length)return "";
-    const n=B.length,av=B.reduce((q,v)=>q+v,0)/n,sd=n>1?Math.sqrt(B.reduce((q,v)=>q+(v-av)*(v-av),0)/(n-1)):null,es=Math.max(...B)-Math.min(...B),d=P2.length?P2.reduce((q,p)=>q+p[1]-p[0],0)/P2.length:0,miss=P.filter(p=>!(p[0]>0)&&p[1]>0).length,miss2=P.filter(p=>p[0]>0&&!(p[1]>0)).length;
+    const n=B.length,av=B.reduce((q,v)=>q+v,0)/n,sd=n>1?Math.sqrt(B.reduce((q,v)=>q+(v-av)*(v-av),0)/n):null,es=Math.max(...B)-Math.min(...B),d=P2.length?P2.reduce((q,p)=>q+p[1]-p[0],0)/P2.length:0,miss=P.filter(p=>!(p[0]>0)&&p[1]>0).length,miss2=P.filter(p=>p[0]>0&&!(p[1]>0)).length;
     const f=v=>esc(U.n("fps",v,VD()).toLocaleString()),m=esc(x.name&&/athlon/i.test(x.name)?"Athlon":"BLIPR"),o=esc(x.chrono2||"Second");
     return '<details class="cmp2"><summary><b>'+o+'</b> avg '+f(av)+(sd!=null?' · SD '+esc(U.n("fps",sd,1))+' · ES '+f(es):'')+(P2.length?' · reads '+f(Math.abs(d))+' '+esc(U.u("fps"))+' '+(d>=0?'higher':'lower'):'')+(miss?' · '+m+' missed '+miss:'')+(miss2?' · '+o+' missed '+miss2:'')+'</summary>'+
       '<table class="cmp2t"><thead><tr><th>Shot</th><th>'+m+'</th><th>'+o+'</th><th>Diff</th></tr></thead><tbody>'+
@@ -15772,6 +15772,21 @@ function helpGo(topic){
 const GO_CARD={nickname:"#acNick",backup:"#acExport",export:"#acExport",import:"#importCard",units:"#acUnits",storage:"#acctStorage",theme:"Look",look:"Look",text:"#acText",tabs:"#acTabs",feedback:"Feedback",vault:"Document vault",password:"Account",account:"Account",adduser:"Users",users:"Users",settings:"Settings",layout:"Layout",admin:"#acctAdmin"};
 function flashEl(el){if(!el)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{el.scrollIntoView({block:"start",behavior:"smooth"});const f=el.querySelector("h2")||el;
   clearTimeout(f._hft);f.classList.remove("hflash");void f.offsetWidth;f.classList.add("hflash");f._hft=setTimeout(()=>f.classList.remove("hflash"),2200);}));}
+/* A BC is never 2 or more (the biggest .50 BMG match bullets are about 1.05), so 351 or 23 in any BC box was meant as
+   0.351 or 0.23 (2.55.50): moved behind the decimal point when the box is left, with a short note under it. This runs
+   before the box's own handlers, and an input event tells the ones that save as you type. */
+function isBCBox(el){
+  if(!(el instanceof HTMLInputElement)||el.type!=="number")return false;
+  if(/(^|_)bc$/i.test(el.id||"")||/^(bc|g1|g7)$/i.test(el.dataset.k||""))return true;
+  const lab=el.labels&&el.labels[0]?el.labels[0].textContent:"";
+  return /\bBC\b|ballistic coefficient/i.test(lab)&&!/BC type/i.test(lab);}
+document.addEventListener("change",e=>{const el=e.target;if(!isBCBox(el))return;
+  const v=parseFloat(el.value);if(!(v>=2))return;
+  const dg=String(el.value).replace(/[^0-9]/g,"").replace(/^0+/,"");if(!dg)return;
+  const nv=parseFloat("0."+dg);el.value=String(nv);el.dispatchEvent(new Event("input",{bubbles:true}));
+  const box=el.closest(".field")||el.parentElement;if(!box)return;
+  let n=box.querySelector(".bcfix");if(!n){n=document.createElement("div");n.className="note bcfix";n.setAttribute("role","status");box.appendChild(n);}
+  n.textContent="Changed "+v+" to "+nv+".";clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),5000);},true);
 const GO_BACKNAME={home:"Home",traj:"Shooting",rel:"Reloading",ref:"Reference",brass:"Components",rnotes:"Notes",rifles:"Gear & Ranges",log:"Range trips",account:"Account",admin:"Admin",help:"Help",sheetimp:"Import"};
 window.RB_GO=function(spec){
   closeInfo(true);closeMore();document.querySelectorAll(".arrwrap").forEach(e=>e.remove());
@@ -17081,7 +17096,7 @@ window.RB_CHTOOL=(function(){
   const $=id=>document.getElementById(id),U=window.U;
   const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   let wired=false;
-  const stats=a=>{const n=a.length,av=a.reduce((x,y)=>x+y,0)/n,sd=n>1?Math.sqrt(a.reduce((x,y)=>x+(y-av)*(y-av),0)/(n-1)):null;return {n,av,sd,es:Math.max(...a)-Math.min(...a),lo:Math.min(...a),hi:Math.max(...a)};};
+  const stats=a=>{const n=a.length,av=a.reduce((x,y)=>x+y,0)/n,sd=n>1?Math.sqrt(a.reduce((x,y)=>x+(y-av)*(y-av),0)/n):null;return {n,av,sd,es:Math.max(...a)-Math.min(...a),lo:Math.min(...a),hi:Math.max(...a)};};
   async function read(files){
     const out=$("chOut"),name=files.length>1?files.length+" files":files[0].name;out.innerHTML='<p class="note">Reading '+esc(name)+'…</p>';$("chClear").hidden=false;
     let S;try{S=await RB_CHRONO.read(files);}

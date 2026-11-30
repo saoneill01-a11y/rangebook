@@ -18,7 +18,7 @@ With `HOSTED=true`, Range Book adds:
 | Setting | Default | What it does |
 |---|---|---|
 | `HOSTED` | `false` | `true` turns on everything on this page |
-| `PUBLIC_URL` | *(the address the request came in on)* | The site's address for links in emails and the way back from Stripe, e.g. `https://app.rangebook.org` |
+| `PUBLIC_URL` | *(required)* | The site's address for links in emails and the way back from Stripe, e.g. `https://app.rangebook.org`. Hosted mode won't start without it, so a reset link can never point at another site |
 | `TRIAL_DAYS` | `30` | Length of the free trial |
 | `DELETE_DAYS` | `90` | Days after a trial or subscription ends before the account is deleted |
 | `AUTO_DELETE_LAPSED` | `false` | Deleting lapsed accounts only happens when this is `true` (and the warning email has gone out). Until then, accounts past their date are listed in the log and kept |
