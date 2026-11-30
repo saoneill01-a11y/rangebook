@@ -1006,6 +1006,7 @@ header.hashelp>h1{padding-right:180px}
 .chprev{margin:0 0 8px;padding-left:18px}.chprev li{margin:4px 0}
 .chrawd>summary{cursor:pointer;list-style:revert}.chrawd>summary h2{display:inline;margin:0}.chraw{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.chraw li{padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}.chraw code{display:block;margin-top:2px;font-size:12px;word-break:break-all;opacity:.85}
 .chgrid{margin:8px 0}
+.chadv{margin:14px 0 6px;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.chadv>summary{cursor:pointer;font-weight:600;padding:6px 0}
 .chsheet h3{margin:18px 0 6px;font-size:15px}
 .chsheet .switch.inl{display:inline-flex;align-items:center}
 .btn.bton{border-color:var(--accent);color:var(--accent)}
@@ -3444,6 +3445,7 @@ window.RB_BTCHRONO=(function(){
 
   /* ----- settings sheet ----- */
   let sh=null,calStep=0,shGun="",calAt=0;const clearIns=new Set();
+  let chAdvOpen=false;
   function settings(){
     if(!sh){sh=document.createElement("div");sh.className="infowrap chsheet";sh.hidden=true;
       sh.innerHTML='<div class="infoback" data-chclose></div><div class="infosheet" role="dialog" aria-modal="true" aria-label="Chronograph"><div class="infohead"><h2>Chronograph</h2><button class="infox" type="button" data-chclose aria-label="Close">✕</button></div><div id="chSet"></div></div>';
@@ -3501,15 +3503,14 @@ window.RB_BTCHRONO=(function(){
       (sw&&(Math.abs((cw[0]||0)-sw[0])>1||Math.abs((cw[1]||0)-sw[1])>1)?'<div class="row"><button class="btn" type="button" id="chsWinLoad" title="75% to 125% of '+esc(sink.label||"this load")+'\'s velocity">From the load: '+esc(noU(sw[0]))+'–'+esc(noU(sw[1]))+'</button></div>':'');
     // radar position
     const GL=guns();
-    h+='<h3>Where the radar sits</h3><p class="note">Measured from the bore line at the muzzle: how far to the side, and how far back from the muzzle. It corrects the reading for the angle; a guess within an inch or two is fine.</p>'+
+    h+='<h3>Where the radar sits</h3><p class="note">Within 2 inches is fine.</p>'+
       '<div class="grid chgrid">'+(GL.length?'<div class="field wide"><label for="chsGun">For</label><select id="chsGun" class="fieldselect"><option value="">Any gun (default)</option>'+(window.RB_GUNOPTS?RB_GUNOPTS(GL,g,esc):GL.map(r=>'<option value="'+esc(r.id)+'"'+(r.id===g?' selected':'')+'>'+esc(r.name)+'</option>').join(""))+'</select></div>':'')+
       '<div class="field"><label for="chsLat">To the side ('+esc(u.u("in"))+')</label><input id="chsLat" type="number" inputmode="decimal" step="any" value="'+esc(inU(pos.lat))+'"></div>'+
       '<div class="field"><label for="chsBeh">Behind the muzzle ('+esc(u.u("in"))+')</label><input id="chsBeh" type="number" inputmode="decimal" step="any" value="'+esc(inU(pos.behind))+'"></div></div>'+
-      (cp[0]!=null&&cp[1]!=null?'<p class="note">BLIPR now: '+esc(u.s("in",cp[0]/0.0254,1))+' to the side, '+esc(u.s("in",cp[1]/0.0254,1))+' behind. Changing a number here sends it.</p>':'')+
       (cp[0]!=null&&cp[1]!=null&&(Math.abs(cp[0]-pos.lat)>0.002||Math.abs(cp[1]-pos.behind)>0.002)?'<div class="row"><button class="btn" type="button" id="chsPosGo">Send these to BLIPR</button></div>':'');
     // calibration
     const cs=S.strings[S.strings.length-1].shots.filter(x=>x.ok&&!x.test&&!x.miss1&&x.at>calAt),avg=cs.length?cs.reduce((a,x)=>a+x.v,0)/cs.length:null;
-    h+='<h3>Calibration</h3><p class="note">Each radar is a little off from its labelled frequency, up to about 0.5% (about 14 fps at 2,700). Shoot a string over another chronograph you trust at the same time, then put both averages here. Now: '+(num(c.cal)?(num(c.cal)>0?"+":"")+Math.round(num(c.cal))+" ppm":"not calibrated")+'.</p>'+
+    h+='<h3>Calibration</h3><p class="note">Shoot a string with another chronograph at the same time and enter both averages. '+(num(c.cal)?'Now '+(num(c.cal)>0?"+":"")+Math.round(num(c.cal))+' ppm.':'Not calibrated yet.')+'</p>'+
       '<div class="grid chgrid"><div class="field"><label for="chsRef">The other chronograph\'s average</label>'+calIn("chsRef",null)+'</div><div class="field"><label for="chsOur">This one\'s average, same shots</label>'+calIn("chsOur",avg)+'</div></div>'+
       '<div class="row"><button class="btn" type="button" id="chsCal">Calibrate</button>'+(num(c.cal)?'<button class="btn" type="button" id="chsCal0">Clear calibration</button>':'')+'<span class="note" id="chsCalNote"></span></div>';
     // compass (add-on)
@@ -3518,10 +3519,9 @@ window.RB_BTCHRONO=(function(){
         '<div class="row">'+(cc===1?'<button class="btn primary" type="button" id="chsCcStop">Finish</button>':'<button class="btn" type="button" id="chsCcGo">Calibrate compass</button>')+'<button class="btn" type="button" id="chsCcPhone">Match my phone</button>'+
         ('<label class="switch inl" for="chsRev"><input id="chsRev" type="checkbox" role="switch"'+(num(c.hrev)?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt">Turns backwards</span></label>')+'</div>'+
         '<p class="note">Match my phone: hold your phone flat, pointing the same way as the chronograph, and it copies the phone\'s heading. If the heading goes down when you turn it clockwise, turn on <b>Turns backwards</b>.</p>'+
-        '<p class="note"><b>Sensor board turned</b> (how the compass board sits on its mount). Lift the front of the chronograph: Conditions should say <i>nose up</i>. If it says tipped left or right, or nose down, pick the next one.</p>'+
-        '<div class="segtabs" role="radiogroup" aria-label="Sensor board turned">'+[0,90,180,270].map(d=>'<button type="button" role="radio" data-chrot="'+d+'" aria-selected="'+((num(c.hrot)||0)===d)+'">'+d+'\u00b0</button>').join("")+'</div>';}
+        '';}   // (2.55.40) no Sensor board turned: mount the sensor pod the right way round
     // bubble level on the chronograph's own screen
-    if(sens.includes("L"))h+='<h3>Level</h3><p class="note">For a minute after it\'s switched on, the chronograph\'s screen shows a bubble level: move it until the bubble sits in the middle circle and the screen says LEVEL. After each shot it checks it hasn\'t been knocked: if it\'s tilted more than 1\u00b0 or has turned more than 5\u00b0, the level comes back on its screen (it doesn\'t listen for shots until it says READY again).'+(sens.includes("C")?' The compass heading is updated at the same time.':'')+'</p>'+
+    if(sens.includes("L"))h+='<h3>Level</h3><p class="note">If BLIPR is knocked after a shot, the level comes back on its screen.</p>'+
       
       '<div class="row"><button class="btn" type="button" id="chsLvl">Re-level'+(sens.includes("C")?' and update the heading':'')+'</button>'+
       (c.lvl==null?'':'<button class="btn" type="button" id="chsLvlChk">'+(num(c.lvl)===0?'Enable the level':'Disable the level')+'</button>')+'</div>'+
@@ -3529,26 +3529,29 @@ window.RB_BTCHRONO=(function(){
     // the rest
     const br=num(c.bright);
     h+='<h3>Screen</h3><div class="segtabs" role="radiogroup" aria-label="Screen brightness">'+["Dim","Medium","Bright","Brightest"].map((t,i)=>'<button type="button" role="radio" data-chbr="'+(i+1)+'" aria-selected="'+((br==null?3:Math.max(1,br))===i+1)+'">'+t+'</button>').join("")+'</div>'+
-      '<h3>Look</h3><p class="note">How BLIPR\'s own screen shows each shot.'+(c.theme==null?' Needs BLIPR firmware 0.2.2.':'')+'</p><div class="chlooks" role="radiogroup" aria-label="Screen look">'+
+      '<h3>Look</h3>'+(c.theme==null?'<p class="note">Needs BLIPR firmware 0.2.2.</p>':'')+'<div class="chlooks" role="radiogroup" aria-label="Screen look">'+
         ["Classic","Big number","Stats","Retro"].map((t,i)=>'<button type="button" role="radio" class="chlook" data-chlook="'+i+'" aria-checked="'+((num(c.theme)||0)===i)+'"><img src="blipr/look-'+i+'.png" alt="" width="256" height="128"><span>'+t+'</span></button>').join("")+'</div>'+
       '<label class="switch" for="chsInv"><input id="chsInv" type="checkbox" role="switch"'+(num(c.inv)===1?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Invert the screen</b><span class="note">Dark text on a lit screen. Easier to read in bright sun; uses a little more battery.</span></span></label>'+
       '<label class="switch" for="chsAnim"><input id="chsAnim" type="checkbox" role="switch"'+(num(c.anim)===1?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Bullet animation after each shot</b><span class="note">A bullet flies across the chronograph\'s screen and writes the velocity behind it. Needs chronograph firmware 0.2.2.</span></span></label>'+
       '<h3>Show each shot for</h3><p class="note">After each shot the chronograph\'s screen shows the reading, then goes dark while it waits for the next one. While the screen is lit, BLIPR hears a little less, so a quiet shot (like a .22) fired then could be missed.'+(c.show==null?' Needs Bluetooth board firmware 0.2.15.':'')+'</p>'+
       '<div class="segtabs" role="radiogroup" aria-label="Show each shot for">'+[[3,"3 s"],[5,"5 s"],[10,"10 s"],[0,"Until the next shot"]].map(([v,t])=>'<button type="button" role="radio" data-chshow="'+v+'" aria-selected="'+((num(c.show)==null?3:num(c.show))===v)+'">'+t+'</button>').join("")+'</div>'+
       '<h3>More</h3>'+'<label class="switch" for="chsTen"><input id="chsTen" type="checkbox" role="switch"'+(P.tenths?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Show tenths</b><span class="note">Velocities to 0.1 fps (2,648.3), as BLIPR and the Athlon measure them. Saved shots keep their tenths either way.</span></span></label>'+
+      // (2.55.40) the rarely used settings fold under Advanced (stays open across redraws once opened)
+      '<details class="chadv"'+(chAdvOpen?' open':'')+'><summary>Advanced</summary>'+
       '<label class="switch" for="chsSave"><input id="chsSave" type="checkbox" role="switch"'+(num(c.save)!==0?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Save raw radar recordings</b><span class="note">Each shot\'s recording goes on the SD card, to send to Claude if readings look wrong.</span></span></label>'+
       '<div class="grid chgrid"><div class="field"><label for="chsBat">Battery voltage from a multimeter</label><input id="chsBat" type="number" inputmode="decimal" step="0.01" placeholder="3.95"></div>'+
       '<div class="field"><label for="chsTrig">Trigger sensitivity (dB)</label><input id="chsTrig" type="number" inputmode="decimal" step="0.5" value="'+esc(num(c.trig)!=null?num(c.trig):"")+'"><span class="note">Lower catches quieter guns; higher ignores more noise. 9 is the usual.</span></div></div>'+
       '<div class="row"><button class="btn" type="button" id="chsBatGo">Set the battery gauge</button><button class="btn" type="button" id="chsClock">Set its clock</button></div>'+
       '<p class="note">Its clock is set from your phone each time it connects, so recordings on the SD card have the right date and time.</p>'+
       fwHtml(s)+
-      '<div class="row"><button class="btn" type="button" id="chsOff">Disconnect</button><button class="btn danger" type="button" id="chsForget">Use a different chronograph</button></div>';
+      '<div class="row"><button class="btn" type="button" id="chsOff">Disconnect</button><button class="btn danger" type="button" id="chsForget">Use a different chronograph</button></div></details>';
     if(box._h===h)return;
     // what someone typed but hasn't used yet survives the redraw
     const keep={};box.querySelectorAll("input[data-dirty]").forEach(i=>{if(i.id&&!clearIns.has(i.id))keep[i.id]=i.value;});clearIns.clear();
     box._h=h;box.innerHTML=h;bindCommon(box);
     Object.keys(keep).forEach(id=>{const i=box.querySelector("#"+id);if(i&&i.type!=="checkbox"){i.value=keep[id];i.dataset.dirty="1";}});
     const on_=(id,ev,f)=>{const e=box.querySelector("#"+id);if(e)e.addEventListener(ev,f);};
+    {const ad=box.querySelector(".chadv");if(ad)ad.addEventListener("toggle",()=>{chAdvOpen=ad.open;});}
     on_("chsDetach","click",()=>{if(sink)detach(sink.key);});
     on_("chsArm","click",()=>send(st&&st.arm===0?"ARM":"DISARM").then(()=>send("STATUS")));
     on_("chsTest","click",()=>send("TEST"));
