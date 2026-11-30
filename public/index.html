@@ -1006,7 +1006,6 @@ header.hashelp>h1{padding-right:180px}
 .chprev{margin:0 0 8px;padding-left:18px}.chprev li{margin:4px 0}
 .chrawd>summary{cursor:pointer;list-style:revert}.chrawd>summary h2{display:inline;margin:0}.chraw{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.chraw li{padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}.chraw code{display:block;margin-top:2px;font-size:12px;word-break:break-all;opacity:.85}
 .chgrid{margin:8px 0}
-.chcustom{margin:6px 0 10px}.chcustom summary{cursor:pointer;color:var(--muted);font-weight:600;padding:4px 0}
 .chsheet h3{margin:18px 0 6px;font-size:15px}
 .chsheet .switch.inl{display:inline-flex;align-items:center}
 .btn.bton{border-color:var(--accent);color:var(--accent)}
@@ -3492,15 +3491,14 @@ window.RB_BTCHRONO=(function(){
     // (2.55.36) no + Second chronograph here: it's on the trip, in Live target and in Tools › Chronographs
     h+='<div class="row"><button class="btn'+(s.arm===0?' primary':'')+'" type="button" id="chsArm">'+(s.arm===0?"Start listening":"Pause")+'</button><button class="btn" type="button" id="chsTest">Test shot</button><button class="btn" type="button" id="chsOff2">Disconnect</button><button class="btn" type="button" id="chsTool">Open the Chronograph tool</button></div>';
     // velocity window
-    // (2.55.36) "Velocity range": the speed buttons first; the typed boxes fold under Custom range, open when the window
-    // matches no button
+    // (2.55.36) "Velocity range": the speed buttons. (2.55.37) No typed boxes: the four ranges overlap and each sets how
+    // BLIPR looks for the bullet; a range set another way (the load's 75-125%, an older one) is shown as text
     const presetOn=WIN_PRESETS.findIndex(w=>Math.abs((cw[0]||0)-w[1])<=1&&Math.abs((cw[1]||0)-w[2])<=1);
     const fu=u.u("fps"),noU=v=>u.s("fps",v,0,true).replace(" "+fu,"").replace(fu,"");
     h+='<h3>Velocity range</h3>'+
       '<div class="row chpresets">'+WIN_PRESETS.map((w,i)=>'<button class="btn'+(i===presetOn?' primary':'')+'" type="button" data-winp="'+i+'">'+esc(w[0])+' <span class="muted">'+esc(noU(w[1]))+'–'+esc(u.s("fps",w[2],0,true))+'</span></button>').join("")+'</div>'+
       '<p class="note">Slow: .22 LR, subsonic, handgun rounds from any barrel. Medium: magnum handgun rounds from a rifle, .30-30. Fast: most centerfire rifles. Very fast: .223 and other hot small calibers.</p>'+
-      '<details class="chcustom"'+(presetOn<0?' open':'')+'><summary>Custom range'+(presetOn<0&&cw[0]&&cw[1]?': '+esc(noU(cw[0]))+'–'+esc(u.s("fps",cw[1],0,true)):'')+'</summary>'+
-      '<div class="grid chgrid"><div class="field"><label for="chsLo">Slowest ('+esc(fu)+')</label>'+fpsIn("chsLo",cw[0])+'</div><div class="field"><label for="chsHi">Fastest ('+esc(fu)+')</label>'+fpsIn("chsHi",cw[1])+'</div></div></details>'+
+      (presetOn<0&&cw[0]&&cw[1]?'<p class="note">BLIPR is set to '+esc(noU(cw[0]))+'–'+esc(u.s("fps",cw[1],0,true))+'.</p>':'')+
       (sw&&(Math.abs((cw[0]||0)-sw[0])>1||Math.abs((cw[1]||0)-sw[1])>1)?'<div class="row"><button class="btn" type="button" id="chsWinLoad">Use '+esc(u.s("fps",sw[0],0,true))+' to '+esc(u.s("fps",sw[1],0,true))+' (75% to 125% of '+esc(sink.label||"this load")+'\'s velocity)</button></div>':'');
     // radar position
     const GL=guns();
@@ -3555,11 +3553,8 @@ window.RB_BTCHRONO=(function(){
     on_("chsDetach","click",()=>{if(sink)detach(sink.key);});
     on_("chsArm","click",()=>send(st&&st.arm===0?"ARM":"DISARM").then(()=>send("STATUS")));
     on_("chsTest","click",()=>send("TEST"));
-    const winIn=()=>{const lo=num(box.querySelector("#chsLo").value),hi=num(box.querySelector("#chsHi").value);if(!(lo>0&&hi>lo))return;
-      const w=clampW(U().from("fps",lo),U().from("fps",hi));clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity window set to "+U().s("fps",w[0],0,true)+" to "+U().s("fps",w[1],0,true)+".";sendWin(w[0],w[1]);};
-    on_("chsLo","change",winIn);on_("chsHi","change",winIn);
-    box.querySelectorAll("[data-winp]").forEach(bt=>bt.addEventListener("click",()=>{const w=WIN_PRESETS[+bt.dataset.winp];if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity window set to "+U().s("fps",w[1],0,true)+" to "+U().s("fps",w[2],0,true)+" ("+w[0]+").";sendWin(w[1],w[2]);}));
-    on_("chsWinLoad","click",()=>{const w=winFor(sink);if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity window set to "+U().s("fps",w[0],0,true)+" to "+U().s("fps",w[1],0,true)+".";sendWin(w[0],w[1]);});
+    box.querySelectorAll("[data-winp]").forEach(bt=>bt.addEventListener("click",()=>{const w=WIN_PRESETS[+bt.dataset.winp];if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity range set to "+U().s("fps",w[1],0,true)+" to "+U().s("fps",w[2],0,true)+" ("+w[0]+").";sendWin(w[1],w[2]);}));
+    on_("chsWinLoad","click",()=>{const w=winFor(sink);if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity range set to "+U().s("fps",w[0],0,true)+" to "+U().s("fps",w[1],0,true)+".";sendWin(w[0],w[1]);});
     on_("chsGun","change",e=>{shGun=e.target.value;drawSet();});
     const posIn=()=>{const la=num(box.querySelector("#chsLat").value),be=num(box.querySelector("#chsBeh").value);if(la==null||be==null)return;
       const m=v=>Math.round(U().from("in",v)*0.0254*1000)/1000,k=box.querySelector("#chsGun")?box.querySelector("#chsGun").value||"_":"_";
