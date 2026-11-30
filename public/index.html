@@ -1006,6 +1006,8 @@ header.hashelp>h1{padding-right:180px}
 .chprev{margin:0 0 8px;padding-left:18px}.chprev li{margin:4px 0}
 .chrawd>summary{cursor:pointer;list-style:revert}.chrawd>summary h2{display:inline;margin:0}.chraw{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.chraw li{padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}.chraw code{display:block;margin-top:2px;font-size:12px;word-break:break-all;opacity:.85}
 .chgrid{margin:8px 0}
+/* (2.55.41) BLIPR's settings: each section starts with a rule and some room, its note sits close under the heading */
+#chSet h3{margin:24px 0 6px;padding-top:16px;border-top:1px solid var(--line)}#chSet h3+.note{margin-top:0}#chSet .chdev+.row,#chSet .chdev+.note{margin-top:10px}
 .chadv{margin:14px 0 6px;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.chadv>summary{cursor:pointer;font-weight:600;padding:6px 0}
 .chsheet h3{margin:18px 0 6px;font-size:15px}
 .chsheet .switch.inl{display:inline-flex;align-items:center}
@@ -3491,7 +3493,7 @@ window.RB_BTCHRONO=(function(){
       (sink?'<div class="note">Shots go to <b>'+esc(sink.label||"")+'</b> <button class="linkbtn" type="button" id="chsDetach">Stop</button></div>':'')+'</div>';
     if(note)h+='<p class="note" role="status">'+esc(note)+'</p>';
     // (2.55.36) no + Second chronograph here: it's on the trip, in Live target and in Tools › Chronographs
-    h+='<div class="row"><button class="btn'+(s.arm===0?' primary':'')+'" type="button" id="chsArm">'+(s.arm===0?"Start listening":"Pause")+'</button><button class="btn" type="button" id="chsTest">Test shot</button><button class="btn" type="button" id="chsOff2">Disconnect</button><button class="btn" type="button" id="chsTool">Open the Chronograph tool</button></div>';
+    h+='<div class="row"><button class="btn'+(s.arm===0?' primary':'')+'" type="button" id="chsArm">'+(s.arm===0?"Start listening":"Pause")+'</button><button class="btn" type="button" id="chsTest">Test shot</button><button class="btn" type="button" id="chsOff2">Disconnect</button></div>';
     // velocity window
     // (2.55.36) "Velocity range": the speed buttons. (2.55.37) No typed boxes: the four ranges overlap and each sets how
     // BLIPR looks for the bullet; a range set another way (the load's 75-125%, an older one) is shown as text
@@ -3521,11 +3523,10 @@ window.RB_BTCHRONO=(function(){
         '<p class="note">Match my phone: hold your phone flat, pointing the same way as the chronograph, and it copies the phone\'s heading. If the heading goes down when you turn it clockwise, turn on <b>Turns backwards</b>.</p>'+
         '';}   // (2.55.40) no Sensor board turned: mount the sensor pod the right way round
     // bubble level on the chronograph's own screen
-    if(sens.includes("L"))h+='<h3>Level</h3><p class="note">If BLIPR is knocked after a shot, the level comes back on its screen.</p>'+
+    if(sens.includes("L"))h+='<h3>Level</h3><p class="note">If BLIPR is knocked after a shot, the level comes back on its screen. Disable the level for shooting at an angle.</p>'+
       
       '<div class="row"><button class="btn" type="button" id="chsLvl">Re-level'+(sens.includes("C")?' and update the heading':'')+'</button>'+
-      (c.lvl==null?'':'<button class="btn" type="button" id="chsLvlChk">'+(num(c.lvl)===0?'Enable the level':'Disable the level')+'</button>')+'</div>'+
-      (num(c.lvl)===0?'<p class="note"><b>The level is disabled</b> (for shooting at an angle): no level at switch-on and no re-level after shots.</p>':'');
+      (c.lvl==null?'':'<button class="btn" type="button" id="chsLvlChk">'+(num(c.lvl)===0?'Enable the level':'Disable the level')+'</button>')+'</div>';
     // the rest
     const br=num(c.bright);
     h+='<h3>Screen</h3><div class="segtabs" role="radiogroup" aria-label="Screen brightness">'+["Dim","Medium","Bright","Brightest"].map((t,i)=>'<button type="button" role="radio" data-chbr="'+(i+1)+'" aria-selected="'+((br==null?3:Math.max(1,br))===i+1)+'">'+t+'</button>').join("")+'</div>'+
