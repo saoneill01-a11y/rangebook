@@ -1243,6 +1243,7 @@ body.tripspage #trajJump{display:none!important}
 .sbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);border-radius:10px;padding:10px 6px;min-width:0;cursor:pointer;font:inherit;text-align:center}
 .sbtn b{font-family:var(--head,inherit);text-transform:uppercase;letter-spacing:.05em;font-size:calc(17px*var(--fs))}
 .sbtn span{font-size:calc(12px*var(--fs));color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+@media (min-width:561px){.tripsess{padding:7px}.tripsess .sbtn{padding:6px 6px;gap:1px}.tripsess .sbtn b{font-size:calc(15px*var(--fs))}.tripsess .sbtn span{font-size:calc(11.5px*var(--fs))}} /* thinner sticky bar (2.55.35) */
 .sbtn.bton,.sbtn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .sbtn.bton span,.sbtn.on span{color:var(--accent-fg);opacity:.85}
 .sbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -3399,13 +3400,16 @@ window.RB_BTCHRONO=(function(){
     // the second chronograph's button, wherever it is (trip, Live target, the chronograph sheet): shows once the main one is on
     document.querySelectorAll("[data-c2btn]").forEach(el=>{const show=state==="on"||state2!=="off";el.hidden=!show;if(!show)return;
       const t=state2==="off"?["+ Second chronograph","tap to connect"]:state2==="on"?[name2()+" (second)",[num(st2.bat)!=null?Math.round(num(st2.bat))+"%":"",last2?"last "+Math.round(last2.v).toLocaleString():"tap to disconnect"].filter(Boolean).join(" · ")]:state2==="picking"?["Second chronograph","pick it in the list"]:["Second chronograph","connecting… (tap to stop)"];
-      const b=el.querySelector("b"),sp=el.querySelector("span");if(b){if(b.textContent!==t[0])b.textContent=t[0];if(sp&&sp.textContent!==t[1])sp.textContent=t[1];}else{const x=state2==="off"?t[0]:t[0]+" · "+t[1];if(el.textContent!==x)el.textContent=x;}
+      const b=el.querySelector("b"),sp=el.querySelector("span");
+      // (2.55.35) in a big button, "+ Second" over "chronograph · tap to connect", so it stays one line tall
+      if(b&&state2==="off"){t[0]="+ Second";t[1]="chronograph · tap to connect";}
+      if(b){if(b.textContent!==t[0])b.textContent=t[0];if(sp&&sp.textContent!==t[1])sp.textContent=t[1];}else{const x=state2==="off"?t[0]:t[0]+" · "+t[1];if(el.textContent!==x)el.textContent=x;}
       el.classList.toggle("bton",state2==="on");el.title=state2==="on"?"Tap to disconnect the second chronograph":"";});
     // Connect Athlon / Disconnect Athlon (2.44.7): hidden while a BLIPR is connected
     document.querySelectorAll("[data-athbtn]").forEach(el=>{const t=state==="off"||state==="picking"?"Connect Athlon":isAth()?(state==="on"?"Disconnect Athlon":"Athlon: reconnecting… (tap to stop)"):"";
       const b=el.querySelector("b"),sp=el.querySelector("span");
       if(b){const bt=state==="off"||state==="picking"?"Connect Athlon":isAth()?"Athlon":"BLIPR",
-          st2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":!isAth()?"connected":state!=="on"?"reconnecting…":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"connected"].filter(Boolean).join(" · ");el.title="Tap to disconnect the Athlon";
+          st2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":!isAth()?"connected":state!=="on"?"reconnecting…":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"",el.id==="tripAth"?"settings":"connected"].filter(Boolean).join(" · ");el.title=el.id==="tripAth"?"Tap for the Athlon's settings (Disconnect is there)":"Tap to disconnect the Athlon";
         if(b.textContent!==bt)b.textContent=bt;if(sp&&sp.textContent!==st2)sp.textContent=st2;el.disabled=!isAth()&&state!=="off"&&state!=="picking";
         // (2.55.34) a page with its own Connect BLIPR button shows the BLIPR there: this one steps aside
         el.hidden=!isAth()&&state!=="off"&&state!=="picking"&&!!document.querySelector("[data-bliprbtn]");}
@@ -3416,9 +3420,9 @@ window.RB_BTCHRONO=(function(){
     document.querySelectorAll("[data-bliprbtn]").forEach(el=>{const idle=state==="off"||state==="picking",mine=!idle&&!isAth();
       el.hidden=!idle&&!mine;if(el.hidden)return;
       const b=el.querySelector("b"),sp=el.querySelector("span"),bt=idle?"Connect BLIPR":"BLIPR",
-        s2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":state!=="on"?"reconnecting…":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"connected"].filter(Boolean).join(" · ");
+        s2=state==="off"?"tap to connect":state==="picking"?"pick it in the list":state!=="on"?"reconnecting…":[st&&num(st.bat)>=0?Math.round(st.bat)+"%":"",last&&last.ok?"last "+Math.round(last.v).toLocaleString():"","settings"].filter(Boolean).join(" · ");
       if(b&&b.textContent!==bt)b.textContent=bt;if(sp&&sp.textContent!==s2)sp.textContent=s2;
-      el.title=mine?"Tap to disconnect the BLIPR":"";el.classList.toggle("bton",mine&&state==="on");});
+      el.title=mine?"Tap for BLIPR's settings (Disconnect is there)":"";el.classList.toggle("bton",mine&&state==="on");});
   }
 
   /* ----- the little pill that stays on screen while connected ----- */
@@ -14239,10 +14243,11 @@ function renderTrips(){
   if($("tripBtNew"))$("tripBtNew").addEventListener("click",()=>chronoGo(null));
   // Connect Athlon / Disconnect Athlon (2.44.7): its shots fill a new string here, the same as Connect chronograph
   if($("tripBlipr"))$("tripBlipr").addEventListener("click",()=>{const C=window.RB_BTCHRONO;if(!C)return;
-    if(C.kind()!=="athlon"&&C.state()!=="off"&&C.state()!=="picking"){C.disconnect(false);$("tripChronoMsg").textContent="Disconnected the BLIPR.";return;}
+    // connected: its settings (velocity window, where it sits, Disconnect) (2.55.35)
+    if(C.kind()!=="athlon"&&C.state()!=="off"&&C.state()!=="picking"){C.settings();return;}
     chronoGo(null,"blipr");});
   $("tripAth").addEventListener("click",()=>{const C=window.RB_BTCHRONO;if(!C)return;
-    if(C.kind()==="athlon"&&C.state()!=="off"){C.disconnect(false);$("tripChronoMsg").textContent="Disconnected the Athlon.";return;}
+    if(C.kind()==="athlon"&&C.state()!=="off"&&C.state()!=="picking"){C.settings();return;}
     chronoGo(null,"athlon");});
   // typing velocities in yourself: a new "Typed in" string with 5 empty boxes, like a new group
   $("tripShotAdd").addEventListener("click",()=>{t.strings=t.strings||[];const x={id:newId(),name:"Typed in",date:t.date||null,manual:true,shots:[null,null,null,null,null]};
