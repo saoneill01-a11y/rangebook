@@ -12169,12 +12169,16 @@ async function liveChGo(say,k){const C=window.RB_BTCHRONO;if(!C)return;k=k||"ath
   try{await C.connect(k);if(LIVE_CHRONO_GO)await LIVE_CHRONO_GO();
     if(C.state()==="on")say(nm+" connected. With Chronograph finds each shot on, each velocity looks for its hole.","");}
   catch(e){if(e&&e.message)say(e.message,"bad");}}
+let LIVE_STARTING=false;
 async function startLive(o){
+  // (2.55.47) one picker at a time: a second start (a double tap, or two buttons answering one tap) while the camera
+  // picker or Live target is already up is ignored, so a second, empty picker never lands on top of the first
+  if(LIVE_STARTING||document.getElementById("liveWhich")||document.getElementById("live"))return;
   LIVE_CHRONO_GO=o.chrono||null;
   let cams=[],last=null;try{last=localStorage.getItem(LIVE_CAM_KEY);}catch(e){}
   const hawk=!!(window.RB_HAWK&&typeof RB_HAWK.join==="function");
   const getCams=async()=>{try{const r=await rfetch("GET","/api/remote");return (r.sessions||[]).filter(x=>x.role==="camera"&&x.alive&&x.standby);}catch(e){return [];}};
-  cams=await getCams();
+  LIVE_STARTING=true;try{cams=await getCams();}finally{LIVE_STARTING=false;}
   if(last==="hawk"&&!hawk)last=null;
   const pick=last||"self";
   const w=document.createElement("div");w.className="infowrap";w.id="liveWhich";
