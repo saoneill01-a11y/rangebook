@@ -1006,6 +1006,7 @@ header.hashelp>h1{padding-right:180px}
 .chprev{margin:0 0 8px;padding-left:18px}.chprev li{margin:4px 0}
 .chrawd>summary{cursor:pointer;list-style:revert}.chrawd>summary h2{display:inline;margin:0}.chraw{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.chraw li{padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}.chraw code{display:block;margin-top:2px;font-size:12px;word-break:break-all;opacity:.85}
 .chgrid{margin:8px 0}
+.chcustom{margin:6px 0 10px}.chcustom summary{cursor:pointer;color:var(--muted);font-weight:600;padding:4px 0}
 .chsheet h3{margin:18px 0 6px;font-size:15px}
 .chsheet .switch.inl{display:inline-flex;align-items:center}
 .btn.bton{border-color:var(--accent);color:var(--accent)}
@@ -3471,7 +3472,6 @@ window.RB_BTCHRONO=(function(){
         '<div class="note">'+[num(s.bat)>=0?"Battery "+Math.round(s.bat)+"%":"",s.fw?"Firmware "+esc(s.fw):"",s.sessions!=null?s.sessions+" sessions stored on it":""].filter(Boolean).join(" · ")+'</div>'+
         (sink?'<div class="note">Shots go to <b>'+esc(sink.label||"")+'</b> <button class="linkbtn" type="button" id="chsDetach">Stop</button></div>':'')+'</div>'+
         (note?'<p class="note" role="status">'+esc(note)+'</p>':'')+
-        '<div class="row"><button class="btn" type="button" data-c2btn hidden></button></div>'+
         '<p class="note">Range Book takes each shot from the Athlon as you fire and sets its clock; its other settings stay on the Athlon. A shot fired while the link was down comes over when it reconnects. Range Book works out the string\'s numbers itself.</p>'+
         '<p class="note">Range Book isn\'t made by, affiliated with, or endorsed or supported by Athlon Optics. Athlon and Rangecraft are their trademarks, used here only to say which chronograph this works with. It talks to the Athlon the way Athlon\'s own app does, but Athlon hasn\'t approved it and could change how the Athlon works at any time; use it at your own risk.</p>'+
         '<label class="switch" for="chsTen"><input id="chsTen" type="checkbox" role="switch"'+(P.tenths?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>Show tenths</b><span class="note">Velocities to 0.1 fps (2,648.3), as BLIPR and the Athlon measure them. Saved shots keep their tenths either way.</span></span></label>'+
@@ -3489,13 +3489,18 @@ window.RB_BTCHRONO=(function(){
       '<div class="note">'+[num(s.bat)>=0?"Battery "+Math.round(s.bat)+"%"+(num(s.bv)!=null?" ("+num(s.bv).toFixed(2)+" V)":""):"Battery gauge not wired",s.sd?"SD card OK":"No SD card",s.t===0?"Radar board not answering":"",num(s.ovr)>0?num(s.ovr)+" missed samples":"","Firmware "+esc(s.fw||"?")+" / "+esc(s.efw||"?")].filter(Boolean).join(" · ")+'</div>'+
       (sink?'<div class="note">Shots go to <b>'+esc(sink.label||"")+'</b> <button class="linkbtn" type="button" id="chsDetach">Stop</button></div>':'')+'</div>';
     if(note)h+='<p class="note" role="status">'+esc(note)+'</p>';
-    h+='<div class="row"><button class="btn" type="button" data-c2btn hidden></button></div>';
+    // (2.55.36) no + Second chronograph here: it's on the trip, in Live target and in Tools › Chronographs
     h+='<div class="row"><button class="btn'+(s.arm===0?' primary':'')+'" type="button" id="chsArm">'+(s.arm===0?"Start listening":"Pause")+'</button><button class="btn" type="button" id="chsTest">Test shot</button><button class="btn" type="button" id="chsOff2">Disconnect</button><button class="btn" type="button" id="chsTool">Open the Chronograph tool</button></div>';
     // velocity window
-    h+='<h3>Velocity window</h3><p class="note">It only counts readings in this range, which stops echoes and other guns from counting. These are BLIPR\'s own settings: Range Book shows them and only changes them when you do, here.</p>'+
-      '<div class="grid chgrid"><div class="field"><label for="chsLo">Slowest ('+esc(u.u("fps"))+')</label>'+fpsIn("chsLo",cw[0])+'</div><div class="field"><label for="chsHi">Fastest ('+esc(u.u("fps"))+')</label>'+fpsIn("chsHi",cw[1])+'</div></div>'+
-      '<div class="row chpresets">'+WIN_PRESETS.map((w,i)=>'<button class="btn'+(Math.abs((cw[0]||0)-w[1])<=1&&Math.abs((cw[1]||0)-w[2])<=1?' primary':'')+'" type="button" data-winp="'+i+'">'+esc(w[0])+' <span class="muted">'+esc(u.s("fps",w[1],0,true))+'–'+esc(u.s("fps",w[2],0,true))+'</span></button>').join("")+'</div>'+
-      '<p class="note">Slow: .22 LR, subsonic, and handgun rounds from any barrel. Medium: magnum handgun rounds from a rifle, .30-30. Fast: most centerfire rifles. Very fast: .223 and other hot small calibers. Windows from '+esc(u.s("fps",1500,0,true))+' up use BLIPR\'s fast-bullet mode (Teensy firmware 0.2.10 or later).</p>'+
+    // (2.55.36) "Velocity range": the speed buttons first; the typed boxes fold under Custom range, open when the window
+    // matches no button
+    const presetOn=WIN_PRESETS.findIndex(w=>Math.abs((cw[0]||0)-w[1])<=1&&Math.abs((cw[1]||0)-w[2])<=1);
+    const fu=u.u("fps"),noU=v=>u.s("fps",v,0,true).replace(" "+fu,"").replace(fu,"");
+    h+='<h3>Velocity range</h3>'+
+      '<div class="row chpresets">'+WIN_PRESETS.map((w,i)=>'<button class="btn'+(i===presetOn?' primary':'')+'" type="button" data-winp="'+i+'">'+esc(w[0])+' <span class="muted">'+esc(noU(w[1]))+'–'+esc(u.s("fps",w[2],0,true))+'</span></button>').join("")+'</div>'+
+      '<p class="note">Slow: .22 LR, subsonic, handgun rounds from any barrel. Medium: magnum handgun rounds from a rifle, .30-30. Fast: most centerfire rifles. Very fast: .223 and other hot small calibers.</p>'+
+      '<details class="chcustom"'+(presetOn<0?' open':'')+'><summary>Custom range'+(presetOn<0&&cw[0]&&cw[1]?': '+esc(noU(cw[0]))+'–'+esc(u.s("fps",cw[1],0,true)):'')+'</summary>'+
+      '<div class="grid chgrid"><div class="field"><label for="chsLo">Slowest ('+esc(fu)+')</label>'+fpsIn("chsLo",cw[0])+'</div><div class="field"><label for="chsHi">Fastest ('+esc(fu)+')</label>'+fpsIn("chsHi",cw[1])+'</div></div></details>'+
       (sw&&(Math.abs((cw[0]||0)-sw[0])>1||Math.abs((cw[1]||0)-sw[1])>1)?'<div class="row"><button class="btn" type="button" id="chsWinLoad">Use '+esc(u.s("fps",sw[0],0,true))+' to '+esc(u.s("fps",sw[1],0,true))+' (75% to 125% of '+esc(sink.label||"this load")+'\'s velocity)</button></div>':'');
     // radar position
     const GL=guns();
