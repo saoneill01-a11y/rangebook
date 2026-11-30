@@ -3498,8 +3498,7 @@ window.RB_BTCHRONO=(function(){
     // (2.55.38) just the numbers on the buttons, the unit in the heading
     h+='<h3>Velocity range ('+esc(fu==="fps"?"FPS":fu)+')</h3>'+
       '<div class="row chpresets">'+WIN_PRESETS.map((w,i)=>'<button class="btn'+(i===presetOn?' primary':'')+'" type="button" data-winp="'+i+'" aria-label="'+esc(w[0])+'">'+esc(noU(w[1]))+'–'+esc(noU(w[2]))+'</button>').join("")+'</div>'+
-      (presetOn<0&&cw[0]&&cw[1]?'<p class="note">BLIPR is set to '+esc(noU(cw[0]))+'–'+esc(u.s("fps",cw[1],0,true))+'.</p>':'')+
-      (sw&&(Math.abs((cw[0]||0)-sw[0])>1||Math.abs((cw[1]||0)-sw[1])>1)?'<div class="row"><button class="btn" type="button" id="chsWinLoad">Use '+esc(u.s("fps",sw[0],0,true))+' to '+esc(u.s("fps",sw[1],0,true))+' (75% to 125% of '+esc(sink.label||"this load")+'\'s velocity)</button></div>':'');
+      (sw&&(Math.abs((cw[0]||0)-sw[0])>1||Math.abs((cw[1]||0)-sw[1])>1)?'<div class="row"><button class="btn" type="button" id="chsWinLoad" title="75% to 125% of '+esc(sink.label||"this load")+'\'s velocity">From the load: '+esc(noU(sw[0]))+'–'+esc(noU(sw[1]))+'</button></div>':'');
     // radar position
     const GL=guns();
     h+='<h3>Where the radar sits</h3><p class="note">Measured from the bore line at the muzzle: how far to the side, and how far back from the muzzle. It corrects the reading for the angle; a guess within an inch or two is fine.</p>'+
