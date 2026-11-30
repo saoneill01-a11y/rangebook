@@ -3362,6 +3362,9 @@ window.RB_BTCHRONO=(function(){
 
   /* ----- where shots go ----- */
   const clampW=(a,b)=>[Math.max(300,Math.round(a)),Math.min(4500,Math.round(b))];
+  // one-tap velocity windows, by speed (never by gun type: a .38 from a .357 rifle is slow). From 1,500 fps up BLIPR
+  // (Teensy 0.2.10) reads in its fast-bullet mode, made for rifle echoes that last only 1.5-2 ms. (2.55.33)
+  const WIN_PRESETS=[["Slow",600,1500],["Medium",1200,2400],["Fast",2000,3400],["Very fast",2800,4200]];
   function posFor(g){const p=(g&&P.pos[g])||P.pos._||{};return {lat:num(p.lat)!=null?num(p.lat):0.10,behind:num(p.behind)!=null?num(p.behind):0.10};}
   // connecting or picking where shots go: start the device's string count, read its settings, change none of them (2.44.2)
   function applySink(){
@@ -3477,6 +3480,8 @@ window.RB_BTCHRONO=(function(){
     // velocity window
     h+='<h3>Velocity window</h3><p class="note">It only counts readings in this range, which stops echoes and other guns from counting. These are BLIPR\'s own settings: Range Book shows them and only changes them when you do, here.</p>'+
       '<div class="grid chgrid"><div class="field"><label for="chsLo">Slowest ('+esc(u.u("fps"))+')</label>'+fpsIn("chsLo",cw[0])+'</div><div class="field"><label for="chsHi">Fastest ('+esc(u.u("fps"))+')</label>'+fpsIn("chsHi",cw[1])+'</div></div>'+
+      '<div class="row chpresets">'+WIN_PRESETS.map((w,i)=>'<button class="btn'+(Math.abs((cw[0]||0)-w[1])<=1&&Math.abs((cw[1]||0)-w[2])<=1?' primary':'')+'" type="button" data-winp="'+i+'">'+esc(w[0])+' <span class="muted">'+esc(u.s("fps",w[1],0,true))+'–'+esc(u.s("fps",w[2],0,true))+'</span></button>').join("")+'</div>'+
+      '<p class="note">Slow: .22 LR, subsonic, and handgun rounds from any barrel. Medium: magnum handgun rounds from a rifle, .30-30. Fast: most centerfire rifles. Very fast: .223 and other hot small calibers. Windows from '+esc(u.s("fps",1500,0,true))+' up use BLIPR\'s fast-bullet mode (Teensy firmware 0.2.10 or later).</p>'+
       (sw&&(Math.abs((cw[0]||0)-sw[0])>1||Math.abs((cw[1]||0)-sw[1])>1)?'<div class="row"><button class="btn" type="button" id="chsWinLoad">Use '+esc(u.s("fps",sw[0],0,true))+' to '+esc(u.s("fps",sw[1],0,true))+' (75% to 125% of '+esc(sink.label||"this load")+'\'s velocity)</button></div>':'');
     // radar position
     const GL=guns();
@@ -3534,6 +3539,7 @@ window.RB_BTCHRONO=(function(){
     const winIn=()=>{const lo=num(box.querySelector("#chsLo").value),hi=num(box.querySelector("#chsHi").value);if(!(lo>0&&hi>lo))return;
       const w=clampW(U().from("fps",lo),U().from("fps",hi));clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity window set to "+U().s("fps",w[0],0,true)+" to "+U().s("fps",w[1],0,true)+".";sendWin(w[0],w[1]);};
     on_("chsLo","change",winIn);on_("chsHi","change",winIn);
+    box.querySelectorAll("[data-winp]").forEach(bt=>bt.addEventListener("click",()=>{const w=WIN_PRESETS[+bt.dataset.winp];if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity window set to "+U().s("fps",w[1],0,true)+" to "+U().s("fps",w[2],0,true)+" ("+w[0]+").";sendWin(w[1],w[2]);}));
     on_("chsWinLoad","click",()=>{const w=winFor(sink);if(!w)return;clearIns.add("chsLo");clearIns.add("chsHi");note="Velocity window set to "+U().s("fps",w[0],0,true)+" to "+U().s("fps",w[1],0,true)+".";sendWin(w[0],w[1]);});
     on_("chsGun","change",e=>{shGun=e.target.value;drawSet();});
     const posIn=()=>{const la=num(box.querySelector("#chsLat").value),be=num(box.querySelector("#chsBeh").value);if(la==null||be==null)return;
