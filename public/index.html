@@ -18105,7 +18105,9 @@ function readCell(f,raw,colUnit,ctx){
   const s=plain(raw),n=norm(raw);
   switch(f.type){
     case "text":case "id":return {v:typeof raw==="number"?String(raw):s};
-    case "num":case "int":case "money":{const v=numIn(f.k==="bc"&&typeof raw==="string"?raw.replace(/g\s*[17]\s*:?/i,""):raw);if(v==null)return {bad:true};
+    case "num":case "int":case "money":{let v=numIn(f.k==="bc"&&typeof raw==="string"?raw.replace(/g\s*[17]\s*:?/i,""):raw);if(v==null)return {bad:true};
+      // a BC is never 2 or more, so 351 or 23 was meant as 0.351 or 0.23, the same as typing it in a BC box (2.55.52)
+      if(f.k==="bc"&&v>=2){const dg=String(v).replace(/[^0-9]/g,"").replace(/^0+/,"");if(dg)v=parseFloat("0."+dg);}
       let out=f.unit?toImperial(f.unit,v,unitIn(typeof raw==="string"?raw.replace(/^[^a-z"″]*/i,""):"")||colUnit||defUnit(f.unit)):v;
       if(f.type==="int")out=Math.round(out);else out=Math.round(out*100000)/100000;return {v:out};}
     case "twist":{let t=String(raw).replace(/^\s*1\s*(:|in|\/|-|turn in)\s*/i,"");const v=numIn(t);if(v==null||v<=0)return {bad:true};
