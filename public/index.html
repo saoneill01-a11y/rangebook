@@ -5360,7 +5360,10 @@ function render(){
   if(L.sh==null||L.sh<0)bad.push("sight height");
   const badAngle=num(L.angle)!=null&&Math.abs(num(L.angle))>=90; // 90° or more isn't an uphill or downhill shot (it used to be taken as level, quietly)
   {const td=$("trajDetail");if(td)td.classList.toggle("qcempty",bad.length>0||badAngle);}
-  if(bad.length||badAngle){err.hidden=false;err.textContent=bad.length?"Enter a positive number for "+bad.join(", ")+".":"The shot angle must be less than 90° up or down (0 is level).";for(let i=0;i<4;i++)$("cxv"+i).innerHTML="";$("chart").innerHTML='<div class="chartempty" style="height:'+(()=>{try{return chartDims(!!L.lr).H;}catch(e){return 220;}})()+'px">Enter the bullet\'s weight and speed to see its path.</div>';CH=null;$("tbl").innerHTML="";$("legend").innerHTML="";$("derived").innerHTML="";return;}
+  if(bad.length||badAngle){err.hidden=false;err.textContent=bad.length?"Enter a positive number for "+bad.join(", ")+".":"The shot angle must be less than 90° up or down (0 is level).";for(let i=0;i<4;i++)$("cxv"+i).innerHTML="";$("chart").innerHTML='<div class="chartempty" style="height:'+(()=>{try{return chartDims(!!L.lr).H;}catch(e){return 220;}})()+'px">Enter the bullet\'s weight and speed to see its path.</div>';CH=null;$("tbl").innerHTML="";$("legend").innerHTML="";$("derived").innerHTML="";
+    // (2.55.64) and the dope card, reticle and zero notes, which used to keep showing the last profile's numbers
+    ["tblZero","tblSpin","tblKey","dopeZero","dopeSpin","dopeCard","retBox","bdcBox"].forEach(id=>{const e=$(id);if(e)e.innerHTML="";});
+    {const dc=$("dopeCard");if(dc)dc.innerHTML='<p class="note">The dope card shows here once the profile has its bullet weight, muzzle velocity and sight height.</p>';}return;}
   const S=simulate(L), MR=S.MR, sh=L.sh;
   const AC=angleCos(L);
   const path0=(x,z)=>S.at(S.G,x)*AC+x*(sh-S.at(S.G,z))/z-sh; // zeroed level; at an angle only cos(angle) of the drop counts
@@ -7333,7 +7336,6 @@ function bindReloadSrc(a){
 function drawRelAdd(box,lid,done){
   const my=[...loads.entries()].filter(([id])=>isMine(id)).sort((x,y)=>(x[1].title||"").localeCompare(y[1].title||"",undefined,{numeric:true}));
   let cur=lid||(my[0]&&my[0][0])||"";
-  const lots=[...(comps.brass||[])].sort((a,b)=>CK.brass.label(a).localeCompare(CK.brass.label(b)));
   const draw=()=>{
     const L=cur&&loads.get(cur),ch=L?recipeCharges(L):[];
     let s='<div class="reladd"><div class="grid">';
@@ -7342,7 +7344,7 @@ function drawRelAdd(box,lid,done){
       const opts=ch.map(c=>{const v=velAt(L,c);return '<option value="'+c+'"'+(sameCharge(c,num(L.workCharge))?' selected':'')+'>'+c+' gr'+(v?' · '+U.s("fps",v.avg,0,true)+' ('+v.n+' shot'+(v.n===1?'':'s')+')':'')+'</option>';}).join("");
       s+='<div class="field"><label for="ra_ch">Powder charge'+(L.powder&&L.powder.type?' ('+esc(compText(L.powder))+')':'')+'</label><select id="ra_ch" class="fieldselect">'+opts+'<option value="other">'+(ch.length?'Other…':'Enter it…')+'</option></select></div>'+
         '<div class="field" id="ra_otherF"'+(ch.length?' hidden':'')+'><label for="ra_other">Charge (gr)</label><input id="ra_other" type="number" inputmode="decimal" step="any"></div>';
-      if(lots.length)s+='<div class="field"><label for="ra_lot">Brass lot</label><select id="ra_lot" class="fieldselect"><option value="">'+esc(compText(L.case)||"Not tracked")+'</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></div>';
+      {const lots=lotsFor(L);if(lots.length)s+='<div class="field"><label for="ra_lot">Brass lot</label><select id="ra_lot" class="fieldselect"><option value="">'+esc(compText(L.case)||"Not tracked")+'</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></div>';}
     }
     s+='<div class="field"><label for="ra_n">Rounds on hand now</label><input id="ra_n" type="number" inputmode="numeric" placeholder="0"></div></div>'+
       (L?'<p class="note">Fills in the bullet, BC, powder, primer and case from the recipe, and the velocity from your groups at that charge. Batches you log on the recipe at the same charge add to the count.</p>':'<p class="note">Makes a reloaded-ammo entry where you pick the bullet, powder, primer and brass from your Components (or create them).</p>')+
@@ -9654,6 +9656,9 @@ function logLadder(L,lad,lotId){
 function unlogLadder(lad){const g=lad.logged;if(!g)return;
   (g.ded||[]).forEach(([kind,cid,amt])=>{const c=(comps[kind]||[]).find(x=>x.id===cid);if(c&&num(c.onHand)!=null)c.onHand=+(num(c.onHand)+amt).toFixed(kind==="powders"?3:0);});
   delete lad.logged;queueComps();}
+// brass lots for a load (2.55.64): lots with no cartridge or the load's own, plus the one the recipe already uses
+function lotsFor(L){const all=[...(comps.brass||[])].sort((a,b)=>CK.brass.label(a).localeCompare(CK.brass.label(b)));
+  if(!L||!L.cartridge)return all;return all.filter(c=>!c.cartridge||sameCart(c.cartridge,L.cartridge)||c.id===L.brassLotId);}
 function ladderLogHtml(L,lad){
   const g=lad.logged;
   if(g){const used=new Set((g.ded||[]).map(d=>d[1])),low=lowStock().filter(x=>used.has(x.c.id)).map(x=>x.label+" ("+x.left+" left)"),lot=g.lotId&&(comps.brass||[]).find(c=>c.id===g.lotId);
@@ -9661,7 +9666,7 @@ function ladderLogHtml(L,lad){
       (g.skipped&&g.skipped.length?' Not tracked: '+esc(g.skipped.join(", "))+'.':'')+(low.length?' Running low: '+esc(low.join(", "))+'.':'')+'</span>'+
       '<button class="btn small edit-only" type="button" data-ladunlog="'+lad.id+'">Put them back</button></div>';}
   const {n,lb}=ladderRounds(L,lad);if(!(n>0))return '';
-  const lots=[...(comps.brass||[])].sort((a,b)=>CK.brass.label(a).localeCompare(CK.brass.label(b)));
+  const lots=lotsFor(L);
   return '<div class="ladlog edit-only"><span class="note">Loaded them? <b>'+n+' rounds</b>: '+n+' bullets, '+n+' primers, '+U.s("lb",lb,3)+' ('+Math.round(lb*7000*10)/10+' gr) of powder.</span>'+
     (lots.length?'<label class="lotpick">Brass lot <select class="fieldselect" data-ladlot="'+lad.id+'"><option value="">None</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></label>':'')+
     '<button class="btn" type="button" data-ladlog="'+lad.id+'">Take components out of inventory</button></div>';
@@ -9669,7 +9674,7 @@ function ladderLogHtml(L,lad){
 /* ---------- loaded-round batches on a load: take components out of inventory ---------- */
 function bindBatches(L){
   const id=openId,today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-  const lots=[...(comps.brass||[])].sort((a,b)=>CK.brass.label(a).localeCompare(CK.brass.label(b)));
+  const lots=lotsFor(L);
   const last=(L.batches||[])[(L.batches||[]).length-1];
   $("bt_lot").innerHTML='<option value="">'+(lots.length?'None':'No brass lots yet')+'</option>'+lots.map(c=>'<option value="'+esc(c.id)+'">'+esc(CK.brass.label(c))+'</option>').join("");
   if(L.brassLotId&&lots.some(c=>c.id===L.brassLotId))$("bt_lot").value=L.brassLotId;
@@ -14982,7 +14987,7 @@ function renderHome(){
   // recent range trips
   const recent=[...live].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.created||0)-(a.created||0)).slice(0,5);
   h+='<section class="card" aria-label="Recent range trips" data-hsec="trips"><div class="h2row"><h2>Recent range trips</h2><button class="linkbtn" type="button" id="hSeeLog">See all range trips</button></div>';
-  if(!recent.length)h+='<p class="note">No range trips yet. Tap <b>+ New range trip</b>, pick the profile you\'re shooting, and log the day.</p>';
+  if(!recent.length)h+='<p class="note">No range trips yet. Tap <b>Start a range trip</b> above, pick the gun and what you\'re shooting, and log the day.</p>';
   else h+='<div class="cartgroup">'+recent.map(t=>{const s=t.sum||{};const thumb=s.photoId?'<img alt="" loading="lazy" src="'+esc("/api/photos/"+s.photoId)+'">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>';
       const d=[num(t.rounds)?num(t.rounds)+" rounds":"",num(t.distance)?U.s("yd",num(t.distance),0):"",num(t.avgVel)?U.s("fps",num(t.avgVel),0,true):""].filter(Boolean).join(" · ");
       return '<button class="loaditem withthumb" type="button" data-htrip="'+esc(t.id)+'"><span class="lthumb">'+thumb+'</span><span class="ltext"><span class="t">'+esc(t.date?fmtDate(t.date):"No date")+(t.place?' · '+esc(t.place):'')+'</span><span class="d">'+esc(tname[t.trajId])+'</span>'+(s.best?'<span class="best">Best: <b>'+esc(tripBestTxt(s.best))+'</b></span>':'')+(d?'<span class="m">'+esc(d)+'</span>':'')+'</span></button>';}).join("")+'</div>';
