@@ -447,6 +447,15 @@ function clientIp(req) {
   if (TRUST_PROXY && req.headers["x-forwarded-for"]) { const xs = String(req.headers["x-forwarded-for"]).split(","); return xs[xs.length - 1].trim(); }
   return req.socket.remoteAddress || "?";
 }
+// (2.55.56) an admin whose own visit came through Cloudflare on a server set to TRUST_PROXY=true is told to set it to
+// cloudflare. Only the admin's own visit counts, so a stranger sending made-up Cloudflare headers can't trigger it.
+let proxyHintLogged = false;
+function proxyHint(req, user) {
+  if (!user || !user.is_admin || !TRUST_PROXY || TRUST_CF || ON_FLY || HOSTED) return false;
+  if (!req.headers["cf-ray"] || !req.headers["cf-connecting-ip"]) return false;
+  if (!proxyHintLogged) { proxyHintLogged = true; console.log(" Range Book: this server is reached through Cloudflare. Change TRUST_PROXY from true to cloudflare in your Docker or Unraid settings and restart, so sign-in limits see each visitor's real address."); }
+  return true;
+}
 function throttled(key, max = 10) {
   const f = fails.get(key);
   if (!f) return false;
@@ -829,7 +838,7 @@ async function api(req, res, url) {
   if (!user) throw new HttpError(401, "Please sign in.");
   let m0;
 
-  if (p === "/api/me" && method === "GET") return send(res, 200, { user: publicUser(user) });
+  if (p === "/api/me" && method === "GET") return send(res, 200, { user: { ...publicUser(user), ...(proxyHint(req, user) ? { proxyHint: "cloudflare" } : {}) } });
   if (p === "/api/me/storage" && method === "GET") return send(res, 200, { used: userUsage(user.id), limit: userLimit(user.id) });
   if (p === "/api/me/accept-terms" && method === "POST") { q("UPDATE users SET accepted_terms=? WHERE id=?").run(now(), user.id); user.accepted_terms = now(); return send(res, 200, { user: publicUser(user) }); }
   if (p === "/api/me/nickname" && method === "PUT") {

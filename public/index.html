@@ -14925,6 +14925,10 @@ function renderHome(){
   parts.forEach(p=>{const rc=partRounds(p),nm=esc(partName(p));
     if(rc.pct>=80)alerts.push({t:'<b>'+nm+'</b> ('+partKind(p).toLowerCase()+'): '+Math.round(rc.pct)+'% of its barrel life used ('+rc.total.toLocaleString()+' rounds)',go:"part:"+p.id});
     if(rc.due)alerts.push({t:'<b>'+nm+'</b> ('+partKind(p).toLowerCase()+') is due for cleaning: '+rc.since.toLocaleString()+' rounds since '+esc(fmtDate(p.cleaned)),go:"part:"+p.id});});
+  // (2.55.56) the server's TRUST_PROXY should say cloudflare: only the admin sees it, and only until they close it
+  {let off=false;try{off=localStorage.getItem("rb_proxyHintOff")==="1";}catch{}
+  if(ME&&ME.proxyHint==="cloudflare"&&!off)h+='<section class="card homealerts" aria-label="Server setting" id="hProxyHint"><div class="row" style="justify-content:space-between;align-items:center"><h2>Server setting</h2><button class="linkbtn" type="button" id="hProxyHintX" aria-label="Close">✕</button></div>'+
+    '<p>This Range Book is reached through Cloudflare. In your Docker or Unraid settings, change <b>TRUST_PROXY</b> from <b>true</b> to <b>cloudflare</b> and restart the container, so sign-in limits see each visitor\'s real address.</p></section>';}
   if(alerts.length)h+='<section class="card homealerts" aria-label="Needs attention" data-hsec="alerts"><h2>Needs attention</h2><div class="cartgroup">'+alerts.map(a=>'<button class="loaditem" type="button" data-hgo="'+esc(a.go)+'"><span class="t">'+a.t+'</span></button>').join("")+'</div></section>';
   if(false)h+='<section class="card" aria-label="This year" data-hsec="year"><div class="tiles">'+
     [[mon,"rounds fired this month"],[year,"rounds fired in "+yr],[tripsYear,"range trips in "+yr],[loaded,"rounds loaded in "+yr]].map(([v,l])=>'<div class="tile"><b>'+v.toLocaleString()+'</b><span>'+l+'</span></div>').join("")+
@@ -14964,6 +14968,7 @@ function renderHome(){
   RB_ORDER.apply("home",root,"[data-hsec]","data-hsec");{const hid=RB_ORDER.get("homeHide")||[];root.querySelectorAll("[data-hsec]").forEach(x=>{if(hid.includes(x.dataset.hsec))x.hidden=true;});}
   window.arrangeHome=arrangeHome;
   layoutHome(root);
+  {const ph=$("hProxyHint"),q=root.querySelector('[data-hsec="quick"]');if(ph){if(q)q.after(ph);else root.prepend(ph);}} // the server-setting note goes at the top
   fitHomeGuns();
   root.querySelectorAll("[data-lgo]").forEach(b=>b.addEventListener("click",()=>RB_GO(b.dataset.lgo)));
   if(root.querySelector("[data-libn]")&&(!window.RB_BULLETS||!SCOPE_CAT))RB_LIB.load().then(()=>{const n=RB_LIB.counts();root.querySelectorAll("[data-libn]").forEach(e=>{const v=n[e.dataset.libn];if(v!=null)e.textContent=v.toLocaleString();});});
@@ -15006,6 +15011,7 @@ function renderHome(){
   root.querySelectorAll("[data-hpick]").forEach(b=>b.addEventListener("click",()=>{const t0=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===b.dataset.hpick);if(t0&&homePick&&t0.rifleId===homePick.gun)dayPart(t0.id);RB_TRAJ.open(b.dataset.hpick);startDay();}));
   root.querySelectorAll("[data-htrip]").forEach(b=>b.addEventListener("click",()=>{const t=trips.find(x=>x.id===b.dataset.htrip);if(!t)return;RB_TRAJ.open(t.trajId);openTrip(t.id,{k:"home"});}));
   root.querySelectorAll("[data-hload]").forEach(b=>b.addEventListener("click",()=>{showTab("rel");openLoad(b.dataset.hload);}));
+  {const x=$("hProxyHintX");if(x)x.addEventListener("click",()=>{try{localStorage.setItem("rb_proxyHintOff","1");}catch{}const c=$("hProxyHint");if(c)c.remove();});}
   root.querySelectorAll("[data-hgo]").forEach(b=>b.addEventListener("click",()=>{const [k,a,c]=b.dataset.hgo.split(":");
     if(k==="rifle"){showTab("rifles");gunArea="guns";ammoOpen=null;rifleOpen=a;renderRifles();window.scrollTo(0,0);}
     if(k==="inv"){showTab("rifles");gunArea="inv";rifleOpen=null;ammoOpen=null;invOpen=a;renderRifles();window.scrollTo(0,0);}
