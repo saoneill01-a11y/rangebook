@@ -2098,7 +2098,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       </ol>
       <p class="ex">3.70 in total, 30 mm tube, 0.75 in barrel → 3.70 − 0.59 − 0.375 = 2.74 in</p>
       <p>Iron sights: measure from the top of the front sight post to the bottom of the barrel there, then subtract ½ the barrel diameter. Typical values: bolt or lever gun with low rings ≈ 1.5 in, medium/high rings ≈ 1.75–2.0 in, AR with optic ≈ 2.5–2.8 in.</p>
-      <p>A gun with iron sights or a bead and no sight height gets the usual one for its kind, marked as an estimate. Tap <b>Measure it</b> on the gun's page to work out the real number from two measurements at the muzzle.</p>
+      <p>A gun with no sight height gets the usual one for its kind and its sights (iron sights, a bead, a scope or a red dot), marked as an estimate until you type your own. For iron sights, tap <b>Measure it</b> on the gun's page to work out the real number from two measurements at the muzzle.</p>
           </details>
     </section>
     <section class="card guide" aria-label="Reloading" id="hRel">
@@ -6883,8 +6883,16 @@ function gunPicName(r,sibs){sibs=sibs||[r];const t=sibs.map(x=>[x.name,x.nick,x.
 // rifles and shotguns are long and thin: a wider box, trimmed above and below, shows them bigger (2.47.34)
 /* sight height for a gun with no optic (2.47.38): iron sights and beads sit at much the same height on guns of a kind, so a
    gun with no optic and no sight height gets the usual one, marked as an estimate (r.shEst) until you type or measure your own.
-   Sight height is from the center of the bore to the top of the front sight or bead. */
-function sightGuess(r){if(!r||r.build||r.scopeId)return null;const n=gunPicName(r);
+   Sight height is from the center of the bore to the top of the front sight or bead.
+   (2.55.63) A gun with a scope or red dot gets the usual height for that too, instead of going blank when the optic goes on
+   (a blank sight height left its Shooting profiles with no chart). */
+function sightGuess(r){if(!r||r.build)return null;const n=gunPicName(r);
+  if(r.scopeId){const o=scopes.find(x=>x.id===r.scopeId);if(!o)return null;const dot=!!(window.isDotSight&&isDotSight(o)),w=dot?"a red dot":"a scope";
+    if(/^pistol/.test(n))return {v:dot?.9:1.1,what:"a handgun with "+w};
+    if(/ar15/.test(n))return {v:2.6,what:"an AR with "+w};
+    if(/^shotgun/.test(n))return {v:dot?1.1:1.5,what:"a shotgun with "+w};
+    if(dot)return {v:1.3,what:"a rifle with a red dot"};
+    const big=num(o.obj)>=50;return {v:big?1.75:1.5,what:"a rifle with a "+(big?"50 mm or bigger ":"")+"scope"};}
   if(/^shotgun/.test(n))return /over-under|side-by-side/.test(n)?{v:.55,what:"a shotgun with a bead"}:{v:.6,what:"a shotgun with a bead or vent rib"};
   if(/^pistol/.test(n))return {v:.55,what:"a handgun with iron sights"};
   if(/ar15/.test(n))return {v:2.6,what:"an AR with iron sights"};
@@ -7865,7 +7873,7 @@ const DOT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M6 
 const scopeSpec=x=>isDotSight(x)?[KIND_NAME[x.kind],dotDesc(x),num(x.magnifier)>0?num(x.magnifier)+"x magnifier":""].filter(Boolean).join(" · "):(x.kind==="prism"?"Prism · ":"")+[num(x.magMin)&&num(x.magMax)?(num(x.magMin)===num(x.magMax)?num(x.magMax)+"x":num(x.magMin)+"-"+num(x.magMax)+"x"):"",x.fp==="SFP"?"second focal plane":x.fp==="FFP"?"first focal plane":"",unitTxt(x)].filter(Boolean).join(" · ");
 function scopesChanged(){queueRifles();if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);}
 // a gun has one scope, and a scope is on one gun
-function mountScope(sid,rid){rifles.forEach(g=>{if(g.id===rid)g.scopeId=sid||null;else if(sid&&g.scopeId===sid)g.scopeId=null;});queueRifles();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);}
+function mountScope(sid,rid){const ch=[];rifles.forEach(g=>{const was=g.scopeId;if(g.id===rid)g.scopeId=sid||null;else if(sid&&g.scopeId===sid)g.scopeId=null;if(g.scopeId!==was)ch.push(g);});ch.forEach(sightAuto);queueRifles();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);}
 window.RB_SCOPE_SAVE=(id,patch)=>{const x=scopes.find(y=>y.id===id);if(!x)return;Object.assign(x,patch);scopesChanged();if(gunArea==="scopes"&&scopeOpen===id&&!$("panel-rifles").hidden)renderRifles();};
 // the newest picture uploaded for a scope (kept with the gun photos, private to you)
 window.RB_RETPIC=id=>{const ps=gunPhotos.filter(q=>q.rifle===id);return ps.length?ps[ps.length-1]:null;};
@@ -8790,7 +8798,7 @@ function renderScopes(root){
   if($("sc_unit"))$("sc_unit").addEventListener("change",e=>{sc.unit=e.target.value;if(!sc.turret)sc.click=sc.unit==="mil"?0.1:0.25;else if(sc.turret===sc.unit)sc.turret=null;sc.look=null;if(sc.pic)sc.pic=null;scopesChanged();renderRifles();});
   if($("sc_turret"))$("sc_turret").addEventListener("change",e=>{const v=e.target.value;sc.turret=v&&v!==sc.unit?v:null;sc.click=turretU(sc)==="mil"?0.1:0.25;scopesChanged();renderRifles();});
   $("sc_click").addEventListener("change",e=>{sc.click=e.target.value===""?null:+e.target.value;scopesChanged();});
-  $("sc_gun").addEventListener("change",e=>{const v=e.target.value;if(v)mountScope(sc.id,v);else{rifles.forEach(g=>{if(g.scopeId===sc.id)g.scopeId=null;});queueRifles();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);}renderRifles();});
+  $("sc_gun").addEventListener("change",e=>{const v=e.target.value;if(v)mountScope(sc.id,v);else{rifles.forEach(g=>{if(g.scopeId===sc.id){g.scopeId=null;sightAuto(g);}});queueRifles();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);}renderRifles();});
   root.querySelectorAll('input[name="sc_ret"]').forEach(r=>r.addEventListener("change",()=>{sc.retMode=r.value;scopesChanged();renderRifles();}));
   {const b=$("scLook");if(b)b.addEventListener("click",()=>RB_RET.editLook({unit:sc.unit,look:sc.look,onSave:lk=>{sc.look=lk;scopesChanged();prev();}}));}
   {const o=$("scBdcOpen");if(o)o.addEventListener("click",()=>{$("scBdcBox").hidden=false;o.parentNode.remove();$("sc_bdcm").focus();});
@@ -8802,7 +8810,7 @@ function renderScopes(root){
     RB_UNDO("Removed the reticle picture",()=>{gunPhotos=gunPhotos.concat(ps);sc.pic=pic0;sc.retMode="pic";scopesChanged();renderRifles();},()=>{ps.forEach(q=>API.del("/api/gunphotos/"+q.id).catch(()=>{}));});});}
   root.querySelectorAll("[data-sgun]").forEach(b=>b.addEventListener("click",()=>{gunArea="guns";rifleOpen=b.dataset.sgun;scopeOpen=null;scopeFromGun=null;renderRifles();window.scrollTo(0,0);}));
   $("scopeDel").addEventListener("click",()=>{const i=scopes.indexOf(sc),on=rifles.filter(g=>g.scopeId===sc.id).map(g=>g.id),ps=gunPhotos.filter(q=>q.rifle===sc.id||q.rifle===picKey(sc.id));
-    scopes=scopes.filter(x=>x!==sc);rifles.forEach(g=>{if(g.scopeId===sc.id)g.scopeId=null;});gunPhotos=gunPhotos.filter(q=>!ps.includes(q));scopeOpen=null;scopesChanged();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));renderRifles();window.scrollTo(0,0);
+    scopes=scopes.filter(x=>x!==sc);rifles.forEach(g=>{if(g.scopeId===sc.id){g.scopeId=null;sightAuto(g);}});gunPhotos=gunPhotos.filter(q=>!ps.includes(q));scopeOpen=null;scopesChanged();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));renderRifles();window.scrollTo(0,0);
     RB_UNDO("Deleted "+scopeLabel(sc),()=>{scopes.splice(Math.min(i,scopes.length),0,sc);rifles.forEach(g=>{if(on.includes(g.id))g.scopeId=sc.id;});gunPhotos=gunPhotos.concat(ps);scopesChanged();if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));renderRifles();},()=>{if(window.GUEST)return;[sc.id,picKey(sc.id)].forEach(k=>{if(ps.some(q=>q.rifle===k))API.del("/api/rifles/"+k+"/photos").catch(()=>{});});});});
 }
 
