@@ -1,13 +1,15 @@
 // Copyright (C) 2026 Sean O'Neill. SPDX-License-Identifier: AGPL-3.0-or-later. See the LICENSE file.
 import UIKit
 
-/// First-run screen: "What's your Range Book server's address?"
+/// First-run screen: Range Book Online (app.rangebook.org), or the address of your own Range Book server.
 final class SetupViewController: UIViewController, UITextFieldDelegate {
     var onConnected: ((URL) -> Void)?
 
     private let prefill: String?
     private let field = UITextField()
     private let button = UIButton(type: .system)
+    private let onlineButton = UIButton(type: .system)
+    static let online = URL(string: "https://app.rangebook.org")!
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let errorLabel = UILabel()
     private var task: Task<Void, Never>?
@@ -30,9 +32,23 @@ final class SetupViewController: UIViewController, UITextFieldDelegate {
         icon.heightAnchor.constraint(equalToConstant: 84).isActive = true
 
         let title = label("Range Book", font: .preferredFont(forTextStyle: .largeTitle), weight: .bold)
-        let intro = label("Enter the address of your Range Book server — the same address you open in Safari.",
+        let intro = label("Use Range Book Online, or connect to your own Range Book server.",
                           font: .preferredFont(forTextStyle: .body))
         intro.textColor = .secondaryLabel
+
+        // Range Book Online: the hosted Range Book, nothing to set up
+        var oc = UIButton.Configuration.filled()
+        oc.title = "Range Book Online"
+        oc.subtitle = "Sign in or create an account"
+        oc.titleAlignment = .center
+        oc.baseBackgroundColor = UIColor(red: 0x0e / 255, green: 0x5a / 255, blue: 0x61 / 255, alpha: 1)
+        oc.cornerStyle = .large
+        oc.buttonSize = .large
+        onlineButton.configuration = oc
+        onlineButton.accessibilityHint = "Opens app.rangebook.org"
+        onlineButton.addTarget(self, action: #selector(connectOnline), for: .touchUpInside)
+
+        let or = label("Or use your own server", font: .preferredFont(forTextStyle: .headline))
 
         field.placeholder = "rangebook.example.com"
         field.borderStyle = .roundedRect
@@ -46,17 +62,16 @@ final class SetupViewController: UIViewController, UITextFieldDelegate {
         field.font = .preferredFont(forTextStyle: .body)
         field.adjustsFontForContentSizeCategory = true
         field.delegate = self
-        field.text = prefill
+        field.text = prefill?.contains(Self.online.host!) == true ? nil : prefill   // the online one has its own button
         field.accessibilityLabel = "Server address"
         field.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
 
-        var cfg = UIButton.Configuration.filled()
+        var cfg = UIButton.Configuration.gray()
         cfg.title = "Connect"
-        cfg.baseBackgroundColor = UIColor(red: 0x0e / 255, green: 0x5a / 255, blue: 0x61 / 255, alpha: 1)
         cfg.cornerStyle = .large
         cfg.buttonSize = .large
         button.configuration = cfg
-        button.addTarget(self, action: #selector(connect), for: .touchUpInside)
+        button.addTarget(self, action: #selector(connectTyped), for: .touchUpInside)
 
         errorLabel.numberOfLines = 0
         errorLabel.textColor = .systemRed
@@ -66,17 +81,20 @@ final class SetupViewController: UIViewController, UITextFieldDelegate {
 
         spinner.hidesWhenStopped = true
 
-        let note = label("Range Book is free software you run on your own computer or server. "
-                         + "This app needs a Range Book server that you, or someone you know, runs.",
+        let note = label("Range Book Online is run for you: nothing to set up. "
+                         + "Range Book is also free software you can run on your own computer or server; "
+                         + "type its address above, the same one you open in Safari.",
                          font: .preferredFont(forTextStyle: .footnote))
         note.textColor = .secondaryLabel
 
         let iconWrap = UIStackView(arrangedSubviews: [icon, UIView()])
-        let stack = UIStackView(arrangedSubviews: [iconWrap, title, intro, field, button, spinner, errorLabel, note])
+        let stack = UIStackView(arrangedSubviews: [iconWrap, title, intro, onlineButton, or, field, button, spinner, errorLabel, note])
         stack.axis = .vertical
         stack.spacing = 16
         stack.alignment = .fill
         stack.setCustomSpacing(8, after: title)
+        stack.setCustomSpacing(32, after: onlineButton)
+        stack.setCustomSpacing(8, after: or)
         stack.setCustomSpacing(28, after: errorLabel)
 
         let scroll = UIScrollView()
@@ -103,22 +121,24 @@ final class SetupViewController: UIViewController, UITextFieldDelegate {
         ])
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        if (field.text ?? "").isEmpty { field.becomeFirstResponder() }
-    }
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool { connectTyped(); return true }
 
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool { connect(); return true }
+    @objc private func connectOnline() { connect(to: Self.online) }
 
-    @objc private func connect() {
-        guard task == nil else { return }
+    @objc private func connectTyped() {
         guard let url = ServerStore.normalize(field.text ?? "") else {
             show(error: "Type your server's address, for example rangebook.example.com.")
             return
         }
+        connect(to: url)
+    }
+
+    private func connect(to url: URL) {
+        guard task == nil else { return }
         field.resignFirstResponder()
         errorLabel.isHidden = true
         button.isEnabled = false
+        onlineButton.isEnabled = false
         spinner.startAnimating()
         task = Task { [weak self] in
             defer { Task { @MainActor in self?.task = nil } }
@@ -132,6 +152,7 @@ final class SetupViewController: UIViewController, UITextFieldDelegate {
                 await MainActor.run {
                     self?.spinner.stopAnimating()
                     self?.button.isEnabled = true
+                    self?.onlineButton.isEnabled = true
                     self?.show(error: "Couldn't reach a Range Book server at \(url.absoluteString). "
                                + "Check the address, and that this phone can open it in Safari.")
                 }
