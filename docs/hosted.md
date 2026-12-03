@@ -52,7 +52,7 @@ Until an email service is set up, the emails it would send (confirm your address
 
 Stripe test mode: once Stripe is set up (below) with test keys, `fly secrets set STRIPE_SECRET_KEY=sk_test_… STRIPE_WEBHOOK_SECRET=whsec_… STRIPE_PRICE_MONTHLY=price_… STRIPE_PRICE_YEARLY=price_… -a rangebook-hosted`. Setting secrets restarts it.
 
-Later, for `app.rangebook.org`: `fly certs add app.rangebook.org -a rangebook-hosted`, add the DNS record it shows, and change `PUBLIC_URL` in `fly.hosted.toml`.
+The address `app.rangebook.org`: `fly certs add app.rangebook.org -a rangebook-hosted`, add the A and AAAA records it shows in Cloudflare (DNS only, grey cloud), set `PUBLIC_URL` in `fly.hosted.toml`, redeploy, and change the Stripe webhook to the new address.
 
 ## Stripe, step by step
 
