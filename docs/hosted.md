@@ -11,6 +11,7 @@ With `HOSTED=true`, Range Book adds:
 - **When a trial or subscription ends**, the account is read-only: everything can still be looked at and downloaded (backup, Excel, PDF), but nothing can be added or changed until it's renewed. A notice at the top says when it will be deleted.
 - **More › Account › Delete my account** (with the password), which also stops the subscription. **Change email** re-confirms the new address.
 - Reminder emails: 3 days before a trial ends, and a week before a lapsed account would be deleted.
+- **Unconfirmed sign-ups are deleted after 7 days** (when the confirm link runs out), so nobody can hold on to someone else's email address. They could never be used, so nothing is lost. The real owner can also take the address back sooner with **Forgot password**.
 - Hosted defaults: guest mode off, community ammo sharing off, a 2 GB storage limit per person, and no sharing between accounts (no list of who else is on the server). Accounts with admin rights (you) are never limited.
 
 ## Settings

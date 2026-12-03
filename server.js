@@ -205,7 +205,9 @@ if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "nickname")) db.
   const have = new Set(q("PRAGMA table_info(users)").all().map((c) => c.name));
   for (const [c, t] of [["email", "TEXT"], ["email_verified", "INTEGER NOT NULL DEFAULT 0"], ["tos_at", "INTEGER"], ["trial_ends", "INTEGER"],
     ["sub_status", "TEXT"], ["plan", "TEXT"], ["paid_until", "INTEGER"], ["cancel_at", "INTEGER"], ["stripe_customer", "TEXT"], ["stripe_sub", "TEXT"],
-    ["sub_event_at", "INTEGER"], ["lapsed_at", "INTEGER"], ["trial_warned", "INTEGER"], ["lapse_warned", "INTEGER"]])
+    ["sub_event_at", "INTEGER"], ["lapsed_at", "INTEGER"], ["trial_warned", "INTEGER"], ["lapse_warned", "INTEGER"],
+    // 1 from sign-up until the email is first confirmed: a sign-up nobody confirms is deleted after 7 days
+    ["unconfirmed_signup", "INTEGER"]])
     if (!have.has(c)) db.exec(`ALTER TABLE users ADD COLUMN ${c} ${t}`);
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email COLLATE NOCASE) WHERE email IS NOT NULL;
     CREATE INDEX IF NOT EXISTS users_stripe ON users(stripe_customer);
@@ -758,8 +760,8 @@ async function api(req, res, url) {
     noteFail(fk); // counts sign-ups from this address: 10 in 15 minutes and it waits
     if (q("SELECT 1 AS x FROM users WHERE email=? COLLATE NOCASE OR username=?").get(email, email)) throw new HttpError(409, "There's already an account with that email. Sign in, or use Forgot password.");
     const username = /^[A-Za-z0-9._@-]{2,40}$/.test(email) ? email : "user-" + crypto.randomBytes(5).toString("hex");
-    const uid = Number(q(`INSERT INTO users(username,display_name,pass,is_admin,must_change,created_at,email,email_verified,tos_at,trial_ends)
-      VALUES(?,?,?,0,0,?,?,0,?,?)`).run(username, name, hashPassword(pw), now(), email, now(), now() + HCFG.trialDays * HOSTED_KIT.DAY).lastInsertRowid);
+    const uid = Number(q(`INSERT INTO users(username,display_name,pass,is_admin,must_change,created_at,email,email_verified,tos_at,trial_ends,unconfirmed_signup)
+      VALUES(?,?,?,0,0,?,?,0,?,?,1)`).run(username, name, hashPassword(pw), now(), email, now(), now() + HCFG.trialDays * HOSTED_KIT.DAY).lastInsertRowid);
     console.log(`Hosted sign-up: account ${uid} (${email}).`);
     maybeImportSeed(uid, username);
     await sendVerifyEmail(req, { id: uid, email, display_name: name });
@@ -769,7 +771,7 @@ async function api(req, res, url) {
   if (HOSTED && p === "/api/verify" && method === "POST") {
     const u = useToken((await readJson(req)).token, "verify");
     if (!u) throw new HttpError(400, "That link has expired or was already used. Sign in and tap Send it again.");
-    q("UPDATE users SET email_verified=1 WHERE id=?").run(u.id);
+    q("UPDATE users SET email_verified=1, unconfirmed_signup=NULL WHERE id=?").run(u.id);
     return send(res, 200, { ok: true });
   }
   if (HOSTED && p === "/api/forgot" && method === "POST") {
@@ -792,7 +794,7 @@ async function api(req, res, url) {
     const prob = passwordProblem(b.password); if (prob) throw new HttpError(400, prob);
     const u = useToken(b.token, "reset");
     if (!u) throw new HttpError(400, "That link has expired or was already used. Ask for a new one with Forgot password.");
-    q("UPDATE users SET pass=?, must_change=0, email_verified=1 WHERE id=?").run(hashPassword(String(b.password)), u.id);
+    q("UPDATE users SET pass=?, must_change=0, email_verified=1, unconfirmed_signup=NULL WHERE id=?").run(hashPassword(String(b.password)), u.id);
     q("DELETE FROM sessions WHERE user_id=?").run(u.id);
     q("DELETE FROM email_tokens WHERE user_id=? AND kind='reset'").run(u.id);
     createSession(req, res, u.id);
@@ -1687,10 +1689,16 @@ async function stripeWebhook(req, res) {
   return send(res, 200, { ok: true });
 }
 /* Once a day on a hosted Range Book: remind people 3 days before their free trial ends, warn a week before a lapsed
-   account is deleted, and (only with AUTO_DELETE_LAPSED=true) delete accounts that lapsed more than DELETE_DAYS ago. */
+   account is deleted, and (only with AUTO_DELETE_LAPSED=true) delete accounts that lapsed more than DELETE_DAYS ago.
+   Sign-ups whose email was never confirmed are deleted once the 7-day link has run out, so nobody can hold on to someone
+   else's email address. They could never be used, so nothing is lost; one that ever reached Stripe is kept. */
 async function hostedDaily() {
   if (!HOSTED) return;
   const t = now(), DAY = HOSTED_KIT.DAY;
+  for (const u of q("SELECT id, email FROM users WHERE unconfirmed_signup=1 AND email_verified=0 AND is_admin=0 AND stripe_customer IS NULL AND created_at<?").all(t - 7 * DAY)) {
+    try { deleteAccount(u.id); console.log(`Deleted account ${u.id}: signed up more than 7 days ago and never confirmed its email.`); }
+    catch (e) { console.error(`Unconfirmed sign-up cleanup, account ${u.id}: ${e.message}`); }
+  }
   for (const u of q("SELECT * FROM users WHERE is_admin=0").all()) {
     try {
       const st = HOSTED_KIT.accountState(u, HCFG, t);
