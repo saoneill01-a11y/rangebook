@@ -889,15 +889,15 @@ async function api(req, res, url) {
     return send(res, 200, { account: HOSTED_KIT.accountState(user, HCFG), canPay: STRIPE.configured(), hasPortal: !!user.stripe_customer, prices: { month: HCFG.priceMonthLabel, year: HCFG.priceYearLabel }, used: userUsage(user.id), limit: userLimit(user.id) });
   }
   if (HOSTED && p === "/api/billing/checkout" && method === "POST") {
-    const plan = (await readJson(req)).plan === "month" ? "month" : "year";
+    const bb = await readJson(req), plan = bb.plan === "month" ? "month" : "year";
     const st = HOSTED_KIT.accountState(user, HCFG);
     if (st.state === "active" || st.state === "grace") throw new HttpError(409, "You're already subscribed. Use Change card or plan instead.");
-    const r = await STRIPE.checkout(user, plan, siteUrl(req));
+    const r = await STRIPE.checkout(user, plan, siteUrl(req), !!bb.app);
     return send(res, 200, { url: r.url });
   }
   if (HOSTED && p === "/api/billing/portal" && method === "POST") {
     if (!user.stripe_customer) throw new HttpError(400, "You haven't subscribed yet.");
-    const r = await STRIPE.portal(user, siteUrl(req));
+    const r = await STRIPE.portal(user, siteUrl(req), !!(await readJson(req)).app);
     return send(res, 200, { url: r.url });
   }
   if (p === "/api/me" && method === "DELETE") {

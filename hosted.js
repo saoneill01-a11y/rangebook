@@ -98,7 +98,7 @@ function stripe(cfg) {
   };
   return {
     configured: () => !!(cfg.stripe.key && (cfg.stripe.priceMonth || cfg.stripe.priceYear)),
-    checkout: (u, plan, base) => call("POST", "checkout/sessions", {
+    checkout: (u, plan, base, app) => call("POST", "checkout/sessions", {
       mode: "subscription",
       line_items: { 0: { price: plan === "month" ? cfg.stripe.priceMonth : cfg.stripe.priceYear, quantity: 1 } },
       client_reference_id: String(u.id),
@@ -109,10 +109,11 @@ function stripe(cfg) {
       allow_promotion_codes: "true",
       // sales tax (STRIPE_TAX=true): Stripe needs the customer's address to work it out, and adds it on top of the price
       ...(cfg.stripe.tax ? { automatic_tax: { enabled: "true" }, billing_address_collection: "required", ...(u.stripe_customer ? { customer_update: { address: "auto", name: "auto" } } : {}) } : {}),
-      success_url: `${base}/?billing=done`,
-      cancel_url: `${base}/?billing=cancelled`,
+      // from the iPhone app, Stripe opens in Safari, so the way back is a page that says to go back to the app
+      success_url: `${base}/?billing=${app ? "app" : "done"}`,
+      cancel_url: `${base}/?billing=${app ? "app" : "cancelled"}`,
     }),
-    portal: (u, base) => call("POST", "billing_portal/sessions", { customer: u.stripe_customer, return_url: `${base}/?billing=back` }),
+    portal: (u, base, app) => call("POST", "billing_portal/sessions", { customer: u.stripe_customer, return_url: `${base}/?billing=${app ? "app" : "back"}` }),
     cancelNow: (subId) => call("DELETE", "subscriptions/" + encodeURIComponent(subId)),
   };
 }

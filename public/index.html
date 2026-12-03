@@ -484,6 +484,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .chk{display:flex;gap:9px;align-items:flex-start;font-size:calc(14px*var(--fs));line-height:1.4}.chk input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
 .pill{display:inline-block;font-size:calc(12px*var(--fs));font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}.pill.bad{background:var(--sunk);color:var(--warn)}
 #acctSub .acrow{min-height:0}
+.appback{max-width:420px;margin:20vh auto;padding:0 24px;text-align:center;font:17px/1.5 -apple-system,system-ui,sans-serif}
 .subbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.subbanner[hidden]{display:none}.subbanner .sp{flex:1 1 auto}
 @media (max-width:760px){.updbanner{bottom:calc(var(--tabh) + 14px + env(safe-area-inset-bottom,0px))}}
 .updbanner .sp{flex:1 1 auto}
@@ -15570,6 +15571,14 @@ function subNotice(a){
 }
 async function billingGo(path,body,btn){
   if(btn){btn.disabled=true;setTimeout(()=>{btn.disabled=false;},15000);}
+  // in the iPhone app, Stripe's page opens in Safari: a real link to tap (the app sends links to other sites to Safari)
+  if(window.RB_APP){
+    try{const r=await API.post(path,{...(body||{}),app:1});if(!r||!r.url)return;
+      const n=$("subGo");if(!n)return;n.hidden=false;
+      n.innerHTML='<a class="btn primary" target="_blank" rel="noopener" href="'+esc(r.url)+'">Continue in Safari</a><p class="note">Stripe\'s secure page opens in Safari. When you\'re done, come back to Range Book.</p>';}
+    catch(e){if(btn)btn.disabled=false;const n=$("subErr");if(n){n.hidden=false;n.textContent=e.message;}}
+    return;
+  }
   try{const r=await API.post(path,body||{});if(r&&r.url)location.href=r.url;}
   catch(e){if(btn)btn.disabled=false;const n=$("subErr");if(n){n.hidden=false;n.textContent=e.message;}}
 }
@@ -15591,7 +15600,7 @@ async function drawSubscription(){
   else if(pay)h+='<p class="note">Payments aren\'t set up here yet.</p>';
   if(r.hasPortal&&!pay)h+='<div class="row"><button class="btn" type="button" id="subPortal">Change card, plan or cancel</button></div><p class="note">Opens Stripe\'s secure page. Range Book never sees your card.</p>';
   else if(r.hasPortal)h+='<div class="row"><button class="btn" type="button" id="subPortal">Past payments and receipts</button></div>';
-  h+='<p class="err" id="subErr" hidden></p>';
+  h+='<div class="row" id="subGo" hidden></div><p class="err" id="subErr" hidden></p>';
   b.innerHTML=h;
   if($("subYear"))$("subYear").addEventListener("click",e=>billingGo("/api/billing/checkout",{plan:"year"},e.currentTarget));
   if($("subMonth"))$("subMonth").addEventListener("click",e=>billingGo("/api/billing/checkout",{plan:"month"},e.currentTarget));
@@ -15602,6 +15611,8 @@ function setupHostedAccount(user){
   if(!user.hosted)return;
   // back from Stripe's page with the browser's Back button: the browser shows its saved copy, so wake the buttons up again
   window.addEventListener("pageshow",e=>{if(e.persisted)drawSubscription();});
+  // in the iPhone app, back from paying in Safari: show the new plan
+  if(window.RB_APP)document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("acctSub")&&!$("acctSub").hidden)drawSubscription();});
   const em=$("acEmail"),del=$("acDel");
   if(em){em.hidden=false;$("acEmailTxt").textContent=user.email||"No email yet";}
   if(del)del.hidden=!!user.isSuper;
@@ -16772,7 +16783,9 @@ async function loadAdmin(){
   // links in emails (confirm your address, reset your password) and the way back from Stripe (2.54)
   const sp=new URLSearchParams(location.search),vt=sp.get("verify"),rt=sp.get("reset"),bl=sp.get("billing");
   if(vt||rt||bl)history.replaceState(null,"",location.pathname+location.hash);
-  if(rt)resetScreen(rt);
+  // back from Stripe in Safari, when it was opened from the iPhone app
+  if(bl==="app"&&!window.RB_APP){const m=document.createElement("div");m.className="appback";m.innerHTML='<h2>All done</h2><p>Go back to the Range Book app. Your subscription shows there in a moment.</p>';document.body.innerHTML="";document.body.appendChild(m);}
+  else if(rt)resetScreen(rt);
   else (vt?API.post("/api/verify",{token:vt}).then(()=>null,e=>e.message):Promise.resolve(null)).then(vmsg=>
     API.get("/api/me").then(r=>{route(r.user);if(vmsg&&r.user&&r.user.hosted&&!r.user.emailVerified)verifyScreen(r.user,vmsg);
       if(bl&&r.user&&r.user.hosted&&!r.user.mustChange&&r.user.emailVerified!==false){setTimeout(()=>{RB_GO("account");setTimeout(drawSubscription,bl==="done"?2500:300);},300);}},
