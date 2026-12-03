@@ -19,6 +19,8 @@ Built from the `ios` branch. In Xcode: open `ios/RangeBook.xcodeproj`, pick **An
 >
 > Review account for Range Book Online: (email and password of the reviewer account, see below)
 >
+> To try the app without an account: on the first screen, type demo.rangebook.org as your own server, tap Connect, then tap "Try it as a guest". Nothing entered there is saved.
+>
 > Range Book Online accounts include a free 30-day trial. Subscriptions ($24/year or $3/month) are purchased on our website: in the app, the Subscribe button opens our Stripe checkout page in Safari (US storefront, Guideline 3.1.1(a), external purchase link). No digital goods are sold inside the app. Accounts can be deleted in the app under More › Account › Delete my account.
 >
 > The app can also connect to a user's own self-hosted Range Book server (free, open-source software). Bluetooth is used for chronographs; local network for a self-hosted server, a Longshot target camera, and linking a nearby iPhone and iPad.
