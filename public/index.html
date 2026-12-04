@@ -16070,6 +16070,8 @@ function openMore(){$("moreSheet").hidden=false;$("tab-more").setAttribute("aria
 function closeMore(){const m=$("moreSheet");if(m&&!m.hidden){m.hidden=true;$("tab-more").setAttribute("aria-expanded","false");}}
 /* ---------- version and What's new (public/changelog.json, newest first) ---------- */
 let CHANGELOG=null;
+// the iPhone/iPad app's own version (the app tells the page), shown beside the server's
+const APP_VER=window.RB_APP&&RB_APP.version?String(RB_APP.version).replace(/[^0-9A-Za-z.\-]/g,"").slice(0,20):"";
 const fmtRelDate=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}catch(e){return d;}};
 function renderRelNotes(){
   const box=$("relNotes");if(!box||!CHANGELOG)return;const R=CHANGELOG.releases||[];
@@ -16083,7 +16085,7 @@ function renderRelNotes(){
   const glab=g=>{const vs=g.rs.map(r=>ser(r.version));return g.rs.length===1?"Version "+vs[0]:/x$/.test(g.k)?"Versions "+vs[vs.length-1]+" to "+vs[0]:"Versions "+vs[vs.length-1]+" to "+vs[0];};
   const NW=window.RB_NEWS&&RB_NEWS.item;
   box.innerHTML=(NW?'<div class="newshelp"><span class="ntag" style="font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--accent)">NEWS · '+esc(RB_NEWS.date())+'</span><b style="display:block">'+esc(NW.title)+'</b><span class="note">'+esc(NW.sub)+'</span><div class="row" style="margin-top:6px"><button class="btn" type="button" id="relNews">Read the news</button></div></div>':'')+
-    '<p class="note">You\'re running Range Book <b>'+esc(R[0].version)+'</b>.</p>'+one(R[0],true)+
+    '<p class="note">You\'re running Range Book <b>'+esc(R[0].version)+'</b>'+(APP_VER?' in the Range Book app <b>'+esc(APP_VER)+'</b>':'')+'.</p>'+one(R[0],true)+
     R.slice(1,3).map(r=>'<details class="oldrel"><summary>Version '+esc(ser(r.version))+'</summary>'+one(r,false)+'</details>').join("")+
     groups.map(g=>'<details class="oldrel"><summary>'+esc(glab(g))+'</summary>'+g.rs.map(sub).join("")+'</details>').join("");
   {const rn=$("relNews");if(rn)rn.addEventListener("click",()=>RB_NEWS.open());}
@@ -16156,7 +16158,7 @@ function setupImport(){
 async function loadChangelog(){
   try{CHANGELOG=await (await fetch("/changelog.json",{cache:"no-cache"})).json();}catch(e){return;}
   const R=(CHANGELOG&&CHANGELOG.releases)||[];if(!R.length)return;
-  const v=R[0].version;$("moreVer").textContent="Range Book "+v;renderRelNotes();
+  const v=R[0].version;$("moreVer").textContent="Range Book "+v+(APP_VER?" · App "+APP_VER:"");renderRelNotes();
   let seen=null;try{seen=localStorage.getItem("rb.seenVer");}catch(e){}
   if(!seen){try{localStorage.setItem("rb.seenVer",v);}catch(e){}return;}   // first visit on this device: nothing to announce
   // the page itself is older than the server (a saved copy): offer the reload rather than saying it's updated
