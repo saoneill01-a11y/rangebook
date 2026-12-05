@@ -2541,6 +2541,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
         <div class="field"><label for="au_user">Username (for signing in)</label><input id="au_user" class="text" autocapitalize="none" spellcheck="false"></div>
         <div class="field"><label for="au_name">Display name</label><input id="au_name" class="text"></div>
         <label class="toggle field" for="au_admin"><input type="checkbox" id="au_admin"> Make them an admin too</label>
+        <label class="toggle field" for="au_free" id="au_freeL" hidden><input type="checkbox" id="au_free"> Free account: they never pay and don't need an email</label>
         <p class="note">Range Book makes up a temporary password for them. They choose their own the first time they sign in.</p>
         <div class="banner" id="au_out" hidden></div>
         <div class="row"><button class="btn primary" type="submit">Add user</button><button class="btn" type="button" data-sclose>Cancel</button></div>
@@ -15426,7 +15427,7 @@ function loginScreen(msg){
   $("li_user").focus();
   API.get("/api/public/config").then(c=>{if(c&&c.setup){setupScreen(c.suggestedUser||"");return;}if(c&&c.guestEnabled&&$("guestBox")){$("guestBox").hidden=false;$("li_guest").addEventListener("click",startGuest);}
     // a hosted Range Book (2.54): sign in with your email, make your own account, reset a forgotten password
-    if(c&&c.hosted&&$("li_hosted")){HOSTED_CFG=c;$("li_hosted").hidden=false;$("li_noacct").hidden=true;$("li_user").previousElementSibling.textContent="Email";$("li_user").type="email";
+    if(c&&c.hosted&&$("li_hosted")){HOSTED_CFG=c;$("li_hosted").hidden=false;$("li_noacct").hidden=true;$("li_user").previousElementSibling.textContent="Email";$("li_user").inputMode="email";/* not type=email: a free account the admin added signs in with a username here */
       $("li_trial").textContent=(c.trialDays||30)+" days free, no card needed. Then "+c.prices.year+" or "+c.prices.month+".";
       $("li_signup").addEventListener("click",()=>signupScreen());$("li_forgot").addEventListener("click",e=>{e.preventDefault();forgotScreen($("li_user").value.trim());});}},()=>{});
   $("loginForm").addEventListener("submit",async e=>{
@@ -15591,7 +15592,8 @@ async function drawSubscription(){
   if(a.state==="active"){
     h+=row("Plan",(a.plan==="month"?"Monthly, "+esc(P.month):a.plan==="year"?"Yearly, "+esc(P.year):"Subscribed")+' <span class="pill ok">Active</span>');
     h+=row(a.cancelAt?"Ends":"Renews",a.until?esc(fmtDay(a.cancelAt||a.until)):"");
-  }else if(a.state==="grace")h+=row("Plan",'<span class="pill bad">Payment failed</span>')+'<p class="note">Stripe is trying your card again. Update it to keep your subscription.</p>';
+  }else if(a.state==="free")h+=row("Plan",'Free account <span class="pill ok">Free</span>')+'<p class="note">There\'s nothing to pay. Your Range Book admin set this up for you.</p>';
+  else if(a.state==="grace")h+=row("Plan",'<span class="pill bad">Payment failed</span>')+'<p class="note">Stripe is trying your card again. Update it to keep your subscription.</p>';
   else if(a.state==="trial")h+=row("Free trial",a.daysLeft+(a.daysLeft===1?" day":" days")+" left (until "+esc(fmtDay(a.until))+")");
   else h+=row("Plan",'<span class="pill bad">Ended</span>')+'<p class="note">You can still look at and download everything. It\'s deleted on '+esc(fmtDay(a.deleteAt))+' unless you renew.</p>';
   const pay=a.state==="trial"||a.state==="lapsed";
@@ -16554,7 +16556,7 @@ function initAdmin(){
   // every Admin tile folds (2.50); Users stays open, the rest start folded until you open them
   {const sr=$("au_search");if(sr)sr.addEventListener("input",adminFilter);}
   // Add a user (2.50): a fresh form each time; after adding, the form gives way to that person's password
-  const auFresh=()=>{["au_user","au_name"].forEach(i=>$(i).value="");$("au_admin").checked=false;$("au_out").hidden=true;$("au_form").hidden=false;$("au_added").hidden=true;$("auAddT").textContent="Add a user";};
+  const auFresh=()=>{["au_user","au_name"].forEach(i=>$(i).value="");$("au_admin").checked=false;$("au_free").checked=false;$("au_freeL").hidden=!(ME&&ME.hosted);$("au_out").hidden=true;$("au_form").hidden=false;$("au_added").hidden=true;$("auAddT").textContent="Add a user";};
   $("au_addBtn").addEventListener("click",()=>{auFresh();RB_SHEET.open($("auAddSheet"),"#au_user");});
   $("au_again").addEventListener("click",()=>{auFresh();$("au_user").focus();});
   $("au_boxBtn").addEventListener("click",()=>{loadAdminBoxes();RB_SHEET.open($("auBoxSheet"));});
@@ -16583,13 +16585,13 @@ function initAdmin(){
   $("au_form").addEventListener("submit",async e=>{
     e.preventDefault();
     const out=$("au_out");out.hidden=true;
-    const body={username:$("au_user").value.trim(),name:$("au_name").value.trim(),password:"",isAdmin:$("au_admin").checked};
+    const body={username:$("au_user").value.trim(),name:$("au_name").value.trim(),password:"",isAdmin:$("au_admin").checked,free:!!(ME&&ME.hosted&&$("au_free").checked)};
     if(!body.username){showResult(out,"Enter a username.",true);return;}
     try{
       const r=await API.post("/api/admin/users",body);
       const who=body.name&&body.name!==r.username?'<b>'+esc(body.name)+'</b> ('+esc(r.username)+')':'<b>'+esc(r.username)+'</b>';
       $("au_form").hidden=true;$("au_added").hidden=false;$("auAddT").textContent="User added";
-      showResult($("au_res"),'Added '+who+(body.isAdmin?' as an admin':'')+'. Give them this username and temporary password:',false,r.tempPassword);
+      showResult($("au_res"),'Added '+who+(body.isAdmin?' as an admin':body.free?' with a free account':'')+'. Give them this username and temporary password'+(body.free?' (they type the username where the sign-in page asks for their email)':'')+':',false,r.tempPassword);
       {const b=$("au_res").querySelector(".secret button");if(b)b.focus();}
       loadAdmin();
     }catch(x){showResult(out,esc(x.message),true);}
@@ -16720,7 +16722,7 @@ async function loadAdmin(){
     $("bk_site").hidden=!meSuper;if(meSuper){loadBackupKey();loadBackupCrypt();}$("bk_superonly").hidden=meSuper;$("bk_supername").textContent=sup?(sup.name||sup.username):"";
     const sq=r.quotaMB||0;ADM_USERS=r.users;
     /* 2.50: one line per person, a search box, and a popup with everything you can do for them */
-    const chipsOf=u=>[u.isSuper?'<span class="chip super">Super admin</span>':u.isAdmin?'<span class="chip">Admin</span>':'',u.disabled?'<span class="chip off">Turned off</span>':'',u.mustChange?'<span class="chip warn">Hasn\'t set a password yet</span>':'',u.isMe?'<span class="chip me">You</span>':''].join("");
+    const chipsOf=u=>[u.isSuper?'<span class="chip super">Super admin</span>':u.isAdmin?'<span class="chip">Admin</span>':'',!u.isAdmin&&u.free?'<span class="chip">Free account</span>':'',u.disabled?'<span class="chip off">Turned off</span>':'',u.mustChange?'<span class="chip warn">Hasn\'t set a password yet</span>':'',u.isMe?'<span class="chip me">You</span>':''].join("");
     const nickOf=u=>u.nickname?'<span class="unick">“'+esc(u.nickname)+'”</span>':'';
     box.innerHTML=r.users.map(u=>'<button type="button" class="urow'+(u.disabled?' off':'')+'" data-u="'+u.id+'" data-q="'+esc(((u.name||"")+" "+u.username+" "+(u.nickname||"")).toLowerCase())+'"><span class="un">'+esc(u.name||u.username)+'</span>'+(u.name&&u.name!==u.username?'<span class="uu">'+esc(u.username)+'</span>':'')+nickOf(u)+'<span class="chips">'+chipsOf(u)+'</span><span class="us">'+fmtBytes(u.used)+'</span><span class="go" aria-hidden="true">›</span></button>').join("");
     adminFilter();
@@ -16733,6 +16735,7 @@ async function loadAdmin(){
         (locked?'<p class="note">This is the super admin. Only they can change this account.</p>':
         grp("Account",'<div class="row">'+'<button class="btn" type="button" data-act="name">Edit name</button>'+(u.nickname?'<button class="btn" type="button" data-act="nickclear">Clear nickname</button>':'')+'<button class="btn" type="button" data-act="quota">Storage limit</button>'+(u.isMe?'':'<button class="btn" type="button" data-act="reset">Reset password</button>')+
           (u.isSuper?'':'<button class="btn" type="button" data-act="admin">'+(u.isAdmin?'Remove admin':'Make admin')+'</button>')+
+          (ME&&ME.hosted&&!u.isAdmin?'<button class="btn" type="button" data-act="free">'+(u.free?'End free account':'Make it a free account')+'</button>':'')+
           (meSuper&&u.isAdmin&&!u.isSuper&&!u.disabled?'<button class="btn" type="button" data-act="super">Make super admin</button>':'')+'</div>'+
           QUOTA_EDIT(u)+NAME_EDIT(u))+
         grp("Their data",'<div class="row"><a class="btn" href="/api/admin/users/'+u.id+'/export.xlsx" download>Export Excel</a><a class="btn" href="/api/admin/users/'+u.id+'/export.pdf" download>Export PDF</a><a class="btn" href="/api/admin/users/'+u.id+'/export.zip" download>Backup</a></div>')+
@@ -16765,6 +16768,7 @@ async function loadAdmin(){
             if(u.isMe&&ME){ME.name=nm||ME.username;const w=$("whoName");if(w)w.textContent=ME.name;const a=$("acctWho");if(a)a.textContent=ME.name+" ("+ME.username+")"+(ME.isAdmin?" · admin":"");const an=$("acName");if(an)an.textContent=ME.name;const mw=$("moreWho");if(mw)mw.textContent=ME.name!==ME.username?ME.name+" · "+ME.username:ME.username;}
             loadAdmin();}
           if(act==="admin"){await API.patch("/api/admin/users/"+id,{isAdmin:!u.isAdmin});loadAdmin();}
+          if(act==="free"){await API.patch("/api/admin/users/"+id,{free:!u.free});loadAdmin();}
           if(act==="nickclear")confirmTwice("Tap again to clear it",async()=>{try{await API.patch("/api/admin/users/"+id,{nickname:""});
             if(u.isMe&&ME){ME.nickname="";const ni=$("nickIn");if(ni)ni.value="";}if(window.RB_SHAREDRELOAD)RB_SHAREDRELOAD();loadAdmin();}catch(e){showResult(out,esc(e.message),true);}});
           if(act==="super")confirmTwice("Tap again: "+(u.name||u.username)+" becomes super admin",async()=>{try{await API.post("/api/admin/super",{id});loadAdmin();}catch(e){showResult(out,esc(e.message),true);}});

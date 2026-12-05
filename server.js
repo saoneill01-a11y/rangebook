@@ -207,7 +207,9 @@ if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "nickname")) db.
     ["sub_status", "TEXT"], ["plan", "TEXT"], ["paid_until", "INTEGER"], ["cancel_at", "INTEGER"], ["stripe_customer", "TEXT"], ["stripe_sub", "TEXT"],
     ["sub_event_at", "INTEGER"], ["lapsed_at", "INTEGER"], ["trial_warned", "INTEGER"], ["lapse_warned", "INTEGER"],
     // 1 from sign-up until the email is first confirmed: a sign-up nobody confirms is deleted after 7 days
-    ["unconfirmed_signup", "INTEGER"]])
+    ["unconfirmed_signup", "INTEGER"],
+    // 1 = a free account the admin gave someone: never asked to pay, needs no email, never lapses (no admin powers)
+    ["free_account", "INTEGER"]])
     if (!have.has(c)) db.exec(`ALTER TABLE users ADD COLUMN ${c} ${t}`);
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email COLLATE NOCASE) WHERE email IS NOT NULL;
     CREATE INDEX IF NOT EXISTS users_stripe ON users(stripe_customer);
@@ -494,7 +496,7 @@ const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const pubName = (r) => (r && ((r.nickname || "").trim() || r.display_name || r.username)) || "";
 const cleanNick = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
 const publicUser = (u) => ({ id: u.id, username: u.username, name: u.display_name || u.username, nickname: (u.nickname || "").trim(), isAdmin: !!u.is_admin, isSuper: !!u.is_admin && isSuper(u), mustChange: !!u.must_change, acceptedTerms: !!u.accepted_terms,
-  email: u.email || "", ...(HOSTED ? { hosted: true, emailVerified: !!u.email_verified || !!u.is_admin, account: HOSTED_KIT.accountState(u, HCFG) } : {}) });
+  email: u.email || "", ...(HOSTED ? { hosted: true, emailVerified: !!u.email_verified || !!u.is_admin || !!u.free_account, account: HOSTED_KIT.accountState(u, HCFG) } : {}) });
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -891,6 +893,7 @@ async function api(req, res, url) {
   if (HOSTED && p === "/api/billing/checkout" && method === "POST") {
     const bb = await readJson(req), plan = bb.plan === "month" ? "month" : "year";
     const st = HOSTED_KIT.accountState(user, HCFG);
+    if (st.state === "free") throw new HttpError(409, "Yours is a free account: there's nothing to pay.");
     if (st.state === "active" || st.state === "grace") throw new HttpError(409, "You're already subscribed. Use Change card or plan instead.");
     const r = await STRIPE.checkout(user, plan, siteUrl(req), !!bb.app);
     return send(res, 200, { url: r.url });
@@ -914,7 +917,7 @@ async function api(req, res, url) {
   }
   if (user.must_change) throw new HttpError(403, "Change your password to continue.");
   if (HOSTED && !user.is_admin) {
-    if (!user.email_verified) throw new HttpError(403, "Confirm your email address first: open the link we emailed you.");
+    if (!user.email_verified && !user.free_account) throw new HttpError(403, "Confirm your email address first: open the link we emailed you.");
     // a lapsed trial or subscription: everything can be looked at and downloaded, but nothing changed
     if (method !== "GET" && method !== "HEAD" && !HOSTED_KIT.LAPSED_OK.test(p) && HOSTED_KIT.readOnly(HOSTED_KIT.accountState(user, HCFG)))
       throw new HttpError(402, "Your Range Book trial or subscription has ended, so changes can't be saved. You can still look at and download everything. Subscribe in More › Account.");
@@ -1547,7 +1550,7 @@ async function api(req, res, url) {
                         (SELECT COUNT(*) FROM loads l WHERE l.owner_id=u.id) AS loads
                       FROM users u ORDER BY u.username COLLATE NOCASE`).all();
       const usage = allUsage();
-      return send(res, 200, { quotaMB: serverQuotaMB(), users: rows.map((r) => ({ ...(HOSTED ? { email: r.email || "", emailVerified: !!r.email_verified, account: HOSTED_KIT.accountState(r, HCFG) } : {}), used: usage.get(r.id) || 0, quota: r.quota_mb == null ? null : r.quota_mb, limit: userLimit(r.id), id: r.id, username: r.username, name: r.display_name, nickname: (r.nickname || "").trim(), isAdmin: !!r.is_admin, mustChange: !!r.must_change, disabled: !!r.disabled, createdAt: r.created_at, lastLogin: r.last_login, loads: r.loads, isMe: r.id === user.id, isSuper: r.id === sid })), meSuper: user.id === sid });
+      return send(res, 200, { quotaMB: serverQuotaMB(), users: rows.map((r) => ({ ...(HOSTED ? { email: r.email || "", emailVerified: !!r.email_verified, free: !!r.free_account, account: HOSTED_KIT.accountState(r, HCFG) } : {}), used: usage.get(r.id) || 0, quota: r.quota_mb == null ? null : r.quota_mb, limit: userLimit(r.id), id: r.id, username: r.username, name: r.display_name, nickname: (r.nickname || "").trim(), isAdmin: !!r.is_admin, mustChange: !!r.must_change, disabled: !!r.disabled, createdAt: r.created_at, lastLogin: r.last_login, loads: r.loads, isMe: r.id === user.id, isSuper: r.id === sid })), meSuper: user.id === sid });
     }
     if (p === "/api/admin/users" && method === "POST") {
       const b = await readJson(req);
@@ -1556,8 +1559,8 @@ async function api(req, res, url) {
       if (q("SELECT 1 AS ok FROM users WHERE username=?").get(username)) throw new HttpError(409, "That username is already taken.");
       const pw = b.password ? String(b.password) : tempPassword();
       const prob = passwordProblem(pw); if (prob) throw new HttpError(400, prob);
-      const info = q("INSERT INTO users(username,display_name,pass,is_admin,must_change,created_at) VALUES(?,?,?,?,1,?)")
-        .run(username, String(b.name || username).trim().slice(0, 80), hashPassword(pw), b.isAdmin ? 1 : 0, now());
+      const info = q("INSERT INTO users(username,display_name,pass,is_admin,must_change,created_at,free_account) VALUES(?,?,?,?,1,?,?)")
+        .run(username, String(b.name || username).trim().slice(0, 80), hashPassword(pw), b.isAdmin ? 1 : 0, now(), HOSTED && b.free ? 1 : null);
       return send(res, 200, { id: Number(info.lastInsertRowid), username, tempPassword: pw });
     }
     const ax = /^\/api\/admin\/users\/(\d+)\/export\.(xlsx|pdf|zip)$/.exec(p);
@@ -1593,6 +1596,7 @@ async function api(req, res, url) {
           q("UPDATE users SET disabled=? WHERE id=?").run(b.disabled ? 1 : 0, id);
           if (b.disabled) q("DELETE FROM sessions WHERE user_id=?").run(id);
         }
+        if ("free" in b && HOSTED) q("UPDATE users SET free_account=? WHERE id=?").run(b.free ? 1 : null, id);
         if ("name" in b) q("UPDATE users SET display_name=? WHERE id=?").run(String(b.name || "").trim().slice(0, 80), id);
         if ("nickname" in b) q("UPDATE users SET nickname=? WHERE id=?").run(cleanNick(b.nickname) || null, id);
         // storage limit: null = the server's, "none" = no limit, or a number of MB

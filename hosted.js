@@ -149,9 +149,11 @@ const DAY = 86400000;
    grace   a payment failed and Stripe is still retrying (everything works, with a notice)
    trial   the free trial, no card yet
    lapsed  the trial or subscription ended: read-only (look and download, no changes), deleted after deleteDays
+   free    a free account the admin gave someone: nothing to pay, never lapses
    Admins (the operator) are never limited. */
 function accountState(u, cfg, t = Date.now()) {
   if (!cfg.hosted || !u || u.is_admin) return { state: "ok" };
+  if (u.free_account) return { state: "free" };
   const sub = u.sub_status || "";
   if (sub === "active" || sub === "trialing") return { state: "active", until: u.paid_until || null, plan: u.plan || null, cancelAt: u.cancel_at || null };
   if (sub === "past_due") return { state: "grace", until: u.paid_until || null, plan: u.plan || null };
