@@ -909,8 +909,7 @@ async function api(req, res, url) {
     if (!verifyPassword(String(b.password || ""), user.pass)) throw new HttpError(400, "That password isn't right.");
     if (isSuper(user)) throw new HttpError(400, "You're the super admin, so this account can't be deleted.");
     if (user.is_admin && !q("SELECT COUNT(*) AS n FROM users WHERE is_admin=1 AND disabled=0 AND id<>?").get(user.id).n) throw new HttpError(400, "There has to be at least one admin.");
-    // stop the subscription first, so nobody is charged for an account that's gone
-    if (user.stripe_sub && ["active", "trialing", "past_due"].includes(user.sub_status || "")) await STRIPE.cancelNow(user.stripe_sub);
+    await stopSubscription(user);
     deleteAccount(user.id);
     console.log(`Account ${user.id} deleted by its owner.`);
     return send(res, 200, { ok: true }, { "Set-Cookie": cookieHeader(req, "", 0) });
@@ -1607,12 +1606,29 @@ async function api(req, res, url) {
       if (!m[2] && method === "DELETE") {
         if (id === user.id) throw new HttpError(400, "You can't delete your own account.");
         if (target.is_admin && !otherAdmins) throw new HttpError(400, "There has to be at least one admin.");
+        try { await stopSubscription(target); }
+        catch (e) { throw new HttpError(502, "Stripe didn't answer, so their subscription isn't cancelled and the account wasn't deleted. Try again in a minute, or cancel it in Stripe first."); }
         deleteAccount(id);
         return send(res, 200, { ok: true });
       }
     }
   }
   throw new HttpError(404, "Not found.");
+}
+
+/* Before an account is deleted (by its owner or an admin): stop its Stripe subscription, so nobody is charged for an
+   account that's gone. */
+async function stopSubscription(u) {
+  if (HOSTED && u.stripe_sub && ["active", "trialing", "past_due"].includes(u.sub_status || "")) {
+    try { await STRIPE.cancelNow(u.stripe_sub); }
+    catch (e) {
+      // Stripe refuses one that's already gone or already cancelled on its side: that's fine, there's nothing to stop
+      if (!(e.stripeStatus >= 400 && e.stripeStatus < 500)) throw e;
+      const gone = await STRIPE.getSub(u.stripe_sub).then((s) => s.status === "canceled", (e2) => e2.stripeStatus === 404);
+      if (!gone) throw e;
+    }
+    console.log(`Cancelled the Stripe subscription of account ${u.id} before deleting it.`);
+  }
 }
 
 /* Delete an account with everything in it: its loads, profiles, photos, documents and files. */

@@ -93,7 +93,7 @@ function stripe(cfg) {
       body: fields ? form(fields).toString() : undefined,
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { console.error(`Stripe ${method} ${p}: ${r.status} ${(j.error && j.error.message) || ""}`); const e = new Error("The payment service didn't answer properly. Try again in a minute."); e.status = 502; e.public = true; throw e; }
+    if (!r.ok) { console.error(`Stripe ${method} ${p}: ${r.status} ${(j.error && j.error.message) || ""}`); const e = new Error("The payment service didn't answer properly. Try again in a minute."); e.status = 502; e.public = true; e.stripeStatus = r.status; throw e; }
     return j;
   };
   return {
@@ -115,6 +115,7 @@ function stripe(cfg) {
     }),
     portal: (u, base, app) => call("POST", "billing_portal/sessions", { customer: u.stripe_customer, return_url: `${base}/?billing=${app ? "app" : "back"}` }),
     cancelNow: (subId) => call("DELETE", "subscriptions/" + encodeURIComponent(subId)),
+    getSub: (subId) => call("GET", "subscriptions/" + encodeURIComponent(subId)),
   };
 }
 /* Stripe signs each webhook call: header "t=<time>,v1=<hmac>", the HMAC-SHA256 of "<time>.<raw body>" with the webhook
