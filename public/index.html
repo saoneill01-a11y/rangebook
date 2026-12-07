@@ -6559,13 +6559,15 @@ const pressList=g=>{const p=g&&g.press||{};const out=PRESS.filter(([k])=>p[k]).m
 // Live target keeps the holes in the order they were fired: pair hole n with chronograph shot n
 function shotByShotHtml(g){
   const H0=Array.isArray(g.holes)?g.holes:[],V=(g.shots||[]).map(x=>num(x)>0?num(x):null);
+  // a second chronograph's column (2.55.71): g.shots2, with g.names [main, second]
+  const V2=Array.isArray(g.shots2)&&g.shots2.some(x=>num(x)>0)?g.shots2.map(x=>num(x)>0?num(x):null):null,NM=Array.isArray(g.names)?g.names:["",""];
   if(!H0.length)return "";
   const n=Math.min(H0.length,V.length),P=[];for(let k=0;k<n;k++)if(V[k]!=null)P.push({k,v:V[k],x:H0[k][0],y:H0[k][1]});
   let h='<details class="sbsd"><summary>Shot by shot <span class="note">(holes from Live target matched to velocities)</span></summary>';
-  if(H0.length!==V.filter(x=>x!=null).length)h+='<p class="note">'+H0.length+' hole'+(H0.length===1?'':'s')+' and '+V.filter(x=>x!=null).length+' velocit'+(V.filter(x=>x!=null).length===1?'y':'ies')+'. They\'re matched in order, so check that the chronograph caught every shot.</p>';
+  if(!V2&&H0.length!==V.filter(x=>x!=null).length)h+='<p class="note">'+H0.length+' hole'+(H0.length===1?'':'s')+' and '+V.filter(x=>x!=null).length+' velocit'+(V.filter(x=>x!=null).length===1?'y':'ies')+'. They\'re matched in order, so check that the chronograph caught every shot.</p>';
   const lr=x=>Math.abs(x)<.005?"0":U.n("in",Math.abs(x),2)+(x>0?" R":" L"),ud=y=>Math.abs(y)<.005?"0":U.n("in",Math.abs(y),2)+(y>0?" high":" low");
-  h+='<div class="tablewrap"><table class="sbt"><thead><tr><th>Shot</th><th>'+U.u("fps")+'</th><th>Across ('+U.u("in")+')</th><th>Up/down ('+U.u("in")+')</th></tr></thead><tbody>'+
-    H0.map((q,k)=>'<tr><td>'+(k+1)+'</td><td>'+(V[k]!=null?vS(V[k]):"–")+'</td><td>'+lr(q[0])+'</td><td>'+ud(q[1])+'</td></tr>').join("")+'</tbody></table></div>';
+  h+='<div class="tablewrap"><table class="sbt"><thead><tr><th>Shot</th><th>'+(V2?esc(NM[0]||"Main")+' ':'')+U.u("fps")+'</th>'+(V2?'<th>'+esc(NM[1]||"Second")+' '+U.u("fps")+'</th>':'')+'<th>Across ('+U.u("in")+')</th><th>Up/down ('+U.u("in")+')</th></tr></thead><tbody>'+
+    H0.map((q,k)=>'<tr><td>'+(k+1)+'</td><td>'+(V[k]!=null?vS(V[k]):"–")+'</td>'+(V2?'<td>'+(V2[k]!=null?vS(V2[k]):"–")+'</td>':'')+'<td>'+lr(q[0])+'</td><td>'+ud(q[1])+'</td></tr>').join("")+'</tbody></table></div>';
   if(P.length>=3){
     const mv=P.reduce((a,p)=>a+p.v,0)/P.length,my=P.reduce((a,p)=>a+p.y,0)/P.length;
     let sxy=0,sxx=0,syy=0;P.forEach(p=>{sxy+=(p.v-mv)*(p.y-my);sxx+=(p.v-mv)**2;syy+=(p.y-my)**2;});
@@ -9950,6 +9952,8 @@ function openViewer(pid,C){
   // with your own photo saved, it's shown (marked from the Live target picture) unless the Live target picture was picked
   const tw=twinOf(p0,C),mine=!!tw&&VMINE[pid]!==false,M0=normMeasure(p0.measure);
   const p=mine?Object.assign({},tw,{caption:p0.caption,measure:mapToTwin(M0,p0,tw)}):p0;
+  // Keep shooting (2.55.71): back into Live target with this target's shots on it; saving replaces this photo
+  const canMore=!C.ro&&!tw&&M0&&M0.live&&M0.layout&&M0.layout!=="custom"&&Array.isArray(M0.H)&&(C.kind==="live"||C.kind==="load"||C.kind==="trip"&&!!document.getElementById("tripLive"));
   const canMine=!C.ro&&!tw&&C.kind==="trip"&&M0&&Array.isArray(M0.H)&&M0.layout&&M0.layout!=="custom"&&M0.groups.some(g=>(g.shots||[]).length);
   const v=document.createElement("div");v.className="viewer";v.id="viewer";if(mine)v.dataset.mine="1";v.setAttribute("role","dialog");v.setAttribute("aria-label","Target photo");
   const ro=C.ro;
@@ -9965,10 +9969,12 @@ function openViewer(pid,C){
       if(M&&M.groups.length){const many=M.groups.length>1;
         side+='<p class="vghead">'+(many?M.groups.length+' groups':'1 group')+(M.distance?' at '+esc(U.s("yd",M.distance,0)):'')+(many?' <span>· tap one to see it on the photo</span>':'')+'</p>';
         side+=M.groups.map((t,k)=>{const n=(t.shots||[]).length,c=TG_COLORS[k%TG_COLORS.length],V=Array.isArray(t.vel)?t.vel.filter(x=>num(x)>0).map(Number):[],avg=V.length?V.reduce((a2,b2)=>a2+b2,0)/V.length:null;
-          const sbs=Array.isArray(t.vel)&&Array.isArray(t.hin)&&V.length?shotByShotHtml({holes:t.hin,shots:t.vel}).replace('<details class="sbsd">','<details class="sbsd" open>'):"";
+          // the second chronograph's average (2.55.71), under the main one's
+          const V2=Array.isArray(t.vel2)?t.vel2.filter(x=>num(x)>0).map(Number):[],avg2=V2.length?V2.reduce((a2,b2)=>a2+b2,0)/V2.length:null,CN=Array.isArray(M.chronos)?M.chronos:["",""];
+          const sbs=Array.isArray(t.vel)&&Array.isArray(t.hin)&&V.length?shotByShotHtml({holes:t.hin,shots:t.vel,shots2:t.vel2,names:CN}).replace('<details class="sbsd">','<details class="sbsd" open>'):"";
           return '<div class="vg" data-vg="'+k+'" style="--gc:'+c+'"><button type="button" class="vgrow" aria-expanded="false"><span class="dot" style="background:'+c+'"></span>'+
             '<span class="vgn"><b>'+esc(tgLabel(t,k,L))+'</b><span>'+n+' shot'+(n===1?'':'s')+'</span></span>'+
-            '<span class="vgs">'+(t.size!=null?'<b>'+esc(U.s("in",t.size,2))+'</b>'+(t.moa!=null?'<span>'+t.moa.toFixed(2)+' MOA</span>':''):'<span>not measured</span>')+(avg!=null?'<span>avg '+esc(U.s("fps",avg,0))+'</span>':'')+'</span></button>'+
+            '<span class="vgs">'+(t.size!=null?'<b>'+esc(U.s("in",t.size,2))+'</b>'+(t.moa!=null?'<span>'+t.moa.toFixed(2)+' MOA</span>':''):'<span>not measured</span>')+(avg!=null?'<span>'+(avg2!=null&&CN[0]?esc(CN[0])+' ':'')+'avg '+esc(U.s("fps",avg,0))+'</span>':'')+(avg2!=null?'<span>'+esc(CN[1]||"Second")+' avg '+esc(U.s("fps",avg2,0))+'</span>':'')+'</span></button>'+
             (sbs?'<div class="vgsbs" hidden>'+sbs+'</div>':'')+'</div>';}).join("");}
       if(C.kind==="load"&&C.L&&(C.L.ladders||[]).length&&!ro)side+='<div class="vbar"><label for="vLad" style="font-size:13px">Shot with</label><select id="vLad" class="fieldselect" style="width:auto;max-width:70%">'+
         C.L.ladders.map(l=>'<option value="'+esc(l.id)+'">'+esc(ladderName(C.L,l)+(l.tested?" · "+fmtDate(l.tested):""))+'</option>').join("")+(photoLadder(p,C.L)?'':'<option value="" disabled>Pick a ladder</option>')+'</select></div>';
@@ -9977,7 +9983,7 @@ function openViewer(pid,C){
       return side?'<div class="vside" role="region" aria-label="Groups on this target">'+side+'</div>':'';})()+
     '</div>'+
     // the buttons stay at the bottom; on a phone the downloads and Delete fold into More
-    '<div class="vbar vfoot">'+((!ro||p.measure)?'<button class="btn" id="vMeasure" type="button">'+(ro?'Show measurement':p.measure?'Edit measurement':'Measure groups')+'</button>':'')+
+    '<div class="vbar vfoot">'+(canMore?'<button class="btn primary" id="vMore2" type="button">Keep shooting</button>':'')+((!ro||p.measure)?'<button class="btn" id="vMeasure" type="button">'+(ro?'Show measurement':p.measure?'Edit measurement':'Measure groups')+'</button>':'')+
     '<button class="btn vmorebtn" id="vMore" type="button" aria-expanded="false" aria-controls="vMoreBox">More ▾</button><div class="vmorebox" id="vMoreBox">'+
     (canMine?'<button class="btn" id="vMine" type="button">Add your own photo</button>':'')+
     '<button class="btn" id="vDl" type="button">Download photo</button>'+(overlaySvg(p)?'<button class="btn" id="vDlM" type="button">Download with marks</button>':'')+
@@ -10024,6 +10030,13 @@ function openViewer(pid,C){
   document.addEventListener("keydown",escClose);
   {const vl=$("vLad");if(vl){vl.value=photoLadder(p,C.L)||"";vl.addEventListener("change",()=>{if(!vl.value)return;p.ladderId=vl.value;API.patch("/api/photos/"+pid,{ladderId:p.ladderId}).catch(onWriteError);C.render();});}}
   const mb=$("vMeasure");if(mb)mb.addEventListener("click",()=>openMeasure(pid,C));
+  {const kb=$("vMore2");if(kb)kb.addEventListener("click",()=>{
+    const M=JSON.parse(JSON.stringify(M0)),drop=()=>{const back=C.remove&&C.remove(pid);if(C.render)C.render();return API.del("/api/photos/"+pid).catch(e=>{if(back)back();throw e;});};
+    closeViewer();
+    if(C.kind==="live"){RB_LIVE_OPEN({title:"Live target",groups:[],dia:M.dia||.308,dist:M.distance||100,want:null,resume:{M,stored:{id:pid}}});return;}
+    LIVE_RESUME={M,drop};
+    if(C.kind==="trip"){const b=document.getElementById("tripLive");if(b)b.click();else LIVE_RESUME=null;return;}
+    liveForLadder(C.L?photoLadder(p0,C.L)||null:null);});}
   // downloads: fetched as soon as the photo opens, so a tap can hand them straight to the phone's share sheet
   {const base="RangeBook-target-"+(String(p.caption||(C.L&&C.L.title)||p.id||"photo").trim().replace(/[^A-Za-z0-9.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"photo");
     const orig=fetch(p.url,{credentials:"same-origin"}).then(r=>{if(!r.ok)throw new Error();return r.blob();});
@@ -10669,7 +10682,7 @@ function openMeasure(pid,C){
   const M=prev?JSON.parse(JSON.stringify(prev)):{v:2,a:null,b:null,scaleIn:1,dia:C.dia||.308,distance:C.dist||100,groups:[]};
   // each shot's velocity (Live target with a chronograph), found again by the shot itself or where it was (2.47.9)
   // and when it was found and when its velocity came (2.47.9)
-  const PER={};["vel","at","vat"].forEach(f=>{const a=new Map(),b=new Map();PER[f]=[a,b];M.groups.forEach(t=>{if(Array.isArray(t[f]))(t.shots||[]).forEach((q,i)=>{a.set(q,t[f][i]);b.set(q[0]+","+q[1],t[f][i]);});});});
+  const PER={};["vel","vel2","at","vat"].forEach(f=>{const a=new Map(),b=new Map();PER[f]=[a,b];M.groups.forEach(t=>{if(Array.isArray(t[f]))(t.shots||[]).forEach((q,i)=>{a.set(q,t[f][i]);b.set(q[0]+","+q[1],t[f][i]);});});});
   const perOf=(t,f)=>{const [a,b]=PER[f],v=(t.shots||[]).map(q=>{const x=a.has(q)?a.get(q):b.get(q[0]+","+q[1]);return x>0?x:null;});return v.some(x=>x)?v:undefined;};
   const velOf=t=>perOf(t,"vel");
   M.groups.forEach(t=>{if(t.groupId&&!lgroups.some(g=>g.id===t.groupId))t.groupId=null;});
@@ -10906,13 +10919,13 @@ function openMeasure(pid,C){
     const del=$("mDelG");
     del.addEventListener("click",()=>arm(del,"tg"+(cur()&&cur().id),"Tap again to delete",()=>{if(!cur())return;snap();M.groups.splice(act,1);act=Math.max(0,act-1);syncFields();draw();}));
     $("mSave").addEventListener("click",()=>{
-      const out={v:2,a:M.a,b:M.b,scaleIn:M.scaleIn,H:M.H||null,layout:M.layout||null,dia:M.dia,distance:M.distance,live:M.live||undefined,groups:[]};
+      const out={v:2,a:M.a,b:M.b,scaleIn:M.scaleIn,H:M.H||null,layout:M.layout||null,dia:M.dia,distance:M.distance,live:M.live||undefined,chronos:M.chronos||undefined,groups:[]};
       M.groups.forEach(t=>{
         if(!t.shots.length&&!t.aim)return;
         const r=computeGroup(M,t,W,H),f=x=>x!=null?+x.toFixed(3):null;
         // a Live target photo keeps its shots in the order they were fired, so each hole can be matched to its velocity
         const hin=M.live&&M.H&&t.aim?t.shots.map(([x,y])=>{const P=applyH(M.H,x*W,y*H),A=applyH(M.H,t.aim[0]*W,t.aim[1]*H);return [+(P[0]-A[0]).toFixed(3),+(A[1]-P[1]).toFixed(3)];}):undefined;
-        out.groups.push({id:t.id,ai:t.ai!=null?t.ai:undefined,hin,vel:velOf(t),at:perOf(t,"at"),vat:perOf(t,"vat"),groupId:t.groupId||null,aim:t.aim,box:t.box,want:t.want||null,shots:t.shots.map(q=>[+q[0].toFixed(5),+q[1].toFixed(5)]),
+        out.groups.push({id:t.id,ai:t.ai!=null?t.ai:undefined,hin,vel:velOf(t),vel2:perOf(t,"vel2"),at:perOf(t,"at"),vat:perOf(t,"vat"),groupId:t.groupId||null,aim:t.aim,box:t.box,want:t.want||null,shots:t.shots.map(q=>[+q[0].toFixed(5),+q[1].toFixed(5)]),
           n:t.shots.length,size:f(r.size),moa:f(r.moa),mr:f(r.mr),dx:f(r.dx),dy:f(r.dy)});
       });
       const m=out.groups.length?out:null;
@@ -11080,7 +11093,18 @@ function openLive(o){
     const e=$("lvAng");if(!e)return;e.hidden=!ang.t;e.className="lvpill "+ang.k;e.lastChild.textContent=ang.t;}
   const setStat=(t,k)=>{status={t,k:k||""};const ds=$("lvDimStat");if(ds)ds.textContent=t;const s=$("lvStat");if(!s)return;s.className="lvpill"+(k?" "+k:"");s.lastChild.textContent=t;s.parentNode.hidden=!t;};
   const snap=()=>{undo.push(JSON.stringify({holes,aim}));if(undo.length>60)undo.shift();$("lvUndo").disabled=false;dirty=true;};
-  let dirty=false,stored=null;
+  let dirty=false,stored=o.resume&&o.resume.stored||null,resumed=false;
+  // Keep shooting (2.55.71): a saved target's holes, velocities and ammo go back on, each on its own aim point, and the next
+  // free aim point (or the last one) is picked
+  function putBack(A){
+    resumed=true;const M=o.resume.M;let last=-1;
+    (M.groups||[]).forEach((g,gi)=>{const ai=g.ai!=null?g.ai:gi,a=A[ai];if(!a||!Array.isArray(g.hin))return;
+      const at=(k,j)=>Array.isArray(g[k])&&num(g[k][j])>0?num(g[k][j]):null;
+      holes[ai]=g.hin.map((h,j)=>{const q=[a.x+h[0],a.y-h[1],at("vel",j),at("at",j),at("vat",j)];if(Array.isArray(g.vel2)){q[5]=at("vel2",j);q[6]=q[2]==null&&q[5]!=null?1:0;}return q;});
+      if(g.traj&&ammoL)ammoOf[ai]=g.traj;if(num(g.want)>0&&!want)want=Math.round(num(g.want));last=Math.max(last,ai);});
+    A.forEach((a,i)=>{if(!holes[i])holes[i]=[];});
+    const nx=A.findIndex((a,i)=>!(holes[i]||[]).length&&i>last);aim=nx>=0?nx:Math.max(0,last);dirty=false;
+    setStat("Your saved shots are back on. Keep shooting.","");}
   async function keep(on){try{if(on&&navigator.wakeLock&&document.visibilityState==="visible")wake=await navigator.wakeLock.request("screen");else if(!on&&wake){await wake.release();wake=null;}}catch(e){}}
 
   /* ----- camera ----- */
@@ -11182,6 +11206,8 @@ function openLive(o){
     if(man)return false;
     let r=null;try{r=detectRBTarget(work,T);}catch(e){r=null;}
     if(r&&lock&&r.layout.id!==lock.layout.id)r=null; // a different page: ignore it
+    // Keep shooting (2.55.71): only the target that was saved
+    if(r&&!lock&&o.resume&&o.resume.M.layout&&r.layout.id!==o.resume.M.layout){setStat("That's a different target. Point the camera at the one you saved to keep shooting on it.","bad");r=null;}
     if(r){
       // keep the old mapping unless the page really moved, so tiny wobbles don't shift the flattened picture
       if(lock&&!refind){const d=Math.max(...r.corners.map((c,i)=>Math.hypot(c[0]-lock.corners[i][0],c[1]-lock.corners[i][1])));if(d<1.5){lockMiss=0;return true;}if(d>Math.hypot(fr.width,fr.height)*.02)lastRefresh=0;}
@@ -11190,7 +11216,7 @@ function openLive(o){
         const fm=T.formats&&T.formats[r.fmt];if(fm&&fm.page){pageW=fm.page[0];pageH=fm.page[1];}else if(T.page){pageW=T.page[0];pageH=T.page[1];}
         r.layout=JSON.parse(JSON.stringify(r.layout));
         r.layout.aims.forEach((a,i)=>{a.groupId=groups[i]?groups[i].id:null;});
-        aim=0;fillAim();
+        aim=0;if(o.resume&&!resumed)putBack(r.layout.aims);fillAim();
       }
       return true;
     }
@@ -11501,15 +11527,17 @@ function openLive(o){
   const vStat=a=>a.length?{n:a.length,avg:a.reduce((x,y)=>x+y,0)/a.length,sd:a.length>1?sdP(a):null,es:Math.max(...a)-Math.min(...a)}:null;
   const fv=x=>x==null?"–":Number(U.n("fps",x,1)).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
   const fd=x=>x==null?"–":Number(U.n("fps",x,1)).toFixed(1);
-  function velOf(q){   // [main, second] for a hole
-    if(!q||q[2]==null)return [null,null];const s=q[4]?chS.find(x=>Math.abs(x.at-q[4])<400):null;
-    return s?[s.miss1?null:q[2],s.v2!=null?s.v2:null]:[q[2],null];}
+  function velOf(q){   // [main, second] for a hole; a hole from a saved target (Keep shooting) has them in q[5] and q[6]
+    if(!q)return [null,null];const s=q[4]&&q[2]!=null?chS.find(x=>Math.abs(x.at-q[4])<400):null;
+    if(s)return [s.miss1?null:q[2],s.v2!=null?s.v2:null];
+    if(q.length>5)return [q[6]?null:(q[2]!=null?q[2]:null),q[5]!=null?q[5]:null];
+    return [q[2]!=null?q[2]:null,null];}
   let velList="";
   function renderVel(){
-    const box=$("lvVelBox");if(!box)return;const C=window.RB_BTCHRONO,on=!!(C&&C.state()!=="off"),two=!!(C&&C.state2()!=="off")||chS.some(s=>s.v2!=null||s.miss1);
-    const hs=holes[aim]||[],rows=hs.map((q,k)=>({k,v:velOf(q)})),any=holes.some(h=>(h||[]).some(q=>q[2]!=null));
+    const box=$("lvVelBox");if(!box)return;const C=window.RB_BTCHRONO,on=!!(C&&C.state()!=="off"),two=!!(C&&C.state2()!=="off")||chS.some(s=>s.v2!=null||s.miss1)||holes.some(h=>(h||[]).some(q=>q[5]!=null));
+    const hs=holes[aim]||[],rows=hs.map((q,k)=>({k,v:velOf(q)})),any=holes.some(h=>(h||[]).some(q=>q[2]!=null||q[5]!=null));
     box.hidden=!on&&!any;if(box.hidden)return;
-    const n1=on&&C.name?C.name():"Chronograph",n2=C&&C.name2?C.name2():"Second",cls=n=>/athlon/i.test(n)?"ath":"bl",fu=esc(U.u("fps"));
+    const RC=o.resume&&o.resume.M&&o.resume.M.chronos,n1=on&&C.name?C.name():RC&&RC[0]||"Chronograph",n2=C&&C.state2()!=="off"?C.name2():RC&&RC[1]||(C&&C.name2?C.name2():"Second"),cls=n=>/athlon/i.test(n)?"ath":"bl",fu=esc(U.u("fps"));
     $("lvVelSub").textContent=two?"this aim point":"this aim point · "+n1;
     const a1=vStat(rows.map(r=>r.v[0]).filter(x=>x!=null)),a2=vStat(rows.map(r=>r.v[1]).filter(x=>x!=null)),both=rows.filter(r=>r.v[0]!=null&&r.v[1]!=null);
     const sg=d=>(d<0?"−":"+")+fd(Math.abs(d));
@@ -11869,7 +11897,7 @@ function openLive(o){
       catch(e){exitAfter=false;b.disabled=false;b.textContent="Save";setStat("Couldn't save. Tap Save again.","bad");}
       return;
     }
-    try{await o.save(data,W,H,M);close(true);if(window.RB_BTCHRONO)RB_BTCHRONO.askKeep();}
+    try{await o.save(data,W,H,M);if(o.resume&&o.resume.drop)try{await o.resume.drop();}catch(e){}close(true);if(window.RB_BTCHRONO)RB_BTCHRONO.askKeep();}
     catch(e){exitAfter=false;b.disabled=false;b.textContent="Save";setStat("Couldn't save. Check your connection and tap Save again.","bad");}
   }
   // after saving from Tools: share a marked picture, keep shooting, or finish
@@ -11899,10 +11927,12 @@ function openLive(o){
     const nrm=([x,y])=>{const p=applyH(Hpi,x,y);return [+(p[0]/W).toFixed(5),+(p[1]/H).toFixed(5)];},f3=x=>x!=null?+x.toFixed(3):null;
     const M={v:2,a:[corners[0][0]/W,corners[0][1]/H],b:[corners[1][0]/W,corners[1][1]/H],scaleIn:+Math.hypot(lock.fid[1][0]-lock.fid[0][0],lock.fid[1][1]-lock.fid[0][1]).toFixed(4),
       H:Hp,layout:lock.layout.id,dia,distance:dist,live:true,groups:[]};
+    // which chronograph is which (2.55.71), for a target saved with two
+    {const C=window.RB_BTCHRONO,RC=o.resume&&o.resume.M&&o.resume.M.chronos;if(holes.some(h=>(h||[]).some(q=>velOf(q)[1]!=null)))M.chronos=[C&&C.state()!=="off"?C.name():RC&&RC[0]||"Main",C&&C.state2()!=="off"?C.name2():RC&&RC[1]||(C?C.name2():"Second")];}
     aims().forEach((a,i)=>{const hs=holes[i]||[];if(!hs.length)return;const r=stats(i);
       const pts=[[a.cell[0],a.cell[1]],[a.cell[2],a.cell[1]],[a.cell[2],a.cell[3]],[a.cell[0],a.cell[3]]].map(([x,y])=>nrm([x,y]));
       const box=[Math.max(0,Math.min(...pts.map(p=>p[0]))),Math.max(0,Math.min(...pts.map(p=>p[1]))),Math.min(1,Math.max(...pts.map(p=>p[0]))),Math.min(1,Math.max(...pts.map(p=>p[1])))];
-      M.groups.push({id:"t"+Date.now().toString(36)+i,ai:i,groupId:a.groupId||null,...(ammoL?{traj:ammoOf[i]||ammoCur}:{}),aim:nrm([a.x,a.y]),box,want:want||null,shots:hs.map(nrm),hin:hs.map(([x,y])=>[+(x-a.x).toFixed(3),+(a.y-y).toFixed(3)]),...(hs.some(q=>q[2]>0)?{vel:hs.map(q=>q[2]>0?q[2]:null)}:{}),...(hs.some(q=>q[3])?{at:hs.map(q=>q[3]||null)}:{}),...(hs.some(q=>q[4])?{vat:hs.map(q=>q[4]||null)}:{}),n:hs.length,size:f3(r.size),moa:f3(moaOf(r.size)),mr:f3(r.mr),dx:f3(r.dx),dy:f3(r.dy)});});
+      M.groups.push({id:"t"+Date.now().toString(36)+i,ai:i,groupId:a.groupId||null,...(ammoL?{traj:ammoOf[i]||ammoCur}:{}),aim:nrm([a.x,a.y]),box,want:want||null,shots:hs.map(nrm),hin:hs.map(([x,y])=>[+(x-a.x).toFixed(3),+(a.y-y).toFixed(3)]),...(()=>{const V=hs.map(q=>velOf(q)),o2={};if(V.some(x=>x[0]>0))o2.vel=V.map(x=>x[0]>0?x[0]:null);if(V.some(x=>x[1]>0))o2.vel2=V.map(x=>x[1]>0?x[1]:null);return o2;})(),...(hs.some(q=>q[3])?{at:hs.map(q=>q[3]||null)}:{}),...(hs.some(q=>q[4])?{vat:hs.map(q=>q[4]||null)}:{}),n:hs.length,size:f3(r.size),moa:f3(moaOf(r.size)),mr:f3(r.mr),dx:f3(r.dx),dy:f3(r.dy)});});
     return {data,W,H,M};
   }
   $("lvDone").addEventListener("click",save);
@@ -12277,7 +12307,9 @@ async function liveChGo(say,k){const C=window.RB_BTCHRONO;if(!C)return;k=k||"ath
     if(C.state()==="on")say(nm+" connected. With Chronograph finds each shot on, each velocity looks for its hole.","");}
   catch(e){if(e&&e.message)say(e.message,"bad");}}
 let LIVE_STARTING=false;
+let LIVE_RESUME=null;
 async function startLive(o){
+  if(LIVE_RESUME){if(!o.resume)o=Object.assign({},o,{resume:LIVE_RESUME});LIVE_RESUME=null;}
   // (2.55.47) one picker at a time: a second start (a double tap, or two buttons answering one tap) while the camera
   // picker or Live target is already up is ignored, so a second, empty picker never lands on top of the first
   if(LIVE_STARTING||document.getElementById("liveWhich")||document.getElementById("live"))return;
