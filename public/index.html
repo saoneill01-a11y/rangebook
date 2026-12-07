@@ -14321,8 +14321,9 @@ function renderTrips(){
   // BLIPR: shots from the Bluetooth chronograph fill a string as they're measured (Tools → Chronograph has the device's settings)
   TRIP_HOOK={id:t.id,totals:chronoTotals,render:renderChrono,marks:looseMarks,fields(){U.fill($("tp_temp"),"F",t.temp,0,1);const n=$("tripWxRep");if(n)n.innerHTML=tripWxRep(t);tripAirUse(t);}};
   const chronoGo=async(sid,which)=>{
-    if(!window.RB_BTCHRONO)return;const msg=$("tripChronoMsg");msg.classList.remove("err");
-    try{await RB_BTCHRONO.connect(which);}catch(e){if(e.message){msg.classList.add("err");msg.textContent=e.message;}return;}
+    // the trip's message line isn't on the page when Live target calls this (2.55.68: "null is not an object (msg.classList)")
+    if(!window.RB_BTCHRONO)return;const shown=$("tripChronoMsg"),msg=shown||document.createElement("p");msg.classList.remove("err");
+    try{await RB_BTCHRONO.connect(which);}catch(e){if(e.message){msg.classList.add("err");msg.textContent=e.message;if(!shown)alert(e.message);}return;}
     t.strings=t.strings||[];
     // the same chronograph again on this trip (a reconnect, or Live target restarted): its shots keep going into the same
     // string, in the order fired, instead of starting a new one (2.47.7)
