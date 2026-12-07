@@ -389,7 +389,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     func downloadDidFinish(_ download: WKDownload) {
         guard let file = downloads.removeValue(forKey: download) else { return }
-        let share = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        // a picture (a target photo) goes to the share sheet as an image, so it offers Save Image (to Photos) as well as Save to Files
+        let ext = file.pathExtension.lowercased()
+        let item: Any = ["jpg", "jpeg", "png", "webp", "heic"].contains(ext) ? (UIImage(contentsOfFile: file.path) ?? file) : file
+        let share = UIActivityViewController(activityItems: [item], applicationActivities: nil)
         share.popoverPresentationController?.sourceView = view
         share.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
         present(share, animated: true)
