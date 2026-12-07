@@ -863,6 +863,26 @@ body,input,textarea,select{font-feature-settings:"calt" 0}
 :root:not([data-palette="night"]) .live:not(.lvdark) .lvsens button.on{background:var(--accent);color:var(--accent-fg,#fff);border-color:var(--accent)}
 :root:not([data-palette="night"]) .live:not(.lvdark) .lvstat .lvpill{background:rgba(255,255,255,.93);color:#1b201c;border-color:rgba(0,0,0,.12)}
 :root:not([data-palette="night"]) .live:not(.lvdark) .lvgrip span{background:var(--line)}
+.lvbench>summary{display:flex;align-items:baseline;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:4px 0}
+.lvbench>summary::-webkit-details-marker{display:none}
+.lvbench>summary small,.lvvh small{font-family:var(--body,inherit);font-size:13px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
+.lvbench>summary small::after{content:" ▾"}.lvbench[open]>summary small::after{content:" ▴"}
+.lvbench[open]{display:flex;flex-direction:column;gap:8px}
+.lvvel{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(128,128,128,.25);padding-top:8px}
+.lvvh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lvvst{background:rgba(128,128,128,.12);border-radius:10px;padding:8px 10px}
+.lvv1{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.lvv1 b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.lvv1 span{font-size:12px;opacity:.7}
+.lvv2{display:grid;grid-template-columns:64px 1fr 1fr 1fr;gap:4px;text-align:right;align-items:baseline;padding:3px 0}.lvv2+.lvv2{border-top:1px solid rgba(128,128,128,.2)}
+.lvv2 em{font-style:normal;font-weight:600;text-align:left}.lvv2 b{font-size:18px;font-variant-numeric:tabular-nums}.lvvh2{font-size:12px;opacity:.7;padding:0}
+.lvvst p{margin:4px 0 0;text-align:right;font-size:12px;opacity:.75}
+.lvvall{margin:-4px 0 0;text-align:center;font-size:12px;opacity:.7}.lvvall:empty{display:none}
+.lvvlist{max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid rgba(128,128,128,.25);border-radius:10px;padding:0 8px;font-size:16px}
+.lvvr{display:grid;grid-template-columns:28px 1fr 1fr 56px;gap:4px;text-align:right;padding:6px 2px;border-bottom:1px solid rgba(128,128,128,.18);font-variant-numeric:tabular-nums}
+.lvvr.one{grid-template-columns:28px 1fr}.lvvr>span:first-child{text-align:left;opacity:.55}.lvvr>span:nth-child(4){opacity:.75}.lvvr:last-child{border-bottom:0}
+.lvvr i{font-style:normal;opacity:.55}.lvvr.new{background:rgba(55,138,221,.16);border-radius:6px;border-bottom-color:transparent;font-weight:600}
+.lvvhd{position:sticky;top:0;z-index:1;background:var(--surface,#1a1a1a);font-size:12px;font-weight:600;padding:6px 2px 4px}
+.live.lvdark .lvvhd,:root[data-palette="night"] .lvvhd{background:#141414}
+.lvvel .bl{color:#378add}.lvvel .ath{color:#d48a1c}.lvvnone{margin:8px 0;opacity:.6;font-size:14px}
 .lvh{margin:4px 0 -2px;font-family:var(--display);font-size:calc(15px*var(--fs));text-transform:uppercase;letter-spacing:.05em;color:#bbb}
 :root:not([data-palette="night"]) .live:not(.lvdark) .lvh{color:var(--accent)}
 :root[data-palette="night"] .lvdarkb{display:none}
@@ -11006,7 +11026,8 @@ function openLive(o){
         (ammoL?'<label class="lvgw">Ammo for this aim<select id="lvAmmo">'+ammoL.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")+'</select></label>':'')+
         '<label>Shots per aim point<input id="lvWant" type="number" inputmode="numeric" min="1" step="1"></label>'+
         '<label>Distance ('+U.u("yd")+')<input id="lvDist" type="number" inputmode="numeric" step="any"></label></div></div>'+
-      '<h3 class="lvh">At the bench</h3>'+
+      // 2.55.70: At the bench folds to one line (what's on), the velocities sit under it
+      '<details class="lvbench" id="lvBench"><summary class="lvh"><span>At the bench</span><small id="lvBenchSum"></small></summary>'+
       (FOCUS_OS?'<div class="lvfocus"><button class="btn lvbtn" id="lvFocus" type="button">'+(FOCUS_OS==="ios"?'Turn on Range Focus':'Silence calls')+'</button><span class="infobtn" role="button" tabindex="0" data-ik="'+(FOCUS_OS==="ios"?'liveFocusIos':'liveFocusAnd')+'" aria-label="How to set up '+(FOCUS_OS==="ios"?'the Range Focus':'Do Not Disturb')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.8v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span></div>':'')+
       '<label class="lvmic lvretl"><input type="checkbox" id="lvRet"><span class="lvtog" aria-hidden="true"></span><span>Show my reticle</span><span class="infobtn" role="button" tabindex="0" data-ik="liveRet" aria-label="About Show my reticle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.8v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span></label>'+
       '<div class="lvgrid lvretopts" id="lvRetOpts" hidden><label>Shooting profile<select id="lvRetProf"></select></label><label>Zero ('+U.u("yd")+')<input id="lvRetZero" type="number" inputmode="numeric" step="any"></label></div>'+
@@ -11014,7 +11035,9 @@ function openLive(o){
       '<label class="lvmic" id="lvChL" hidden><input type="checkbox" id="lvCh"><span class="lvtog" aria-hidden="true"></span><span>Chronograph finds each shot</span><span class="infobtn" role="button" tabindex="0" data-ik="liveChrono" aria-label="About Chronograph finds each shot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.8v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span></label>'+
       '<label class="lvmic" id="lvMicL"><input type="checkbox" id="lvMic"><span class="lvtog" aria-hidden="true"></span><span>Listen for shots <span class="lvmeter" id="lvMeter" hidden><i></i><b></b></span></span><span class="infobtn" role="button" tabindex="0" data-ik="liveMic" aria-label="About Listen for shots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.8v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span></label>'+
       '<div class="lvsens" id="lvSens" hidden role="group" aria-label="Microphone sensitivity"><span>Sensitivity</span><button type="button" data-sens="normal">Normal</button><button type="button" data-sens="supp">Suppressed</button><button type="button" data-sens="quiet">Quiet .22</button></div>'+
-      '<p class="note lvnote">Tap <b>Shot</b> after each shot. Tap a hole on the picture to add one it missed, or tap a mark to remove it. Pinch the picture to zoom in or out and drag it to look around.</p>'+
+      '<p class="note lvnote">Tap <b>Shot</b> after each shot. Tap a hole on the picture to add one it missed, or tap a mark to remove it. Pinch the picture to zoom in or out and drag it to look around.</p></details>'+
+      '<div class="lvvel" id="lvVelBox" hidden><h3 class="lvh lvvh"><span>Velocities</span><small id="lvVelSub"></small></h3><div class="lvvst" id="lvVelSt"></div><p class="lvvall" id="lvVelAll"></p>'+
+        '<div class="lvvlist" id="lvVelList" tabindex="0" aria-label="Velocity of each shot, newest first"></div></div>'+
     '</div></div><div class="lvsheet" id="lvSheet" hidden></div>'+
     (o.hosted?'<div class="lvdim" id="lvDim" role="button" tabindex="0" hidden><b>Camera for your '+esc(o.hosted.host||"iPad")+'</b><span id="lvDimStat"></span><small>Tap to see the camera</small><button class="btn lvpicon" id="lvPicOn" type="button">Keep the picture on</button></div>'+
       '<button class="btn lvpicoff" id="lvPicOff" type="button">Dim the screen</button>':'');
@@ -11374,12 +11397,14 @@ function openLive(o){
   // after a search: a chronograph shot that came in during it gets its own search now
   function chNext(){const q=chQ;chQ=null;if(!q||closed||!lock||!ref||busy||pend||Date.now()-q.at>15000)return;pendVel={v:q.v,at:q.at};lastV=q.v;shot("chrono");}
   const chOn=()=>{try{return localStorage.getItem("rb.liveChrono")!=="0";}catch(e){return true;}};
-  const unCh=window.RB_BTCHRONO?RB_BTCHRONO.onShot(s=>chronoVel(s.v,chOn())):null;
+  const chS=[];   // the chronograph shots heard here: a hole's second reading (s.v2, which comes a moment later) is found by its time
+  const unCh=window.RB_BTCHRONO?RB_BTCHRONO.onShot(s=>{if(!s.test){chS.push(s);if(chS.length>500)chS.shift();}chronoVel(s.v,chOn());}):null;
   const chUI=()=>{liveChPaint($("lvChGo"),"athlon");liveChPaint($("lvChGoB"),"blipr");if(window.RB_BTCHRONO)RB_BTCHRONO.paint();const l=$("lvChL");if(!l||!window.RB_BTCHRONO)return;const on=RB_BTCHRONO.state()!=="off";l.hidden=!on;$("lvCh").checked=chOn();
-    const ml=$("lvMicL");if(ml)ml.hidden=on&&!$("lvMic").checked;};
+    const ml=$("lvMicL");if(ml)ml.hidden=on&&!$("lvMic").checked;benchSum();setTimeout(()=>{if(!closed)renderVel();},0);};   // later: renderVel's helpers are set up further down
   const unChUI=window.RB_BTCHRONO?RB_BTCHRONO.sub(chUI):null;
   $("lvChGo").addEventListener("click",()=>liveChGo(setStat,"athlon"));$("lvChGoB").addEventListener("click",()=>liveChGo(setStat,"blipr"));
   $("lvCh").addEventListener("change",e=>{try{localStorage.setItem("rb.liveChrono",e.target.checked?"1":"0");}catch(x){}});chUI();
+  ["lvRet","lvMic","lvCh"].forEach(id=>{const x=$(id);if(x)x.addEventListener("change",()=>setTimeout(benchSum,0));});
   /* ----- zoom: the aim point, widened to fit every hole of this aim ----- */
   function zoomBox(){
     const a=aims()[aim];if(!a)return null;
@@ -11470,7 +11495,40 @@ function openLive(o){
      (how far the shots are from the group's center on average: steadier than group size, one flyer doesn't swing it) */
   let GU=(()=>{try{return localStorage.getItem("rb.lvGU")==="mil"?"mil":"moa";}catch(e){return "moa";}})();
   const angOf=x=>x==null||!(dist>0)?null:GU==="mil"?x/(dist/100*3.6):x/(dist/100*1.0472);
+  // the velocities (2.55.70): stats on top, the shots newest first in a list of their own that scrolls; with a second
+  // chronograph, both readings and the difference
+  const sdP=a=>{const n=a.length,m=a.reduce((x,y)=>x+y,0)/n;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/n);};
+  const vStat=a=>a.length?{n:a.length,avg:a.reduce((x,y)=>x+y,0)/a.length,sd:a.length>1?sdP(a):null,es:Math.max(...a)-Math.min(...a)}:null;
+  const fv=x=>x==null?"–":Number(U.n("fps",x,1)).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+  const fd=x=>x==null?"–":Number(U.n("fps",x,1)).toFixed(1);
+  function velOf(q){   // [main, second] for a hole
+    if(!q||q[2]==null)return [null,null];const s=q[4]?chS.find(x=>Math.abs(x.at-q[4])<400):null;
+    return s?[s.miss1?null:q[2],s.v2!=null?s.v2:null]:[q[2],null];}
+  let velList="";
+  function renderVel(){
+    const box=$("lvVelBox");if(!box)return;const C=window.RB_BTCHRONO,on=!!(C&&C.state()!=="off"),two=!!(C&&C.state2()!=="off")||chS.some(s=>s.v2!=null||s.miss1);
+    const hs=holes[aim]||[],rows=hs.map((q,k)=>({k,v:velOf(q)})),any=holes.some(h=>(h||[]).some(q=>q[2]!=null));
+    box.hidden=!on&&!any;if(box.hidden)return;
+    const n1=on&&C.name?C.name():"Chronograph",n2=C&&C.name2?C.name2():"Second",cls=n=>/athlon/i.test(n)?"ath":"bl",fu=esc(U.u("fps"));
+    $("lvVelSub").textContent=two?"this aim point":"this aim point · "+n1;
+    const a1=vStat(rows.map(r=>r.v[0]).filter(x=>x!=null)),a2=vStat(rows.map(r=>r.v[1]).filter(x=>x!=null)),both=rows.filter(r=>r.v[0]!=null&&r.v[1]!=null);
+    const sg=d=>(d<0?"−":"+")+fd(Math.abs(d));
+    $("lvVelSt").innerHTML=two?'<div class="lvv2 lvvh2"><span></span><span>Avg '+fu+'</span><span>SD</span><span>ES</span></div>'+
+        [[n1,a1],[n2,a2]].map(([n,x])=>'<div class="lvv2"><em class="'+cls(n)+'">'+esc(n)+'</em><b>'+(x?fv(x.avg):"–")+'</b><b>'+(x?fd(x.sd):"–")+'</b><b>'+(x?fd(x.es):"–")+'</b></div>').join("")+
+        (both.length?'<p>'+esc(n1)+' reads '+sg(both.reduce((s,r)=>s+r.v[0]-r.v[1],0)/both.length)+' '+fu+' on average ('+both.length+' shot'+(both.length>1?'s':'')+' both read)</p>':''):
+      '<div class="lvv1"><div><b>'+(a1?fv(a1.avg):"–")+'</b><span>Avg '+fu+'</span></div><div><b>'+(a1?fd(a1.sd):"–")+'</b><span>SD</span></div><div><b>'+(a1?fd(a1.es):"–")+'</b><span>ES</span></div></div>';
+    const all=vStat(holes.flatMap(h=>(h||[]).map(q=>velOf(q)[0])).filter(x=>x!=null)),naim=holes.filter(h=>h&&h.length).length;
+    $("lvVelAll").textContent=all&&naim>1?"All aim points: "+all.n+" shots, avg "+fv(all.avg)+(all.sd!=null?", SD "+fd(all.sd):"")+", ES "+fd(all.es):"";
+    const nd='<i>'+(two?'no data':'no reading')+'</i>';
+    const h=!rows.length?'<p class="lvvnone">No shots on this aim point yet.</p>':(two?'<div class="lvvr lvvhd"><span></span><span class="'+cls(n1)+'">'+esc(n1)+'</span><span class="'+cls(n2)+'">'+esc(n2)+'</span><span>diff</span></div>':'')+
+      rows.slice().reverse().map((r,i)=>'<div class="lvvr'+(two?'':' one')+(i===0?' new':'')+'"><span>'+(r.k+1)+'</span><span>'+(r.v[0]!=null?fv(r.v[0]):nd)+'</span>'+
+        (two?'<span>'+(r.v[1]!=null?fv(r.v[1]):nd)+'</span><span>'+(r.v[0]!=null&&r.v[1]!=null?sg(r.v[0]-r.v[1]):"")+'</span>':'')+'</div>').join("");
+    if(h!==velList){velList=h;$("lvVelList").innerHTML=h;}}
+  // what's on, for the folded At the bench line
+  function benchSum(){const el=$("lvBenchSum");if(!el)return;const ck=id=>{const x=$(id);return !!(x&&x.checked);},l=$("lvChL");
+    el.textContent=["Reticle "+(ck("lvRet")?"on":"off"),l&&!l.hidden?"Chronograph "+(ck("lvCh")?"on":"off"):null,"Listening "+(ck("lvMic")?"on":"off")].filter(Boolean).join(" · ");}
   function renderStats(){
+    renderVel();
     const r=stats(aim),a=angOf(r.size);
     $("lvStats").innerHTML='<div><b>'+r.n+(want?'<small>/'+want+'</small>':'')+'</b><span>Shots</span></div>'+
       '<div class="lvgs"><b>'+(r.size!=null?U.n("in",r.size,2)+'<small> '+esc(U.u("in"))+'</small>'+(a!=null?' · '+a.toFixed(2):''):"–")+'</b><span>Group size <span class="lvgu" role="group" aria-label="Group size in"><button type="button" data-gu="moa" aria-pressed="'+(GU==="moa")+'">MOA</button><button type="button" data-gu="mil" aria-pressed="'+(GU==="mil")+'">MIL</button></span></span></div>'+
