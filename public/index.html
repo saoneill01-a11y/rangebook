@@ -17145,14 +17145,14 @@ window.RB_TOOLS=(function(){
    Not part of Live target yet: later SNAPR becomes a Live target option in place of the camera.
    The bench box ("RB SNAPR") talks Web Bluetooth like BLIPR: JSON text, positions in mm on the wire (inches here), and a
    notification that doesn't parse is read again whole. API: snapr/firmware/SnaprBench/PROTOCOL.md (v0.1).
-   Turn the tile on for this device with ?snapr=on in the address; ?snapr=off hides it again.
+   Shown on dev builds. BEFORE dev goes to main for a release, set enabled=false below (or finish the Live target integration).
    Simulate makes fake Status, Shot and Hit messages in the protocol's exact format and feeds them through the same
    code as real notifications (long Status messages are cut to one packet, so the read-again path runs too).
    The hit log stays on this device (localStorage) until Clear. ---------- */
 window.RB_SNAPR=(function(){
-  const FLAG="rangebook.snapr",LOGKEY="rangebook.snapr.log",SETKEY="rangebook.snapr.set";
-  try{const q=new URLSearchParams(location.search).get("snapr");if(q==="on")localStorage.setItem(FLAG,"1");else if(q==="off")localStorage.removeItem(FLAG);}catch(e){}
-  let enabled=false;try{enabled=localStorage.getItem(FLAG)==="1";}catch(e){}
+  const LOGKEY="rangebook.snapr.log",SETKEY="rangebook.snapr.set";
+  // on for everyone on dev builds (Dec 9): hide it again (enabled=false) before dev goes to main for a release
+  let enabled=true;
   const tile=document.querySelector('[data-tooltile="snapr"]');if(tile)tile.hidden=!enabled;
   const SVC="bac90001-31a3-4253-8e7f-46e05b0e1f96",uuid=n=>"bac9000"+n+"-31a3-4253-8e7f-46e05b0e1f96";
   const KEYS=[["hit",2],["status",3],["cmd",4],["shot",5]];
@@ -17327,7 +17327,7 @@ window.RB_SNAPR=(function(){
   function build(){
     const root=$("snRoot");if(!root||built)return;built=true;
     root.innerHTML=
-      '<section class="card" aria-label="Bench box"><h2>Bench box</h2><p class="note">Setup and test page for the SNAPR acoustic target. Development only: it isn\'t part of Live target yet, and only shows on a device where it was turned on.</p><div id="snConn"></div></section>'+
+      '<section class="card" aria-label="Bench box"><h2>Bench box</h2><p class="note">Setup and test page for the SNAPR acoustic target. Development only: it isn\'t part of Live target yet.</p><div id="snConn"></div></section>'+
       '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div></section>'+
       '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
         '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
