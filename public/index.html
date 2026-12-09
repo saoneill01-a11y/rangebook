@@ -428,6 +428,18 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .tooltile .ti svg{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
 .tooltile .t{font-size:calc(17px*var(--fs))}
 .tooltile .d{font-size:calc(14px*var(--fs));line-height:1.4}
+/* Tools › SNAPR (dev only) */
+.sn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}.sn-grid h3{margin:6px 0}
+.sn-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:calc(14px*var(--fs))}.sn-kv dt{color:var(--muted)}.sn-kv dd{margin:0}
+.sn-warn{margin:0 0 10px;padding-left:20px;color:var(--warn);font-size:calc(14px*var(--fs))}.sn-warn li{margin:3px 0}
+.sn-ok{color:var(--accent)}.sn-t{color:var(--muted);font-size:calc(13px*var(--fs))}
+.sn-plot{display:block;width:100%;max-width:560px;margin:6px auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.sn-plot line,.sn-plot rect,.sn-plot circle,.sn-plot path{vector-effect:non-scaling-stroke}
+.sn-plot line.g{stroke:var(--line);stroke-width:1}.sn-plot line.a{stroke:var(--muted);stroke-width:1}
+.sn-plot .fr{fill:none;stroke:var(--fg);stroke-width:2}.sn-plot .mic{fill:var(--fg)}.sn-plot .ml,.sn-plot .hl{fill:var(--muted)}
+.sn-plot .ok{fill:var(--accent)}.sn-plot .bad{fill:var(--muted);opacity:.45}.sn-plot .ring{fill:none;stroke:var(--accent);stroke-width:2}.sn-plot .ring.bad{stroke:var(--muted);opacity:.6}
+.sn-plot .last{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.6}
+.sn-k.a{color:var(--accent)}.sn-k.g{color:var(--muted);opacity:.6}.sn-k.m{color:var(--fg)}tr.sn-bad td{color:var(--muted)}
 .toolsroot{margin-top:6px}
 .tool .toolnote{margin-top:0}
 .toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2444,7 +2456,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
   </div>
   <div class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
     <header class="phead"><button class="backbtn" id="toolsBack" type="button" hidden aria-label="Back to Tools">‹ Tools</button><h1 id="toolsTitle">Tools</h1><p class="sub" id="toolsSub">Quick calculators and the spotting-scope camera. Nothing here is saved unless you ask.</p></header>
-    <div class="tooltiles" id="toolTiles"><button class="loaditem tooltile" type="button" data-tooltile="traj"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4-9 9-12 18-9"/><path d="M3 21h18"/><circle cx="17" cy="9.5" r="1.3"/></svg></span><span class="t">Trajectory calculator</span><span class="d">Quick drops, dial and wind holds for any bullet, without making a Shooting profile. Nothing is saved unless you ask.</span></button><button class="loaditem tooltile" type="button" data-tooltile="twist"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/><path d="M9 12h6"/></svg></span><span class="t">Twist &amp; stability</span><span class="d">Will a bullet be stable in your barrel? Checks its weight, length and velocity against your twist, and tells you the slowest twist that works.</span></button><button class="loaditem tooltile" type="button" data-tooltile="moa" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="t">MOA · MIL · inches</span><span class="d">Turn a group size or a hold into MOA and MIL at any distance, or an angle back into a size.</span></button><button class="loaditem tooltile" type="button" data-tooltile="powder"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3z"/><path d="M7 13h10"/></svg></span><span class="t">Powder per container</span><span class="d">How many rounds a jug of powder makes at your charge, the powder cost per round, and how much a batch needs.</span></button><button class="loaditem tooltile" type="button" data-tooltile="conv"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.5-3.5"/><path d="M20 16H5l3.5 3.5"/></svg></span><span class="t">Convert</span><span class="d">Grains and grams, fps and m/s, inches and millimetres, yards and metres, foot-pounds and joules.</span></button><button class="loaditem tooltile" type="button" data-tooltile="hit" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/><circle cx="11" cy="13" r="1.3"/><circle cx="14" cy="10" r="1.3"/><circle cx="9.5" cy="9" r="1.3"/></svg></span><span class="t">Hit chance</span><span class="d">Your odds of hitting a target at a distance, from your group size, velocity spread and how sure you are of the wind, and what costs you the most hits.</span></button><button class="loaditem tooltile" type="button" data-tooltile="timer"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5M18.3 6.8l1.5-1.5"/></svg></span><span class="t">Shot timer</span><span class="d">A start beep, then your first shot and every split, with a par time. Works with a Bluetooth speaker.</span></button><button class="loaditem tooltile" type="button" data-tooltile="live"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/><path d="M12 12v3M10.5 13.5h3"/></svg></span><span class="t">Live target</span><span class="d">Put your phone on a spotting scope and it marks each shot on a printed target as it lands, with the group size as you go. No load needed.</span></button><button class="loaditem tooltile" type="button" data-tooltile="lib"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.6-.9 3 15.5-3.6.9z"/></svg></span><span class="t">Library</span><span class="d">Everything built in: bullets, cartridges, powders, primers, factory ammo, scopes, red dots and suppressors. Look anything up, fix it for your own use, or add it to yours.</span></button><button class="loaditem tooltile" type="button" data-tooltile="cmp"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c5-7 10-9 18-7"/><path d="M3 15c5-5 10-6 18-2" stroke-dasharray="3 2"/><path d="M3 21h18"/></svg></span><span class="t">Compare trajectories</span><span class="d">Plot several bullets on one chart: different velocities, weights, BCs or cartridges, all zeroed the same.</span></button><button class="loaditem tooltile" type="button" data-tooltile="chrono"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V5M17 7V5M7 12h2M11 12h2M15 12h2"/></svg></span><span class="t">Chronograph import check</span><span class="d">See how Range Book reads your chronograph's export, string by string, before you import it into a ladder or range trip.</span></button><button class="loaditem tooltile" type="button" data-tooltile="btchrono"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5a9 9 0 0 1 0-13"/><path d="M9.5 15a4.5 4.5 0 0 1 0-6"/><circle cx="13" cy="12" r="1.4"/><path d="M16 12h5"/></svg></span><span class="t">Chronographs</span><span class="d">Connect your Range Book BLIPR radar chronograph, or an Athlon Rangecraft, over Bluetooth: each velocity as you shoot, the string's average, SD and spread, and the air and direction from its sensors.</span></button><button class="loaditem tooltile" type="button" data-tooltile="targets"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span class="t">Printable targets</span><span class="d">Letter, 11 × 17 and two-page taped targets with corner squares, so Range Book can measure your groups from a photo.</span></button></div>
+    <div class="tooltiles" id="toolTiles"><button class="loaditem tooltile" type="button" data-tooltile="traj"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4-9 9-12 18-9"/><path d="M3 21h18"/><circle cx="17" cy="9.5" r="1.3"/></svg></span><span class="t">Trajectory calculator</span><span class="d">Quick drops, dial and wind holds for any bullet, without making a Shooting profile. Nothing is saved unless you ask.</span></button><button class="loaditem tooltile" type="button" data-tooltile="twist"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/><path d="M9 12h6"/></svg></span><span class="t">Twist &amp; stability</span><span class="d">Will a bullet be stable in your barrel? Checks its weight, length and velocity against your twist, and tells you the slowest twist that works.</span></button><button class="loaditem tooltile" type="button" data-tooltile="moa" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="t">MOA · MIL · inches</span><span class="d">Turn a group size or a hold into MOA and MIL at any distance, or an angle back into a size.</span></button><button class="loaditem tooltile" type="button" data-tooltile="powder"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3z"/><path d="M7 13h10"/></svg></span><span class="t">Powder per container</span><span class="d">How many rounds a jug of powder makes at your charge, the powder cost per round, and how much a batch needs.</span></button><button class="loaditem tooltile" type="button" data-tooltile="conv"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.5-3.5"/><path d="M20 16H5l3.5 3.5"/></svg></span><span class="t">Convert</span><span class="d">Grains and grams, fps and m/s, inches and millimetres, yards and metres, foot-pounds and joules.</span></button><button class="loaditem tooltile" type="button" data-tooltile="hit" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/><circle cx="11" cy="13" r="1.3"/><circle cx="14" cy="10" r="1.3"/><circle cx="9.5" cy="9" r="1.3"/></svg></span><span class="t">Hit chance</span><span class="d">Your odds of hitting a target at a distance, from your group size, velocity spread and how sure you are of the wind, and what costs you the most hits.</span></button><button class="loaditem tooltile" type="button" data-tooltile="timer"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5M18.3 6.8l1.5-1.5"/></svg></span><span class="t">Shot timer</span><span class="d">A start beep, then your first shot and every split, with a par time. Works with a Bluetooth speaker.</span></button><button class="loaditem tooltile" type="button" data-tooltile="live"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/><path d="M12 12v3M10.5 13.5h3"/></svg></span><span class="t">Live target</span><span class="d">Put your phone on a spotting scope and it marks each shot on a printed target as it lands, with the group size as you go. No load needed.</span></button><button class="loaditem tooltile" type="button" data-tooltile="lib"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.6-.9 3 15.5-3.6.9z"/></svg></span><span class="t">Library</span><span class="d">Everything built in: bullets, cartridges, powders, primers, factory ammo, scopes, red dots and suppressors. Look anything up, fix it for your own use, or add it to yours.</span></button><button class="loaditem tooltile" type="button" data-tooltile="cmp"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c5-7 10-9 18-7"/><path d="M3 15c5-5 10-6 18-2" stroke-dasharray="3 2"/><path d="M3 21h18"/></svg></span><span class="t">Compare trajectories</span><span class="d">Plot several bullets on one chart: different velocities, weights, BCs or cartridges, all zeroed the same.</span></button><button class="loaditem tooltile" type="button" data-tooltile="chrono"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V5M17 7V5M7 12h2M11 12h2M15 12h2"/></svg></span><span class="t">Chronograph import check</span><span class="d">See how Range Book reads your chronograph's export, string by string, before you import it into a ladder or range trip.</span></button><button class="loaditem tooltile" type="button" data-tooltile="btchrono"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5a9 9 0 0 1 0-13"/><path d="M9.5 15a4.5 4.5 0 0 1 0-6"/><circle cx="13" cy="12" r="1.4"/><path d="M16 12h5"/></svg></span><span class="t">Chronographs</span><span class="d">Connect your Range Book BLIPR radar chronograph, or an Athlon Rangecraft, over Bluetooth: each velocity as you shoot, the string's average, SD and spread, and the air and direction from its sensors.</span></button><button class="loaditem tooltile" type="button" data-tooltile="snapr" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><circle cx="4" cy="4" r="1.3"/><circle cx="20" cy="4" r="1.3"/><circle cx="4" cy="20" r="1.3"/><circle cx="20" cy="20" r="1.3"/><circle cx="13" cy="10" r="1.6"/></svg></span><span class="t">SNAPR (dev)</span><span class="d">Set up and test the SNAPR acoustic target: connect its bench box, check both boxes, send settings, and see each hit on the frame.</span></button><button class="loaditem tooltile" type="button" data-tooltile="targets"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span class="t">Printable targets</span><span class="d">Letter, 11 × 17 and two-page taped targets with corner squares, so Range Book can measure your groups from a photo.</span></button></div>
     <p class="note toolsarr" id="toolsArr">Press and hold a tool to move it (on a computer, drag it).<span id="toolsReorder" hidden> <button class="linkbtn" type="button" id="toolsReorderGo">Put them back in the usual order</button></span></p>
     <div class="tool" data-toolsec="traj" aria-label="Trajectory calculator" hidden>
       <section class="card qcbar"><p class="note toolnote">The Shooting calculator without a profile. Nothing is saved; <b>Reset</b> clears it.</p>
@@ -2523,6 +2535,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div id="chOut" aria-live="polite"></div>
     </section>
     <div class="tool col" data-toolsec="btchrono" aria-label="Chronograph" hidden><div id="btRoot" class="col"></div><div id="btTestRoot" class="col"></div></div>
+    <div class="tool col" data-toolsec="snapr" aria-label="SNAPR" hidden><div id="snRoot" class="col"></div></div>
     <section class="card tool" data-toolsec="conv" aria-label="MOA, MIL and inches" hidden>
       <h2>MOA · MIL · inches</h2>
       <p class="note toolnote">Turn a group size or a hold into angles, or an angle back into a size, at any distance.</p>
@@ -16901,8 +16914,8 @@ async function loadAdmin(){
 window.RB_TOOLS=(function(){
   const $=id=>document.getElementById(id), U=window.U;
   const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null;};
-  const TOOLS=["traj","twist","moa","powder","conv","live","hit","lib","cmp","chrono","timer","btchrono"];
-  const TITLES={timer:"Shot timer",cmp:"Compare trajectories",chrono:"Chronograph import check",btchrono:"Chronographs",traj:"Trajectory calculator",twist:"Twist & stability",moa:"MOA · MIL · inches",powder:"Powder per container",conv:"Convert",live:"Live target",hit:"Hit chance",lib:"Library"};
+  const TOOLS=["traj","twist","moa","powder","conv","live","hit","lib","cmp","chrono","timer","btchrono","snapr"];
+  const TITLES={timer:"Shot timer",cmp:"Compare trajectories",chrono:"Chronograph import check",btchrono:"Chronographs",snapr:"SNAPR",traj:"Trajectory calculator",twist:"Twist & stability",moa:"MOA · MIL · inches",powder:"Powder per container",conv:"Convert",live:"Live target",hit:"Hit chance",lib:"Library"};
   let tool=null, pending=null, rel=null, ready=false, FROM=null;
   const TILE_DEFAULT=[...document.querySelectorAll("#toolTiles [data-tooltile]")].map(b=>b.dataset.tooltile);      // tool: the one open, or null for the tiles
   const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -16917,13 +16930,14 @@ window.RB_TOOLS=(function(){
     let libSub=null;if(t==="cart")t="lib:cart";if(t==="moa")t="conv"; // MOA · MIL · inches is part of Convert (2.46)
     if(typeof t==="string"&&t.startsWith("lib:")){libSub=t.slice(4)||null;t="lib";}
     tool=TOOLS.includes(t)?t:null;
+    if(tool==="snapr"&&!(window.RB_SNAPR&&RB_SNAPR.enabled()))tool=null;   // SNAPR: dev only, on a device where it was turned on
     $("toolTiles").hidden=!!tool;$("toolsArr").hidden=!!tool;
     document.querySelectorAll("[data-toolsec]").forEach(s=>s.hidden=s.dataset.toolsec!==tool);
     $("toolsBack").hidden=!tool;$("toolsSub").hidden=!!tool;$("toolsTitle").textContent=tool?TITLES[tool]:"Tools";
     $("toolsBack").textContent=tool&&FROM?"‹ "+FROM.label:"‹ Tools";
     if(tool==="lib"&&window.RB_LIBPAGE)RB_LIBPAGE.show(libSub);
     if(window.RB_TRAJ){if(tool==="traj")RB_TRAJ.scratchOn($("qcSlot"));}
-    if(tool==="cmp"&&window.RB_CMP)RB_CMP.show();if(tool==="chrono"&&window.RB_CHTOOL)RB_CHTOOL.show();if(tool==="btchrono"&&window.RB_BTCHRONO)RB_BTCHRONO.showTool();
+    if(tool==="cmp"&&window.RB_CMP)RB_CMP.show();if(tool==="chrono"&&window.RB_CHTOOL)RB_CHTOOL.show();if(tool==="btchrono"&&window.RB_BTCHRONO)RB_BTCHRONO.showTool();if(window.RB_SNAPR){if(tool==="snapr")RB_SNAPR.show();else RB_SNAPR.hide();}
     if(window.RB_TIMER){if(tool==="timer")RB_TIMER.show();else RB_TIMER.hide("tools");}
     if(tool==="twist")twistFrom();if(tool==="powder")powderFrom();if(tool==="live")liveFrom();if(tool==="hit")hitFrom();
   }
@@ -17123,6 +17137,339 @@ window.RB_TOOLS=(function(){
     cur(){const t=document.querySelector("#panel-tools [data-toolsec]:not([hidden])");return t?{tool:t.dataset.toolsec,from:FROM,lib:t.dataset.toolsec==="lib"&&window.RB_LIBPAGE&&RB_LIBPAGE.sub?RB_LIBPAGE.sub():null}:null;},
     // open a tool from elsewhere, e.g. Shooting's twist warning
     open(t,o){pending=t;FROM=(o&&o.from)||null;if(o&&o.hit)hitPick=o.hit;if(window.APP_showTab)APP_showTab("tools");if(o&&o.traj)fromTraj(o.traj);window.scrollTo(0,0);}
+  };
+})();
+</script>
+<script>
+/* ---------- Tools → SNAPR (dev only, hidden until turned on): setup and test page for the SNAPR acoustic target's bench box.
+   Not part of Live target yet: later SNAPR becomes a Live target option in place of the camera.
+   The bench box ("RB SNAPR") talks Web Bluetooth like BLIPR: JSON text, positions in mm on the wire (inches here), and a
+   notification that doesn't parse is read again whole. API: snapr/firmware/SnaprBench/PROTOCOL.md (v0.1).
+   Turn the tile on for this device with ?snapr=on in the address; ?snapr=off hides it again.
+   Simulate makes fake Status, Shot and Hit messages in the protocol's exact format and feeds them through the same
+   code as real notifications (long Status messages are cut to one packet, so the read-again path runs too).
+   The hit log stays on this device (localStorage) until Clear. ---------- */
+window.RB_SNAPR=(function(){
+  const FLAG="rangebook.snapr",LOGKEY="rangebook.snapr.log",SETKEY="rangebook.snapr.set";
+  try{const q=new URLSearchParams(location.search).get("snapr");if(q==="on")localStorage.setItem(FLAG,"1");else if(q==="off")localStorage.removeItem(FLAG);}catch(e){}
+  let enabled=false;try{enabled=localStorage.getItem(FLAG)==="1";}catch(e){}
+  const tile=document.querySelector('[data-tooltile="snapr"]');if(tile)tile.hidden=!enabled;
+  const SVC="bac90001-31a3-4253-8e7f-46e05b0e1f96",uuid=n=>"bac9000"+n+"-31a3-4253-8e7f-46e05b0e1f96";
+  const KEYS=[["hit",2],["status",3],["cmd",4],["shot",5]];
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null;};
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const td=new TextDecoder(),te=new TextEncoder(),MM=25.4;
+  const inch=mm=>mm==null?null:mm/MM,f2=v=>v==null?"":(Math.round(v*100)/100).toFixed(2),f1=v=>v==null?"":(Math.round(v*10)/10).toFixed(1);
+  let dev=null,C={},H={},state="off",wantOn=false,relinking=false,retry=0,lastRx=0,sim=null,wq=Promise.resolve();
+  let st=null,stAt=0,cfgMsg=null,sentMsg=null,err="",built=false,tick=null;
+  // the log: hits and bench shots, unique by (boot id, number); boot and lastN say what to SYNC from
+  let L={boot:null,lastN:0,hits:[],shots:[]};
+  try{const o=JSON.parse(localStorage.getItem(LOGKEY)||"null");if(o&&Array.isArray(o.hits)&&Array.isArray(o.shots))L=Object.assign(L,o);}catch(e){}
+  const pendBlast=new Map();
+  function saveLog(){try{L.hits=L.hits.slice(-500);L.shots=L.shots.slice(-500);localStorage.setItem(LOGKEY,JSON.stringify(L));}catch(e){}}
+
+  /* ----- Bluetooth, the same way as BLIPR: one queue for every read and write ----- */
+  function gatt(f){wq=wq.then(()=>f()).catch(e=>console.warn("snapr",e));return wq;}
+  const pendingRead=new Set();
+  function readOne(k){if(pendingRead.has(k))return wq;pendingRead.add(k);
+    return gatt(async()=>{pendingRead.delete(k);const c=C[k];if(!c)return;try{handle(k,td.decode(await c.readValue()),true);}catch(e){}});}
+  function got(k,ev){lastRx=Date.now();handle(k,td.decode(ev.target.value),false);}
+  function bind(k){const c=C[k];if(!c)return;if(!H[k])H[k]=ev=>got(k,ev);c.removeEventListener("characteristicvaluechanged",H[k]);c.addEventListener("characteristicvaluechanged",H[k]);return c.startNotifications();}
+  function send(t){const b=te.encode(t);
+    return gatt(async()=>{const c=C.cmd;if(!c)return;if(c.writeValueWithResponse)await c.writeValueWithResponse(b);else await c.writeValue(b);});}
+  function handle(k,txt,whole){
+    let j=null;try{j=JSON.parse(txt);}catch(e){
+      // a long message cut short by a small Bluetooth packet: read the whole value instead
+      if(!whole)readOne(k);return;}
+    if(!j||typeof j!=="object")return;
+    if(k==="status"){
+      if(j.cfg!=null&&j.bat==null){cfgMsg={ok:j.cfg==="ok",txt:String(j.cfg),at:Date.now()};}
+      else{st=j;stAt=Date.now();
+        // a different boot id: the bench box was switched off and on, so its numbers start again (SYNC from 0)
+        if(j.b&&j.b!==L.boot){L.boot=j.b;L.lastN=0;saveLog();}}}
+    else if(k==="hit")hit(j);
+    else if(k==="shot")shot(j);
+    draw();
+  }
+  function hit(j){
+    if(j.blast!=null){const bl={d:num(j.d),sp:num(j.sp)},h=L.hits.find(x=>x.b===(j.b||"")&&x.n===num(j.blast));
+      if(h){h.blast=bl;saveLog();}else pendBlast.set((j.b||"")+":"+j.blast,bl);return;}
+    const n=num(j.n);if(n==null)return;const b=j.b||"";
+    if(L.hits.some(x=>x.b===b&&x.n===n))return;
+    const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
+      dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
+    const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
+    L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
+  }
+  function shot(j){
+    const n=num(j.n);if(n==null)return;const b=j.b||"";
+    if(L.shots.some(x=>x.b===b&&x.n===n))return;
+    L.shots.push({b,n,gs:num(j.gs),gus:num(j.gus),pw:num(j.pw),at:Date.now(),sim:sim?1:0});saveLog();
+  }
+  function setState(s){state=s;draw();}
+  // after the connection: listen, read the status (it gives the boot id), then ask for any hits missed
+  async function start(){
+    for(const k of ["hit","status","shot"])await bind(k);
+    await readOne("status");
+    lastRx=Date.now();retry=0;err="";setState("on");
+    send("SYNC "+(L.lastN||0));
+  }
+  async function link(){
+    setState("connecting");
+    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(SVC);C={};
+    for(const [k,n] of KEYS)C[k]=await svc.getCharacteristic(uuid(n));
+    await start();
+  }
+  async function connect(){
+    const B=window.RB_BTCHRONO;
+    if(B&&!B.supported()){err=B.supportMsg();draw();return;}
+    if(!navigator.bluetooth){err="This browser can't use Bluetooth from a web page.";draw();return;}
+    stopSim();wantOn=true;err="";
+    if(state==="on"||state==="picking"||state==="connecting")return;
+    if(!dev){setState("picking");
+      try{dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:"RB SNAPR"}],optionalServices:[SVC]});}
+      catch(e){wantOn=false;setState("off");if(!(e&&e.name==="NotFoundError"))err="Couldn't open Bluetooth: "+(e&&e.message||e);draw();return;}
+      dev.addEventListener("gattserverdisconnected",gone);}
+    try{await link();}catch(e){console.warn("snapr link",e);try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(x){}
+      if(wantOn){err="Found the bench box but couldn't connect. Is it switched on and close by? Range Book keeps trying.";setState("lost");relink();}}
+  }
+  function gone(){if(sim)return;C={};if(!wantOn){setState("off");return;}setState("lost");relink();}
+  async function relink(){
+    if(relinking)return;relinking=true;
+    while(wantOn&&state!=="on"&&dev){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!wantOn||state==="on")break;
+      try{await link();}catch(e){setState("lost");}}
+    relinking=false;}
+  function disconnect(){wantOn=false;stopSim();try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}C={};st=null;cfgMsg=null;setState("off");}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wantOn&&state==="lost"){retry=0;if(!relinking)relink();}});
+
+  /* ----- Simulate: a pretend bench box and target, speaking PROTOCOL.md exactly ----- */
+  function fakeChar(){const t=new EventTarget();t.val="";
+    t.readValue=async()=>{await sleep(25);return new DataView(te.encode(t.val).buffer);};
+    t.startNotifications=async()=>t;
+    t.writeValueWithResponse=async b=>{await sleep(15);if(sim)sim.cmd(td.decode(b));};
+    // one notification carries at most 182 bytes (MTU 185): a longer message arrives cut short, as on a real phone
+    t.notify=txt=>{t.val=txt;t.value=new DataView(te.encode(txt.length>182?txt.slice(0,182):txt).buffer);t.dispatchEvent(new Event("characteristicvaluechanged"));};
+    return t;}
+  function makeSim(){
+    const boot=((Math.random()*0xffffffff)>>>0).toString(16).padStart(8,"0");
+    const ch={hit:fakeChar(),status:fakeChar(),cmd:fakeChar(),shot:fakeChar()};
+    const S={boot,ch,hitN:0,shotN:0,kept:[],w:914,h:914,temp:15,spd:2600,descent:0.1,limit:8,pair:1,tPair:1,
+      tilt:1,ln:0.42,rl:-0.10,sw:0.3,tAge:0,tSeen:false,tRep:0,tUp:1800,low:4,timers:[],k:0};
+    const r2=v=>Math.round(v*100)/100,rnd=(a,b)=>a+Math.random()*(b-a);
+    const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+    const heard=()=>S.tPair===S.pair;
+    function statusTxt(){
+      const o={bat:3950-Math.floor(S.shotN/4),gps:1,sat:9,pair:S.pair,shots:S.shotN,hits:S.hitN,low:0,fw:"0.1.0",b:boot};
+      if(S.tSeen)o.t={age:S.tAge,rssi:-88-Math.round(Math.random()*8),bat:3880,ln:r2(S.ln),rl:r2(S.rl),sw:r2(S.sw),tilt:S.tilt,gps:1,sat:8,dead:0,low:S.low,
+        w:S.w,h:S.h,temp:S.temp,spd:S.spd,shots:S.shotN,up:S.tUp};
+      return JSON.stringify(o);}
+    const status=()=>ch.status.notify(statusTxt());
+    // the target's report every 30 s (the first one 3 s after starting); none if the pair numbers differ
+    function report(){if(!heard())return;S.tSeen=true;S.tAge=0;S.tRep++;if(S.tRep>1)S.low=0;}
+    // each mic's arrival after the first (us), from the distance to each corner at the speed of sound (0.343 mm/us)
+    const MIC=()=>[[-S.w/2,S.h/2],[S.w/2,S.h/2],[-S.w/2,-S.h/2],[S.w/2,-S.h/2]];
+    function dts(x,y,skip){const d=MIC().map(([mx,my])=>Math.hypot(x-mx,y-my)/0.343),m0=Math.min(...d.filter((v,i)=>i!==skip));
+      return d.map((v,i)=>i===skip?null:Math.round((v-m0)*4)/4);}
+    // the first few shots show every kind of hit; after that, a group with the odd miss
+    const PLAN=["hit","hit","m3","hit","miss","nogps","bad","hit","miss3","hit"];
+    function fire(test){
+      if(!test){S.shotN++;const now=new Date(),gs=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds(),gus=now.getUTCMilliseconds()*1000+Math.floor(Math.random()*1000);
+        ch.shot.notify(JSON.stringify({n:S.shotN,gs,gus,pw:2400+Math.round(rnd(-150,150)),b:boot}));}
+      if(!test&&!heard())return;   // the target isn't paired: the bench hears the shot, no hit comes
+      const kind=test?"hit":PLAN[S.k++]||(Math.random()<.08?"miss":Math.random()<.08?"m3":Math.random()<.05?"bad":"hit");
+      let x=12.7+gauss()*30,y=-25+gauss()*30,skip=-1;
+      if(kind==="miss"||kind==="miss3"){const sx=Math.random()<.5?-1:1;x=sx*rnd(560,760);y=rnd(-300,500);}
+      if(kind==="m3"||kind==="miss3")skip=Math.floor(Math.random()*4);
+      if(test){x=rnd(-200,200);y=rnd(-200,200);}
+      x=Math.round(x);y=Math.round(y);
+      const m=skip<0?15:15&~(1<<skip),bad=kind==="bad"?1:0,f=bad?r2(rnd(18,30)):r2(rnd(0.8,2.6));
+      const tof=Math.round(111000+rnd(-1500,1500)),n=++S.hitN;
+      const o={n,x,y,m,f,bad,m3:skip<0?0:1,ln:r2(S.ln),rl:r2(S.rl),sw:r2(S.sw),dt:dts(x,y,skip),pw:90+Math.round(rnd(0,12))};
+      if(test)o.test=1;else if(kind==="nogps"){o.ago=Math.round(tof/1000+rnd(50,100));o.s=S.shotN;}else{o.tof=tof;o.s=S.shotN;}
+      o.b=boot;
+      const txt=JSON.stringify(o);S.kept.push(txt);if(S.kept.length>100)S.kept.shift();
+      later(test?60:Math.round(tof/1000)+70,()=>{ch.hit.notify(txt);
+        if(!test&&Math.random()<.8)later(420,()=>ch.hit.notify(JSON.stringify({blast:n,d:Math.round(412000+rnd(-3000,3000)),sp:Math.round(rnd(700,950)),b:boot})));});
+    }
+    function later(ms,f){const t=setTimeout(()=>{S.timers=S.timers.filter(x=>x!==t);if(sim===api)f();},ms);S.timers.push(t);}
+    function cfgReply(){later(700,()=>ch.status.notify(JSON.stringify({cfg:heard()?"ok":"no answer"})));}
+    function cmd(t){const [c,...a]=String(t).trim().split(/\s+/),C=c.toUpperCase();
+      if(C==="SET"){for(const p of a){const [k,v]=p.split("=");const n=parseFloat(v);if(!isFinite(n))continue;
+          if(heard()){if(k==="w")S.w=Math.round(n);else if(k==="h")S.h=Math.round(n);else if(k==="temp")S.temp=n;else if(k==="speed")S.spd=Math.round(n);else if(k==="descent")S.descent=n;else if(k==="limit")S.limit=n;}}
+        cfgReply();}
+      else if(C==="ZERO"){if(heard()){S.tilt=3;S.ln=0.01;S.rl=-0.02;}cfgReply();}
+      else if(C==="PAIR"){const n=parseInt(a[0],10);if(isFinite(n))S.pair=n;later(200,status);}
+      else if(C==="STATUS")later(100,status);
+      else if(C==="SYNC"){const from=parseInt(a[0],10)||0;let i=0;S.kept.forEach(txt=>{const j=JSON.parse(txt);if(j.n>from)later(150+80*i++,()=>ch.hit.notify(txt));});}
+      else if(C==="TEST")fire(true);
+    }
+    const api={ch,cmd,status,boot,
+      run(){S.timers.push(setInterval(()=>{if(S.tSeen)S.tAge+=2;S.tUp+=2;S.sw=Math.abs(0.2+gauss()*0.08);if(S.tAge>=30)report();status();},2000));
+        later(3000,()=>{report();status();});
+        S.timers.push(setInterval(()=>fire(false),5000));later(1500,()=>fire(false));},
+      stop(){S.timers.forEach(t=>{clearTimeout(t);clearInterval(t);});S.timers=[];}};
+    ch.status.val=statusTxt();
+    return api;
+  }
+  async function startSim(){
+    if(sim)return;wantOn=false;try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}
+    sim=makeSim();C=Object.assign({},sim.ch);st=null;cfgMsg=null;err="";
+    await start();if(sim)sim.run();
+  }
+  function stopSim(){if(!sim)return;sim.stop();sim=null;C={};st=null;cfgMsg=null;if(!wantOn)state="off";draw();}
+
+  /* ----- the page ----- */
+  const SETF=[["sn_w","Frame width, mic to mic (in)",36],["sn_h","Frame height, mic to mic (in)",36],["sn_temp","Air temperature (°F)",59],
+    ["sn_spd","Bullet speed at the target (fps)",2600],["sn_desc","Bullet's descent angle (°)",0.1],["sn_lim","Ignore hits farther from the centre than (ft, 0 = no limit)",8]];
+  let SET={};try{SET=JSON.parse(localStorage.getItem(SETKEY)||"{}")||{};}catch(e){}
+  function build(){
+    const root=$("snRoot");if(!root||built)return;built=true;
+    root.innerHTML=
+      '<section class="card" aria-label="Bench box"><h2>Bench box</h2><p class="note">Setup and test page for the SNAPR acoustic target. Development only: it isn\'t part of Live target yet, and only shows on a device where it was turned on.</p><div id="snConn"></div></section>'+
+      '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div></section>'+
+      '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
+        '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
+        '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
+        '<div class="grid toolgrid t4" style="margin-top:12px"><div class="field"><label for="sn_pair">Pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="0"></div></div>'+
+        '<div class="row"><button class="btn" type="button" id="snPair">Set pair number</button></div>'+
+        '<p class="note" id="snCfg" aria-live="polite"></p></section>'+
+      '<section class="card" aria-label="Hits"><h2>Hits</h2><p class="note">Inches from the frame centre as you look at it from the bench. The numbers are the hit numbers. Not corrected for the frame\'s roll or a calibration shot yet.</p>'+
+        '<div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic</p>'+
+        '<div class="row"><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div></section>'+
+      '<section class="card" aria-label="Hit log"><h2>Hit log</h2><div id="snHits"></div></section>'+
+      '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbour\'s too.</p><div id="snShots"></div></section>';
+    SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});});
+    $("sn_pair").value=SET.sn_pair!=null?SET.sn_pair:1;$("sn_pair").addEventListener("input",()=>{SET.sn_pair=$("sn_pair").value;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});
+    root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+      if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
+      else if(b.id==="snSend")sendSet();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
+      else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
+      else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
+  }
+  const ready=()=>state==="on";
+  function need(){if(ready())return true;sentMsg={txt:"Connect the bench box (or Simulate) first.",at:Date.now(),bad:1};drawCfg();return false;}
+  function cmdSent(t,msg){if(!need())return;send(t);if(msg){sentMsg={txt:msg+" Waiting for the target box…",at:Date.now()};cfgMsg=null;drawCfg();}}
+  function sendSet(){
+    if(!need())return;const v=id=>num($(id).value),p=[];
+    const w=v("sn_w"),h=v("sn_h"),tF=v("sn_temp"),s=v("sn_spd"),d=v("sn_desc"),l=v("sn_lim");
+    if(w>0)p.push("w="+Math.round(w*MM));if(h>0)p.push("h="+Math.round(h*MM));
+    if(tF!=null)p.push("temp="+(Math.round((tF-32)*5/9*10)/10));if(s>0)p.push("speed="+Math.round(s));
+    if(d!=null)p.push("descent="+(Math.round(d*100)/100));if(l!=null&&l>=0)p.push("limit="+(Math.round(l*10)/10));
+    if(!p.length){sentMsg={txt:"Nothing to send: fill in at least one box.",at:Date.now(),bad:1};drawCfg();return;}
+    cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+".");
+  }
+  function sendPair(){if(!need())return;const n=parseInt($("sn_pair").value,10);
+    if(!(n>=0)){sentMsg={txt:"Type a pair number first.",at:Date.now(),bad:1};drawCfg();return;}
+    send("PAIR "+n);send("STATUS");sentMsg={txt:"The bench box is now pair "+n+". The target box must match: type  pair "+n+"  on its USB.",at:Date.now()};cfgMsg=null;drawCfg();}
+  function clearLog(){const before=JSON.stringify(L);L.hits=[];L.shots=[];saveLog();draw();
+    if(window.RB_UNDO)RB_UNDO("SNAPR hits and shots cleared",()=>{try{L=JSON.parse(before);saveLog();draw();}catch(e){}});}
+  const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<60?s+" s ago":Math.round(s/60)+" min ago";};
+  function drawCfg(){const e=$("snCfg");if(!e)return;
+    if(cfgMsg&&(!sentMsg||cfgMsg.at>=sentMsg.at))e.innerHTML=cfgMsg.ok?'<b class="sn-ok">The target box got it.</b> <span class="sn-t">('+ago(cfgMsg.at)+')</span>':
+      '<b class="warn">No answer from the target box.</b> Is it switched on, in radio range and on the same pair number? <span class="sn-t">('+ago(cfgMsg.at)+')</span>';
+    else if(sentMsg)e.innerHTML=(sentMsg.bad?'<span class="warn">':'<span>')+esc(sentMsg.txt)+'</span>';else e.textContent="";}
+  function drawConn(){const e=$("snConn");if(!e)return;let h="";
+    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a 3-mic hit and a poor fit. Try Send settings, Frame is plumb now, Test hit, and a different pair number (the pretend target is pair 1).</p><div class="row"><button class="btn primary" type="button" id="snOff">Stop simulating</button></div>';
+    else if(state==="on")h+='<p><b>'+esc(dev&&dev.name||"RB SNAPR")+'</b> <span class="chip">Connected</span></p><div class="row"><button class="btn" type="button" id="snOff">Disconnect</button></div>';
+    else{h+='<p class="note">'+(state==="lost"?'<b>Out of reach.</b> Range Book keeps trying to reconnect by itself.':state==="connecting"||state==="picking"?'Connecting…':'Switch the bench box on, then connect. No boxes yet? Simulate makes pretend ones.')+'</p>'+
+      '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
+    if(err)h+='<p class="warn">'+esc(err)+'</p>';
+    e.innerHTML=h;}
+  const volts=mv=>mv==null?"?":(mv/1000).toFixed(2)+" V (about "+Math.max(0,Math.min(100,Math.round((mv-3300)/9)))+"%)";
+  const micList=bits=>[0,1,2,3].filter(i=>bits&(1<<i)).map(i=>i+1);
+  const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+  const signal=r=>r==null?"?":(r>=-90?"strong":r>=-105?"good":r>=-115?"weak":"very weak")+" ("+r+" dBm)";
+  function drawStat(){const e=$("snStat");if(!e)return;
+    if(!st){e.innerHTML='<p class="note">'+(ready()?"Waiting for the bench box's status…":"Not connected.")+'</p>';return;}
+    const s=st,t=s.t,W=[],B=[],T=[];
+    // bench box
+    B.push(["Battery",volts(num(s.bat))]);if(num(s.bat)!=null&&s.bat<3500)W.push("The bench box's battery is low. Charge it.");
+    B.push(["GPS",s.gps?"Fix, "+(s.sat||0)+" satellites":"No fix yet ("+(s.sat||0)+" satellites)"]);
+    if(!s.gps)W.push("The bench box has no GPS fix yet, so there's no time of flight. Give it a clear view of the sky.");
+    if(s.low)W.push("The bench mic's level is too close to rest. Turn its pot up a little.");
+    B.push(["Bench mic",s.low?'<span class="warn">Level too low</span>':"OK"]);
+    B.push(["Pair number",s.pair!=null?s.pair:"?"]);B.push(["Shots heard",s.shots!=null?s.shots:"?"]);B.push(["Hits from the target",s.hits!=null?s.hits:"?"]);
+    B.push(["Firmware",esc(s.fw||"?")+(s.b?" · boot "+esc(s.b):"")]);
+    // target box
+    if(!t){W.push("No report from the target box yet. It sends one every 30 s. Check it's switched on and on pair "+(s.pair!=null?s.pair:"?")+".");}
+    else{
+      const age=Math.round((num(t.age)||0)+(Date.now()-stAt)/1000);
+      T.push(["Last report",age+" s ago"]);if(age>75)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
+      T.push(["Battery",volts(num(t.bat))]);if(num(t.bat)!=null&&t.bat<3500)W.push("The target box's battery is low. Charge it.");
+      T.push(["Radio signal",signal(num(t.rssi))]);if(num(t.rssi)!=null&&t.rssi<-115)W.push("The radio signal from the target is very weak.");
+      const tilt=num(t.tilt)||0,ln=num(t.ln),rl=num(t.rl),sw=num(t.sw);
+      if(!(tilt&1)){T.push(["Tilt","No tilt sensor found"]);W.push("The target box can't find its tilt sensor.");}
+      else{T.push(["Lean",f1(ln)+"°"]);T.push(["Roll",f1(rl)+"°"]);T.push(["Sway",f1(sw)+"°"]);T.push(["Tilt zeroed",tilt&2?"Yes":'<span class="warn">No</span>']);
+        if(!(tilt&2))W.push("Tilt isn't zeroed yet. Plumb the frame, then tap Frame is plumb now.");
+        else if(Math.abs(ln||0)>1||Math.abs(rl||0)>1)W.push("The frame has moved since it was zeroed (lean "+f1(ln)+"°, roll "+f1(rl)+"°). Plumb it again.");
+        if(Math.abs(sw||0)>0.5)W.push("The frame is swaying "+f1(sw)+"°. Wind? Brace it.");}
+      T.push(["GPS",t.gps?"Fix, "+(t.sat||0)+" satellites":"No fix yet ("+(t.sat||0)+" satellites)"]);
+      if(!t.gps)W.push("The target box has no GPS fix yet, so there's no time of flight.");
+      const dead=micList(num(t.dead)||0),low=micList(num(t.low)||0);
+      T.push(["Mics",dead.length||low.length?'<span class="warn">'+[dead.length?"Not hearing: "+dead.join(", "):"",low.length?"Level low: "+low.join(", "):""].filter(Boolean).join(" · ")+'</span>':"All 4 OK"]);
+      if(dead.length)W.push("Mic"+(dead.length>1?"s ":" ")+andList(dead)+" missed the last 3 shots. Check "+(dead.length>1?"their cables and pods":"its cable and pod")+".");
+      if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
+      T.push(["Frame",t.w&&t.h?f1(inch(t.w))+" × "+f1(inch(t.h))+" in (mic to mic)":"?"]);
+      T.push(["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]);T.push(["Bullet speed at target",t.spd!=null?t.spd+" fps":"?"]);
+      if(t.up!=null)T.push(["On for",t.up<3600?Math.round(t.up/60)+" min":(t.up/3600).toFixed(1)+" h"]);
+      // the boxes are empty and nobody's typed in them: start from what the target already has
+      if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=f2(inch(t.w));if(t.h)$("sn_h").value=f2(inch(t.h));if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}}
+    const kv=a=>'<dl class="sn-kv">'+a.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+v+'</dd>').join("")+'</dl>';
+    e.innerHTML=(W.length?'<ul class="sn-warn">'+W.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>':'<p class="sn-ok"><b>All good.</b></p>')+
+      '<div class="sn-grid"><div><h3>Bench box</h3>'+kv(B)+'</div><div><h3>Target box</h3>'+(t?kv(T):'<p class="note">No report yet.</p>')+'</div></div>';
+  }
+  function frame(){const t=st&&st.t;let w=t&&t.w?inch(t.w):num($("sn_w")&&$("sn_w").value),h=t&&t.h?inch(t.h):num($("sn_h")&&$("sn_h").value);return [w>0?w:36,h>0?h:36];}
+  function drawPlot(){const e=$("snPlot");if(!e)return;
+    const [W,Hh]=frame(),hs=L.hits.filter(h=>h.x!=null&&h.y!=null);
+    let R=Math.max(W,Hh)/2;hs.forEach(h=>{R=Math.max(R,Math.abs(inch(h.x)),Math.abs(inch(h.y)));});R=R*1.12+1;
+    const step=[1,2,3,6,12,24,48].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=R/55;
+    let g="";for(let v=Math.ceil(-R/step)*step;v<=R;v+=step){g+='<line x1="'+v+'" y1="'+(-R)+'" x2="'+v+'" y2="'+R+'" class="'+(v?"g":"a")+'"/><line x1="'+(-R)+'" y1="'+v+'" x2="'+R+'" y2="'+v+'" class="'+(v?"g":"a")+'"/>';}
+    g+='<rect x="'+(-W/2)+'" y="'+(-Hh/2)+'" width="'+W+'" height="'+Hh+'" class="fr"/>';
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sy],i)=>{const x=sx*W/2,y=-sy*Hh/2,s=dot*2.4;g+='<rect x="'+(x-s/2)+'" y="'+(y-s/2)+'" width="'+s+'" height="'+s+'" class="mic"/><text x="'+(x+sx*s*1.1)+'" y="'+(y-sy*s*1.1)+'" font-size="'+fs+'" text-anchor="'+(sx<0?"end":"start")+'" dominant-baseline="middle" class="ml">'+(i+1)+'</text>';});
+    const last=hs[hs.length-1];
+    hs.forEach(h=>{const x=inch(h.x),y=-inch(h.y),c=h.bad?"bad":"ok",r=h===last?dot*1.5:dot;
+      if(h.test)g+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+c+' ring"/>';
+      else if(h.m3)g+='<path d="M'+x+' '+(y-r*1.5)+'L'+(x+r*1.5)+' '+y+'L'+x+' '+(y+r*1.5)+'L'+(x-r*1.5)+' '+y+'Z" class="'+c+' ring"/>';
+      else g+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+c+'"/>';
+      if(h===last)g+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.2)+'" class="last"/>';
+      g+='<text x="'+(x+r*1.8)+'" y="'+(y-r*1.2)+'" font-size="'+(fs*.75)+'" class="hl">'+esc(h.n)+'</text>';});
+    e.innerHTML='<svg class="sn-plot" viewBox="'+(-R)+' '+(-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits on the frame, '+hs.length+' so far">'+g+'</svg>'+
+      '<p class="note sn-t">Grid every '+step+' in. Frame '+f1(W)+' × '+f1(Hh)+' in. '+hs.length+' hit'+(hs.length===1?"":"s")+(hs.length?", "+hs.filter(h=>Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2).length+" outside the frame":"")+'.</p>';
+  }
+  const micsTxt=h=>{if(Array.isArray(h.dt))return h.dt.map((v,i)=>v==null?null:i+1).filter(Boolean).join(" ");return h.m!=null?micList(h.m).join(" "):"";};
+  const timeTxt=h=>h.tof!=null?(h.tof/1000).toFixed(1)+" ms":h.ago!=null?h.ago+" ms after the shot (radio, no GPS)":"";
+  const notesTxt=(h,[W,Hh])=>[h.test?"test":"",h.bad?"poor fit":"",h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
+  function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;const fr=frame();
+    const hs=L.hits.slice().reverse();
+    e.innerHTML=hs.length?'<div class="tablewrap" style="max-height:min(420px,55vh)"><table><thead><tr><th>#</th><th>X in</th><th>Y in</th><th>Fit µs</th><th>Mics</th><th>Time of flight</th><th>Blast delay</th><th>Shot</th><th style="text-align:left">Notes</th></tr></thead><tbody>'+
+      hs.map(h=>'<tr'+(h.bad?' class="sn-bad"':'')+'><td>'+esc(h.n)+'</td><td>'+f2(inch(h.x))+'</td><td>'+f2(inch(h.y))+'</td><td>'+(h.f!=null?f1(h.f):"")+'</td><td>'+esc(micsTxt(h))+'</td><td>'+esc(timeTxt(h))+'</td><td>'+(h.blast&&h.blast.d!=null?(h.blast.d/1000).toFixed(1)+" ms":"")+'</td><td>'+(h.s!=null?esc(h.s):"")+'</td><td style="text-align:left">'+esc(notesTxt(h,fr))+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">No hits yet.</p>';
+    const gt=x=>{if(x.gs==null)return "no GPS fix";const p=n=>String(n).padStart(2,"0");return p(Math.floor(x.gs/3600))+":"+p(Math.floor(x.gs/60)%60)+":"+p(x.gs%60)+"."+String(x.gus||0).padStart(6,"0")+" UTC";};
+    const ss=L.shots.slice().reverse();
+    s.innerHTML=ss.length?'<div class="tablewrap" style="max-height:min(320px,45vh)"><table><thead><tr><th>#</th><th>GPS time</th><th>Pulse µs</th><th style="text-align:left">Hit</th></tr></thead><tbody>'+
+      ss.map(x=>{const h=L.hits.find(h=>h.b===x.b&&h.s===x.n);return '<tr><td>'+esc(x.n)+'</td><td>'+esc(gt(x))+'</td><td>'+(x.pw!=null?esc(x.pw):"")+'</td><td style="text-align:left">'+(h?"hit #"+esc(h.n):"")+'</td></tr>';}).join("")+'</tbody></table></div>':'<p class="note">No shots yet.</p>';
+  }
+  function csv(){
+    const q=v=>{const s=v==null?"":String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    const head=["type","boot","n","x_in","y_in","x_mm","y_mm","fit_us","poor_fit","three_mics","mics","dt_us","pulse_us","tof_ms","ago_ms","shot","blast_ms","blast_spread_us","lean_deg","roll_deg","sway_deg","test","simulated","gps_time_s","gps_us","received"];
+    const rows=[head];
+    L.hits.forEach(h=>rows.push(["hit",h.b,h.n,f2(inch(h.x)),f2(inch(h.y)),h.x,h.y,h.f,h.bad,h.m3,micsTxt(h),Array.isArray(h.dt)?h.dt.map(v=>v==null?"-":v).join(" "):"",h.pw,h.tof!=null?h.tof/1000:"",h.ago,h.s,
+      h.blast&&h.blast.d!=null?h.blast.d/1000:"",h.blast?h.blast.sp:"",h.ln,h.rl,h.sw,h.test,h.sim,"","",new Date(h.at).toISOString()]));
+    L.shots.forEach(x=>rows.push(["shot",x.b,x.n,"","","","","","","","","",x.pw,"","","","","","","","","",x.sim,x.gs,x.gus,new Date(x.at).toISOString()]));
+    const d=new Date(),p=n=>String(n).padStart(2,"0"),name="snapr-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".csv";
+    const blob=new Blob([rows.map(r=>r.map(q).join(",")).join("\r\n")+"\r\n"],{type:"text/csv"});
+    if(window.RB_SAVE)RB_SAVE(blob,name);
+  }
+  const visible=()=>{const s=document.querySelector('[data-toolsec="snapr"]');return !!(s&&!s.hidden&&!$("panel-tools").hidden);};
+  let drawQ=false;
+  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawCfg();drawPlot();drawTables();});}
+  return {
+    enabled:()=>enabled,
+    show(){build();draw();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawCfg();}},1000);},
+    // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
+    hide(){clearInterval(tick);tick=null;stopSim();},
+    _log:()=>L
   };
 })();
 </script>
