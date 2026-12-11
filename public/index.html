@@ -5901,7 +5901,7 @@ function retNav(){const sh=$("retSheet");if(!sh||sh.hidden||!DOPE)return;const i
   const p=$("retPrev"),n=$("retNext");p.disabled=!(i>0);n.disabled=!(i>=0&&i<R.length-1);p.textContent=i>0?"‹ "+R[i-1].x+u:"‹";n.textContent=i>=0&&i<R.length-1?R[i+1].x+u+" ›":"›";}
 window.addEventListener("resize",()=>{if(!retNarrow())retSheet(false);});
 $("rt_mode").addEventListener("change",()=>{const L=cur();L.ret=Object.assign({},L.ret||{},{mode:$("rt_mode").value});save();render();});
-$("hitTool").addEventListener("click",()=>{const L=cur(),d=num((L.ret||{}).dist);if(window.RB_TOOLS)RB_TOOLS.open("hit",{hit:L.id,hitDist:d>0?d:null});});
+$("hitTool").addEventListener("click",()=>{const L=cur(),d=num((L.ret||{}).dist);if(window.RB_TOOLS)RB_TOOLS.open("hit",{hit:L.id,hitDist:d>0?d:null,from:{tab:"traj",label:"Profile",y:window.scrollY}});});
 ["d_from","d_to","d_step","d_unit"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.addEventListener(id==="d_unit"?"change":"input",()=>{
   const L=cur(),M=U.metric?"M":"";L.dope=Object.assign({},L.dope||{},{["from"+M]:num($("d_from").value),["to"+M]:num($("d_to").value),["step"+M]:num($("d_step").value),unit:$("d_unit").value});save();render();});});
 $("f_bcm").addEventListener("change",()=>{readInputs();render();});
