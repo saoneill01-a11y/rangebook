@@ -17892,8 +17892,7 @@ window.RB_SNAPR=(function(){
       else{h+='<h3 class="snc-h">Buy '+c.st.length+' sticks of 10 ft pipe</h3>'+c.st.map(s=>{const used=s.reduce((a,q)=>a+q[0],0)+s.length*.125;
         return '<div class="snc-stick">'+s.map(q=>'<div style="width:'+(q[0]/120*100)+'%">'+q[1]+': '+cutFrac(q[0])+'</div>').join("")+'<div class="w">'+(120-used>6?"spare "+Math.floor(120-used)+" in":"")+'</div></div>';}).join("");}
       h+='<h3 class="snc-h">Checks</h3><table class="snc-tab"><tbody><tr><td>Bottom of the elbow\'s sleeve to the top of the T\'s sleeve (both sides)</td><td class="l">'+cutFrac(c.chk)+' in</td></tr><tr><td>Diagonals (both the same when it\'s square)</td><td class="l">'+cutFrac(c.diag)+' in</td></tr>'+
-        '<tr><td>Outside edge to outside edge of the two elbows (and of the two Ts)</td><td class="l">'+cutFrac(c.out)+' in</td></tr>'+
-        '<tr><td>Type in (mm)</td><td class="l">w='+Math.round(W*25.4)+' h='+Math.round(H*25.4)+'</td></tr></tbody></table>';
+        '<tr><td>Outside edge to outside edge of the two elbows (and of the two Ts)</td><td class="l">'+cutFrac(c.out)+' in</td></tr></tbody></table>';
       o.innerHTML=h;$("sncUse").textContent="Use this size: "+W+" x "+H+" in";};
     ["sncW","sncH","sncB","sncL"].forEach(id=>$(id).addEventListener("input",draw1));draw1();$("sncW").focus();}
   const ready=()=>state==="on";
