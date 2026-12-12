@@ -437,7 +437,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-plot line,.sn-plot rect,.sn-plot circle,.sn-plot path{vector-effect:non-scaling-stroke}
 .sn-plot line.g{stroke:var(--line);stroke-width:1}.sn-plot line.a{stroke:var(--muted);stroke-width:1}
 .sn-plot .fr{fill:none;stroke:var(--fg);stroke-width:2}.sn-plot .mic{fill:var(--fg)}.sn-plot .ml,.sn-plot .hl{fill:var(--muted)}
-.sn-plot .ok{fill:var(--accent)}.sn-plot .bad{fill:var(--muted);opacity:.45}.sn-plot .oth{opacity:.3}.sn-plot .farz{fill:rgba(255,150,50,.14);stroke:#ff9a3c;stroke-width:1.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}.sn-plot .fard{fill:var(--surface);stroke:#ff9a3c;stroke-width:2;vector-effect:non-scaling-stroke}.sn-plot .farz.new,.sn-plot .fard.new{stroke:#e5484d}.sn-plot .farz.new{fill:rgba(229,72,77,.14)}.sn-plot .hn.far{fill:#ff9a3c}.sn-plot .hn.far.new{fill:#e5484d}.sn-plot .farr{fill:#ff9a3c}.sn-plot .farr.new{fill:#e5484d}.sn-plot .farl{fill:rgba(20,16,12,.82)}.sn-plot .fart{fill:#ffb070;font-weight:700}.sn-plot .fart.new{fill:#ff8a8d}.sn-far{color:#ff9a3c}.sn-far.new{color:#e5484d}svg.sn-plot{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.sn-plot .ok.new{fill:#e5484d}.sn-plot .ring.new{fill:none;stroke:#e5484d}.sn-plot .hn{fill:#0d1114;font-weight:700;pointer-events:none}.sn-plot .hn.new{fill:#fff}.sn-plot .hn.hol{fill:var(--accent)}.sn-plot .hn.hol.new{fill:#e5484d}.sn-plot .ring{fill:none;stroke:var(--accent);stroke-width:2}.sn-plot .ring.bad{stroke:var(--muted);opacity:.6}
+.sn-plot .ok{fill:var(--accent)}.sn-plot .bad{fill:var(--muted);opacity:.45}.sn-plot .oth{opacity:.3}.snl-cam{display:flex;align-items:center;justify-content:center}.snl-cam svg.sn-plot{position:absolute;inset:0;margin:auto;height:100%;width:auto;aspect-ratio:1/1;max-width:100%;max-height:100%;border:0;border-radius:0;background:var(--surface)}.snl-btns{pointer-events:auto;flex-direction:row;flex-wrap:wrap}.snl-btns .segtabs{background:rgba(0,0,0,.6)}.snl-aims{position:relative;box-sizing:content-box}.snl-mini{position:absolute;left:6px;top:6px;border-radius:3px;overflow:hidden}.snl-aims .lvap{margin:6px}.snl-off{font-size:calc(12px*var(--fs))}.sn-plot .farz{fill:rgba(255,150,50,.14);stroke:#ff9a3c;stroke-width:1.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}.sn-plot .fard{fill:var(--surface);stroke:#ff9a3c;stroke-width:2;vector-effect:non-scaling-stroke}.sn-plot .farz.new,.sn-plot .fard.new{stroke:#e5484d}.sn-plot .farz.new{fill:rgba(229,72,77,.14)}.sn-plot .hn.far{fill:#ff9a3c}.sn-plot .hn.far.new{fill:#e5484d}.sn-plot .farr{fill:#ff9a3c}.sn-plot .farr.new{fill:#e5484d}.sn-plot .farl{fill:rgba(20,16,12,.82)}.sn-plot .fart{fill:#ffb070;font-weight:700}.sn-plot .fart.new{fill:#ff8a8d}.sn-far{color:#ff9a3c}.sn-far.new{color:#e5484d}svg.sn-plot{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.sn-plot .ok.new{fill:#e5484d}.sn-plot .ring.new{fill:none;stroke:#e5484d}.sn-plot .hn{fill:#0d1114;font-weight:700;pointer-events:none}.sn-plot .hn.new{fill:#fff}.sn-plot .hn.hol{fill:var(--accent)}.sn-plot .hn.hol.new{fill:#e5484d}.sn-plot .ring{fill:none;stroke:var(--accent);stroke-width:2}.sn-plot .ring.bad{stroke:var(--muted);opacity:.6}
 .sn-plot .last{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.6}
 .sn-photo{display:block;width:100%;max-width:560px;margin:6px auto;border:1px solid var(--line);border-radius:8px}
 .sn-plot .paper{fill:#fff;fill-opacity:.08;stroke:var(--muted);stroke-width:1}.sn-plot .aim{fill:#f2a3a3;fill-opacity:.35;stroke:var(--muted);stroke-width:1}.sn-plot .aim.on{fill-opacity:.9;stroke:var(--fg);stroke-width:1.5}.sn-plot .aimx{stroke:var(--fg);stroke-width:1}.sn-plot .paper,.sn-plot .aimx{vector-effect:non-scaling-stroke}
@@ -11055,6 +11055,7 @@ const LIVE_LENS={
   }
 };
 /* Live target in the site's colors (2.47.19), or dark at a tap (Dark, remembered on this device). The Night theme stays dark. */
+window.RB_LIVEDARK=(v,b)=>liveDark(v,b);
 function liveDark(v,b){if(!b)return;let on=false;try{on=localStorage.getItem("rb.lvDark")==="1";}catch(e){}
   const set=x=>{on=x;v.classList.toggle("lvdark",on);b.setAttribute("aria-pressed",String(on));b.textContent=on?"Light":"Dark";try{localStorage.setItem("rb.lvDark",on?"1":"0");}catch(e){}};
   set(on);b.addEventListener("click",()=>set(!on));}
@@ -12344,6 +12345,7 @@ function liveChPaint(b,k){const C=window.RB_BTCHRONO;if(!b)return;k=k||"athlon";
   if(s==="off"){b.innerHTML='<span class="lvlong">Connect </span>'+nm;b.setAttribute("aria-label","Connect "+nm);return;}
   b.removeAttribute("aria-label");
   b.textContent=s==="on"?"Disconnect "+nm:s==="picking"?"Pick the "+nm+" in the list…":s==="connecting"?"Connecting to the "+nm+"… (tap to stop)":nm+": reconnecting… (tap to stop)";}
+window.RB_LIVECH={go:(say,k)=>liveChGo(say,k),paint:(b,k)=>liveChPaint(b,k)};
 async function liveChGo(say,k){const C=window.RB_BTCHRONO;if(!C)return;k=k||"athlon";
   if(C.state()!=="off"&&C.state()!=="picking"){const nm=C.name();C.disconnect(false);say(nm+" disconnected.","");return;}
   const nm=k==="athlon"?"Athlon":"BLIPR";LIVE_CH_KIND=k;
@@ -17610,7 +17612,9 @@ window.RB_SNAPR=(function(){
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
       dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
-    uv=null;
+    uv=null;if(!h.test){const v=velFor(h);if(v)h.v=v;}
+    {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
+      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");}
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
   }
@@ -17756,7 +17760,7 @@ window.RB_SNAPR=(function(){
         '<div class="row"><button class="btn primary" type="button" id="snPhoto">Take or pick a photo</button><button class="btn" type="button" id="snRect">Use the frame rectangle</button></div>'+
         '<div id="snMicNow"></div><div id="snPhotoOut" aria-live="polite"></div><p class="note" id="snCfg2" aria-live="polite"></p></section>'+
       '<section class="card" aria-label="Hits"><h2>Hits</h2><p class="note">Inches from the frame centre as you look at it from the bench. The numbers are the hit numbers. Not corrected for the frame\'s roll or a calibration shot yet.</p>'+
-        '<div id="snAims"></div><div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic</p>'+
+        '<div class="row"><button class="btn primary" type="button" id="snScreen">Open the shooting screen</button></div><div id="snAims"></div><div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic</p>'+
         '<div class="row"><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div></section>'+
       '<section class="card" aria-label="Hit log"><h2>Hit log</h2><div id="snHits"></div></section>'+
       '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbour\'s too.</p><div id="snShots"></div></section>';
@@ -17768,9 +17772,9 @@ window.RB_SNAPR=(function(){
       if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
       else if(b.id==="snSend")sendSet();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
-      else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snPaperOff")forgetPaper();
+      else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
       else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();}
-      else if(b.id==="snFit"){uv=null;drawPlot();}
+      else if(b.id==="snFit"){uv=null;drawAll();}
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
@@ -17956,7 +17960,7 @@ window.RB_SNAPR=(function(){
   function bindPlotZoom(e){
     const pts=new Map();let st=null,moved=false,rt=0;
     const svg=()=>e.querySelector("svg.sn-plot"),cur=()=>uv||plotBase;
-    const later=()=>{clearTimeout(rt);rt=setTimeout(drawPlot,180);};
+    const later=()=>{clearTimeout(rt);rt=setTimeout(drawAll,180);};
     // zoom by s: the plot point under screen point (ax,ay) in view b ends up under (bx,by)
     function zoom(b,s,ax,ay,bx,by){const g=svg();if(!g||!b||!plotBase)return;const r=g.getBoundingClientRect();if(!r.width)return;
       const R=Math.max(plotBase.R/30,Math.min(plotBase.R*40,b.R*s)),px=b.x-b.R+(ax-r.left)/r.width*2*b.R,py=b.y-b.R+(ay-r.top)/r.height*2*b.R;
@@ -17969,18 +17973,102 @@ window.RB_SNAPR=(function(){
       const m=mid();if(m.n!==st.n){start();return;}
       if(!moved&&Math.hypot(m.mx-st.mx,m.my-st.my)<6&&!(st.d&&Math.abs(m.d-st.d)>6))return;moved=true;
       zoom(st.v,st.n>1&&st.d>0&&m.d>0?st.d/m.d:1,st.mx,st.my,m.mx,m.my);});
-    const end=ev=>{if(!pts.delete(ev.pointerId))return;if(pts.size)start();else{st=null;if(moved){moved=false;drawPlot();}}};
+    const end=ev=>{if(!pts.delete(ev.pointerId))return;if(pts.size)start();else{st=null;if(moved){moved=false;drawAll();}}};
     e.addEventListener("pointerup",end);e.addEventListener("pointercancel",end);
     e.addEventListener("wheel",ev=>{if(!ev.target.closest("svg.sn-plot"))return;ev.preventDefault();const d=Math.max(-40,Math.min(40,ev.deltaY*(ev.deltaMode===1?16:1)));
       zoom(cur(),Math.exp(d*(ev.ctrlKey?.012:.004)),ev.clientX,ev.clientY,ev.clientX,ev.clientY);later();},{passive:false});
     // Safari on a Mac: a trackpad pinch comes as gesture events
     let g0=null;e.addEventListener("gesturestart",ev=>{if(!ev.target.closest||!ev.target.closest("svg.sn-plot"))return;ev.preventDefault();g0=pts.size<2?Object.assign({},cur()):null;});
     e.addEventListener("gesturechange",ev=>{if(!g0)return;ev.preventDefault();if(pts.size>=2||!(ev.scale>0))return;zoom(g0,1/ev.scale,ev.clientX,ev.clientY,ev.clientX,ev.clientY);});
-    e.addEventListener("gestureend",ev=>{if(!g0)return;ev.preventDefault();g0=null;drawPlot();});
-    e.addEventListener("dblclick",ev=>{if(!ev.target.closest("svg.sn-plot"))return;uv=null;drawPlot();});
+    e.addEventListener("gestureend",ev=>{if(!g0)return;ev.preventDefault();g0=null;drawAll();});
+    e.addEventListener("dblclick",ev=>{if(!ev.target.closest("svg.sn-plot"))return;uv=null;drawAll();});
   }
-  function drawPlot(){const e=$("snPlot");if(!e)return;if(!e._pz){e._pz=1;bindPlotZoom(e);}
-    if(!tgT&&!tgAsk&&window.RB_TGTLIST){tgAsk=true;RB_TGTLIST().then(T=>{tgT=T;drawPlot();}).catch(()=>{});}
+  /* ----- the shooting screen (Dec 11, Sean): laid out like Live target. The hits plot where the camera picture goes, the
+     numbers in the strip under it (shots, group size in MOA or MIL, mean radius, center from the aim point), and the side
+     panel: aim points on a small copy of the paper, shots per aim point and distance, what to show on the holes (shot
+     order, velocities) and the velocities, from a BLIPR connected here (each hit takes the shot it heard just before). */
+  let scrOpen=false,scrStat="";
+  const chS=[];   // BLIPR shots heard here, for the next hits
+  if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(s&&!s.test&&s.v>0){chS.push({v:s.v,at:Date.now()});if(chS.length>50)chS.shift();}});
+  function velFor(h){const c=chS.filter(c=>!c.used&&h.at>=c.at&&h.at-c.at<6000).pop();if(c){c.used=1;return Math.round(c.v*10)/10;}
+    return sim?Math.round((2640+(Math.random()-.5)*30)*10)/10:null;}   // Simulate makes pretend velocities too
+  const gu=()=>SET.gu==="mil"?"mil":"moa",dist=()=>{const d=num(SET.dist);return d>0?d:100;};
+  function scrGroup(){const pp=savedPaper();if(pp)return groupHits();const hs=L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.test&&!h.bad);return hs;}
+  // each shot's order on its aim point (as fired, since the paper target was picked; without one, the whole log)
+  function shotOrders(){const pp=savedPaper(),sel=pp?Math.min(SET.aimSel||0,pp.aims.length-1):0,M=new Map(),C={};
+    L.hits.filter(h=>h.x!=null&&h.y!=null&&(!pp||h.at>=(pp.at||0))).forEach(h=>{const k=pp?(h.ai!=null?h.ai:sel):0;C[k]=(C[k]||0)+1;M.set(h,C[k]);});return M;}
+  function drawScrStats(offP,nOut){const e=$("snlStats");if(!e)return;const pp=savedPaper(),hs=scrGroup(),want=num(SET.want);
+    let sz=null,mr=null,ctr=null;
+    if(hs.length){const P=hs.map(h=>[inch(h.x),inch(h.y)]),mx=P.reduce((t,p)=>t+p[0],0)/P.length,my=P.reduce((t,p)=>t+p[1],0)/P.length;
+      if(P.length>1){sz=0;P.forEach((p,i)=>P.forEach((q,j)=>{if(j>i)sz=Math.max(sz,Math.hypot(p[0]-q[0],p[1]-q[1]));}));mr=P.reduce((t,p)=>t+Math.hypot(p[0]-mx,p[1]-my),0)/P.length;}
+      const ref=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)]:[0,0];ctr=offTxt([mx*MM-ref[0],my*MM-ref[1]]);}
+    const ang=sz!=null?(gu()==="mil"?sz/(dist()*.036):sz/(1.047*dist()/100)):null;
+    const off=pp?groupHits(true).length-hs.length:0;
+    e.innerHTML='<div><b>'+hs.length+(want?'<small>/'+want+'</small>':'')+'</b><span>Shots</span></div>'+
+      '<div class="lvgs"><b>'+(sz!=null?sz.toFixed(2)+'<small> in</small> · '+ang.toFixed(2):'–')+'</b><span>Group size <span class="lvgu" role="group" aria-label="Group size in"><button type="button" data-gu="moa" aria-pressed="'+(gu()==="moa")+'">MOA</button><button type="button" data-gu="mil" aria-pressed="'+(gu()==="mil")+'">MIL</button></span></span></div>'+
+      '<div><b>'+(mr!=null?mr.toFixed(2):'–')+'</b><span>Mean radius</span></div>'+
+      '<div class="wide">Center from '+(pp?'aim':'the frame\'s middle')+': <b>'+(ctr?esc(ctr):'–')+'</b>'+(off?' · '+off+' off the paper, not counted':'')+'</div>'+
+      (offP?'<div class="wide snl-off">'+offP+'</div>':'');}
+  function drawScr(){const v=$("snLive");if(!v)return;const pp=savedPaper();
+    $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
+    const go=$("snlGo");go.textContent=state==="on"?"Disconnect":state==="off"?"Connect SNAPR":"Connecting…";go.classList.toggle("primary",state==="off"&&!sim);
+    $("snlSim").hidden=state!=="off";$("snlSim").textContent=sim?"Stop simulating":"Simulate";
+    if(window.RB_LIVECH)RB_LIVECH.paint($("snlChB"),"blipr");
+    // aim points on a small copy of the paper (Live target's aim map)
+    const box=$("snlAims");
+    if(pp&&tgT&&window.RB_TGSVG&&window.RB_TGFMT){const Lt=(tgT.layouts||[]).find(l=>l.id===pp.id);
+      if(Lt){const [PW,PH]=RB_TGFMT(tgT,Lt).page,k=Math.min(124/PW,160/PH),w=Math.round(PW*k),h=Math.round(PH*k),r=Math.max(10,Math.min(16,k*.8)),sel=Math.min(SET.aimSel||0,pp.aims.length-1);
+        const n=i=>L.hits.filter(x=>x.x!=null&&!x.test&&x.at>=(pp.at||0)&&(x.ai!=null?x.ai:0)===i).length;
+        box.hidden=false;box.style.width=w+"px";box.style.height=h+"px";
+        box.innerHTML='<div class="snl-mini" style="width:'+w+'px;height:'+h+'px">'+RB_TGSVG(tgT,Lt,"color").replace(/^<svg /,'<svg width="'+w+'" height="'+h+'" ')+'</div>'+
+          Lt.aims.map((a,i)=>'<button type="button" class="lvap '+(i===sel?"cur":n(i)?"done":"")+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px" aria-label="Aim '+(i+1)+'"'+(i===sel?' aria-current="true"':'')+'>'+(i+1)+'</button>').join("");}
+      else box.hidden=true;}else box.hidden=true;
+    $("snlNoPaper").hidden=!!pp;
+    $("snlShowN").checked=SET.showN!==false;$("snlShowV").checked=SET.showV!==false;
+    // velocities on the aim point being shot at, newest first
+    const pp2=savedPaper(),vs=(pp2?groupHits(true):scrGroup()).filter(h=>h.v>0),vv=vs.map(h=>h.v);
+    $("snlVelBox").hidden=false;
+    if(vv.length){const av=vv.reduce((t,x)=>t+x,0)/vv.length,sd=vv.length>1?Math.sqrt(vv.reduce((t,x)=>t+(x-av)*(x-av),0)/(vv.length-1)):null,es=Math.max(...vv)-Math.min(...vv);
+      $("snlVelSt").innerHTML='<b>Avg '+Math.round(av)+' fps</b>'+(sd!=null?' · SD '+sd.toFixed(1)+' · ES '+Math.round(es):'');
+      const ordM=shotOrders();$("snlVelList").innerHTML=vs.slice().reverse().map((h,i)=>'<div class="lvvr one'+(i===0?' new':'')+'"><span>'+(ordM.get(h)||"")+'</span><span>'+Math.round(h.v)+' fps</span></div>').join("");}
+    else{$("snlVelSt").textContent=window.RB_BTCHRONO&&RB_BTCHRONO.state()==="on"?"No velocities on this aim point yet.":"Connect a BLIPR to get each shot's velocity.";$("snlVelList").innerHTML="";}
+    drawPlot("snlPlot",true);}
+  function openScr(){if($("snLive"))return;scrOpen=true;uv=null;
+    const v=document.createElement("div");v.className="viewer live";v.id="snLive";v.setAttribute("role","dialog");v.setAttribute("aria-label","SNAPR");
+    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
+      '<div class="lvmain"><div class="lvleft"><div class="lvcam snl-cam" id="snlPlot"></div><div class="lvstats lvstrip" id="snlStats"></div></div>'+
+      '<div class="lvside"><div class="lvinfo"><span class="lvchip" id="snlChip"></span></div>'+
+        '<h3 class="lvh">Aim points</h3><div class="lvaimrow"><div class="lvaims snl-aims" id="snlAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
+          '<label>Shots per aim point<input id="snlWant" type="number" inputmode="numeric" min="1" step="1"></label>'+
+          '<label>Distance (yd)<input id="snlDist" type="number" inputmode="numeric" step="any"></label></div></div>'+
+        '<p class="note" id="snlNoPaper">No paper target picked: hits are measured from the frame\'s middle. Take the caps photo with a Range Book target on the frame to shoot at its aim points.</p>'+
+        '<h3 class="lvh">On the holes</h3>'+
+        '<label class="lvmic"><input type="checkbox" id="snlShowN"><span class="lvtog" aria-hidden="true"></span><span>Shot numbers</span></label>'+
+        '<label class="lvmic"><input type="checkbox" id="snlShowV"><span class="lvtog" aria-hidden="true"></span><span>Velocities</span></label>'+
+        '<div class="lvvel" id="snlVelBox"><h3 class="lvh lvvh"><span>Velocities</span></h3><div class="lvvst" id="snlVelSt"></div><div class="lvvlist" id="snlVelList" tabindex="0" aria-label="Velocity of each shot, newest first"></div></div>'+
+      '</div></div>';
+    document.body.appendChild(v);if(window.RB_LIVEDARK)RB_LIVEDARK(v,$("snlDark"));
+    $("snlWant").value=SET.want||"";$("snlDist").value=SET.dist||100;
+    $("snlWant").addEventListener("input",e=>{SET.want=e.target.value;saveSet();drawAll();});
+    $("snlDist").addEventListener("input",e=>{SET.dist=e.target.value;saveSet();drawAll();});
+    $("snlShowN").addEventListener("change",e=>{SET.showN=e.target.checked;saveSet();drawAll();});
+    $("snlShowV").addEventListener("change",e=>{SET.showV=e.target.checked;saveSet();drawAll();});
+    v.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+      if(b.id==="snlClose")closeScr();
+      else if(b.id==="snlGo"){if(state==="off"&&!sim)connect();else disconnect();}
+      else if(b.id==="snlSim"){if(sim)disconnect();else startSim();}
+      else if(b.id==="snlChB"){if(window.RB_LIVECH)RB_LIVECH.go((t)=>{scrStat=t;drawScr();},"blipr");}
+      else if(b.id==="snFit"){uv=null;drawAll();}
+      else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();drawScr();}
+      else if(b.dataset.ap!=null){SET.aimSel=+b.dataset.ap;saveSet();uv=null;scrStat="";draw();drawScr();}
+      else if(b.dataset.gu){SET.gu=b.dataset.gu;saveSet();drawAll();}});
+    if(window.RB_BTCHRONO&&!openScr._sub){openScr._sub=1;RB_BTCHRONO.sub(()=>{if(scrOpen)drawScr();});}
+    addEventListener("resize",drawScrR);drawScr();}
+  const drawScrR=()=>{if(scrOpen)drawAll();};
+  function closeScr(){const v=$("snLive");if(v)v.remove();scrOpen=false;uv=null;removeEventListener("resize",drawScrR);draw();}
+  function drawAll(){drawPlot();if(scrOpen)drawPlot("snlPlot",true);}
+  function drawPlot(eid,scr){const e=$(eid||"snPlot");if(!e)return;if(!e._pz){e._pz=1;bindPlotZoom(e);}
+    if(!tgT&&!tgAsk&&window.RB_TGTLIST){tgAsk=true;RB_TGTLIST().then(T=>{tgT=T;drawAll();if(scrOpen)drawScr();}).catch(()=>{});}
     const [W,Hh]=frame(),hs=L.hits.filter(h=>h.x!=null&&h.y!=null);
     const pm=useMics(),MP=pm?pm.map(p=>[inch(p[0]),inch(p[1])]):[[-W/2,Hh/2],[W/2,Hh/2],[-W/2,-Hh/2],[W/2,-Hh/2]];
     // the frame's box (in, y up), how far a point is outside it, and how rough a position out there is: from the
@@ -18018,7 +18106,7 @@ window.RB_SNAPR=(function(){
     else g+='<rect x="'+(-W/2)+'" y="'+(-Hh/2)+'" width="'+W+'" height="'+Hh+'" class="fr"/>';
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sy],i)=>{const x=MP[i][0],y=-MP[i][1],s=dot*2.4;g+='<rect x="'+(x-s/2)+'" y="'+(y-s/2)+'" width="'+s+'" height="'+s+'" class="mic"/><text x="'+(x+sx*s*1.1)+'" y="'+(y-sy*s*1.1)+'" font-size="'+fs+'" text-anchor="'+(sx<0?"end":"start")+'" dominant-baseline="middle" class="ml">'+(i+1)+'</text>';});
     // the paper target drawn as printed (like Live target shows the real target), placed where the photo found it
-    const sel=pp?Math.min(SET.aimSel||0,pp.aims.length-1):0,u=R/280,TGC=window.RB_TGCOLORS||["#00e5ff"],CTRC=document.documentElement.getAttribute("data-palette")==="night"?"#ff8a80":"#ff5bd1";
+    const sel=pp?Math.min(SET.aimSel||0,pp.aims.length-1):0,u=R/(Math.min(e.clientWidth||560,scr?(e.clientHeight||560):560)/2),TGC=window.RB_TGCOLORS||["#00e5ff"],CTRC=document.documentElement.getAttribute("data-palette")==="night"?"#ff8a80":"#ff5bd1";
     if(pp){const Lt=tgT&&(tgT.layouts||[]).find(l=>l.id===pp.id),Fm=Lt&&window.RB_TGFMT?RB_TGFMT(tgT,Lt):null;
       if(Lt&&Fm&&window.RB_TGSVG){const [PW,PH]=Fm.page,P0=[pageIn[0][0],-pageIn[0][1]],P1=[pageIn[1][0],-pageIn[1][1]],P3=[pageIn[3][0],-pageIn[3][1]];
         let sv=RB_TGSVG(tgT,Lt,"color").replace(/^<svg /,'<svg width="'+PW+'" height="'+PH+'" ').replace(' class="tprev"','');
@@ -18027,50 +18115,62 @@ window.RB_SNAPR=(function(){
       // aim points: a thin cross in the group's color, as in Live target's saved targets (the one being shot at stands out)
       pp.aims.forEach((a,i)=>{const x=inch(a[0]),y=-inch(a[1]),on=i===sel,c=TGC[i%TGC.length],q=14*u;
         g+='<g opacity="'+(on?1:.45)+'"><path d="M'+(x-q)+' '+y+'h'+(2*q)+'M'+x+' '+(y-q)+'v'+(2*q)+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="M'+(x-q)+' '+y+'h'+(2*q)+'M'+x+' '+(y-q)+'v'+(2*q)+'" stroke="'+c+'" stroke-width="2"/></g>';});}
+    // each shot's order on its aim point (1, 2, 3 ... as fired), like Live target numbers its holes
+    const ordM=shotOrders(),ordOf=h=>ordM.get(h)||"";
     const last=S[S.length-1],inG=new Set(grp),inView=(x,y)=>x>vx-R&&x<vx+R&&y>vy-R&&y<vy+R,arrows=[];
     // holes as Live target draws them: a ring the bullet's size (at least 7 px), dark edge, the aim point's color; the newest
     // red. Outside the frame: an orange dashed ring as big as how far off it could be. Off the screen: an arrow (below).
-    const hr=Math.max(.308/2,7*u),labels=[],colOf=h=>pp?TGC[(h.ai!=null?h.ai:sel)%TGC.length]:TGC[0];
+    // holes as Live target draws them: a ring (the bullet's size, but big enough to hold its number), dark edge, the aim
+    // point's color, the newest red, with the shot's order on that aim point inside it and its velocity on a tag beside it.
+    // Outside the frame: an orange dashed ring as big as how far off it could be. Off the screen: an arrow (below).
+    const showN=SET.showN!==false,showV=SET.showV!==false,hr=Math.max(.308/2,(showN?9:7)*u),labels=[],colOf=h=>pp?TGC[(h.ai!=null?h.ai:sel)%TGC.length]:TGC[0];
     S.filter(h=>h!==last).concat(last?[last]:[]).forEach(h=>{const X=inch(h.x),Y=inch(h.y),x=X,y=-Y,nw=h===last;
       if(!inView(x,y)){arrows.push(h);return;}
       const far=outD(X,Y)>0,oth=view==="paper"&&!inG.has(h)&&!nw,col=nw?"#e5484d":far?"#ff9a3c":h.bad?"#9aa3a3":colOf(h);
       let el="";
       if(far){const er=Math.max(hr*1.8,errIn(X,Y));el+='<circle cx="'+x+'" cy="'+y+'" r="'+er+'" class="farz'+(nw?" new":"")+'"/>';}
       const dash=h.test||h.m3?' stroke-dasharray="3 2"':'';
-      el+='<circle cx="'+x+'" cy="'+y+'" r="'+hr+'" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="'+hr+'" fill="none" stroke="'+col+'" stroke-width="'+(nw?2.8:2)+'"'+dash+'/>';
+      el+='<circle cx="'+x+'" cy="'+y+'" r="'+hr+'" fill="'+(showN?'rgba(0,0,0,.55)':'none')+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="'+hr+'" fill="none" stroke="'+col+'" stroke-width="'+(nw?2.8:2)+'"'+dash+'/>';
+      if(showN){const t=String(ordOf(h));el+='<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+((t.length>2?8:t.length>1?10:11.5)*u)+'" font-weight="800" fill="#fff">'+esc(t)+'</text>';}
       g+='<g'+(oth?' opacity=".3"':'')+'>'+el+'</g>';
-      if(!oth)labels.push({x,y,t:String(h.n==null?"":h.n),c:col});});
+      if(!oth&&showV&&h.v>0)labels.push({x,y,t:String(Math.round(h.v)),c:col});});
     // the group's middle: a small cross (Live target's center mark)
     if(view==="paper"&&grp.length>1){const mx=grp.reduce((t,h)=>t+inch(h.x),0)/grp.length,my=-grp.reduce((t,h)=>t+inch(h.y),0)/grp.length,q=7*u;
       g+='<path d="M'+(mx-q)+' '+my+'h'+(2*q)+'M'+mx+' '+(my-q)+'v'+(2*q)+'" stroke="'+CTRC+'" stroke-width="2"/>';}
-    // labels: the shot number in a small dot of its color on a dark tag, beside the hole where it covers no other hole or
-    // tag (nearest free spot first), with a thin line back when it had to go further out (Live target's labels)
-    {const boxes=labels.map(q=>({x:q.x-hr,y:q.y-hr,w:2*hr,h:2*hr})),hitB=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
-      const dirs=[[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]],bh=18*u;
-      labels.forEach((q,i)=>{const w=(q.t.length>2?30:q.t.length>1?24:18)*u;let best=null;
+    // velocity tags: beside the hole where they cover no other hole or tag (nearest free spot first), with a thin line back
+    // when one had to go further out (Live target's labels)
+    {const boxes=S.filter(h=>inView(inch(h.x),-inch(h.y))).map(h=>({x:inch(h.x)-hr,y:-inch(h.y)-hr,w:2*hr,h:2*hr})),hitB=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+      const dirs=[[1,-1],[-1,-1],[1,1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]],bh=18*u,n0=boxes.length;
+      labels.forEach((q,i)=>{const w=(q.t.length*7.6+12)*u;let best=null;
         for(const r0 of [3,10,20,32,48]){const rad=hr+r0*u;for(const [dx,dy] of dirs){const cx=q.x+dx*rad*.8,cy=q.y+dy*rad*.8,b={x:dx>0?cx:dx<0?cx-w:cx-w/2,y:dy>0?cy:dy<0?cy-bh:cy-bh/2,w,h:bh};
-          if(b.x<vx-R||b.y<vy-R||b.x+w>vx+R||b.y+bh>vy+R)continue;if(boxes.some((o,j)=>j!==i&&hitB(b,o)))continue;best={b,far:r0>10};break;}if(best)break;}
+          if(b.x<vx-R||b.y<vy-R||b.x+w>vx+R||b.y+bh>vy+R)continue;if(boxes.some(o=>hitB(b,o)))continue;best={b,far:r0>10};break;}if(best)break;}
         if(!best)best={b:{x:q.x+hr,y:q.y-hr-bh,w,h:bh},far:false};boxes.push(best.b);const b=best.b;
         if(best.far){const lx=Math.max(b.x,Math.min(q.x,b.x+b.w)),ly=Math.max(b.y,Math.min(q.y,b.y+b.h));g+='<line x1="'+q.x+'" y1="'+q.y+'" x2="'+lx+'" y2="'+ly+'" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>';}
-        g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+w+'" height="'+bh+'" rx="'+(bh/2)+'" fill="rgba(12,12,12,.78)"/><text x="'+(b.x+w/2)+'" y="'+(b.y+bh/2)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(12*u)+'" font-weight="800" fill="'+q.c+'">'+esc(q.t)+'</text>';});}
+        g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+w+'" height="'+bh+'" rx="'+(bh/2)+'" fill="rgba(12,12,12,.78)"/><text x="'+(b.x+w/2)+'" y="'+(b.y+bh/2)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(12.5*u)+'" font-weight="700" fill="#fff">'+esc(q.t)+'</text>';});}
     // off the screen: an arrow at the edge pointing at the shot, with how far it is from the aim point (or the frame's middle)
-    const ref=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)].map(inch):[fcx,fcy],afs=fs*.72;
+    const ref=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)].map(inch):[fcx,fcy],afs=12*u;
     arrows.forEach(h=>{const x=inch(h.x),y=-inch(h.y),dx=x-vx,dy=y-vy,m=R*.9,t=Math.min(dx?m/Math.abs(dx):9e9,dy?m/Math.abs(dy):9e9);
-      const ex=vx+dx*t,ey=vy+dy*t,an=Math.atan2(dy,dx),s=R*.045,P=(a,l)=>(ex+l*Math.cos(an+a))+' '+(ey+l*Math.sin(an+a));
-      g+='<path d="M'+P(0,s*1.4)+'L'+P(2.5,s)+'L'+P(-2.5,s)+'Z" class="farr'+(h===last?" new":"")+'"/>';
-      // just the number by the arrow (inside it); the distances go in a line under the plot, so nothing covers a hit
-      const nx=ex-Math.cos(an)*s*2.8,ny=ey-Math.sin(an)*s*2.2;
-      g+='<text x="'+nx+'" y="'+ny+'" font-size="'+afs+'" text-anchor="middle" dominant-baseline="central" class="fart'+(h===last?" new":"")+'">'+esc(h.n)+'</text>';});
+      const ex=vx+dx*t,ey=vy+dy*t,an=Math.atan2(dy,dx),s=12*u,P=(a,l)=>(ex+l*Math.cos(an+a))+' '+(ey+l*Math.sin(an+a));
+      const oa=pp&&(h.ai!=null?h.ai:sel)!==sel&&h!==last;g+='<g'+(oa?' opacity=".3"':'')+'><path d="M'+P(0,s*1.4)+'L'+P(2.5,s)+'L'+P(-2.5,s)+'Z" class="farr'+(h===last?" new":"")+'"/>';
+      // just the number by the arrow; the distances go in a line under the plot, so nothing covers a hit
+      const nx=ex-Math.cos(an)*s*2.4,ny=ey-Math.sin(an)*s*2;
+      g+='<text x="'+nx+'" y="'+ny+'" font-size="'+afs+'" text-anchor="middle" dominant-baseline="central" class="fart'+(h===last?" new":"")+'">'+esc(ordOf(h))+'</text></g>';});
     const ftI=v=>Math.abs(v)>=10?String(Math.round(Math.abs(v))):f1(Math.abs(v));
-    const offList=arrows.map(h=>{const rx=inch(h.x)-ref[0],ry=inch(h.y)-ref[1];return '<b class="sn-far'+(h===last?' new':'')+'">#'+esc(h.n)+'</b> '+ftI(rx)+' in '+(rx>=0?'right':'left')+', '+ftI(ry)+' in '+(ry>=0?'high':'low');});
+    const offList=arrows.filter(h=>!pp||(h.ai!=null?h.ai:sel)===sel).map(h=>{const rx=inch(h.x)-ref[0],ry=inch(h.y)-ref[1];return '<b class="sn-far'+(h===last?' new':'')+'">#'+esc(ordOf(h))+'</b> '+ftI(rx)+' in '+(rx>=0?'right':'left')+', '+ftI(ry)+' in '+(ry>=0?'high':'low');});
     const nOut=S.filter(h=>outD(inch(h.x),inch(h.y))>0).length;
     const note=uv?'':view==="paper"?(zoomed?'Zoomed to the group'+(gOut?' ('+gOut+' stray hit'+(gOut>1?"s":"")+' left out)':'')+'. ':'')+(arrows.length?arrows.length+' off the screen (arrows).':''):
       view==="frame"?'The frame and the shots near it.'+(arrows.length?' '+arrows.length+' further out (arrows).':''):'Every shot'+(pp?' since this paper target':'')+', however far out.';
     const vs=(pp?[["paper","Paper"]]:[]).concat([["frame","Whole frame"],["all","Everything"]]);
-    const vt='<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><div class="segtabs small" role="radiogroup" aria-label="Show">'+vs.map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>'+(note?'<span class="note">'+note+'</span>':'')+'</div>';
+    const seg='<div class="segtabs small" role="radiogroup" aria-label="Show">'+vs.map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>';
+    const svg='<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits, '+S.length+' so far">'+g+'</svg>';
+    const offP=offList.length?'Off the screen'+(pp?' (from the aim point)':' (from the frame\'s middle)')+': '+offList.join(' · ')+'.':'';
+    if(scr){// the shooting screen: the plot fills the camera's place, the view buttons over its top left, the numbers in the strip below
+      e.innerHTML=svg+'<div class="lvbtns snl-btns">'+seg+(uv?'<button type="button" class="btn" id="snFit">Fit</button>':'')+'</div>'+
+        '<div class="lvstat"><span class="lvpill" id="snlStat"><i></i><span>'+esc(scrStat||(note||"Waiting for shots."))+'</span></span></div>';
+      drawScrStats(offP,nOut);return;}
     const fit=uv?'<div class="row" style="align-items:center;gap:8px;margin-top:4px"><button type="button" class="btn small" id="snFit">Fit</button><span class="note">Your zoom. Double-tap the plot or tap Fit to go back.</span></div>':'';
-    e.innerHTML=vt+fit+'<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits, '+S.length+' so far">'+g+'</svg>'+
-      (offList.length?'<p class="note">Off the screen'+(pp?' (from the aim point)':' (from the frame\'s middle)')+': '+offList.join(' · ')+'.</p>':'')+aimSummary()+'<p class="note sn-t">Grid every '+step+' in. '+(pm?'Mics from a photo (dashed). ':'Frame '+f1(W)+' × '+f1(Hh)+' in. ')+S.length+' hit'+(S.length===1?"":"s")+(S.length?", "+nOut+" outside the frame":"")+'.'+(nOut?' Orange rings: outside the frame the position is rougher, the further out the more (the ring shows about how much).':'')+'</p>';
+    e.innerHTML='<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">'+seg+(note?'<span class="note">'+note+'</span>':'')+'</div>'+fit+svg+
+      (offP?'<p class="note">'+offP+'</p>':'')+aimSummary()+'<p class="note sn-t">Grid every '+step+' in. '+(pm?'Mics from a photo (dashed). ':'Frame '+f1(W)+' × '+f1(Hh)+' in. ')+S.length+' hit'+(S.length===1?"":"s")+(S.length?", "+nOut+" outside the frame":"")+'.'+(nOut?' Orange rings: outside the frame the position is rougher, the further out the more (the ring shows about how much).':'')+'</p>';
   }
   // is a point (in, y up) on the paper target
   function onPaper(x,y){const p=savedPaper();if(!p)return false;const P=p.page.map(q=>[inch(q[0]),inch(q[1])]);let c=false;
@@ -18113,7 +18213,7 @@ window.RB_SNAPR=(function(){
   }
   const visible=()=>{const s=document.querySelector('[data-toolsec="snapr"]');return !!(s&&!s.hidden&&!$("panel-tools").hidden);};
   let drawQ=false;
-  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawCfg();drawAimSel();drawPlot();drawTables();});}
+  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawCfg();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
     show(){build();draw();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawCfg();}},1000);},
