@@ -449,7 +449,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .snc-x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
 .snc-body{padding:10px 16px 14px}.snc-in{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;align-items:end}
 .snc-svg{display:block;width:100%;height:auto;background:var(--sunk);border-radius:8px;margin:8px 0}
-.snc-svg .p{fill:var(--sunk);stroke:var(--muted);stroke-width:1}.snc-svg .ft{fill:#e8811f}.snc-svg .nb{fill:var(--accent)}.snc-svg .nt{fill:#fff;font:700 11px system-ui,sans-serif}
+.snc-svg .p{fill:var(--sunk);stroke:var(--muted);stroke-width:1}.snc-svg .ft{fill:#e8811f;stroke:#9a4f0b;stroke-width:.8}.snc-svg .fb{fill:#d9700f}.snc-svg .ex{stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 2}.snc-svg .nb{fill:var(--accent)}.snc-svg .nt{fill:#fff;font:700 11px system-ui,sans-serif}
 .snc-svg .gr{stroke:var(--grpline);stroke-width:2}.snc-svg text{font:700 12.5px system-ui,sans-serif;fill:var(--fg)}.snc-svg text.m{fill:var(--muted)}.snc-svg text.r{fill:var(--warn)}
 .snc-svg .la{stroke:var(--accent)}.snc-svg .lr{stroke:var(--warn)}.snc-svg .lm{stroke:var(--muted);stroke-dasharray:4 3}.snc-svg .ma{fill:var(--accent)}.snc-svg .mr{fill:var(--warn)}.snc-svg .mm{fill:var(--muted)}
 .snc-tab{width:100%;border-collapse:collapse;font-family:var(--body);font-size:calc(14px*var(--fs));white-space:normal;margin:4px 0 6px}.snc-tab th,.snc-tab td,.snc-tab tbody tr td,.snc-tab td:first-child,.snc-tab th:first-child{position:static;background:none;text-align:left;vertical-align:middle;min-width:0;font-weight:400}.snc-tab th{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600!important;border-bottom:1px solid var(--line);padding:3px 4px}
@@ -17813,30 +17813,49 @@ window.RB_SNAPR=(function(){
       let s=st.find(s=>s.reduce((a,q)=>a+q[0],0)+s.length*.125+p[0]<=120);if(!s){s=[];st.push(s);}s.push(p);});
     return {hor,up,mark,st,diag:Math.hypot(W,H),out:(W*25.4+45)/25.4};}
   function cutSvg(W,H,bot,c){
-    const S=Math.min(250/(W+20),300/(H+bot+8)),pw=Math.max(3,1.315*S),X0=200-W*S/2,X1=200+W*S/2,Yt=24,Yb=Yt+H*S,Yg=Yb+(bot-2)*S+1.6*S+8;
-    const pipe=(x,y,w,h)=>'<rect class="p" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+    // frame to scale (S px per inch); the printed fittings drawn with their sleeves the way they point, at f px per mm
+    // (enlarged on big frames so they still show). Mic at each corner point; block 45 mm square on it; sleeves end
+    // 60.5 mm from the mic; a pipe end stops 20.5 mm from the mic. Elbows: sleeves down and in. Ts: sleeves up and in.
+    const S=Math.min(250/(W+20),300/(H+bot+8)),f=Math.max(S/25.4,0.5),pw=Math.max(3,1.315*S),sw=Math.max(pw+2,41*f);
+    const X0=200-W*S/2,X1=200+W*S/2,Yt=34,Yb=Yt+H*S,upTop=Yt+20.5*f,Yg=Yb+(bot-2)*S+1.6*S+8,upBot=Yg-10;
+    const R=(x,y,w,h,c)=>'<rect class="'+c+'" x="'+Math.min(x,x+w)+'" y="'+Math.min(y,y+h)+'" width="'+Math.abs(w)+'" height="'+Math.abs(h)+'"/>';
     const tag=(x,y,t,a,cl)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||"middle")+'" class="'+(cl||"t")+'">'+t+'</text>';
     const num=(x,y,n)=>'<circle class="nb" cx="'+x+'" cy="'+y+'" r="8"/><text class="nt" x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+n+'</text>';
-    const fit=(x,y,n)=>'<rect class="ft" x="'+(x-9)+'" y="'+(y-9)+'" width="18" height="18" rx="3"/><text class="nt" x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+n+'</text>';
+    const ar=(x1,y1,x2,y2,cl,m)=>'<line class="'+cl+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-start="url(#'+m+')" marker-end="url(#'+m+')"/>';
+    const ext=(x1,y,x2)=>'<line class="ex" x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'"/>';
+    const extv=(x,y1,y2)=>'<line class="ex" x1="'+x+'" x2="'+x+'" y1="'+y1+'" y2="'+y2+'"/>';
     let g='<svg class="snc-svg" viewBox="0 0 400 '+(Yg+26)+'" role="img" aria-label="The frame, with the length of each piece">'+
-      '<defs><marker id="sncA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="ma"/></marker>'+
-      '<marker id="sncR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="mr"/></marker>'+
-      '<marker id="sncM" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="mm"/></marker></defs>'+
-      '<line class="gr" x1="20" x2="380" y1="'+Yg+'" y2="'+Yg+'"/>'+
-      pipe(X0-pw/2,Yt,pw,Yg-10-Yt)+pipe(X1-pw/2,Yt,pw,Yg-10-Yt)+pipe(X0,Yt-pw/2,X1-X0,pw)+pipe(X0,Yb-pw/2,X1-X0,pw);
+      '<defs><marker id="sncA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="ma"/></marker>'+
+      '<marker id="sncR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="mr"/></marker>'+
+      '<marker id="sncM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="mm"/></marker></defs>'+
+      '<line class="gr" x1="20" x2="380" y1="'+Yg+'" y2="'+Yg+'"/>';
+    // pipes: uprights from their top end (inside the elbow) down into the feet; cross pipes between the stops
+    g+=R(X0-pw/2,upTop,pw,upBot-upTop,"p")+R(X1-pw/2,upTop,pw,upBot-upTop,"p");
+    g+=R(X0+20.5*f,Yt-pw/2,X1-X0-41*f,pw,"p")+R(X0+20.5*f,Yb-pw/2,X1-X0-41*f,pw,"p");
     [X0,X1].forEach(x=>{g+='<rect class="p" x="'+(x-14)+'" y="'+(Yg-12)+'" width="28" height="10" rx="2"/>';});
-    g+=fit(X0,Yt,1)+fit(X1,Yt,2)+fit(X0,Yb,3)+fit(X1,Yb,4);
-    g+=num(164,Yt-14,1)+tag(176,Yt-10,cutFrac(c.hor)+" in","start")+num(164,Yb-14,2)+tag(176,Yb-10,cutFrac(c.hor)+" in","start");
-    const xr=X1+22,ym=Yb-60.5/25.4*S,xl=X0-22;
-    g+='<line class="la" x1="'+xr+'" x2="'+xr+'" y1="'+Yt+'" y2="'+(Yg-10)+'" marker-start="url(#sncA)" marker-end="url(#sncA)"/>'+
-      num(xr+14,(Yt+Yg)/2-14,3)+tag(xr+6,(Yt+Yg)/2+8,cutFrac(c.up)+" in","start");
-    g+='<line class="lr" x1="'+(X0-pw/2-3)+'" x2="'+(X0+pw/2+3)+'" y1="'+ym+'" y2="'+ym+'" style="stroke-width:2.5"/>'+
-      '<line class="lr" x1="'+xl+'" x2="'+xl+'" y1="'+Yt+'" y2="'+ym+'" marker-start="url(#sncR)" marker-end="url(#sncR)"/>'+
-      tag(xl-6,(Yt+ym)/2,"mark","end","r")+tag(xl-6,(Yt+ym)/2+15,cutFrac(c.mark)+" in","end","r");
+    // fittings: d = which way the side sleeve goes (+1 right, -1 left), v = which way the upright sleeve goes (+1 down, -1 up)
+    const fit=(x,y,d,v,n)=>R(x+d*22.5*f,y-sw/2,d*38*f,sw,"ft")+R(x-sw/2,y+v*22.5*f,sw,v*38*f,"ft")+
+      '<rect class="ft fb" x="'+(x-22.5*f)+'" y="'+(y-22.5*f)+'" width="'+(45*f)+'" height="'+(45*f)+'" rx="1.5"/>'+
+      '<text class="nt" x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle">'+n+'</text>';
+    g+=fit(X0,Yt,1,1,1)+fit(X1,Yt,-1,1,2)+fit(X0,Yb,1,-1,3)+fit(X1,Yb,-1,-1,4);
+    // pipes 1 and 2: from one pipe end to the other (they stop 20.5 mm short of each mic)
+    const pL=X0+20.5*f,pR=X1-20.5*f,y1=Yt-22.5*f-7,y2=Yb+22.5*f+8;
+    g+=extv(pL,Yt-pw/2-1,y1-4)+extv(pR,Yt-pw/2-1,y1-4)+ar(pL,y1,pR,y1,"la","sncA")+num(200-34,y1-12,1)+tag(200-22,y1-7,cutFrac(c.hor)+" in","start");
+    g+=extv(pL,Yb+pw/2+1,y2+4)+extv(pR,Yb+pw/2+1,y2+4)+ar(pL,y2,pR,y2,"la","sncA")+num(200-34,y2+13,2)+tag(200-22,y2+17,cutFrac(c.hor)+" in","start");
+    // upright (3): its top end to its bottom end
+    const xr=X1+Math.max(sw/2,pw/2)+16;
+    g+=ext(X1+pw/2+1,upTop,xr+4)+ext(X1+pw/2+1,upBot,xr+4)+ar(xr,upTop,xr,upBot,"la","sncA")+
+      num(xr+14,(upTop+upBot)/2-14,3)+tag(xr+6,(upTop+upBot)/2+8,cutFrac(c.up)+" in","start");
+    // the mark: from the upright's top end (measured on the bare pipe) down to the top of the T's sleeve
+    const ym=Yb-60.5*f,xl=X0-Math.max(sw/2,pw/2)-16;
+    g+=ext(xl-4,upTop,X0-pw/2-1)+'<line class="lr" x1="'+(xl-4)+'" x2="'+(X0+sw/2+3)+'" y1="'+ym+'" y2="'+ym+'" style="stroke-width:2"/>'+
+      ar(xl,upTop,xl,ym,"lr","sncR")+tag(xl-6,(upTop+ym)/2-8,"mark","end","r")+tag(xl-6,(upTop+ym)/2+8,cutFrac(c.mark)+" in","end","r")+
+      tag(xl-6,(upTop+ym)/2+22,"from the top","end","r");
     g+=tag(200,Yg-16,"legs 10 in (4)","middle","m");
+    // mic to mic (dashed)
     const yw=Yt+(Yb-Yt)*0.3,xh=X0+(X1-X0)*0.72;
-    g+='<line class="lm" x1="'+(X0+12)+'" x2="'+(X1-12)+'" y1="'+yw+'" y2="'+yw+'" marker-start="url(#sncM)" marker-end="url(#sncM)"/>'+tag(200,yw-6,W+" in mic to mic","middle","m")+
-      '<line class="lm" x1="'+xh+'" x2="'+xh+'" y1="'+(yw+10)+'" y2="'+(Yb-12)+'" marker-start="url(#sncM)" marker-end="url(#sncM)"/>'+tag(xh-5,(yw+Yb)/2+4,H+" in","end","m");
+    g+=ar(X0+12,yw,X1-12,yw,"lm","sncM")+tag(200,yw-6,W+(X1-X0-sw>125?" in mic to mic":" in"),"middle","m")+
+      ar(xh,yw+10,xh,Yb-30*f-4,"lm","sncM")+tag(xh-5,(yw+Yb)/2+4,H+" in","end","m");
     return g+'</svg>';}
   function openCut(){if($("snCut"))return;
     const v=document.createElement("div");v.className="snc-back";v.id="snCut";
