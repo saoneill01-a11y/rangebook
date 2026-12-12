@@ -437,7 +437,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-plot line,.sn-plot rect,.sn-plot circle,.sn-plot path{vector-effect:non-scaling-stroke}
 .sn-plot line.g{stroke:var(--line);stroke-width:1}.sn-plot line.a{stroke:var(--muted);stroke-width:1}
 .sn-plot .fr{fill:none;stroke:var(--fg);stroke-width:2}.sn-plot .mic{fill:var(--fg)}.sn-plot .ml,.sn-plot .hl{fill:var(--muted)}
-.sn-plot .ok{fill:var(--accent)}.sn-plot .bad{fill:var(--muted);opacity:.45}.sn-plot .oth{opacity:.3}.sn-plot .ok.new{fill:#e5484d}.sn-plot .ring.new{fill:none;stroke:#e5484d}.sn-plot .hn{fill:#0d1114;font-weight:700;pointer-events:none}.sn-plot .hn.new{fill:#fff}.sn-plot .hn.hol{fill:var(--accent)}.sn-plot .hn.hol.new{fill:#e5484d}.sn-plot .ring{fill:none;stroke:var(--accent);stroke-width:2}.sn-plot .ring.bad{stroke:var(--muted);opacity:.6}
+.sn-plot .ok{fill:var(--accent)}.sn-plot .bad{fill:var(--muted);opacity:.45}.sn-plot .oth{opacity:.3}svg.sn-plot{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.sn-plot .ok.new{fill:#e5484d}.sn-plot .ring.new{fill:none;stroke:#e5484d}.sn-plot .hn{fill:#0d1114;font-weight:700;pointer-events:none}.sn-plot .hn.new{fill:#fff}.sn-plot .hn.hol{fill:var(--accent)}.sn-plot .hn.hol.new{fill:#e5484d}.sn-plot .ring{fill:none;stroke:var(--accent);stroke-width:2}.sn-plot .ring.bad{stroke:var(--muted);opacity:.6}
 .sn-plot .last{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.6}
 .sn-photo{display:block;width:100%;max-width:560px;margin:6px auto;border:1px solid var(--line);border-radius:8px}
 .sn-plot .paper{fill:#fff;fill-opacity:.08;stroke:var(--muted);stroke-width:1}.sn-plot .aim{fill:#f2a3a3;fill-opacity:.35;stroke:var(--muted);stroke-width:1}.sn-plot .aim.on{fill-opacity:.9;stroke:var(--fg);stroke-width:1.5}.sn-plot .aimx{stroke:var(--fg);stroke-width:1}.sn-plot .paper,.sn-plot .aimx{vector-effect:non-scaling-stroke}
@@ -17610,6 +17610,7 @@ window.RB_SNAPR=(function(){
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
       dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
+    uv=null;
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
   }
@@ -17768,8 +17769,9 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snSend")sendSet();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snPaperOff")forgetPaper();
-      else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();draw();}
-      else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();draw();}
+      else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();}
+      else if(b.id==="snFit"){uv=null;drawPlot();}
+      else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
@@ -17947,7 +17949,37 @@ window.RB_SNAPR=(function(){
   }
   function frame(){const m=useMics();if(m){const xs=m.map(p=>inch(p[0])),ys=m.map(p=>inch(p[1]));return [Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)];}
     const t=st&&st.t;let w=t&&t.w?inch(t.w):num($("sn_w")&&$("sn_w").value),h=t&&t.h?inch(t.h):num($("sn_h")&&$("sn_h").value);return [w>0?w:36,h>0?h:36];}
-  function drawPlot(){const e=$("snPlot");if(!e)return;
+  /* your own zoom on the hits plot: pinch (or a mouse wheel / trackpad) to zoom, drag to look around, double-tap or Fit to
+     go back. Hits keep their size on the screen, so zooming in pulls apart hits that sit on top of each other. It stays
+     until the next hit, Fit, another aim point or the other view (like Live target). uv / plotBase: svg units (inches, y down) */
+  let uv=null,plotBase=null;
+  function bindPlotZoom(e){
+    const pts=new Map();let st=null,moved=false,rt=0;
+    const svg=()=>e.querySelector("svg.sn-plot"),cur=()=>uv||plotBase;
+    const later=()=>{clearTimeout(rt);rt=setTimeout(drawPlot,180);};
+    // zoom by s: the plot point under screen point (ax,ay) in view b ends up under (bx,by)
+    function zoom(b,s,ax,ay,bx,by){const g=svg();if(!g||!b||!plotBase)return;const r=g.getBoundingClientRect();if(!r.width)return;
+      const R=Math.max(plotBase.R/30,Math.min(plotBase.R*2.5,b.R*s)),px=b.x-b.R+(ax-r.left)/r.width*2*b.R,py=b.y-b.R+(ay-r.top)/r.height*2*b.R;
+      uv={R,x:px-((bx-r.left)/r.width*2-1)*R,y:py-((by-r.top)/r.height*2-1)*R};
+      g.setAttribute("viewBox",(uv.x-R)+" "+(uv.y-R)+" "+(2*R)+" "+(2*R));}
+    const mid=()=>{const P=[...pts.values()],n=P.length;return {n,mx:P.reduce((t,p)=>t+p[0],0)/n,my:P.reduce((t,p)=>t+p[1],0)/n,d:n>1?Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]):0};};
+    const start=()=>{st=Object.assign(mid(),{v:Object.assign({},cur())});};
+    e.addEventListener("pointerdown",ev=>{if(!ev.target.closest("svg.sn-plot"))return;try{e.setPointerCapture(ev.pointerId);}catch(_){}pts.set(ev.pointerId,[ev.clientX,ev.clientY]);start();});
+    e.addEventListener("pointermove",ev=>{if(!pts.has(ev.pointerId)||!st)return;pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+      const m=mid();if(m.n!==st.n){start();return;}
+      if(!moved&&Math.hypot(m.mx-st.mx,m.my-st.my)<6&&!(st.d&&Math.abs(m.d-st.d)>6))return;moved=true;
+      zoom(st.v,st.n>1&&st.d>0&&m.d>0?st.d/m.d:1,st.mx,st.my,m.mx,m.my);});
+    const end=ev=>{if(!pts.delete(ev.pointerId))return;if(pts.size)start();else{st=null;if(moved){moved=false;drawPlot();}}};
+    e.addEventListener("pointerup",end);e.addEventListener("pointercancel",end);
+    e.addEventListener("wheel",ev=>{if(!ev.target.closest("svg.sn-plot"))return;ev.preventDefault();const d=Math.max(-40,Math.min(40,ev.deltaY*(ev.deltaMode===1?16:1)));
+      zoom(cur(),Math.exp(d*(ev.ctrlKey?.012:.004)),ev.clientX,ev.clientY,ev.clientX,ev.clientY);later();},{passive:false});
+    // Safari on a Mac: a trackpad pinch comes as gesture events
+    let g0=null;e.addEventListener("gesturestart",ev=>{if(!ev.target.closest||!ev.target.closest("svg.sn-plot"))return;ev.preventDefault();g0=pts.size<2?Object.assign({},cur()):null;});
+    e.addEventListener("gesturechange",ev=>{if(!g0)return;ev.preventDefault();if(pts.size>=2||!(ev.scale>0))return;zoom(g0,1/ev.scale,ev.clientX,ev.clientY,ev.clientX,ev.clientY);});
+    e.addEventListener("gestureend",ev=>{if(!g0)return;ev.preventDefault();g0=null;drawPlot();});
+    e.addEventListener("dblclick",ev=>{if(!ev.target.closest("svg.sn-plot"))return;uv=null;drawPlot();});
+  }
+  function drawPlot(){const e=$("snPlot");if(!e)return;if(!e._pz){e._pz=1;bindPlotZoom(e);}
     const [W,Hh]=frame(),hs=L.hits.filter(h=>h.x!=null&&h.y!=null);
     const pm=useMics(),MP=pm?pm.map(p=>[inch(p[0]),inch(p[1])]):[[-W/2,Hh/2],[W/2,Hh/2],[-W/2,-Hh/2],[W/2,-Hh/2]];
     // what to show (inches, y up): the whole frame, or with a paper target the paper; once the aim point being shot at has
@@ -17965,7 +17997,8 @@ window.RB_SNAPR=(function(){
       const pts=zoomed?gp.concat([[inch(a[0]),inch(a[1])]]):pp.page.map(p=>[inch(p[0]),inch(p[1])]);
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       cx=(x0+x1)/2;cy=(y0+y1)/2;R=Math.max(x1-x0,y1-y0)/2;R=zoomed?Math.max(3,R*1.35+1):R*1.08+.5;}
-    const step=[.5,1,2,3,6,12,24,48].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=Math.max(R/32,.17),vx=cx,vy=-cy;
+    plotBase={x:cx,y:-cy,R};if(uv){cx=uv.x;cy=-uv.y;R=uv.R;}
+    const step=[.1,.25,.5,1,2,3,6,12,24,48].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=Math.max(plotBase.R/32,.17)*R/plotBase.R,vx=cx,vy=-cy;
     let g="";for(let v=Math.ceil((vx-R)/step)*step;v<=vx+R;v+=step)g+='<line x1="'+v+'" y1="'+(vy-R)+'" x2="'+v+'" y2="'+(vy+R)+'" class="'+(Math.abs(v)>1e-9?"g":"a")+'"/>';
     for(let v=Math.ceil((vy-R)/step)*step;v<=vy+R;v+=step)g+='<line x1="'+(vx-R)+'" y1="'+v+'" x2="'+(vx+R)+'" y2="'+v+'" class="'+(Math.abs(v)>1e-9?"g":"a")+'"/>';
     if(pm){g+='<path d="M'+[0,1,3,2].map(i=>MP[i][0]+' '+(-MP[i][1])).join("L")+'Z" class="frm"/>';}
@@ -17983,8 +18016,9 @@ window.RB_SNAPR=(function(){
       else g+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+c+'"/>';
       const t=String(h.n==null?"":h.n);
       g+='<text x="'+x+'" y="'+y+'" font-size="'+(r*(t.length<2?1.3:t.length<3?1.05:.8))+'" text-anchor="middle" dominant-baseline="central" class="hn'+(hol?" hol":"")+(nw?" new":"")+(c.includes("oth")?" oth":"")+'">'+esc(t)+'</text>';});
-    const vt=pp?'<div class="row" style="align-items:center;gap:8px"><div class="segtabs small" role="radiogroup" aria-label="Show">'+[["paper","Paper"],["frame","Whole frame"]].map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>'+(zoomed?'<span class="note">Zoomed to the group'+(gOut?' ('+gOut+' stray hit'+(gOut>1?"s":"")+' left out)':'')+'</span>':'')+'</div>':'';
-    e.innerHTML=vt+'<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits on the '+(view==="paper"?"paper":"frame")+', '+hs.length+' so far">'+g+'</svg>'+
+    const vt=pp?'<div class="row" style="align-items:center;gap:8px"><div class="segtabs small" role="radiogroup" aria-label="Show">'+[["paper","Paper"],["frame","Whole frame"]].map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>'+(uv?'':zoomed?'<span class="note">Zoomed to the group'+(gOut?' ('+gOut+' stray hit'+(gOut>1?"s":"")+' left out)':'')+'</span>':'')+'</div>':'';
+    const fit=uv?'<div class="row" style="align-items:center;gap:8px;margin-top:4px"><button type="button" class="btn small" id="snFit">Fit</button><span class="note">Your zoom. Double-tap the plot or tap Fit to go back.</span></div>':'';
+    e.innerHTML=vt+fit+'<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits on the '+(view==="paper"?"paper":"frame")+', '+hs.length+' so far">'+g+'</svg>'+
       aimSummary()+'<p class="note sn-t">Grid every '+step+' in. '+(pm?'Mics from a photo (dashed). ':'Frame '+f1(W)+' × '+f1(Hh)+' in. ')+hs.length+' hit'+(hs.length===1?"":"s")+(hs.length?", "+hs.filter(h=>Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2).length+" outside the frame":"")+'.</p>';
   }
   // the group on the aim point being shot at: how many, and where its middle is from the aim point
