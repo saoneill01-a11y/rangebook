@@ -443,6 +443,21 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-plot .paper{fill:#fff;fill-opacity:.08;stroke:var(--muted);stroke-width:1}.sn-plot .aim{fill:#f2a3a3;fill-opacity:.35;stroke:var(--muted);stroke-width:1}.sn-plot .aim.on{fill-opacity:.9;stroke:var(--fg);stroke-width:1.5}.sn-plot .aimx{stroke:var(--fg);stroke-width:1}.sn-plot .paper,.sn-plot .aimx{vector-effect:non-scaling-stroke}
 .sn-plot .frm{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:6 4}
 .sn-k.a{color:var(--accent)}.sn-k.g{color:var(--muted);opacity:.6}.sn-k.m{color:var(--fg)}tr.sn-bad td{color:var(--muted)}
+.snc-back{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}
+.snc{background:var(--surface);color:var(--fg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);width:100%;max-width:460px}
+.snc-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}.snc-head h2{margin:0;font-family:var(--display);font-size:calc(24px*var(--fs))}
+.snc-x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
+.snc-body{padding:10px 16px 14px}.snc-in{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;align-items:end}
+.snc-svg{display:block;width:100%;height:auto;background:var(--sunk);border-radius:8px;margin:8px 0}
+.snc-svg .p{fill:var(--sunk);stroke:var(--muted);stroke-width:1}.snc-svg .ft{fill:#e8811f}.snc-svg .nb{fill:var(--accent)}.snc-svg .nt{fill:#fff;font:700 11px system-ui,sans-serif}
+.snc-svg .gr{stroke:var(--grpline);stroke-width:2}.snc-svg text{font:700 12.5px system-ui,sans-serif;fill:var(--fg)}.snc-svg text.m{fill:var(--muted)}.snc-svg text.r{fill:var(--warn)}
+.snc-svg .la{stroke:var(--accent)}.snc-svg .lr{stroke:var(--warn)}.snc-svg .lm{stroke:var(--muted);stroke-dasharray:4 3}.snc-svg .ma{fill:var(--accent)}.snc-svg .mr{fill:var(--warn)}.snc-svg .mm{fill:var(--muted)}
+.snc-tab{width:100%;border-collapse:collapse;font-family:var(--body);font-size:calc(14px*var(--fs));white-space:normal;margin:4px 0 6px}.snc-tab th,.snc-tab td,.snc-tab tbody tr td,.snc-tab td:first-child,.snc-tab th:first-child{position:static;background:none;text-align:left;vertical-align:middle;min-width:0;font-weight:400}.snc-tab th{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600!important;border-bottom:1px solid var(--line);padding:3px 4px}
+.snc-tab td{padding:4px;border-bottom:1px solid var(--line)}.snc-tab td.n{font-weight:700!important;width:1%;color:var(--accent);white-space:nowrap}.snc-tab td.l{font-weight:700!important;white-space:nowrap;text-align:right}.snc-tab .r{color:var(--warn)}
+.snc-h{margin:10px 0 2px;font-size:calc(13px*var(--fs));color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.snc-stick{display:flex;height:24px;border:1px solid var(--muted);border-radius:4px;overflow:hidden;margin:4px 0;font-size:calc(11.5px*var(--fs))}
+.snc-stick div{display:flex;align-items:center;justify-content:center;border-right:2px solid var(--surface);background:var(--accent-soft);white-space:nowrap;overflow:hidden}
+.snc-stick .w{flex:1;border:0;color:var(--muted);background:repeating-linear-gradient(45deg,var(--sunk),var(--sunk) 4px,var(--line) 4px,var(--line) 8px)}
 .toolsroot{margin-top:6px}
 .tool .toolnote{margin-top:0}
 .toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -17758,7 +17773,7 @@ window.RB_SNAPR=(function(){
       '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div></section>'+
       '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
         '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
-        '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
+        '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snCutGo">PVC cut list</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
         '<div class="grid toolgrid t4" style="margin-top:12px"><div class="field"><label for="sn_pair">Pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="0"></div></div>'+
         '<div class="row"><button class="btn" type="button" id="snPair">Set pair number</button></div>'+
         '<p class="note" id="snCfg" aria-live="polite"></p></section>'+
@@ -17779,7 +17794,7 @@ window.RB_SNAPR=(function(){
     $("sn_pair").value=SET.sn_pair!=null?SET.sn_pair:1;$("sn_pair").addEventListener("input",()=>{SET.sn_pair=$("sn_pair").value;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});
     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
       if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
-      else if(b.id==="snSend")sendSet();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
+      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
       else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();}
@@ -17788,6 +17803,74 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
+  /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
+     cross pipes W - 41 mm, uprights H + bottom - 2 in, mark H + 2 mm down from the top, four 10 in legs.
+     Pieces laid on 10 ft sticks biggest first, 1/8 in per saw cut. ----- */
+  function cutFrac(i){const s=Math.round(i*16),w=Math.floor(s/16),f=s%16;if(!f)return w+"";let a=f,b=16;while(a%2===0){a/=2;b/=2;}return (w?w+" ":"")+a+"/"+b;}
+  function cutCalc(W,H,bot){const hor=(W*25.4-41)/25.4,up=H+bot-2,mark=(H*25.4+2)/25.4,st=[];
+    [[hor,"1"],[hor,"2"],[up,"3"],[up,"3"],[10,"4"],[10,"4"],[10,"4"],[10,"4"]].sort((a,b)=>b[0]-a[0]).forEach(p=>{
+      let s=st.find(s=>s.reduce((a,q)=>a+q[0],0)+s.length*.125+p[0]<=120);if(!s){s=[];st.push(s);}s.push(p);});
+    return {hor,up,mark,st,diag:Math.hypot(W,H),out:(W*25.4+45)/25.4};}
+  function cutSvg(W,H,bot,c){
+    const S=Math.min(250/(W+20),300/(H+bot+8)),pw=Math.max(3,1.315*S),X0=200-W*S/2,X1=200+W*S/2,Yt=24,Yb=Yt+H*S,Yg=Yb+(bot-2)*S+1.6*S+8;
+    const pipe=(x,y,w,h)=>'<rect class="p" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+    const tag=(x,y,t,a,cl)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||"middle")+'" class="'+(cl||"t")+'">'+t+'</text>';
+    const num=(x,y,n)=>'<circle class="nb" cx="'+x+'" cy="'+y+'" r="8"/><text class="nt" x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+n+'</text>';
+    const fit=(x,y,n)=>'<rect class="ft" x="'+(x-9)+'" y="'+(y-9)+'" width="18" height="18" rx="3"/><text class="nt" x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+n+'</text>';
+    let g='<svg class="snc-svg" viewBox="0 0 400 '+(Yg+26)+'" role="img" aria-label="The frame, with the length of each piece">'+
+      '<defs><marker id="sncA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="ma"/></marker>'+
+      '<marker id="sncR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="mr"/></marker>'+
+      '<marker id="sncM" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="mm"/></marker></defs>'+
+      '<line class="gr" x1="20" x2="380" y1="'+Yg+'" y2="'+Yg+'"/>'+
+      pipe(X0-pw/2,Yt,pw,Yg-10-Yt)+pipe(X1-pw/2,Yt,pw,Yg-10-Yt)+pipe(X0,Yt-pw/2,X1-X0,pw)+pipe(X0,Yb-pw/2,X1-X0,pw);
+    [X0,X1].forEach(x=>{g+='<rect class="p" x="'+(x-14)+'" y="'+(Yg-12)+'" width="28" height="10" rx="2"/>';});
+    g+=fit(X0,Yt,1)+fit(X1,Yt,2)+fit(X0,Yb,3)+fit(X1,Yb,4);
+    g+=num(164,Yt-14,1)+tag(176,Yt-10,cutFrac(c.hor)+" in","start")+num(164,Yb-14,2)+tag(176,Yb-10,cutFrac(c.hor)+" in","start");
+    const xr=X1+22,ym=Yb+9,xl=X0-22;
+    g+='<line class="la" x1="'+xr+'" x2="'+xr+'" y1="'+Yt+'" y2="'+(Yg-10)+'" marker-start="url(#sncA)" marker-end="url(#sncA)"/>'+
+      num(xr+14,(Yt+Yg)/2-14,3)+tag(xr+6,(Yt+Yg)/2+8,cutFrac(c.up)+" in","start");
+    g+='<line class="lr" x1="'+(X0-pw/2-3)+'" x2="'+(X0+pw/2+3)+'" y1="'+ym+'" y2="'+ym+'" style="stroke-width:2.5"/>'+
+      '<line class="lr" x1="'+xl+'" x2="'+xl+'" y1="'+Yt+'" y2="'+ym+'" marker-start="url(#sncR)" marker-end="url(#sncR)"/>'+
+      tag(xl-6,(Yt+ym)/2,"mark","end","r")+tag(xl-6,(Yt+ym)/2+15,cutFrac(c.mark)+" in","end","r");
+    g+=tag(200,Yg-16,"legs 10 in (4)","middle","m");
+    const yw=Yt+(Yb-Yt)*0.3,xh=X0+(X1-X0)*0.72;
+    g+='<line class="lm" x1="'+(X0+12)+'" x2="'+(X1-12)+'" y1="'+yw+'" y2="'+yw+'" marker-start="url(#sncM)" marker-end="url(#sncM)"/>'+tag(200,yw-6,W+" in mic to mic","middle","m")+
+      '<line class="lm" x1="'+xh+'" x2="'+xh+'" y1="'+(yw+10)+'" y2="'+(Yb-12)+'" marker-start="url(#sncM)" marker-end="url(#sncM)"/>'+tag(xh-5,(yw+Yb)/2+4,H+" in","end","m");
+    return g+'</svg>';}
+  function openCut(){if($("snCut"))return;
+    const v=document.createElement("div");v.className="snc-back";v.id="snCut";
+    const W0=num($("sn_w")&&$("sn_w").value)||24,H0=num($("sn_h")&&$("sn_h").value)||36,B0=SET.cutBot!=null?SET.cutBot:30;
+    v.innerHTML='<div class="snc" role="dialog" aria-modal="true" aria-labelledby="sncT"><div class="snc-head"><h2 id="sncT">PVC frame cut list</h2><button class="snc-x" type="button" id="sncX" aria-label="Close">×</button></div>'+
+      '<div class="snc-body"><div class="snc-in"><div class="field"><label for="sncW">Width (in)</label><input id="sncW" type="number" inputmode="decimal" step="any" min="0" value="'+W0+'"></div>'+
+      '<div class="field"><label for="sncH">Height (in)</label><input id="sncH" type="number" inputmode="decimal" step="any" min="0" value="'+H0+'"></div>'+
+      '<div class="field"><label for="sncB">Bottom pipe off the ground (in)</label><input id="sncB" type="number" inputmode="decimal" step="any" min="0" value="'+B0+'"></div></div>'+
+      '<p class="note">Mic to mic, pipe center to pipe center: the size of the plastic sheet you\'ll hang. 1" Sch 40 PVC with the printed elbows and Ts.</p><div id="sncOut"></div>'+
+      '<div class="row"><button class="btn primary" type="button" id="sncUse">Use this size</button><button class="btn" type="button" id="sncDone">Done</button></div>'+
+      '<p class="note">Use this size puts the width and height in Settings and sends them to the target.</p></div></div>';
+    document.body.appendChild(v);
+    const close=()=>{v.remove();document.removeEventListener("keydown",key);};
+    const key=e=>{if(e.key==="Escape")close();};document.addEventListener("keydown",key);
+    v.addEventListener("click",e=>{if(e.target===v||e.target.closest("#sncX,#sncDone"))close();
+      else if(e.target.closest("#sncUse")){const W=num($("sncW").value),H=num($("sncH").value);if(!(W>0&&H>0))return;
+        $("sn_w").value=W;$("sn_h").value=H;SET.sn_w=String(W);SET.sn_h=String(H);SET.touched=1;saveSet();close();
+        if(ready())sendSet();else{sentMsg={txt:"Width and height filled in. Press Send settings once the bench box is connected.",at:Date.now()};drawCfg();}}});
+    const draw1=()=>{const W=num($("sncW").value),H=num($("sncH").value),B=num($("sncB").value),o=$("sncOut");
+      SET.cutBot=$("sncB").value;saveSet();
+      if(!(W>=6&&H>=6)){o.innerHTML='<p class="note">Type the width and height (6 in or more).</p>';return;}
+      const bot=B>=0?B:30,c=cutCalc(W,H,bot),mm=i=>Math.round(i*25.4)+" mm";
+      let h=cutSvg(W,H,bot,c)+'<table class="snc-tab"><thead><tr><th></th><th>Piece</th><th>How many</th><th>Cut to</th></tr></thead><tbody>'+
+        '<tr><td class="n">1, 2</td><td>Top and bottom pipes</td><td>2</td><td class="l">'+cutFrac(c.hor)+' in <span class="sn-t">('+mm(c.hor)+')</span></td></tr>'+
+        '<tr><td class="n">3</td><td>Uprights</td><td>2</td><td class="l">'+cutFrac(c.up)+' in</td></tr>'+
+        '<tr><td class="n">4</td><td>Foot legs</td><td>4</td><td class="l">10 in</td></tr>'+
+        '<tr><td class="n r">—</td><td>Mark on both uprights, down from the top (the T\'s bottom edge goes on it)</td><td></td><td class="l r">'+cutFrac(c.mark)+' in <span class="sn-t">('+mm(c.mark)+')</span></td></tr></tbody></table>';
+      if(c.st.some(s=>s[0][0]>120))h+='<p class="sn-warn">A piece is longer than a 10 ft stick: make the frame smaller (or join two pipes with a coupler).</p>';
+      else{h+='<h3 class="snc-h">Buy '+c.st.length+' sticks of 10 ft pipe</h3>'+c.st.map(s=>{const used=s.reduce((a,q)=>a+q[0],0)+s.length*.125;
+        return '<div class="snc-stick">'+s.map(q=>'<div style="width:'+(q[0]/120*100)+'%">'+q[1]+': '+cutFrac(q[0])+'</div>').join("")+'<div class="w">'+(120-used>6?"spare "+Math.floor(120-used)+" in":"")+'</div></div>';}).join("");}
+      h+='<h3 class="snc-h">Checks</h3><table class="snc-tab"><tbody><tr><td>Diagonals (both the same when it\'s square)</td><td class="l">'+cutFrac(c.diag)+' in</td></tr>'+
+        '<tr><td>Outside edge to outside edge of the two elbows (and of the two Ts)</td><td class="l">'+cutFrac(c.out)+' in</td></tr>'+
+        '<tr><td>Type in (mm)</td><td class="l">w='+Math.round(W*25.4)+' h='+Math.round(H*25.4)+'</td></tr></tbody></table>';
+      o.innerHTML=h;$("sncUse").textContent="Use this size: "+W+" x "+H+" in";};
+    ["sncW","sncH","sncB"].forEach(id=>$(id).addEventListener("input",draw1));draw1();$("sncW").focus();}
   const ready=()=>state==="on";
   function need(){if(ready())return true;sentMsg={txt:"Connect the bench box (or Simulate) first.",at:Date.now(),bad:1};drawCfg();return false;}
   function cmdSent(t,msg){if(!need())return;send(t);if(msg){sentMsg={txt:msg+" Waiting for the target box…",at:Date.now()};cfgMsg=null;drawCfg();}}
