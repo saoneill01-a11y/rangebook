@@ -17804,10 +17804,11 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
-     cross pipes W - 41 mm, uprights H + bottom - 2 in, mark H + 2 mm down from the top, four 10 in legs.
+     cross pipes W - 41 mm, uprights H + bottom - 2 in, four 10 in legs; mark H - 81 mm down from the upright's top end, for the
+     TOP of the printed T (its sleeve top, 60.5 mm above the mic; the upright's top stops 20.5 mm above the elbow's mic).
      Pieces laid on 10 ft sticks biggest first, 1/8 in per saw cut. ----- */
   function cutFrac(i){const s=Math.round(i*16),w=Math.floor(s/16),f=s%16;if(!f)return w+"";let a=f,b=16;while(a%2===0){a/=2;b/=2;}return (w?w+" ":"")+a+"/"+b;}
-  function cutCalc(W,H,bot){const hor=(W*25.4-41)/25.4,up=H+bot-2,mark=(H*25.4+2)/25.4,st=[];
+  function cutCalc(W,H,bot){const hor=(W*25.4-41)/25.4,up=H+bot-2,mark=(H*25.4-81)/25.4,st=[];
     [[hor,"1"],[hor,"2"],[up,"3"],[up,"3"],[10,"4"],[10,"4"],[10,"4"],[10,"4"]].sort((a,b)=>b[0]-a[0]).forEach(p=>{
       let s=st.find(s=>s.reduce((a,q)=>a+q[0],0)+s.length*.125+p[0]<=120);if(!s){s=[];st.push(s);}s.push(p);});
     return {hor,up,mark,st,diag:Math.hypot(W,H),out:(W*25.4+45)/25.4};}
@@ -17826,7 +17827,7 @@ window.RB_SNAPR=(function(){
     [X0,X1].forEach(x=>{g+='<rect class="p" x="'+(x-14)+'" y="'+(Yg-12)+'" width="28" height="10" rx="2"/>';});
     g+=fit(X0,Yt,1)+fit(X1,Yt,2)+fit(X0,Yb,3)+fit(X1,Yb,4);
     g+=num(164,Yt-14,1)+tag(176,Yt-10,cutFrac(c.hor)+" in","start")+num(164,Yb-14,2)+tag(176,Yb-10,cutFrac(c.hor)+" in","start");
-    const xr=X1+22,ym=Yb+9,xl=X0-22;
+    const xr=X1+22,ym=Yb-60.5/25.4*S,xl=X0-22;
     g+='<line class="la" x1="'+xr+'" x2="'+xr+'" y1="'+Yt+'" y2="'+(Yg-10)+'" marker-start="url(#sncA)" marker-end="url(#sncA)"/>'+
       num(xr+14,(Yt+Yg)/2-14,3)+tag(xr+6,(Yt+Yg)/2+8,cutFrac(c.up)+" in","start");
     g+='<line class="lr" x1="'+(X0-pw/2-3)+'" x2="'+(X0+pw/2+3)+'" y1="'+ym+'" y2="'+ym+'" style="stroke-width:2.5"/>'+
@@ -17862,7 +17863,7 @@ window.RB_SNAPR=(function(){
         '<tr><td class="n">1, 2</td><td>Top and bottom pipes</td><td>2</td><td class="l">'+cutFrac(c.hor)+' in <span class="sn-t">('+mm(c.hor)+')</span></td></tr>'+
         '<tr><td class="n">3</td><td>Uprights</td><td>2</td><td class="l">'+cutFrac(c.up)+' in</td></tr>'+
         '<tr><td class="n">4</td><td>Foot legs</td><td>4</td><td class="l">10 in</td></tr>'+
-        '<tr><td class="n r">—</td><td>Mark on both uprights, down from the top (the T\'s bottom edge goes on it)</td><td></td><td class="l r">'+cutFrac(c.mark)+' in <span class="sn-t">('+mm(c.mark)+')</span></td></tr></tbody></table>';
+        '<tr><td class="n r">—</td><td>Mark down from the top of the PVC. The top of the 3D printed T goes on the mark.</td><td></td><td class="l r">'+cutFrac(c.mark)+' in <span class="sn-t">('+mm(c.mark)+')</span></td></tr></tbody></table>';
       if(c.st.some(s=>s[0][0]>120))h+='<p class="sn-warn">A piece is longer than a 10 ft stick: make the frame smaller (or join two pipes with a coupler).</p>';
       else{h+='<h3 class="snc-h">Buy '+c.st.length+' sticks of 10 ft pipe</h3>'+c.st.map(s=>{const used=s.reduce((a,q)=>a+q[0],0)+s.length*.125;
         return '<div class="snc-stick">'+s.map(q=>'<div style="width:'+(q[0]/120*100)+'%">'+q[1]+': '+cutFrac(q[0])+'</div>').join("")+'<div class="w">'+(120-used>6?"spare "+Math.floor(120-used)+" in":"")+'</div></div>';}).join("");}
