@@ -17612,9 +17612,9 @@ window.RB_SNAPR=(function(){
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
       dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
-    uv=null;if(!h.test){const v=velFor(h);if(v)h.v=v;}
+    uv=null;if(!h.test)velFor(h);
     {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
-      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");}
+      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
   }
@@ -17989,9 +17989,15 @@ window.RB_SNAPR=(function(){
      order, velocities) and the velocities, from a BLIPR or Athlon connected here (each hit takes the shot it heard just before). */
   let scrOpen=false,scrStat="";
   const chS=[];   // chronograph shots (BLIPR or Athlon) heard here, for the next hits
-  if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(s&&!s.test&&s.v>0){chS.push({v:s.v,at:Date.now()});if(chS.length>50)chS.shift();}});
-  function velFor(h){const c=chS.filter(c=>!c.used&&h.at>=c.at&&h.at-c.at<6000).pop();if(c){c.used=1;return Math.round(c.v*10)/10;}
-    return sim?Math.round((2640+(Math.random()-.5)*30)*10)/10:null;}   // Simulate makes pretend velocities too
+  if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(s&&!s.test&&(s.v>0||s.miss1)){chS.push({s,at:Date.now()});if(chS.length>50)chS.shift();}});
+  const r1=v=>Math.round(v*10)/10;
+  // the hit's velocity from the main chronograph (h.v) and, when a second one is connected, its reading too (h.v2), like
+  // Live target, to compare them (testing BLIPR against an Athlon). The second reading comes up to 1.5 s after the first.
+  function velFor(h){const c=chS.filter(c=>!c.used&&h.at>=c.at&&h.at-c.at<6000).pop();
+    if(c){c.used=1;const s=c.s;if(!s.miss1)h.v=r1(s.v);if(s.v2!=null)h.v2=r1(s.v2);
+      else if(window.RB_BTCHRONO&&RB_BTCHRONO.state2()!=="off")setTimeout(()=>{if(s.v2!=null&&h.v2==null){h.v2=r1(s.v2);if(s.miss1)h.v=null;saveLog();draw();}},1700);
+      return;}
+    if(sim){h.v=r1(2640+(Math.random()-.5)*30);if(SET.sim2)h.v2=r1(h.v-4+(Math.random()-.5)*6);}}   // Simulate makes pretend velocities
   const gu=()=>SET.gu==="mil"?"mil":"moa",dist=()=>{const d=num(SET.dist);return d>0?d:100;};
   function scrGroup(){const pp=savedPaper();if(pp)return groupHits();const hs=L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.test&&!h.bad);return hs;}
   // each shot's order on its aim point (as fired, since the paper target was picked; without one, the whole log)
@@ -18013,7 +18019,7 @@ window.RB_SNAPR=(function(){
     $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
     const go=$("snlGo");go.textContent=state==="on"?"Disconnect":state==="off"?"Connect SNAPR":"Connecting…";go.classList.toggle("primary",state==="off"&&!sim);
     $("snlSim").hidden=state!=="off";$("snlSim").textContent=sim?"Stop simulating":"Simulate";
-    if(window.RB_LIVECH){RB_LIVECH.paint($("snlChB"),"blipr");RB_LIVECH.paint($("snlCh"),"athlon");}
+    if(window.RB_LIVECH){RB_LIVECH.paint($("snlChB"),"blipr");RB_LIVECH.paint($("snlCh"),"athlon");}if(window.RB_BTCHRONO&&RB_BTCHRONO.paint)RB_BTCHRONO.paint();
     // aim points on a small copy of the paper (Live target's aim map)
     const box=$("snlAims");
     if(pp&&tgT&&window.RB_TGSVG&&window.RB_TGFMT){const Lt=(tgT.layouts||[]).find(l=>l.id===pp.id);
@@ -18026,16 +18032,25 @@ window.RB_SNAPR=(function(){
     $("snlNoPaper").hidden=!!pp;
     $("snlShowN").checked=SET.showN!==false;$("snlShowV").checked=SET.showV!==false;
     // velocities on the aim point being shot at, newest first
-    const pp2=savedPaper(),vs=(pp2?groupHits(true):scrGroup()).filter(h=>h.v>0),vv=vs.map(h=>h.v);
-    $("snlVelBox").hidden=false;
-    if(vv.length){const av=vv.reduce((t,x)=>t+x,0)/vv.length,sd=vv.length>1?Math.sqrt(vv.reduce((t,x)=>t+(x-av)*(x-av),0)/(vv.length-1)):null,es=Math.max(...vv)-Math.min(...vv);
-      $("snlVelSt").innerHTML='<b>Avg '+Math.round(av)+' fps</b>'+(sd!=null?' · SD '+sd.toFixed(1)+' · ES '+Math.round(es):'');
-      const ordM=shotOrders();$("snlVelList").innerHTML=vs.slice().reverse().map((h,i)=>'<div class="lvvr one'+(i===0?' new':'')+'"><span>'+(ordM.get(h)||"")+'</span><span>'+Math.round(h.v)+' fps</span></div>').join("");}
-    else{$("snlVelSt").textContent=window.RB_BTCHRONO&&RB_BTCHRONO.state()==="on"?"No velocities on this aim point yet.":"Connect a BLIPR or an Athlon to get each shot's velocity.";$("snlVelList").innerHTML="";}
+    const pp2=savedPaper(),hs=(pp2?groupHits(true):scrGroup()),C=window.RB_BTCHRONO,ordM=shotOrders();
+    const two=!!(C&&C.state2&&C.state2()!=="off")||hs.some(h=>h.v2!=null),on1=!!(C&&C.state()!=="off"),n1=on1&&C.name?C.name():"Main",n2=on1&&C.state2()!=="off"&&C.name2?C.name2():"Second",cls=n=>/athlon/i.test(n)?"ath":"bl";
+    const st=a=>{const v=a.filter(x=>x>0);if(!v.length)return null;const av=v.reduce((t,x)=>t+x,0)/v.length;
+      return {avg:av,sd:v.length>1?Math.sqrt(v.reduce((t,x)=>t+(x-av)*(x-av),0)/(v.length-1)):null,es:Math.max(...v)-Math.min(...v)};};
+    const rows=hs.filter(h=>h.v>0||h.v2>0),a1=st(rows.map(h=>h.v)),a2=st(rows.map(h=>h.v2)),both=rows.filter(h=>h.v>0&&h.v2>0),sg=d=>(d<0?"−":"+")+Math.abs(d).toFixed(1);
+    const fv=x=>Math.round(x),fd=x=>x==null?"–":x.toFixed(1);
+    if(!rows.length)$("snlVelSt").textContent=C&&C.state()==="on"?"No velocities on this aim point yet.":"Connect a BLIPR or an Athlon to get each shot's velocity.";
+    else $("snlVelSt").innerHTML=two?'<div class="lvv2 lvvh2"><span></span><span>Avg fps</span><span>SD</span><span>ES</span></div>'+
+        [[n1,a1],[n2,a2]].map(([n,x])=>'<div class="lvv2"><em class="'+cls(n)+'">'+esc(n)+'</em><b>'+(x?fv(x.avg):"–")+'</b><b>'+(x?fd(x.sd):"–")+'</b><b>'+(x?Math.round(x.es):"–")+'</b></div>').join("")+
+        (both.length?'<p>'+esc(n1)+' reads '+sg(both.reduce((t,h)=>t+h.v-h.v2,0)/both.length)+' fps on average ('+both.length+' shot'+(both.length>1?'s':'')+' both read)</p>':''):
+      '<b>Avg '+fv(a1.avg)+' fps</b>'+(a1.sd!=null?' · SD '+a1.sd.toFixed(1)+' · ES '+Math.round(a1.es):'');
+    const nd='<i>'+(two?'no data':'no reading')+'</i>';
+    $("snlVelList").innerHTML=!rows.length?"":(two?'<div class="lvvr lvvhd"><span></span><span class="'+cls(n1)+'">'+esc(n1)+'</span><span class="'+cls(n2)+'">'+esc(n2)+'</span><span>diff</span></div>':'')+
+      rows.slice().reverse().map((h,i)=>'<div class="lvvr'+(two?'':' one')+(i===0?' new':'')+'"><span>'+(ordM.get(h)||"")+'</span><span>'+(h.v>0?fv(h.v)+(two?'':' fps'):nd)+'</span>'+
+        (two?'<span>'+(h.v2>0?fv(h.v2):nd)+'</span><span>'+(h.v>0&&h.v2>0?sg(h.v-h.v2):"")+'</span>':'')+'</div>').join("");
     drawPlot("snlPlot",true);}
   function openScr(){if($("snLive"))return;scrOpen=true;uv=null;
     const v=document.createElement("div");v.className="viewer live";v.id="snLive";v.setAttribute("role","dialog");v.setAttribute("aria-label","SNAPR");
-    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
+    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><button class="btn lvchgo" type="button" data-c2btn hidden>+ Second chronograph</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
       '<div class="lvmain"><div class="lvleft"><div class="lvcam snl-cam" id="snlPlot"></div><div class="lvstats lvstrip" id="snlStats"></div></div>'+
       '<div class="lvside"><div class="lvinfo"><span class="lvchip" id="snlChip"></span></div>'+
         '<h3 class="lvh">Aim points</h3><div class="lvaimrow"><div class="lvaims snl-aims" id="snlAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
@@ -18133,7 +18148,7 @@ window.RB_SNAPR=(function(){
       el+='<circle cx="'+x+'" cy="'+y+'" r="'+hr+'" fill="'+(showN?'rgba(0,0,0,.55)':'none')+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="'+hr+'" fill="none" stroke="'+col+'" stroke-width="'+(nw?2.8:2)+'"'+dash+'/>';
       if(showN){const t=String(ordOf(h));el+='<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+((t.length>2?8:t.length>1?10:11.5)*u)+'" font-weight="800" fill="#fff">'+esc(t)+'</text>';}
       g+='<g'+(oth?' opacity=".3"':'')+'>'+el+'</g>';
-      if(!oth&&showV&&h.v>0)labels.push({x,y,t:String(Math.round(h.v)),c:col});});
+      if(!oth&&showV&&(h.v>0||h.v2>0))labels.push({x,y,t:(h.v>0?String(Math.round(h.v)):"–")+(h.v2>0?" / "+Math.round(h.v2):""),c:col});});
     // the group's middle: a small cross (Live target's center mark)
     if(view==="paper"&&grp.length>1){const mx=grp.reduce((t,h)=>t+inch(h.x),0)/grp.length,my=-grp.reduce((t,h)=>t+inch(h.y),0)/grp.length,q=7*u;
       g+='<path d="M'+(mx-q)+' '+my+'h'+(2*q)+'M'+mx+' '+(my-q)+'v'+(2*q)+'" stroke="'+CTRC+'" stroke-width="2"/>';}
@@ -18202,10 +18217,10 @@ window.RB_SNAPR=(function(){
   }
   function csv(){
     const q=v=>{const s=v==null?"":String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-    const head=["type","boot","n","x_in","y_in","aim","from_aim_x_in","from_aim_y_in","x_mm","y_mm","fit_us","poor_fit","three_mics","mics","dt_us","pulse_us","tof_ms","ago_ms","shot","blast_ms","blast_spread_us","lean_deg","roll_deg","sway_deg","test","simulated","gps_time_s","gps_us","received"];
+    const head=["type","boot","n","x_in","y_in","aim","from_aim_x_in","from_aim_y_in","x_mm","y_mm","fit_us","poor_fit","three_mics","mics","dt_us","pulse_us","tof_ms","ago_ms","shot","blast_ms","blast_spread_us","lean_deg","roll_deg","sway_deg","test","simulated","gps_time_s","gps_us","received","fps","fps_second"];
     const rows=[head];
     L.hits.forEach(h=>{const d=fromAim(h);rows.push(["hit",h.b,h.n,f2(inch(h.x)),f2(inch(h.y)),d?(h.ai!=null?h.ai:SET.aimSel||0)+1:"",d?f2(inch(d[0])):"",d?f2(inch(d[1])):"",h.x,h.y,h.f,h.bad,h.m3,micsTxt(h),Array.isArray(h.dt)?h.dt.map(v=>v==null?"-":v).join(" "):"",h.pw,h.tof!=null?h.tof/1000:"",h.ago,h.s,
-      h.blast&&h.blast.d!=null?h.blast.d/1000:"",h.blast?h.blast.sp:"",h.ln,h.rl,h.sw,h.test,h.sim,"","",new Date(h.at).toISOString()]);});
+      h.blast&&h.blast.d!=null?h.blast.d/1000:"",h.blast?h.blast.sp:"",h.ln,h.rl,h.sw,h.test,h.sim,"","",new Date(h.at).toISOString(),h.v!=null?h.v:"",h.v2!=null?h.v2:""]);});
     L.shots.forEach(x=>rows.push(["shot",x.b,x.n,"","","","","","","","","","","","",x.pw,"","","","","","","","","",x.sim,x.gs,x.gus,new Date(x.at).toISOString()]));
     const d=new Date(),p=n=>String(n).padStart(2,"0"),name="snapr-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".csv";
     const blob=new Blob([rows.map(r=>r.map(q).join(",")).join("\r\n")+"\r\n"],{type:"text/csv"});
