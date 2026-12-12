@@ -17179,7 +17179,8 @@ window.RB_TOOLS=(function(){
    Not part of Live target yet: later SNAPR becomes a Live target option in place of the camera.
    The bench box ("RB SNAPR") talks Web Bluetooth like BLIPR: JSON text, positions in mm on the wire (inches here), and a
    notification that doesn't parse is read again whole. API: snapr/firmware/SnaprBench/PROTOCOL.md (v0.1).
-   Turn the tile on for this device with ?snapr=on in the address; ?snapr=off hides it again.
+   Turn the tile on for this device with ?snapr=on in the address; ?snapr=off hides it again. Or press and hold the Tools
+   heading for 3 s (on and off; for the iPhone app, which has no address bar).
    Simulate makes fake Status, Shot and Hit messages in the protocol's exact format and feeds them through the same
    code as real notifications (long Status messages are cut to one packet, so the read-again path runs too).
    The hit log stays on this device (localStorage) until Clear. ---------- */
@@ -17565,6 +17566,14 @@ window.RB_SNAPR=(function(){
   try{const q=new URLSearchParams(location.search).get("snapr");if(q==="on")localStorage.setItem(FLAG,"1");else if(q==="off")localStorage.removeItem(FLAG);}catch(e){}
   let enabled=false;try{enabled=localStorage.getItem(FLAG)==="1";}catch(e){}
   const tile=document.querySelector('[data-tooltile="snapr"]');if(tile)tile.hidden=!enabled;
+  // (Dec 11) the iPhone app has no address bar for ?snapr=on: pressing and holding the Tools heading for 3 s turns it on or off
+  {const t=document.getElementById("toolsTitle");let tm=null;const stop=()=>{clearTimeout(tm);tm=null;};
+    if(t){t.style.webkitUserSelect="none";t.style.userSelect="none";t.style.webkitTouchCallout="none";
+      t.addEventListener("pointerdown",()=>{stop();tm=setTimeout(()=>{tm=null;enabled=!enabled;
+        try{if(enabled)localStorage.setItem(FLAG,"1");else localStorage.removeItem(FLAG);}catch(e){}
+        if(tile)tile.hidden=!enabled;if(!enabled&&!document.querySelector('[data-toolsec="snapr"]').hidden)document.getElementById("toolsBack").click();
+        if(navigator.vibrate)navigator.vibrate(60);alert(enabled?"SNAPR is on for this device (Tools › SNAPR).":"SNAPR is hidden on this device.");},3000);});
+      ["pointerup","pointercancel","pointerleave"].forEach(ev=>t.addEventListener(ev,stop));t.addEventListener("contextmenu",e=>e.preventDefault());}}
   const SVC="bac90001-31a3-4253-8e7f-46e05b0e1f96",uuid=n=>"bac9000"+n+"-31a3-4253-8e7f-46e05b0e1f96";
   const KEYS=[["hit",2],["status",3],["cmd",4],["shot",5]];
   const $=id=>document.getElementById(id);
