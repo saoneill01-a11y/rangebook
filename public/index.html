@@ -17953,10 +17953,16 @@ window.RB_SNAPR=(function(){
     // what to show (inches, y up): the whole frame, or with a paper target the paper; once the aim point being shot at has
     // 2+ hits, the group and the aim point with some room around them (never closer than 6 in across)
     const pp=savedPaper(),view=pp&&SET.plotView!=="frame"?"paper":"frame",grp=pp?groupHits():[];
-    let cx=0,cy=0,R,zoomed=false;
+    let cx=0,cy=0,R,zoomed=false,gOut=0;
     if(view==="frame"){R=Math.max(W,Hh)/2;MP.forEach(p=>{R=Math.max(R,Math.abs(p[0]),Math.abs(p[1]));});hs.forEach(h=>{R=Math.max(R,Math.abs(inch(h.x)),Math.abs(inch(h.y)));});R=R*1.12+1;}
     else{const a=pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)];zoomed=grp.length>=2;
-      const pts=zoomed?grp.map(h=>[inch(h.x),inch(h.y)]).concat([[inch(a[0]),inch(a[1])]]):pp.page.map(p=>[inch(p[0]),inch(p[1])]);
+      // the zoom fits the group, not a stray: hits more than 3x the middle distance from the group's middle (and over 2 in)
+      // stay out of the zoom (still in the log and the counts)
+      let gp=grp.map(h=>[inch(h.x),inch(h.y)]);
+      if(zoomed){const md=v=>{const q=v.slice().sort((p,r)=>p-r);return q[q.length>>1];},mx=md(gp.map(p=>p[0])),my=md(gp.map(p=>p[1])),
+        ds=gp.map(p=>Math.hypot(p[0]-mx,p[1]-my)),lim=Math.max(2,3*md(ds));gp=gp.filter((p,i)=>ds[i]<=lim);}
+      gOut=grp.length-gp.length;
+      const pts=zoomed?gp.concat([[inch(a[0]),inch(a[1])]]):pp.page.map(p=>[inch(p[0]),inch(p[1])]);
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       cx=(x0+x1)/2;cy=(y0+y1)/2;R=Math.max(x1-x0,y1-y0)/2;R=zoomed?Math.max(3,R*1.35+1):R*1.08+.5;}
     const step=[.5,1,2,3,6,12,24,48].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=Math.max(R/55,.15),vx=cx,vy=-cy;
@@ -17976,7 +17982,7 @@ window.RB_SNAPR=(function(){
       else g+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+c+'"/>';
       if(h===last)g+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.2)+'" class="last"/>';
       g+='<text x="'+(x+r*1.8)+'" y="'+(y-r*1.2)+'" font-size="'+(fs*.75)+'" class="hl">'+esc(h.n)+'</text>';});
-    const vt=pp?'<div class="row" style="align-items:center;gap:8px"><div class="segtabs small" role="radiogroup" aria-label="Show">'+[["paper","Paper"],["frame","Whole frame"]].map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>'+(zoomed?'<span class="note">Zoomed to the group</span>':'')+'</div>':'';
+    const vt=pp?'<div class="row" style="align-items:center;gap:8px"><div class="segtabs small" role="radiogroup" aria-label="Show">'+[["paper","Paper"],["frame","Whole frame"]].map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>'+(zoomed?'<span class="note">Zoomed to the group'+(gOut?' ('+gOut+' stray hit'+(gOut>1?"s":"")+' left out)':'')+'</span>':'')+'</div>':'';
     e.innerHTML=vt+'<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits on the '+(view==="paper"?"paper":"frame")+', '+hs.length+' so far">'+g+'</svg>'+
       aimSummary()+'<p class="note sn-t">Grid every '+step+' in. '+(pm?'Mics from a photo (dashed). ':'Frame '+f1(W)+' × '+f1(Hh)+' in. ')+hs.length+' hit'+(hs.length===1?"":"s")+(hs.length?", "+hs.filter(h=>Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2).length+" outside the frame":"")+'.</p>';
   }
