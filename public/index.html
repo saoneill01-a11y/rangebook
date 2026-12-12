@@ -17986,9 +17986,9 @@ window.RB_SNAPR=(function(){
   /* ----- the shooting screen (Dec 11, Sean): laid out like Live target. The hits plot where the camera picture goes, the
      numbers in the strip under it (shots, group size in MOA or MIL, mean radius, center from the aim point), and the side
      panel: aim points on a small copy of the paper, shots per aim point and distance, what to show on the holes (shot
-     order, velocities) and the velocities, from a BLIPR connected here (each hit takes the shot it heard just before). */
+     order, velocities) and the velocities, from a BLIPR or Athlon connected here (each hit takes the shot it heard just before). */
   let scrOpen=false,scrStat="";
-  const chS=[];   // BLIPR shots heard here, for the next hits
+  const chS=[];   // chronograph shots (BLIPR or Athlon) heard here, for the next hits
   if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(s&&!s.test&&s.v>0){chS.push({v:s.v,at:Date.now()});if(chS.length>50)chS.shift();}});
   function velFor(h){const c=chS.filter(c=>!c.used&&h.at>=c.at&&h.at-c.at<6000).pop();if(c){c.used=1;return Math.round(c.v*10)/10;}
     return sim?Math.round((2640+(Math.random()-.5)*30)*10)/10:null;}   // Simulate makes pretend velocities too
@@ -18013,7 +18013,7 @@ window.RB_SNAPR=(function(){
     $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
     const go=$("snlGo");go.textContent=state==="on"?"Disconnect":state==="off"?"Connect SNAPR":"Connecting…";go.classList.toggle("primary",state==="off"&&!sim);
     $("snlSim").hidden=state!=="off";$("snlSim").textContent=sim?"Stop simulating":"Simulate";
-    if(window.RB_LIVECH)RB_LIVECH.paint($("snlChB"),"blipr");
+    if(window.RB_LIVECH){RB_LIVECH.paint($("snlChB"),"blipr");RB_LIVECH.paint($("snlCh"),"athlon");}
     // aim points on a small copy of the paper (Live target's aim map)
     const box=$("snlAims");
     if(pp&&tgT&&window.RB_TGSVG&&window.RB_TGFMT){const Lt=(tgT.layouts||[]).find(l=>l.id===pp.id);
@@ -18031,11 +18031,11 @@ window.RB_SNAPR=(function(){
     if(vv.length){const av=vv.reduce((t,x)=>t+x,0)/vv.length,sd=vv.length>1?Math.sqrt(vv.reduce((t,x)=>t+(x-av)*(x-av),0)/(vv.length-1)):null,es=Math.max(...vv)-Math.min(...vv);
       $("snlVelSt").innerHTML='<b>Avg '+Math.round(av)+' fps</b>'+(sd!=null?' · SD '+sd.toFixed(1)+' · ES '+Math.round(es):'');
       const ordM=shotOrders();$("snlVelList").innerHTML=vs.slice().reverse().map((h,i)=>'<div class="lvvr one'+(i===0?' new':'')+'"><span>'+(ordM.get(h)||"")+'</span><span>'+Math.round(h.v)+' fps</span></div>').join("");}
-    else{$("snlVelSt").textContent=window.RB_BTCHRONO&&RB_BTCHRONO.state()==="on"?"No velocities on this aim point yet.":"Connect a BLIPR to get each shot's velocity.";$("snlVelList").innerHTML="";}
+    else{$("snlVelSt").textContent=window.RB_BTCHRONO&&RB_BTCHRONO.state()==="on"?"No velocities on this aim point yet.":"Connect a BLIPR or an Athlon to get each shot's velocity.";$("snlVelList").innerHTML="";}
     drawPlot("snlPlot",true);}
   function openScr(){if($("snLive"))return;scrOpen=true;uv=null;
     const v=document.createElement("div");v.className="viewer live";v.id="snLive";v.setAttribute("role","dialog");v.setAttribute("aria-label","SNAPR");
-    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
+    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
       '<div class="lvmain"><div class="lvleft"><div class="lvcam snl-cam" id="snlPlot"></div><div class="lvstats lvstrip" id="snlStats"></div></div>'+
       '<div class="lvside"><div class="lvinfo"><span class="lvchip" id="snlChip"></span></div>'+
         '<h3 class="lvh">Aim points</h3><div class="lvaimrow"><div class="lvaims snl-aims" id="snlAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
@@ -18057,7 +18057,7 @@ window.RB_SNAPR=(function(){
       if(b.id==="snlClose")closeScr();
       else if(b.id==="snlGo"){if(state==="off"&&!sim)connect();else disconnect();}
       else if(b.id==="snlSim"){if(sim)disconnect();else startSim();}
-      else if(b.id==="snlChB"){if(window.RB_LIVECH)RB_LIVECH.go((t)=>{scrStat=t;drawScr();},"blipr");}
+      else if(b.id==="snlChB"||b.id==="snlCh"){if(window.RB_LIVECH)RB_LIVECH.go((t)=>{scrStat=t;drawScr();},b.id==="snlCh"?"athlon":"blipr");}
       else if(b.id==="snFit"){uv=null;drawAll();}
       else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();drawScr();}
       else if(b.dataset.ap!=null){SET.aimSel=+b.dataset.ap;saveSet();uv=null;scrStat="";draw();drawScr();}
