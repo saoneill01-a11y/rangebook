@@ -688,6 +688,15 @@ function targetArt(pdf, T, L, look) {
   }
   pdf.cur.push("Q");
 }
+// a long-range target (2.55.76): a big black diamond (bars pointing at it on the poster), an orange diamond inside, and a
+// white square in the middle holding a normal aim point, so it's seen from far away and still reads as a Range Book page
+function targetLr(pdf, L, I) {
+  const lr = L.lr; if (!lr) return;
+  const X = (v) => +(v * I).toFixed(2), Y = (v) => +(pdf.H - v * I).toFixed(2);
+  const dia = (a, r, fill) => pdf.cur.push(`${pdf.color(fill)} ${X(a.x)} ${Y(a.y - r)} m ${X(a.x + r)} ${Y(a.y)} l ${X(a.x)} ${Y(a.y + r)} l ${X(a.x - r)} ${Y(a.y)} l h f`);
+  (lr.bars || []).forEach(([x0, y0, x1, y1]) => pdf.rect(X(x0), X(y0), X(x1 - x0), X(y1 - y0), "#111111"));
+  L.aims.forEach((a) => { dia(a, lr.d, "#111111"); dia(a, lr.o, "#ff6a00"); pdf.rect(X(a.x - lr.w), X(a.y - lr.w), X(2 * lr.w), X(2 * lr.w), "#ffffff"); });
+}
 function targetPdf(T, layoutId, fill, du, look) {
   du = du === "m" ? "m" : "yd";
   const L = T.layouts.find((x) => x.id === layoutId);
@@ -707,6 +716,7 @@ function targetPdf(T, layoutId, fill, du, look) {
   for (let x = gx0; x <= gx1 + 1e-9; x += 1) pdf.line(X(x), X(gy0), X(x), X(gy1), GRID, 0.75);
   for (let y = gy0; y <= gy1 + 1e-9; y += 1) pdf.line(X(gx0), X(y), X(gx1), X(y), GRID, 0.75);
   targetArt(pdf, T, L, look);
+  targetLr(pdf, L, I);
   // corner squares the app looks for (top-left one is hollow so it knows which way is up)
   const fs = F.fidSize;
   F.fid.forEach(([cx, cy], i) => {
@@ -716,7 +726,7 @@ function targetPdf(T, layoutId, fill, du, look) {
   // header, between the top squares
   // the side marks that tell the app this is a two-page target
   // which animal (2.49.0): one small square on the left side, at its own height
-  (L.tags || []).forEach(([u, v]) => { const mx = F.fid[0][0] + u * (F.fid[1][0] - F.fid[0][0]), my = F.fid[0][1] + v * (F.fid[3][1] - F.fid[0][1]), ms = T.mark ? T.mark.size : 0.6; pdf.rect(X(mx - ms / 2), X(my - ms / 2), X(ms), X(ms), INK); });
+  (L.tags || []).forEach(([u, v]) => { const mx = F.fid[0][0] + u * (F.fid[1][0] - F.fid[0][0]), my = F.fid[0][1] + v * (F.fid[3][1] - F.fid[0][1]), ms = F.markSize || (T.mark ? T.mark.size : 0.6); pdf.rect(X(mx - ms / 2), X(my - ms / 2), X(ms), X(ms), INK); });
   if (F.marked && T.mark) T.mark.uv.forEach(([u, v]) => { const mx = F.fid[0][0] + u * (F.fid[1][0] - F.fid[0][0]), my = F.fid[0][1] + v * (F.fid[3][1] - F.fid[0][1]), ms = T.mark.size; pdf.rect(X(mx - ms / 2), X(my - ms / 2), X(ms), X(ms), INK); });
   const hx = Math.max(1.6, F.fid[0][0] + fs / 2 + 0.3);
   // the Range Book banner, like the range report's, centered between the top squares (2.47.62). Live target still finds
@@ -764,7 +774,7 @@ function targetPdf(T, layoutId, fill, du, look) {
     if (A && L.art.frac) { const u = du === "m" ? "meters" : "yards", nt = "1/" + L.art.frac + " size: at 100 " + u + " it looks like a real " + A.noun + " at " + (100 * L.art.frac).toLocaleString("en-US") + " " + u + ".", tw = textWidth(nt, 9.5, true);
       pdf.rect(X(PW / 2) - tw / 2 - 5, X(fy - 0.6) - 10, tw + 10, 14, "#ffffff");
       pdf.text(X(PW / 2), X(fy - 0.6), nt, { size: 9.5, bold: true, color: "#333333", align: "center" }); } }
-  pdf.text(X(hx), X(fy - 0.25), parts ? "Print both pages at Actual size (100%) on Letter paper. Photograph the whole target with all 4 squares showing." : "Print at Actual size (100%)" + (PW > 9 ? " on 11 x 17 (Tabloid / Ledger) paper" : "") + ". Photograph the whole page with all 4 squares showing.", { size: 7.5, color: INK });
+  pdf.text(X(hx), X(fy - 0.25), parts ? "Print both pages at Actual size (100%) on Letter paper. Photograph the whole target with all 4 squares showing." : "Print at Actual size (100%)" + (F.paper ? " on " + F.paper : PW > 9 ? " on 11 x 17 (Tabloid / Ledger) paper" : "") + ". Photograph the whole page with all 4 squares showing.", { size: 7.5, color: INK });
   pdf.line(X(hx), X(fy), X(hx + 1), X(fy), INK, 0.8); pdf.line(X(hx), X(fy - 0.07), X(hx), X(fy + 0.07), INK, 0.8); pdf.line(X(hx + 1), X(fy - 0.07), X(hx + 1), X(fy + 0.07), INK, 0.8);
   pdf.text(X(hx + 1.1), X(fy + 0.03), "this line should measure exactly 1 inch", { size: 7.5, color: "#444444" });
   };
