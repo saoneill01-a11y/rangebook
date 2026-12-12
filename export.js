@@ -71,7 +71,7 @@ function zip(files) {
 /* ======================= XLSX ======================= */
 const xmlEsc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function colName(i) { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
-// styles: 0 normal, 1 header, 2 date, 3 one decimal, 4 three decimals, 5 wrapped text, 6 title, 7 grey italic (examples)
+// styles: 0 normal, 1 header, 2 date, 3 one decimal, 4 three decimals, 5 wrapped text, 6 title, 7 gray italic (examples)
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.000"/></numFmts>

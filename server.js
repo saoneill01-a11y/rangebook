@@ -812,7 +812,7 @@ async function api(req, res, url) {
       const T = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, "targets.json"), "utf8"));
       const qp = (k, n) => String(url.searchParams.get(k) || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
       const fill = { name: qp("name", 40), load: qp("load", 60), date: qp("date", 24), dist: qp("dist", 8), gun: qp("gun", 40) };
-      // yards or metres: the page says which (a guest has no saved settings), otherwise your setting
+      // yards or meters: the page says which (a guest has no saved settings), otherwise your setting
       const pr = who ? getDoc(who.id, "prefs") : null, uq = qp("u", 2);
       const distM = pr && pr.unitsBy && "dist" in pr.unitsBy ? !!pr.unitsBy.dist : !!(pr && pr.units === "metric"), units = uq === "m" ? "m" : uq === "yd" ? "yd" : distM ? "m" : "yd";
       const buf = targetPdf(T, mt[1], fill.name || fill.load || fill.date || fill.dist || fill.gun ? fill : null, units, qp("look", 4) === "bw" ? "bw" : "color");
@@ -1607,7 +1607,7 @@ async function api(req, res, url) {
         if (id === user.id) throw new HttpError(400, "You can't delete your own account.");
         if (target.is_admin && !otherAdmins) throw new HttpError(400, "There has to be at least one admin.");
         try { await stopSubscription(target); }
-        catch (e) { throw new HttpError(502, "Stripe didn't answer, so their subscription isn't cancelled and the account wasn't deleted. Try again in a minute, or cancel it in Stripe first."); }
+        catch (e) { throw new HttpError(502, "Stripe didn't answer, so their subscription isn't canceled and the account wasn't deleted. Try again in a minute, or cancel it in Stripe first."); }
         deleteAccount(id);
         return send(res, 200, { ok: true });
       }
@@ -1622,12 +1622,12 @@ async function stopSubscription(u) {
   if (HOSTED && u.stripe_sub && ["active", "trialing", "past_due"].includes(u.sub_status || "")) {
     try { await STRIPE.cancelNow(u.stripe_sub); }
     catch (e) {
-      // Stripe refuses one that's already gone or already cancelled on its side: that's fine, there's nothing to stop
+      // Stripe refuses one that's already gone or already canceled on its side: that's fine, there's nothing to stop
       if (!(e.stripeStatus >= 400 && e.stripeStatus < 500)) throw e;
       const gone = await STRIPE.getSub(u.stripe_sub).then((s) => s.status === "canceled", (e2) => e2.stripeStatus === 404);
       if (!gone) throw e;
     }
-    console.log(`Cancelled the Stripe subscription of account ${u.id} before deleting it.`);
+    console.log(`Canceled the Stripe subscription of account ${u.id} before deleting it.`);
   }
 }
 
@@ -1693,7 +1693,7 @@ async function stripeWebhook(req, res) {
     const u = byId(o.metadata && o.metadata.rangebook_user) || byCust(o.customer);
     if (!u) { console.warn(`Stripe ${ev.type} for a customer Range Book doesn't know (${o.customer}).`); return send(res, 200, { ok: true }); }
     const at = (ev.created || 0) * 1000;
-    // a different subscription than the one on file only counts if it's live (an old cancelled one mustn't undo a new one)
+    // a different subscription than the one on file only counts if it's live (an old canceled one mustn't undo a new one)
     const other = u.stripe_sub && o.id && u.stripe_sub !== o.id && !["active", "trialing", "past_due"].includes(o.status);
     if (!other && !(u.sub_event_at && at && at < u.sub_event_at)) {
       const status = ev.type === "customer.subscription.deleted" ? "canceled" : String(o.status || "");
