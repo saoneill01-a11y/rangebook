@@ -447,7 +447,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .snc{background:var(--surface);color:var(--fg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);width:100%;max-width:460px}
 .snc-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}.snc-head h2{margin:0;font-family:var(--display);font-size:calc(24px*var(--fs))}
 .snc-x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
-.snc-body{padding:10px 16px 14px}.snc-in{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;align-items:end}
+.snc-body{padding:10px 16px 14px}.snc-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .snc-svg{display:block;width:100%;height:auto;background:var(--sunk);border-radius:8px;margin:8px 0}
 .snc-svg .p{fill:var(--sunk);stroke:var(--muted);stroke-width:1}.snc-svg .ft{fill:#e8811f;stroke:#a5570e;stroke-width:.5}.snc-svg .fb{fill:#de7615}.snc-svg .snc-pv{fill:url(#sncPv)}.snc-svg .snc-ph{fill:url(#sncPh)}.snc-svg .snc-ov{fill:url(#sncOv)}.snc-svg .snc-oh{fill:url(#sncOh)}.snc-svg .p.snc-pv,.snc-svg .p.snc-ph{stroke:#8d918a;stroke-width:.5}.snc-svg text.fn{font-size:9px}.snc-svg .ex{stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 2}.snc-svg .nb{fill:var(--accent)}.snc-svg .nt{fill:#fff;font:700 11px system-ui,sans-serif}
 .snc-svg .gr{stroke:var(--grpline);stroke-width:2}.snc-svg text{font:700 12.5px system-ui,sans-serif;fill:var(--fg)}.snc-svg text.m{fill:var(--muted)}.snc-svg text.r{fill:var(--warn)}
@@ -17808,10 +17808,10 @@ window.RB_SNAPR=(function(){
      TOP of the printed T (its sleeve top, 60.5 mm above the mic; the upright's top stops 20.5 mm below the elbow's mic).
      Pieces laid on 10 ft sticks biggest first, 1/8 in per saw cut. ----- */
   function cutFrac(i){const s=Math.round(i*16),w=Math.floor(s/16),f=s%16;if(!f)return w+"";let a=f,b=16;while(a%2===0){a/=2;b/=2;}return (w?w+" ":"")+a+"/"+b;}
-  function cutCalc(W,H,bot){const hor=(W*25.4-41)/25.4,up=H+bot-2,mark=(H*25.4-81)/25.4,st=[];
-    [[hor,"1"],[hor,"2"],[up,"3"],[up,"3"],[10,"4"],[10,"4"],[10,"4"],[10,"4"]].sort((a,b)=>b[0]-a[0]).forEach(p=>{
+  function cutCalc(W,H,bot,leg){leg=leg>0?leg:10;const hor=(W*25.4-41)/25.4,up=H+bot-2,mark=(H*25.4-81)/25.4,st=[];
+    [[hor,"1"],[hor,"2"],[up,"3"],[up,"3"],[leg,"4"],[leg,"4"],[leg,"4"],[leg,"4"]].sort((a,b)=>b[0]-a[0]).forEach(p=>{
       let s=st.find(s=>s.reduce((a,q)=>a+q[0],0)+s.length*.125+p[0]<=120);if(!s){s=[];st.push(s);}s.push(p);});
-    return {hor,up,mark,st,diag:Math.hypot(W,H),out:(W*25.4+45)/25.4};}
+    return {hor,up,mark,leg,st,chk:(H*25.4-121)/25.4,diag:Math.hypot(W,H),out:(W*25.4+45)/25.4};}   // chk: elbow sleeve end to T sleeve top
   function cutSvg(W,H,bot,c){
     // frame to scale (S px per inch); the printed fittings drawn with their sleeves the way they point, at f px per mm
     // (enlarged on big frames so they still show). Mic at each corner point; block 45 mm square on it; sleeves end
@@ -17851,19 +17851,24 @@ window.RB_SNAPR=(function(){
     g+=ext(xl-4,upTop,X0-pw/2-1)+'<line class="lr" x1="'+(xl-4)+'" x2="'+(X0+sw/2+3)+'" y1="'+ym+'" y2="'+ym+'" style="stroke-width:2"/>'+
       ar(xl,upTop,xl,ym,"lr","sncR")+tag(xl-6,(upTop+ym)/2-8,"mark","end","r")+tag(xl-6,(upTop+ym)/2+8,cutFrac(c.mark)+" in","end","r")+
       tag(xl-6,(upTop+ym)/2+22,"from the top","end","r");
-    g+=tag(200,Yg-16,"legs 10 in (4)","middle","m");
+    g+=tag(200,Yg-16,"legs "+cutFrac(c.leg)+" in (4)","middle","m");
+    // check once it's together: bottom end of the elbow's sleeve to the top of the T's sleeve (beside the right upright)
+    const yA=Yt+60.5*f,xc=X1-sw/2-8;
+    g+=ext(xc-4,yA,X1-sw/2)+ext(xc-4,ym,X1-sw/2)+ar(xc,yA,xc,ym,"la","sncA")+
+      tag(xc-5,yA+(ym-yA)*0.8,"check","end")+tag(xc-5,yA+(ym-yA)*0.8+14,cutFrac(c.chk)+" in","end");
     // mic to mic (dashed)
-    const yw=Yt+(Yb-Yt)*0.3,xh=X0+(X1-X0)*0.72;
+    const yw=Yt+(Yb-Yt)*0.3,xh=Math.max(X0+(X1-X0)*0.2,X0+sw/2+8);
     g+=ar(X0+12,yw,X1-12,yw,"lm","sncM")+tag(200,yw-6,W+(X1-X0-sw>125?" in mic to mic":" in"),"middle","m")+
-      ar(xh,yw+10,xh,Yb-30*f-4,"lm","sncM")+tag(xh-5,(yw+Yb)/2+4,H+" in","end","m");
+      ar(xh,yw+10,xh,Yb-30*f-4,"lm","sncM")+tag(xh+5,yw+(Yb-yw)*0.35,H+" in","start","m");
     return g+'</svg>';}
   function openCut(){if($("snCut"))return;
     const v=document.createElement("div");v.className="snc-back";v.id="snCut";
-    const W0=num($("sn_w")&&$("sn_w").value)||24,H0=num($("sn_h")&&$("sn_h").value)||36,B0=SET.cutBot!=null?SET.cutBot:30;
+    const W0=num($("sn_w")&&$("sn_w").value)||24,H0=num($("sn_h")&&$("sn_h").value)||36,B0=SET.cutBot!=null?SET.cutBot:30,L0=SET.cutLeg!=null?SET.cutLeg:10;
     v.innerHTML='<div class="snc" role="dialog" aria-modal="true" aria-labelledby="sncT"><div class="snc-head"><h2 id="sncT">PVC frame cut list</h2><button class="snc-x" type="button" id="sncX" aria-label="Close">×</button></div>'+
       '<div class="snc-body"><div class="snc-in"><div class="field"><label for="sncW">Width (in)</label><input id="sncW" type="number" inputmode="decimal" step="any" min="0" value="'+W0+'"></div>'+
       '<div class="field"><label for="sncH">Height (in)</label><input id="sncH" type="number" inputmode="decimal" step="any" min="0" value="'+H0+'"></div>'+
-      '<div class="field"><label for="sncB">Bottom pipe off the ground (in)</label><input id="sncB" type="number" inputmode="decimal" step="any" min="0" value="'+B0+'"></div></div>'+
+      '<div class="field"><label for="sncB">Bottom pipe off the ground (in)</label><input id="sncB" type="number" inputmode="decimal" step="any" min="0" value="'+B0+'"></div>'+
+      '<div class="field"><label for="sncL">Foot legs (in)</label><input id="sncL" type="number" inputmode="decimal" step="any" min="0" value="'+L0+'"></div></div>'+
       '<p class="note">Center of microphones and the target backer size. 1" Sch 40 PVC using the 3D printed elbows and Ts.</p><div id="sncOut"></div>'+
       '<div class="row"><button class="btn primary" type="button" id="sncUse">Use this size</button><button class="btn" type="button" id="sncDone">Done</button></div>'+
       '<p class="note">Use this size puts the width and height in Settings and sends them to the target.</p></div></div>';
@@ -17874,23 +17879,23 @@ window.RB_SNAPR=(function(){
       else if(e.target.closest("#sncUse")){const W=num($("sncW").value),H=num($("sncH").value);if(!(W>0&&H>0))return;
         $("sn_w").value=W;$("sn_h").value=H;SET.sn_w=String(W);SET.sn_h=String(H);SET.touched=1;saveSet();close();
         if(ready())sendSet();else{sentMsg={txt:"Width and height filled in. Press Send settings once the bench box is connected.",at:Date.now()};drawCfg();}}});
-    const draw1=()=>{const W=num($("sncW").value),H=num($("sncH").value),B=num($("sncB").value),o=$("sncOut");
-      SET.cutBot=$("sncB").value;saveSet();
+    const draw1=()=>{const W=num($("sncW").value),H=num($("sncH").value),B=num($("sncB").value),L=num($("sncL").value),o=$("sncOut");
+      SET.cutBot=$("sncB").value;SET.cutLeg=$("sncL").value;saveSet();
       if(!(W>=6&&H>=6)){o.innerHTML='<p class="note">Type the width and height (6 in or more).</p>';return;}
-      const bot=B>=0?B:30,c=cutCalc(W,H,bot),mm=i=>Math.round(i*25.4)+" mm";
+      const bot=B>=0?B:30,c=cutCalc(W,H,bot,L),mm=i=>Math.round(i*25.4)+" mm";
       let h=cutSvg(W,H,bot,c)+'<table class="snc-tab"><thead><tr><th></th><th>Piece</th><th>How many</th><th>Cut to</th></tr></thead><tbody>'+
         '<tr><td class="n">1, 2</td><td>Top and bottom pipes</td><td>2</td><td class="l">'+cutFrac(c.hor)+' in <span class="sn-t">('+mm(c.hor)+')</span></td></tr>'+
         '<tr><td class="n">3</td><td>Uprights</td><td>2</td><td class="l">'+cutFrac(c.up)+' in</td></tr>'+
-        '<tr><td class="n">4</td><td>Foot legs</td><td>4</td><td class="l">10 in</td></tr>'+
+        '<tr><td class="n">4</td><td>Foot legs</td><td>4</td><td class="l">'+cutFrac(c.leg)+' in</td></tr>'+
         '<tr><td class="n r">—</td><td>Mark down from the top of the PVC. The top of the 3D printed T goes on the mark.</td><td></td><td class="l r">'+cutFrac(c.mark)+' in <span class="sn-t">('+mm(c.mark)+')</span></td></tr></tbody></table>';
       if(c.st.some(s=>s[0][0]>120))h+='<p class="sn-warn">A piece is longer than a 10 ft stick: make the frame smaller (or join two pipes with a coupler).</p>';
       else{h+='<h3 class="snc-h">Buy '+c.st.length+' sticks of 10 ft pipe</h3>'+c.st.map(s=>{const used=s.reduce((a,q)=>a+q[0],0)+s.length*.125;
         return '<div class="snc-stick">'+s.map(q=>'<div style="width:'+(q[0]/120*100)+'%">'+q[1]+': '+cutFrac(q[0])+'</div>').join("")+'<div class="w">'+(120-used>6?"spare "+Math.floor(120-used)+" in":"")+'</div></div>';}).join("");}
-      h+='<h3 class="snc-h">Checks</h3><table class="snc-tab"><tbody><tr><td>Diagonals (both the same when it\'s square)</td><td class="l">'+cutFrac(c.diag)+' in</td></tr>'+
+      h+='<h3 class="snc-h">Checks</h3><table class="snc-tab"><tbody><tr><td>Bottom of the elbow\'s sleeve to the top of the T\'s sleeve (both sides)</td><td class="l">'+cutFrac(c.chk)+' in</td></tr><tr><td>Diagonals (both the same when it\'s square)</td><td class="l">'+cutFrac(c.diag)+' in</td></tr>'+
         '<tr><td>Outside edge to outside edge of the two elbows (and of the two Ts)</td><td class="l">'+cutFrac(c.out)+' in</td></tr>'+
         '<tr><td>Type in (mm)</td><td class="l">w='+Math.round(W*25.4)+' h='+Math.round(H*25.4)+'</td></tr></tbody></table>';
       o.innerHTML=h;$("sncUse").textContent="Use this size: "+W+" x "+H+" in";};
-    ["sncW","sncH","sncB"].forEach(id=>$(id).addEventListener("input",draw1));draw1();$("sncW").focus();}
+    ["sncW","sncH","sncB","sncL"].forEach(id=>$(id).addEventListener("input",draw1));draw1();$("sncW").focus();}
   const ready=()=>state==="on";
   function need(){if(ready())return true;sentMsg={txt:"Connect the bench box (or Simulate) first.",at:Date.now(),bad:1};drawCfg();return false;}
   function cmdSent(t,msg){if(!need())return;send(t);if(msg){sentMsg={txt:msg+" Waiting for the target box…",at:Date.now()};cfgMsg=null;drawCfg();}}
