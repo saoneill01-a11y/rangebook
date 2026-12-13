@@ -18037,7 +18037,7 @@ window.RB_SNAPR=(function(){
     if(!st){e.innerHTML='<p class="note">'+(ready()?"Waiting for the bench box's status…":"Not connected.")+'</p>';return;}
     const s=st,t=s.t,W=[],B=[],T=[];
     // bench box
-    B.push(["Battery",volts(num(s.bat))]);if(num(s.bat)!=null&&s.bat<3500)W.push("The bench box's battery is low. Charge it.");
+    B.push(["Battery",volts(num(s.bat))]);if(num(s.bat)!=null&&s.bat<3700)W.push("The bench box's battery is low. Charge it.");
     B.push(["GPS",s.gps?"Fix, "+(s.sat||0)+" satellites":"No fix yet ("+(s.sat||0)+" satellites)"]);
     if(!s.gps)W.push("The bench box has no GPS fix yet, so there's no time of flight. Give it a clear view of the sky.");
     if(s.low)W.push("The bench mic's level is too close to rest. Turn its pot up a little.");
@@ -18049,7 +18049,7 @@ window.RB_SNAPR=(function(){
     else{
       const age=Math.round((num(t.age)||0)+(Date.now()-stAt)/1000);
       T.push(["Last report",age+" s ago"]);if(age>75)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
-      T.push(["Battery",volts(num(t.bat))]);if(num(t.bat)!=null&&t.bat<3500)W.push("The target box's battery is low. Charge it.");
+      T.push(["Battery",volts(num(t.bat))]);if(num(t.bat)!=null&&t.bat<3700)W.push("The target box's battery is low. Charge it.");
       T.push(["Radio signal",signal(num(t.rssi))]);if(num(t.rssi)!=null&&t.rssi<-115)W.push("The radio signal from the target is very weak.");
       const tilt=num(t.tilt)||0,ln=num(t.ln),rl=num(t.rl),sw=num(t.sw);
       if(!(tilt&1)){T.push(["Tilt","No tilt sensor found"]);W.push("The target box can't find its tilt sensor.");}
