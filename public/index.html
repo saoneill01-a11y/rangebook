@@ -18028,7 +18028,8 @@ window.RB_SNAPR=(function(){
       '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
     if(err)h+='<p class="warn">'+esc(err)+'</p>';
     e.innerHTML=h;}
-  const volts=mv=>mv==null?"?":(mv/1000).toFixed(2)+" V (about "+Math.max(0,Math.min(100,Math.round((mv-3300)/9)))+"%)";
+  const volts=mv=>{if(mv==null)return "?";const K=[[3300,0],[3500,3],[3600,8],[3700,20],[3800,42],[3900,62],[4000,79],[4100,90],[4200,100]];
+    if(mv<=K[0][0])return "0%";for(let i=1;i<K.length;i++)if(mv<=K[i][0]){const a=K[i-1],b=K[i];return Math.round(a[1]+(b[1]-a[1])*(mv-a[0])/(b[0]-a[0]))+"%";}return "100%";};
   const micList=bits=>[0,1,2,3].filter(i=>bits&(1<<i)).map(i=>i+1);
   const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   const signal=r=>r==null?"?":(r>=-90?"strong":r>=-105?"good":r>=-115?"weak":"very weak")+" ("+r+" dBm)";
