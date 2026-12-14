@@ -432,6 +432,9 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}.sn-grid h3{margin:6px 0}
 .sn-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:calc(14px*var(--fs))}.sn-kv dt{color:var(--muted)}.sn-kv dd{margin:0}
 .sn-warn{margin:0 0 10px;padding-left:20px;color:var(--warn);font-size:calc(14px*var(--fs))}.sn-warn li{margin:3px 0}
+.sn-dbig{font-size:calc(34px*var(--fs));font-weight:700;line-height:1.1;margin:4px 0 2px}.sn-dbig small{font-size:calc(17px*var(--fs));font-weight:600}
+.sn-dpm{color:var(--accent);font-weight:600;margin:0 0 6px}.sn-dbar{height:8px;background:color-mix(in srgb,var(--muted) 25%,transparent);border-radius:4px;overflow:hidden;margin:6px 0 4px;max-width:420px}.sn-dbar i{display:block;height:100%;background:var(--accent)}
+.sn-dial{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:10px;padding:10px 12px;margin-top:8px;max-width:420px}.sn-dial .sn-up{font-size:calc(24px*var(--fs));font-weight:700}.sn-dial .sn-up small{font-size:calc(15px*var(--fs));font-weight:600}
 .sn-ok{color:var(--accent)}.sn-t{color:var(--muted);font-size:calc(13px*var(--fs))}
 .sn-plot{display:block;width:100%;max-width:560px;margin:6px auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .sn-plot line,.sn-plot rect,.sn-plot circle,.sn-plot path{vector-effect:non-scaling-stroke}
@@ -4801,6 +4804,8 @@ window.RB_TRAJ={
     L.name=[a?ammoName(a):(SCRATCH.qcCat||[num(L.w)?num(L.w)+" gr":"",L.cart||""].filter(Boolean).join(" ")||"New profile"),r?r.name:""].filter(Boolean).join(" · ");
     state.loads.push(L);RB_TRAJ.scratchOff();state.cur=L.id;save();RB_TRAJ.open(L.id);},
   cur(){if(TVIEW!=="detail"||SCR)return null;const L=cur();return L?{id:L.id,name:L.name,sg:!!L.sg,rifleId:L.rifleId||null,partId:L.partId,cal:L.cal,mv:L.mv,mvtemp:num(L.mvtemp),tsens:num(L.tsens),temp:num(L.temp)}:null;},
+  // a distance (yd) for a profile's dope card and reticle, as if tapped on the card (e.g. the GPS distance on Tools › SNAPR)
+  setRetDist(id,yd){const L=state.loads.find(l=>l.id===id);if(!L||!(yd>0))return false;L.ret=Object.assign({},L.ret||{},{dist:yd});save();if(L===cur()&&TVIEW==="detail"&&!SCR)render();return true;},
   // a velocity measured at a known temperature (e.g. a range trip's average): it becomes the load's muzzle velocity "measured at" that temperature
   setMV(v,temp){const L=cur();L.mv=v;delete L.mvSrc;if(temp!=null&&isFinite(temp))L.mvtemp=Math.round(temp);fillInputs();render();save();if(!IN_OPEN)$("inSum").textContent=inSummary(L);},
   // the air from the chronograph's sensors (w.temp °F, w.alt ft) into any profile
@@ -4889,7 +4894,8 @@ window.RB_TRAJ={
     const S=simulate(L),AC=angleCos(L),Sd=o.dmv?simulate(Object.assign({},L,{mv:L.mv+o.dmv})):S;
     const sight=x=>x*(L.sh-S.at(S.G,z))/z-L.sh;
     const dr=(spd,x)=>spd*1.46667*(S.at(S.t,x)-x*3/L.mv)*12,sg=stability(L,S);
-    return {name:L0.name||"Untitled profile",z,last:Math.min(S.MR,S.last,Sd.last),mv:L.mv,unit:dopeOpts(L0).unit,wind:(L.wind||0)*crossFactor(L),side:windSide(L),clock:windClock(L),sg,temp:L.temp,alt:L.alt,
+    const DO=dopeOpts(L0);
+    return {name:L0.name||"Untitled profile",z,last:Math.min(S.MR,S.last,Sd.last),mv:L.mv,unit:DO.unit,click:DO.scope&&!DO.dot&&num(DO.scope.click)>0?num(DO.scope.click):null,wind:(L.wind||0)*crossFactor(L),side:windSide(L),clock:windClock(L),sg,temp:L.temp,alt:L.alt,
       cor:!!corOn(L),
       at(x){const c=corRel(L,S,x,z),cu=CAM?x*1.0472/100:0,aiS=Math.round(L0.adj||0)-1,upS=CAM?CAM.up-(CAM.ammo&&!(aiS>=0&&aiS<3)?CAM.ammo.up:0):0;return {path:Sd.at(Sd.G,x)*AC+sight(x)+c.v+(CAM?upS*cu:0),can:CAM?CAM.right*cu:0,cor:c.h,drift1:dr(1,x),drift:dr((L.wind||0)*crossFactor(L),x),spin:sg!=null?(spinRel(sg,S,x,z)||0):0,v:Sd.at(Sd.v,x),t:Sd.at(Sd.t,x)};}};
   }
@@ -17695,12 +17701,16 @@ window.RB_SNAPR=(function(){
     const boot=((Math.random()*0xffffffff)>>>0).toString(16).padStart(8,"0");
     const ch={hit:fakeChar(),status:fakeChar(),cmd:fakeChar(),shot:fakeChar()};
     const S={boot,ch,hitN:0,shotN:0,kept:[],w:914,h:914,temp:15,spd:2600,descent:0.1,limit:8,pair:1,tPair:1,
-      tilt:1,ln:0.42,rl:-0.10,sw:0.3,tAge:0,tSeen:false,tRep:0,tUp:1800,low:4,timers:[],k:0,mics:null};
+      tilt:1,ln:0.42,rl:-0.10,sw:0.3,tAge:0,tSeen:false,tRep:0,tUp:1800,low:4,timers:[],k:0,mics:null,t0:Date.now(),gdN:0,gdM:0};
     const r2=v=>Math.round(v*100)/100,rnd=(a,b)=>a+Math.random()*(b-a);
     const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
     const heard=()=>S.tPair===S.pair;
     function statusTxt(){
-      const o={bat:3950-Math.floor(S.shotN/4),gps:1,sat:9,pair:S.pair,shots:S.shotN,hits:S.hitN,low:0,fw:"0.3.0",b:boot};
+      const o={bat:3950-Math.floor(S.shotN/4),gps:1,sat:9,pair:S.pair,shots:S.shotN,hits:S.hitN,low:0,fw:"0.4.0",b:boot};
+      // GPS distance: pretend minutes go by every 15 s (the real boxes take a minute each); the pretend target is 352 yd away
+      {const mins=Math.floor((Date.now()-S.t0)/15000),tm=heard()&&S.tSeen?Math.max(0,mins-1):0,nn=Math.min(mins,tm,16);
+        o.gd={n:nn,bm:Math.min(mins,16),tm:Math.min(tm,16)};
+        if(nn>0){if(S.gdN!==nn){S.gdN=nn;S.gdM=321.9+gauss()*2.4/Math.sqrt(nn);}const pm=Math.sqrt(4*2.2*2.2/nn+1);o.gd.m=r2(S.gdM);o.gd.pm=r2(nn<3?Math.max(8,pm):pm);o.gd.dz=1.8;o.gd.age=4;}}
       if(S.tSeen)o.t={age:S.tAge,rssi:-88-Math.round(Math.random()*8),bat:3880,ln:r2(S.ln),rl:r2(S.rl),sw:r2(S.sw),tilt:S.tilt,gps:1,sat:8,dead:0,low:S.low,
         w:S.w,h:S.h,temp:S.temp,spd:S.spd,shots:S.shotN,up:S.tUp,mics:S.mics?1:0};
       return JSON.stringify(o);}
@@ -17771,6 +17781,7 @@ window.RB_SNAPR=(function(){
     root.innerHTML=
       '<section class="card" aria-label="Bench box"><h2>Bench box</h2><p class="note">Setup and test page for the SNAPR acoustic target. Development only: it isn\'t part of Live target yet, and only shows on a device where it was turned on.</p><div id="snConn"></div></section>'+
       '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div></section>'+
+      '<section class="card" aria-label="Distance to target"><h2>Distance to target</h2><div id="snDist"></div><div id="snDistSel" hidden></div><div id="snDistDial"></div></section>'+
       '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
         '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
         '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snCutGo">PVC cut list</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
@@ -17792,6 +17803,7 @@ window.RB_SNAPR=(function(){
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
     $("snPhotoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readPhoto(f);});
     $("sn_pair").value=SET.sn_pair!=null?SET.sn_pair:1;$("sn_pair").addEventListener("input",()=>{SET.sn_pair=$("sn_pair").value;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});
+    root.addEventListener("change",e=>{if(e.target.id==="snDistProf"){SET.distProf=e.target.value;saveSet();distMsg=null;drawDist();}});
     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
       if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
       else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
@@ -17801,6 +17813,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snFit"){uv=null;drawAll();}
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
+      else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){if(window.RB_TRAJ&&SET.distProf)RB_TRAJ.open(SET.distProf);}
       else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
@@ -18072,6 +18085,53 @@ window.RB_SNAPR=(function(){
     e.innerHTML=(W.length?'<ul class="sn-warn">'+W.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>':'<p class="sn-ok"><b>All good.</b></p>')+
       '<div class="sn-grid"><div><h3>Bench box</h3>'+kv(B)+'</div><div><h3>Target box</h3>'+(t?kv(T):'<p class="note">No report yet.</p>')+'</div></div>';
   }
+  /* ----- distance to the target from GPS (bench fw 0.4.0, Dec 13): both boxes average their GPS position minute by minute and
+     the bench box compares the same minutes (status "gd": n minutes, m meters, pm +/- meters, dz target higher by, age s).
+     With a Shooting profile picked: how far to dial up from its zero, from its dope card. ----- */
+  let distMsg=null;
+  const GD_GOOD=10;   // minutes for "settled"
+  function gdNow(){const g=st&&st.gd;return g&&num(g.n)>0&&num(g.m)>0?g:null;}
+  function distProf(){const T=(window.RB_TRAJ&&RB_TRAJ.all())||[];const ok=T.filter(t=>!t.sg);
+    if(!ok.some(t=>t.id===SET.distProf)){const c=window.RB_TRAJ&&RB_TRAJ.cur();SET.distProf=c&&ok.some(t=>t.id===c.id)?c.id:ok[0]?ok[0].id:null;}
+    return {list:ok,id:SET.distProf};}
+  function useDist(){const g=gdNow(),P=distProf();if(!g||!P.id||!window.RB_TRAJ)return;const yd=Math.round(g.m/0.9144);
+    RB_TRAJ.setRetDist(P.id,yd);SET.dist=String(Math.round(U.n("yd",yd,0)));saveSet();
+    distMsg='Done. Its dope card and reticle now show '+U.s("yd",yd,0)+'. <button class="btn small" type="button" id="snDistOpen">Open the profile</button>';drawDist();}
+ // only what changed is redrawn, so the profile picker stays open while the status comes in every 2 s
+  const setH=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h;}};
+  function drawDist(){const e=$("snDist"),sel=$("snDistSel"),dial=$("snDistDial");if(!e||!sel||!dial)return;
+    const top=h=>{setH(e,h);sel.hidden=true;setH(dial,"");};
+    if(!st){top('<p class="note">'+(ready()?"Waiting for the bench box's status…":"Not connected.")+'</p>');return;}
+    const g=st.gd,t=st.t;
+    if(!g){top('<p class="note">This needs bench box firmware 0.4.0 or newer (it has '+esc(st.fw||"?")+').</p>');return;}
+    const yd=gdNow()?num(g.m)/0.9144:null;
+    if(!yd){const bf=!!st.gps,tf=!!(t&&t.gps);
+      top(!bf||!tf?'<p class="warn"><b>Waiting for GPS on both boxes.</b></p><p class="note">Bench box: '+(bf?"fix, "+(st.sat||0)+" satellites":"no fix yet ("+(st.sat||0)+" satellites)")+'. Target box: '+(!t?"no report yet":tf?"fix, "+(t.sat||0)+" satellites":"no fix yet ("+(t.sat||0)+" satellites)")+'.</p><p class="note">Give both boxes a clear view of the sky. A distance shows about 2 minutes after both have a fix, and gets better for 10 minutes.</p>':
+        '<p><b>Averaging…</b></p><p class="note">Minutes of GPS so far: bench box '+(num(g.bm)||0)+', target box '+(num(g.tm)||0)+'. A distance shows once both boxes have the same minute (1 to 2 minutes). Keep both boxes still.</p>');
+      return;}
+    const n=num(g.n),pmYd=(num(g.pm)||0)/0.9144,age=Math.round((num(g.age)||0)+(Date.now()-stAt)/1000),done=n>=GD_GOOD;
+    let h='<div class="sn-dbig">about '+Math.round(U.n("yd",yd,0))+' <small>'+esc(U.u("yd"))+'</small></div>'+
+      '<p class="sn-dpm">± '+Math.max(1,Math.round(U.n("yd",pmYd,0)))+' '+esc(U.u("yd"))+(done?'':' so far')+'</p>'+
+      '<div class="sn-dbar" role="progressbar" aria-label="GPS averaging" aria-valuemin="0" aria-valuemax="'+GD_GOOD+'" aria-valuenow="'+Math.min(n,GD_GOOD)+'"><i style="width:'+Math.min(100,n/GD_GOOD*100)+'%"></i></div>'+
+      '<p class="note">'+(done?'GPS on both boxes, '+n+' minutes.':'Still settling: keep both boxes still. Best after '+GD_GOOD+' minutes ('+n+' so far).')+' Updated '+age+' s ago.'+
+      (num(g.dz)!=null&&Math.abs(g.dz)>=3?' The target is about '+U.s("ft",Math.abs(g.dz)/0.3048,0)+' '+(g.dz>0?'higher':'lower')+' (GPS height is rough).':'')+'</p>';
+    if(age>120)h+='<p class="warn">Nothing new from the target box\'s GPS for '+age+' s.</p>';
+    setH(e,h);h="";
+    const P=distProf();sel.hidden=!P.list.length;
+    if(!P.list.length)h+='<p class="note">Add a Shooting profile to see how far to dial.</p>';
+    else{setH(sel,'<div class="field zafield" style="max-width:420px;margin:10px 0 0"><label for="snDistProf">Shooting profile</label><select id="snDistProf">'+P.list.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===P.id?' selected':'')+'>'+esc(t.name)+'</option>').join("")+'</select></div>');
+      const B=RB_TRAJ.solve(P.id);
+      if(!B||B.err)h+='<p class="warn">'+esc(B?B.err:"")+'</p>';
+      else if(yd+pmYd>B.last)h+='<p class="warn">Too far for this profile.</p>';
+      else{const MIL=B.unit==="mil",UF=MIL?3.6:1.0472,UN=MIL?"MIL":"MOA",up=d=>-B.at(d).path/(d*UF/100),f=v=>{const s=v.toFixed(1);return s==="-0.0"?"0.0":s;};
+        const u=up(yd),lo=up(Math.max(1,yd-pmYd)),hi=up(yd+pmYd),ck=B.click,wa=B.at(yd),w=wa.drift/(yd*UF/100);
+        h+='<div class="sn-dial"><div class="note" style="margin:0">From your '+U.s("yd",B.z,0)+' zero, dial '+(u<0?'down':'up')+'</div>'+
+          '<div class="sn-up">'+f(Math.abs(u))+' '+UN+(ck?' <small>· '+Math.round(Math.abs(u)/ck)+' clicks</small>':'')+'</div>'+
+          '<div class="note" style="margin:2px 0 0">'+(f(lo)===f(hi)?'The same':f(Math.min(lo,hi))+' to '+f(Math.max(lo,hi))+' '+UN)+' for '+Math.round(U.n("yd",Math.max(1,yd-pmYd),0))+' to '+Math.round(U.n("yd",yd+pmYd,0))+' '+esc(U.u("yd"))+'</div>'+
+          (B.wind?'<div class="note" style="margin:6px 0 0">Wind from the profile ('+B.clock+' o\'clock): hold '+f(Math.abs(w))+' '+UN+' '+esc(B.side)+'</div>':'')+'</div>'+
+          '<div class="row"><button class="btn" type="button" id="snDistUse">Use '+U.s("yd",Math.round(yd),0)+' on the dope card</button></div>'+
+          (distMsg?'<p class="note sn-ok">'+distMsg+'</p>':'');}}
+    setH(dial,h);}
   function frame(){const m=useMics();if(m){const xs=m.map(p=>inch(p[0])),ys=m.map(p=>inch(p[1]));return [Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)];}
     const t=st&&st.t;let w=t&&t.w?inch(t.w):num($("sn_w")&&$("sn_w").value),h=t&&t.h?inch(t.h):num($("sn_h")&&$("sn_h").value);return [w>0?w:36,h>0?h:36];}
   /* your own zoom on the hits plot: pinch (or a mouse wheel / trackpad) to zoom, drag to look around, double-tap or Fit to
@@ -18349,10 +18409,10 @@ window.RB_SNAPR=(function(){
   }
   const visible=()=>{const s=document.querySelector('[data-toolsec="snapr"]');return !!(s&&!s.hidden&&!$("panel-tools").hidden);};
   let drawQ=false;
-  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawCfg();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
+  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
-    show(){build();draw();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawCfg();}},1000);},
+    show(){build();draw();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();}},1000);},
     // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
     hide(){clearInterval(tick);tick=null;stopSim();},
     _log:()=>L,
