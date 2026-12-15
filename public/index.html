@@ -3433,10 +3433,11 @@ window.RB_BTCHRONO=(function(){
     else if(state2!=="picking")disconnect2();});
 
   /* ----- where shots go ----- */
-  const clampW=(a,b)=>[Math.max(300,Math.round(a)),Math.min(4500,Math.round(b))];
+  const clampW=(a,b)=>[Math.max(100,Math.round(a)),Math.min(4500,Math.round(b))];
   // one-tap velocity windows, by speed (never by gun type: a .38 from a .357 rifle is slow). From 1,500 fps up BLIPR
   // (Teensy 0.2.10) reads in its fast-bullet mode, made for rifle echoes that last only 1.5-2 ms. (2.55.33)
-  const WIN_PRESETS=[["Slow",600,1500],["Medium",1200,2400],["Fast",2000,3400],["Very fast",2800,4200]];
+  // Very slow (2.55.78): BB guns, airsoft, air guns and arrows; BLIPR itself goes down to 100 fps.
+  const WIN_PRESETS=[["Very slow",150,700],["Slow",600,1500],["Medium",1200,2400],["Fast",2000,3400],["Very fast",2800,4200]];
   function posFor(g){const p=(g&&P.pos[g])||P.pos._||{};return {lat:num(p.lat)!=null?num(p.lat):0.10,behind:num(p.behind)!=null?num(p.behind):0.10};}
   // connecting or picking where shots go: start the device's string count, read its settings, change none of them (2.44.2)
   function applySink(){
@@ -3571,7 +3572,7 @@ window.RB_BTCHRONO=(function(){
     // (2.55.36) no + Second chronograph here: it's on the trip, in Live target and in Tools › Chronographs
     h+='<div class="row"><button class="btn'+(s.arm===0?' primary':'')+'" type="button" id="chsArm">'+(s.arm===0?"Start listening":"Pause")+'</button><button class="btn" type="button" id="chsTest">Test shot</button><button class="btn" type="button" id="chsOff2">Disconnect</button></div>';
     // velocity window
-    // (2.55.36) "Velocity range": the speed buttons. (2.55.37) No typed boxes: the four ranges overlap and each sets how
+    // (2.55.36) "Velocity range": the speed buttons. (2.55.37) No typed boxes: the ranges overlap and each sets how
     // BLIPR looks for the bullet; a range set another way (the load's 75-125%, an older one) is shown as text
     const presetOn=WIN_PRESETS.findIndex(w=>Math.abs((cw[0]||0)-w[1])<=1&&Math.abs((cw[1]||0)-w[2])<=1);
     const fu=u.u("fps"),noU=v=>u.s("fps",v,0,true).replace(" "+fu,"").replace(fu,"");
