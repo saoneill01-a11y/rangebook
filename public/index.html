@@ -18171,10 +18171,10 @@ window.RB_SNAPR=(function(){
     B.push(["Pair number",s.pair!=null?s.pair:"?"]);B.push(["Shots heard",s.shots!=null?s.shots:"?"]);B.push(["Hits from the target",s.hits!=null?s.hits:"?"]);
     B.push(["Firmware",esc(s.fw||"?")+(s.b?" · boot "+esc(s.b):"")]);
     // target box
-    if(!t){W.push("No report from the target box yet. It sends one every 30 s. Check it's switched on and on pair "+(s.pair!=null?s.pair:"?")+".");}
+    if(!t){W.push("No report from the target box yet. It sends one when it's switched on, then every 30 s for 5 minutes, then every 2 minutes. Check it's switched on and on pair "+(s.pair!=null?s.pair:"?")+".");}
     else{
       const age=Math.round((num(t.age)||0)+(Date.now()-stAt)/1000);
-      T.push(["Last report",age+" s ago"]);if(age>75)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
+      T.push(["Last report",age+" s ago"]);if(age>260)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
       T.push(["Battery",volts(num(t.bat))]);if(num(t.bat)!=null&&t.bat<3700)W.push("The target box's battery is low. Charge it.");
       T.push(["Radio signal",signal(num(t.rssi))]);if(num(t.rssi)!=null&&t.rssi<-115)W.push("The radio signal from the target is very weak.");
       const tilt=num(t.tilt)||0,ln=num(t.ln),rl=num(t.rl),sw=num(t.sw);
