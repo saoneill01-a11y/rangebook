@@ -18367,8 +18367,10 @@ window.RB_SNAPR=(function(){
     const later=()=>{clearTimeout(rt);rt=setTimeout(drawAll,180);};
     // zoom by s: the plot point under screen point (ax,ay) in view b ends up under (bx,by)
     function zoom(b,s,ax,ay,bx,by){const g=svg();if(!g||!b||!plotBase)return;const r=g.getBoundingClientRect();if(!r.width)return;
-      const R=Math.max(plotBase.R/30,Math.min(plotBase.R*40,b.R*s)),px=b.x-b.R+(ax-r.left)/r.width*2*b.R,py=b.y-b.R+(ay-r.top)/r.height*2*b.R;
-      uv={R,x:px-((bx-r.left)/r.width*2-1)*R,y:py-((by-r.top)/r.height*2-1)*R};
+      const F=plotBase.full,R=Math.max(plotBase.R/30,Math.min(F.R,b.R*s)),px=b.x-b.R+(ax-r.left)/r.width*2*b.R,py=b.y-b.R+(ay-r.top)/r.height*2*b.R;
+      // out to the whole frame and every hit, no further, and no dragging past that either (Sean, Dec 16)
+      const m=F.R-R,in_=(v,c)=>Math.max(c-m,Math.min(c+m,v));
+      uv={R,x:in_(px-((bx-r.left)/r.width*2-1)*R,F.x),y:in_(py-((by-r.top)/r.height*2-1)*R,F.y)};
       g.setAttribute("viewBox",(uv.x-R)+" "+(uv.y-R)+" "+(2*R)+" "+(2*R));}
     const mid=()=>{const P=[...pts.values()],n=P.length;return {n,mx:P.reduce((t,p)=>t+p[0],0)/n,my:P.reduce((t,p)=>t+p[1],0)/n,d:n>1?Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]):0};};
     const start=()=>{st=Object.assign(mid(),{v:Object.assign({},cur())});};
@@ -18518,12 +18520,16 @@ window.RB_SNAPR=(function(){
       gOut=grp.length-gp.length;
       if(zoomed)fitPts(gp.concat([[inch(a[0]),inch(a[1])]]),1.35,3);else if(pageIn)fitPts(pageIn,1.08);else fitPts(MP.concat(grp.map(h=>[inch(h.x),inch(h.y)]).filter(p=>outD(p[0],p[1])<=12)),1.12);}
     else if(view==="frame")fitPts(MP.concat(S.map(h=>[inch(h.x),inch(h.y)]).filter(p=>outD(p[0],p[1])<=12)),1.12);
-    else{const pts=MP.slice();if(pageIn)pts.push(...pageIn);
-      S.forEach(h=>{const x=inch(h.x),y=inch(h.y),r=outD(x,y)>0?errIn(x,y):0;pts.push([x-r,y-r],[x+r,y+r]);});fitPts(pts,1.08);}
+    const fitAll=()=>{const pts=MP.slice();if(pageIn)pts.push(...pageIn);
+      S.forEach(h=>{const x=inch(h.x),y=inch(h.y),r=outD(x,y)>0?errIn(x,y):0;pts.push([x-r,y-r],[x+r,y+r]);});fitPts(pts,1.08);};
+    if(view==="all")fitAll();
     // the shooting screen: keep the mics clear of the view buttons over the plot's top and the line at its bottom
     if(scr&&(view!=="paper"||(!pp&&!zoomed))&&e.clientHeight){const sd=Math.min(e.clientWidth,e.clientHeight),rs=Math.max(0,74-(e.clientHeight-sd)/2);
       if(rs<sd*.35)R=Math.max(R,Math.max(fy1-cy,cy-fy0)/(1-2*rs/sd));}
-    plotBase={x:cx,y:-cy,R};if(uv){cx=uv.x;cy=-uv.y;R=uv.R;}
+    // full: the biggest view a pinch can reach, with the whole frame, every hit and this view in it
+    {const b=[cx,cy,R];fitAll();const f=[cx,cy,R];[cx,cy,R]=b;
+      plotBase={x:cx,y:-cy,R,full:{x:f[0],y:-f[1],R:Math.max(f[2],Math.abs(cx-f[0])+R,Math.abs(cy-f[1])+R)}};}
+    if(uv){cx=uv.x;cy=-uv.y;R=uv.R;}
     const step=[.1,.25,.5,1,2,3,6,12,24,48,96].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=Math.max(plotBase.R/32,.17)*R/plotBase.R,vx=cx,vy=-cy;
     let g="";for(let v=Math.ceil((vx-R)/step)*step;v<=vx+R;v+=step)g+='<line x1="'+v+'" y1="'+(vy-R)+'" x2="'+v+'" y2="'+(vy+R)+'" class="'+(Math.abs(v)>1e-9?"g":"a")+'"/>';
     for(let v=Math.ceil((vy-R)/step)*step;v<=vy+R;v+=step)g+='<line x1="'+(vx-R)+'" y1="'+v+'" x2="'+(vx+R)+'" y2="'+v+'" class="'+(Math.abs(v)>1e-9?"g":"a")+'"/>';
