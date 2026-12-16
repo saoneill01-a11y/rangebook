@@ -17757,7 +17757,7 @@ window.RB_SNAPR=(function(){
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
     uv=null;if(!h.test)velFor(h);
     {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
-      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
+      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"")+(missTxt(h)?" · "+missTxt(h):"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
   }
@@ -18188,6 +18188,9 @@ window.RB_SNAPR=(function(){
       const dead=micList(num(t.dead)||0),low=micList(num(t.low)||0);
       T.push(["Mics",dead.length||low.length?'<span class="warn">'+[dead.length?"Not hearing: "+dead.join(", "):"",low.length?"Level low: "+low.join(", "):""].filter(Boolean).join(" · ")+'</span>':"All 4 OK"]);
       if(dead.length)W.push("Mic"+(dead.length>1?"s ":" ")+andList(dead)+" missed the last 3 shots. Check "+(dead.length>1?"their cables and pods":"its cable and pod")+".");
+      // the latest shot: say so on the first miss, before the target box calls the mic dead (3 in a row)
+      {const lh=L.hits.filter(h=>!h.test&&h.b===(s.b||"")).pop(),ms=lh?missOf(lh).filter(i=>!dead.includes(i)):[];
+        if(ms.length)W.push("Mic"+(ms.length>1?"s ":" ")+andList(ms)+" missed the last shot (hit "+lh.n+"). Once can happen. If it misses again, check its cable and pod.");}
       if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
       if(t.mics)T.push(["Mic positions","From a photo"]);else T.push(["Frame",t.w&&t.h?f1(inch(t.w))+" × "+f1(inch(t.h))+" in (mic to mic)":"?"]);
       T.push(["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]);T.push(["Bullet speed at target",t.spd!=null?t.spd+" fps":"?"]);
@@ -18497,9 +18500,12 @@ window.RB_SNAPR=(function(){
     let sz=0;d.forEach((q,i)=>d.forEach((r,j)=>{if(j>i)sz=Math.max(sz,Math.hypot(q[0]-r[0],q[1]-r[1]));}));
     const mr=d.reduce((t,q)=>t+Math.hypot(q[0]-mx,q[1]-my),0)/d.length,in2=v=>(Math.round(inch(v)*100)/100).toFixed(2)+" in";
     return '<p><b>'+(p.aims.length>1?"Aim point "+(sel+1):"From the aim point")+':</b> '+hs.length+' hit'+(hs.length>1?"s":"")+(hs.length>1?', '+in2(sz)+', mean radius '+in2(mr)+', center ':', ')+offTxt([mx,my])+'. Last hit '+offTxt(d[d.length-1])+'.'+offT+'</p>';}
+  // the mics that didn't hear this hit ("Mic 2 missed it"), "" when all four did. A hit needs at least 3 mics.
+  const missOf=h=>{const b=h.m!=null?h.m:Array.isArray(h.dt)?h.dt.reduce((t,v,i)=>v==null?t:t|1<<i,0):15;return micList(15&~b);};
+  const missTxt=h=>{const a=missOf(h);return a.length?"Mic"+(a.length>1?"s ":" ")+andList(a)+" missed it":"";};
   const micsTxt=h=>{if(Array.isArray(h.dt))return h.dt.map((v,i)=>v==null?null:i+1).filter(Boolean).join(" ");return h.m!=null?micList(h.m).join(" "):"";};
   const timeTxt=h=>h.tof!=null?(h.tof/1000).toFixed(1)+" ms":h.ago!=null?h.ago+" ms after the shot (radio, no GPS)":"";
-  const notesTxt=(h,[W,Hh])=>[h.test?"test":"",h.bad?"poor fit":"",h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
+  const notesTxt=(h,[W,Hh])=>[h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
   function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;const fr=frame();
     const hs=L.hits.slice().reverse();
     e.innerHTML=hs.length?'<div class="tablewrap" style="max-height:min(420px,55vh)"><table><thead><tr><th>#</th><th>X in</th><th>Y in</th>'+(savedPaper()?'<th style="text-align:left">From aim</th>':'')+'<th>Fit µs</th><th>Mics</th><th>Time of flight</th><th>Blast delay</th><th>Shot</th><th style="text-align:left">Notes</th></tr></thead><tbody>'+
