@@ -17905,12 +17905,14 @@ window.RB_SNAPR=(function(){
         cfgReply();later(900,status);}
       else if(C==="TARGET"){if(heard()){tBt=/^on$/i.test(a[1]||"")?1:0;later(900,()=>{report();status();});}cfgReply();}
       else if(C==="ZERO"){if(heard()){S.tilt=3;S.ln=0.01;S.rl=-0.02;}cfgReply();}
-      else if(C==="PAIR"){const n=parseInt(a[0],10);if(isFinite(n))S.pair=n;later(200,status);}
+      else if(C==="PAIR"){const n=parseInt(a[0],10);
+        if(/^bench$/i.test(a[1]||"")){S.pair=n;S.tSeen=false;later(200,status);}
+        else{const ok=heard()&&n!==99;later(700,()=>{if(ok)S.pair=S.tPair=n;ch.status.notify(JSON.stringify({cfg:ok?"ok":"no answer"}));status();});}}
       else if(C==="STATUS")later(100,status);
       else if(C==="SYNC"){const from=parseInt(a[0],10)||0;let i=0;S.kept.forEach(txt=>{const j=JSON.parse(txt);if(j.n>from)later(150+80*i++,()=>ch.hit.notify(txt));});}
       else if(C==="TEST")fire(true);
     }
-    const api={ch,cmd,status,boot,tOta:()=>tBt?tOta:null,
+    const api={ch,cmd,status,boot,tOta:()=>tOta,   // always: as if you had just switched the pretend target off and on
       run(){S.timers.push(setInterval(()=>{if(S.tSeen)S.tAge+=2;S.tUp+=2;S.sw=Math.abs(0.2+gauss()*0.08);if(S.tAge>=30)report();status();},2000));
         later(3000,()=>{report();status();});
         S.timers.push(setInterval(()=>fire(false),5000));later(1500,()=>fire(false));},
@@ -17938,7 +17940,8 @@ window.RB_SNAPR=(function(){
       '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
         '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
         '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snCutGo">PVC cut list</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
-        '<div class="grid toolgrid t4" style="margin-top:12px"><div class="field"><label for="sn_pair">Pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="0"></div></div>'+
+        '<div class="grid toolgrid t4" style="margin-top:12px"><div class="field"><label for="sn_pair">Pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="1"></div></div>'+
+        '<p class="note">Each SNAPR needs its own number, so two side by side don\'t get each other\'s hits. It\'s in the Bluetooth names too (RB SNAPR 1, SNAPR target 1). If another SNAPR nearby has the same number, switch that one off while you change yours.</p>'+
         '<div class="row"><button class="btn" type="button" id="snPair">Set pair number</button></div>'+
         '<p class="note" id="snCfg" aria-live="polite"></p></section>'+
       '<section class="card" aria-label="Mic positions from a photo"><h2>Mic positions from a photo</h2>'+
@@ -17969,7 +17972,7 @@ window.RB_SNAPR=(function(){
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){if(window.RB_TRAJ&&SET.distProf)RB_TRAJ.open(SET.distProf);}
-      else if(b.id==="snPair")sendPair();
+      else if(b.id==="snPair")sendPair();else if(b.dataset.pairb)pairBench(+b.dataset.pairb);
       else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.id==="snSave")saveGroup();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
@@ -18081,8 +18084,12 @@ window.RB_SNAPR=(function(){
     cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+".");
   }
   function sendPair(){if(!need())return;const n=parseInt($("sn_pair").value,10);
-    if(!(n>=0)){sentMsg={txt:"Type a pair number first.",at:Date.now(),bad:1};drawCfg();return;}
-    send("PAIR "+n);send("STATUS");sentMsg={txt:"The bench box is now pair "+n+". The target box must match: type  pair "+n+"  on its USB.",at:Date.now()};cfgMsg=null;drawCfg();}
+    if(!(n>=1&&n<=65535)){sentMsg={txt:"Type a pair number first (1 or more).",at:Date.now(),bad:1};drawCfg();return;}
+    if(!sim&&(!st||verCmp(st.fw,"0.5.1")<0)){sentMsg={txt:"Update the bench box to 0.5.1 first (Firmware, at the bottom of this page).",at:Date.now(),bad:1};drawCfg();return;}
+    if(st&&st.pair===n){sentMsg={txt:"The bench box is already pair "+n+".",at:Date.now()};cfgMsg=null;drawCfg();return;}
+    send("PAIR "+n);sentMsg={txt:"Asking the target box to change to pair "+n+". The bench box follows once it answers…",at:Date.now(),pair:n};cfgMsg=null;drawCfg();}
+  // only this bench box: for a target that already has the number, or a replacement box
+  function pairBench(n){if(!need())return;send("PAIR "+n+" BENCH");sentMsg={txt:"The bench box is now pair "+n+". It hears only a target box with the same number.",at:Date.now()};cfgMsg=null;drawCfg();}
   /* ----- mic positions from a photo of the marker caps (SNAPR_CAPS above; snapr/tools/caps, snapr/docs/cad/marker) ----- */
   let photo=null;
   function saveSet(){try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}}
@@ -18243,12 +18250,15 @@ window.RB_SNAPR=(function(){
   const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<60?s+" s ago":Math.round(s/60)+" min ago";};
   function drawCfg(){const e=$("snCfg");if(!e)return;drawCfg1(e);const e2=$("snCfg2");if(e2)e2.innerHTML=e.innerHTML;drawMicNow();}
   function drawCfg1(e){
+    const pn=sentMsg&&sentMsg.pair;
+    if(pn&&cfgMsg&&cfgMsg.at>=sentMsg.at){e.innerHTML=cfgMsg.ok?'<b class="sn-ok">Both boxes are now pair '+pn+'.</b> In the Bluetooth list they\'re now RB SNAPR '+pn+' and SNAPR target '+pn+'.':
+      '<b class="warn">No answer from the target box, so the bench box kept its number.</b> Is the target switched on, in radio range and on version 0.5.1 or newer? Then try again. If the target already is pair '+pn+': <button class="btn" type="button" data-pairb="'+pn+'">Change only the bench box</button>';return;}
     if(cfgMsg&&(!sentMsg||cfgMsg.at>=sentMsg.at))e.innerHTML=cfgMsg.ok?'<b class="sn-ok">The target box got it.</b> <span class="sn-t">('+ago(cfgMsg.at)+')</span>':
       '<b class="warn">No answer from the target box.</b> Is it switched on, in radio range and on the same pair number? <span class="sn-t">('+ago(cfgMsg.at)+')</span>';
     else if(sentMsg)e.innerHTML=(sentMsg.bad?'<span class="warn">':'<span>')+esc(sentMsg.txt)+'</span>';else e.textContent="";}
   function drawConn(){const e=$("snConn");if(!e)return;let h="";
-    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a poor fit, and a mic that misses a shot now and then (mic 3 misses three in a row after about a minute). Try Send settings, Frame is plumb now, Test hit, and a different pair number (the pretend target is pair 1).</p><div class="row"><button class="btn primary" type="button" id="snOff">Stop simulating</button></div>';
-    else if(state==="on")h+='<p><b>'+esc(dev&&dev.name||"RB SNAPR")+'</b> <span class="chip">Connected</span></p><div class="row"><button class="btn" type="button" id="snOff">Disconnect</button></div>';
+    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a poor fit, and a mic that misses a shot now and then (mic 3 misses three in a row after about a minute). Try Send settings, Frame is plumb now, Test hit, and a different pair number (99 = the pretend target doesn\'t answer).</p><div class="row"><button class="btn primary" type="button" id="snOff">Stop simulating</button></div>';
+    else if(state==="on")h+='<p><b>'+esc(st&&st.pair&&verCmp(st.fw,"0.5.1")>=0?"RB SNAPR "+st.pair:dev&&dev.name||"RB SNAPR")+'</b> <span class="chip">Connected</span></p><div class="row"><button class="btn" type="button" id="snOff">Disconnect</button></div>';
     else{h+='<p class="note">'+(state==="lost"?'<b>Out of reach.</b> Range Book keeps trying to reconnect by itself.':state==="connecting"||state==="picking"?'Connecting…':'Switch the bench box on, then connect. No boxes yet? Simulate makes pretend ones.')+'</p>'+
       '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
     if(err)h+='<p class="warn">'+esc(err)+'</p>';
@@ -18691,7 +18701,7 @@ window.RB_SNAPR=(function(){
   // must start from a tap: the browser only shows its device list then
   async function updateTarget(){
     let d=null;
-    if(sim){const ch=sim.tOta(),me=sim;if(!ch){fw.msg.target="The pretend target\'s Bluetooth isn\'t on.";draw();return;}return runFw("target",async()=>({ch,alive:()=>sim===me}));}
+    if(sim){const ch=sim.tOta(),me=sim;return runFw("target",async()=>({ch,alive:()=>sim===me}));}
     if(!navigator.bluetooth){fw.msg.target="This browser can\'t use Bluetooth from a web page.";draw();return;}
     try{d=await navigator.bluetooth.requestDevice({filters:[{services:[TSVC]}],optionalServices:[TSVC]});}
     catch(e){if(!(e&&e.name==="NotFoundError"))fw.msg.target="Couldn\'t open Bluetooth: "+(e&&e.message||e);draw();return;}
@@ -18711,29 +18721,32 @@ window.RB_SNAPR=(function(){
     let h='<h3>'+(which==="bench"?"Bench box":"Target box")+'</h3>';
     if(fw.busy===which)return h+'<progress class="chfw" max="100" value="'+fw.pct+'" aria-label="Firmware update progress"></progress><p class="note" role="status">'+
       (fw.pct?"Updating the "+BOX[which]+": "+fw.pct+"%.":"Connecting…")+' Keep the phone close with its screen on, and don\'t shoot until it\'s done (a few minutes).</p>';
-    if(d&&now==null)h+='<p class="note" role="status"><b class="sn-ok">The update is in.</b> The box is restarting. '+(which==="target"?"Its new version shows here once the bench box hears from it.":"It reconnects by itself in a few seconds.")+'</p>';
+    if(d&&now==null)h+='<p class="note" role="status"><b class="sn-ok">The update is in.</b> The box restarts by itself. '+(which==="target"?(ready()?"Its new version shows here once the bench box hears from it.":"Connect the bench box to see its new version here."):"It reconnects by itself in a few seconds.")+'</p>';
     else if(d&&verCmp(now,d.want)===0)h+='<p class="note" role="status"><b class="sn-ok">Updated.</b> It\'s running '+esc(now)+'.</p>';
     else if(d)h+='<p class="note" role="status"><b class="warn">It went back to '+esc(now||"its old firmware")+'.</b> The new one didn\'t start properly. Nothing is lost; you can try again.</p>';
     if(fw.msg[which])h+='<p class="warn" role="status">'+esc(fw.msg[which])+'</p>';
     if(d&&now==null&&Date.now()-d.at<180000)return h;   // nothing to press while it restarts
-    const bt=which==="target"&&fw.btUntil>Date.now();
+    const bt=which==="target"&&fw.btUntil>Date.now(),pw=which==="target"&&(sim||!have||verCmp(have,"0.5.1")>=0);   // pw: its Bluetooth comes on at power-on
+    const tName=pw?"SNAPR target"+(st&&st.pair?" "+st.pair:""):"SNAPR target box";
     if(!bt){
       if(which==="bench"&&!ready())return h+'<p class="note">Connect the bench box to see its version.</p>';
-      if(which==="target"&&!(st&&st.t))return h+'<p class="note">'+(ready()?"No report from the target box yet.":"Connect the bench box first. It asks the target box by radio.")+'</p>';
-      h+='<p class="note">Version '+esc(have||(which==="bench"?"?":"older than 0.5.0"))+'</p>';
-      if(which==="bench"?!C.ota:!have)return h+'<p class="note">This version can\'t update over Bluetooth yet. Load 0.5.0 or newer on it once with the USB cable; after that, updates come from here.</p>';
+      if(which==="bench"||st&&st.t)h+='<p class="note">Version '+esc(have||(which==="bench"?"?":"older than 0.5.0"))+'</p>';
+      if(which==="bench"?!C.ota:!have&&st&&st.t)return h+'<p class="note">This version can\'t update over Bluetooth yet. Load 0.5.0 or newer on it once with the USB cable; after that, updates come from here.</p>';
     }
     if(!f||!fw.buf[which])return h+'<p class="note">'+(fw.loading?"Getting the firmware file…":"The firmware file isn\'t on this device. Open this page once with an internet connection.")+'</p>';
-    const newer=verCmp(f.version,have)>0,lab=(newer?"Update to ":"Reinstall ")+esc(f.version),dis=fw.busy?" disabled":"";
-    if(!bt&&!d)h+=newer?'<p class="note"><b>Version '+esc(f.version)+' is available.</b></p>':'<p class="note">It\'s up to date.</p>';
+    const newer=!have||verCmp(f.version,have)>0,lab=(newer?"Update to ":"Reinstall ")+esc(f.version),dis=fw.busy?" disabled":"";
+    if(!bt&&!d&&have)h+=newer?'<p class="note"><b>Version '+esc(f.version)+' is available.</b></p>':'<p class="note">It\'s up to date.</p>';
     if(which==="bench")return h+'<div class="row"><button class="btn'+(newer?" primary":"")+'" type="button" id="snFwBench"'+dis+'>'+lab+'</button></div>';
-    if(bt)return h+'<p class="note"><b class="sn-ok">The target box\'s Bluetooth is on</b> for about '+Math.max(1,Math.ceil((fw.btUntil-Date.now())/60000))+' more min. Make sure the range is cold, walk to the target with this phone, stand next to the box, then tap the button and pick <b>SNAPR target box</b>. Leave this page open on the way.</p>'+
+    if(bt)return h+'<p class="note"><b class="sn-ok">The target box\'s Bluetooth is on</b> for about '+Math.max(1,Math.ceil((fw.btUntil-Date.now())/60000))+' more min. Make sure the range is cold, walk to the target with this phone, stand next to the box, then tap the button and pick <b>'+tName+'</b>. Leave this page open on the way.</p>'+
       '<div class="row"><button class="btn primary" type="button" id="snFwTarget"'+dis+'>I\'m at the target: '+lab+'</button></div>';
     const wait=fw.askedAt&&Date.now()-fw.askedAt<12000&&!(cfgMsg&&!cfgMsg.ok&&cfgMsg.at>fw.askedAt);
     if(wait)return h+'<p class="note" role="status">Asking the target box to switch its Bluetooth on…</p>';
     if(fw.askedAt&&Date.now()-fw.askedAt<60000)h+='<p class="warn" role="status">No answer from the target box. Is it on and in radio range? Try again.</p>';
-    return h+'<p class="note">Its Bluetooth is normally off. First the bench box asks it by radio to switch it on for 10 minutes; then you walk to the target with this phone and update it there.</p>'+
-      '<div class="row"><button class="btn'+(newer?" primary":"")+'" type="button" id="snFwAsk"'+(ready()?dis:" disabled")+'>Turn its Bluetooth on</button></div>';
+    if(pw)h+='<p class="note">Its Bluetooth is on for 2 minutes after you switch it on. Make sure the range is cold, go to the target with this phone, turn the box off and on again, then tap the button and pick <b>'+tName+'</b>'+(st&&st.pair?"":" with the number that\'s on your boxes")+'.</p>'+
+      '<div class="row"><button class="btn'+(newer?" primary":"")+'" type="button" id="snFwTarget"'+dis+'>I turned it off and on: '+lab+'</button></div>';
+    if(ready()&&st&&st.t)h+='<p class="note">'+(pw?"Or leave it on: the bench box can ask":"Its Bluetooth is normally off. First the bench box asks")+' it by radio to switch its Bluetooth on for 10 minutes; then you walk to the target with this phone and update it there.</p>'+
+      '<div class="row"><button class="btn'+(newer&&!pw?" primary":"")+'" type="button" id="snFwAsk"'+dis+'>Turn its Bluetooth on</button></div>';
+    return h;
   }
   function drawFw(){const e=$("snFw");if(!e)return;
     // the target says its Bluetooth is on, in a report newer than the asking: 10 minutes from then
