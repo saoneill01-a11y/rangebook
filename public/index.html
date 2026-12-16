@@ -444,6 +444,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-plot .last{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.6}
 .sn-photo{display:block;width:100%;max-width:560px;margin:6px auto;border:1px solid var(--line);border-radius:8px}
 .sn-plot .paper{fill:#fff;fill-opacity:.08;stroke:var(--muted);stroke-width:1}.sn-plot .aim{fill:#f2a3a3;fill-opacity:.35;stroke:var(--muted);stroke-width:1}.sn-plot .aim.on{fill-opacity:.9;stroke:var(--fg);stroke-width:1.5}.sn-plot .aimx{stroke:var(--fg);stroke-width:1}.sn-plot .paper,.sn-plot .aimx{vector-effect:non-scaling-stroke}
+.sn-k.x{color:#ff3b30;font-weight:800}.snmiss{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}.snmissbox{max-width:360px;width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}.snmissbox h2{margin:0 0 8px}.snmissbox p{margin:0 0 14px}.snmissbox .btn{width:100%}
 .sn-plot .frm{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:6 4}
 .sn-k.a{color:var(--accent)}.sn-k.g{color:var(--muted);opacity:.6}.sn-k.m{color:var(--fg)}tr.sn-bad td{color:var(--muted)}
 .snc-back{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}
@@ -17755,12 +17756,28 @@ window.RB_SNAPR=(function(){
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
       dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
-    uv=null;if(!h.test)velFor(h);
+    uv=null;if(!h.test){velFor(h);micMiss(h);}
     {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
-      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"")+(missTxt(h)?" · "+missTxt(h):"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
+      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
   }
+  /* A mic that missed the shot (Sean, Dec 15): the plot zooms out to the whole frame with a red X on that mic, and goes back
+     to the view it was in on the next shot all four hear. Three misses in a row: a pop-up, which closes by itself when the
+     mic hears a shot again. missNow: the mics (1-4) that missed the latest shot; missView: zoomed out for it. */
+  let missNow=[],missView=false,missRun=[0,0,0,0],missPop=null;
+  function micMiss(h){missNow=missOf(h);missView=missNow.length>0;
+    const bad=[];let told=false;
+    missRun=missRun.map((r,i)=>{const n=missNow.includes(i+1)?r+1:0;if(n>=3)bad.push(i+1);if(n===3)told=true;return n;});
+    if(!bad.length)closeMissPop();else if(told)showMissPop(bad);}
+  function missReset(){missNow=[];missView=false;missRun=[0,0,0,0];closeMissPop();}
+  function closeMissPop(){if(!missPop)return;const w=missPop;missPop=null;document.removeEventListener("keydown",w._key,true);w.remove();if(w._back&&w._back.isConnected)w._back.focus();}
+  function showMissPop(bad){closeMissPop();const many=bad.length>1,w=document.createElement("div");w.className="snmiss";w._back=document.activeElement;
+    w.innerHTML='<div class="snmissbox" role="alertdialog" aria-modal="true" aria-labelledby="snMissT" aria-describedby="snMissB"><h2 id="snMissT">Check mic'+(many?"s ":" ")+andList(bad)+'</h2>'+
+      '<p id="snMissB">Mic'+(many?"s ":" ")+andList(bad)+(many?" have":" has")+' missed 3 shots in a row, so there\'s probably an issue with '+(many?"them. Check their cables and pods.":"it. Check its cable and pod.")+'</p><button class="btn primary" type="button">OK</button></div>';
+    w._key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeMissPop();}else if(e.key==="Tab"){e.preventDefault();w.querySelector("button").focus();}};
+    w.querySelector("button").addEventListener("click",closeMissPop);document.addEventListener("keydown",w._key,true);
+    document.body.appendChild(w);missPop=w;w.querySelector("button").focus();}
   function shot(j){
     const n=num(j.n);if(n==null)return;const b=j.b||"";
     if(L.shots.some(x=>x.b===b&&x.n===n))return;
@@ -17799,7 +17816,7 @@ window.RB_SNAPR=(function(){
     while(wantOn&&state!=="on"&&dev){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!wantOn||state==="on")break;
       try{await link();}catch(e){setState("lost");}}
     relinking=false;}
-  function disconnect(){wantOn=false;stopSim();try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}C={};st=null;cfgMsg=null;setState("off");}
+  function disconnect(){wantOn=false;missReset();stopSim();try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}C={};st=null;cfgMsg=null;setState("off");}
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wantOn&&state==="lost"){retry=0;if(!relinking)relink();}});
 
   /* ----- Simulate: a pretend bench box and target, speaking PROTOCOL.md exactly ----- */
@@ -17835,7 +17852,7 @@ window.RB_SNAPR=(function(){
     function dts(x,y,skip){const d=MIC().map(([mx,my])=>Math.hypot(x-mx,y-my)/0.343),m0=Math.min(...d.filter((v,i)=>i!==skip));
       return d.map((v,i)=>i===skip?null:Math.round((v-m0)*4)/4);}
     // the first few shots show every kind of hit; after that, a group with the odd miss
-    const PLAN=["hit","hit","m3","hit","miss","nogps","bad","hit","miss3","hit"];
+    const PLAN=["hit","hit","m3","hit","miss","nogps","bad","hit","miss3","hit","dead3","dead3","dead3","hit"];   // dead3: mic 3 misses three in a row
     function fire(test){
       if(!test){S.shotN++;const now=new Date(),gs=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds(),gus=now.getUTCMilliseconds()*1000+Math.floor(Math.random()*1000);
         ch.shot.notify(JSON.stringify({n:S.shotN,gs,gus,pw:2400+Math.round(rnd(-150,150)),b:boot}));}
@@ -17844,6 +17861,7 @@ window.RB_SNAPR=(function(){
       let x=12.7+gauss()*30,y=-25+gauss()*30,skip=-1;
       if(kind==="miss"||kind==="miss3"){const sx=Math.random()<.5?-1:1;x=sx*rnd(560,760);y=rnd(-300,500);}
       if(kind==="m3"||kind==="miss3")skip=Math.floor(Math.random()*4);
+      if(kind==="dead3")skip=2;
       if(test){x=rnd(-200,200);y=rnd(-200,200);}
       x=Math.round(x);y=Math.round(y);
       const m=skip<0?15:15&~(1<<skip),bad=kind==="bad"?1:0,f=bad?r2(rnd(18,30)):r2(rnd(0.8,2.6));
@@ -17908,7 +17926,7 @@ window.RB_SNAPR=(function(){
         '<div class="row"><button class="btn primary" type="button" id="snPhoto">Take or pick a photo</button><button class="btn" type="button" id="snRect">Use the frame rectangle</button></div>'+
         '<div id="snMicNow"></div><div id="snPhotoOut" aria-live="polite"></div><p class="note" id="snCfg2" aria-live="polite"></p></section>'+
       '<section class="card" aria-label="Hits"><h2>Hits</h2><p class="note">Inches from the frame center as you look at it from the bench. The numbers are the hit numbers. Not corrected for the frame\'s roll or a calibration shot yet.</p>'+
-        '<div class="row"><button class="btn primary" type="button" id="snScreen">Open the shooting screen</button></div><div id="snAims"></div><div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic</p>'+
+        '<div class="row"><button class="btn primary" type="button" id="snScreen">Open the shooting screen</button></div><div id="snAims"></div><div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic &nbsp; <span class="sn-k x">✕</span> mic missed the last shot</p>'+
         '<div class="row"><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div></section>'+
       '<section class="card" aria-label="Hit log"><h2>Hit log</h2><div id="snHits"></div></section>'+
       '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbor\'s too.</p><div id="snShots"></div></section>';
@@ -17922,7 +17940,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
-      else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();}
+      else if(b.dataset.view){SET.plotView=b.dataset.view;missView=false;saveSet();uv=null;draw();}
       else if(b.id==="snFit"){uv=null;drawAll();}
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
@@ -18139,7 +18157,7 @@ window.RB_SNAPR=(function(){
     if(!t||t.mics==null){e.innerHTML="";return;}
     e.innerHTML='<p class="note">The target uses: <b>'+(t.mics?"mic positions from a photo":"the frame rectangle")+'</b>'+
       (t.mics&&m&&SET.mics.at?' (sent from this phone '+new Date(SET.mics.at).toLocaleDateString()+')':t.mics?' (sent from another phone, so this one can\'t draw them)':'')+'.</p>';}
-  function clearLog(){const before=JSON.stringify(L);L.hits=[];L.shots=[];saveLog();draw();
+  function clearLog(){const before=JSON.stringify(L);L.hits=[];L.shots=[];missReset();saveLog();draw();
     if(window.RB_UNDO)RB_UNDO("SNAPR hits and shots cleared",()=>{try{L=JSON.parse(before);saveLog();draw();}catch(e){}});}
   const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<60?s+" s ago":Math.round(s/60)+" min ago";};
   function drawCfg(){const e=$("snCfg");if(!e)return;drawCfg1(e);const e2=$("snCfg2");if(e2)e2.innerHTML=e.innerHTML;drawMicNow();}
@@ -18148,7 +18166,7 @@ window.RB_SNAPR=(function(){
       '<b class="warn">No answer from the target box.</b> Is it switched on, in radio range and on the same pair number? <span class="sn-t">('+ago(cfgMsg.at)+')</span>';
     else if(sentMsg)e.innerHTML=(sentMsg.bad?'<span class="warn">':'<span>')+esc(sentMsg.txt)+'</span>';else e.textContent="";}
   function drawConn(){const e=$("snConn");if(!e)return;let h="";
-    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a 3-mic hit and a poor fit. Try Send settings, Frame is plumb now, Test hit, and a different pair number (the pretend target is pair 1).</p><div class="row"><button class="btn primary" type="button" id="snOff">Stop simulating</button></div>';
+    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a poor fit, and a mic that misses a shot now and then (mic 3 misses three in a row after about a minute). Try Send settings, Frame is plumb now, Test hit, and a different pair number (the pretend target is pair 1).</p><div class="row"><button class="btn primary" type="button" id="snOff">Stop simulating</button></div>';
     else if(state==="on")h+='<p><b>'+esc(dev&&dev.name||"RB SNAPR")+'</b> <span class="chip">Connected</span></p><div class="row"><button class="btn" type="button" id="snOff">Disconnect</button></div>';
     else{h+='<p class="note">'+(state==="lost"?'<b>Out of reach.</b> Range Book keeps trying to reconnect by itself.':state==="connecting"||state==="picking"?'Connecting…':'Switch the bench box on, then connect. No boxes yet? Simulate makes pretend ones.')+'</p>'+
       '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
@@ -18188,9 +18206,6 @@ window.RB_SNAPR=(function(){
       const dead=micList(num(t.dead)||0),low=micList(num(t.low)||0);
       T.push(["Mics",dead.length||low.length?'<span class="warn">'+[dead.length?"Not hearing: "+dead.join(", "):"",low.length?"Level low: "+low.join(", "):""].filter(Boolean).join(" · ")+'</span>':"All 4 OK"]);
       if(dead.length)W.push("Mic"+(dead.length>1?"s ":" ")+andList(dead)+" missed the last 3 shots. Check "+(dead.length>1?"their cables and pods":"its cable and pod")+".");
-      // the latest shot: say so on the first miss, before the target box calls the mic dead (3 in a row)
-      {const lh=L.hits.filter(h=>!h.test&&h.b===(s.b||"")).pop(),ms=lh?missOf(lh).filter(i=>!dead.includes(i)):[];
-        if(ms.length)W.push("Mic"+(ms.length>1?"s ":" ")+andList(ms)+" missed the last shot (hit "+lh.n+"). Once can happen. If it misses again, check its cable and pod.");}
       if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
       if(t.mics)T.push(["Mic positions","From a photo"]);else T.push(["Frame",t.w&&t.h?f1(inch(t.w))+" × "+f1(inch(t.h))+" in (mic to mic)":"?"]);
       T.push(["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]);T.push(["Bullet speed at target",t.spd!=null?t.spd+" fps":"?"]);
@@ -18371,7 +18386,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snlSim"){if(sim)disconnect();else startSim();}
       else if(b.id==="snlChB"||b.id==="snlCh"){if(window.RB_LIVECH)RB_LIVECH.go((t)=>{scrStat=t;drawScr();},b.id==="snlCh"?"athlon":"blipr");}
       else if(b.id==="snFit"){uv=null;drawAll();}
-      else if(b.dataset.view){SET.plotView=b.dataset.view;saveSet();uv=null;draw();drawScr();}
+      else if(b.dataset.view){SET.plotView=b.dataset.view;missView=false;saveSet();uv=null;draw();drawScr();}
       else if(b.dataset.ap!=null){SET.aimSel=+b.dataset.ap;saveSet();uv=null;scrStat="";draw();drawScr();}
       else if(b.dataset.gu){SET.gu=b.dataset.gu;saveSet();drawAll();}});
     if(window.RB_BTCHRONO&&!openScr._sub){openScr._sub=1;RB_BTCHRONO.sub(()=>{if(scrOpen)drawScr();});}
@@ -18392,7 +18407,7 @@ window.RB_SNAPR=(function(){
     const errIn=(x,y)=>.2+.45*Math.pow(Math.hypot(x-fcx,y-fcy)/24,3)*Math.pow(36/fsz,2.5);
     // views: Paper (zoomed to the group on the paper), Whole frame (the frame and shots near it), Everything (every shot)
     const pp=savedPaper(),grp=pp?groupHits():[];
-    let view=SET.plotView==="all"?"all":SET.plotView==="frame"||!pp?"frame":"paper";
+    let view=SET.plotView==="all"?"all":SET.plotView==="frame"||!pp||missView?"frame":"paper";
     // the shots this covers: since this paper target was picked, or the whole log without one
     const S=pp?hs.filter(h=>h.at>=(pp.at||0)):hs;
     const pageIn=pp?pp.page.map(p=>[inch(p[0]),inch(p[1])]):null;
@@ -18410,6 +18425,9 @@ window.RB_SNAPR=(function(){
     else if(view==="frame")fitPts(MP.concat(S.map(h=>[inch(h.x),inch(h.y)]).filter(p=>outD(p[0],p[1])<=12)),1.12);
     else{const pts=MP.slice();if(pageIn)pts.push(...pageIn);
       S.forEach(h=>{const x=inch(h.x),y=inch(h.y),r=outD(x,y)>0?errIn(x,y):0;pts.push([x-r,y-r],[x+r,y+r]);});fitPts(pts,1.08);}
+    // the shooting screen: keep the mics clear of the view buttons over the plot's top and the line at its bottom
+    if(scr&&view!=="paper"&&e.clientHeight){const sd=Math.min(e.clientWidth,e.clientHeight),rs=Math.max(0,74-(e.clientHeight-sd)/2);
+      if(rs<sd*.35)R=Math.max(R,Math.max(fy1-cy,cy-fy0)/(1-2*rs/sd));}
     plotBase={x:cx,y:-cy,R};if(uv){cx=uv.x;cy=-uv.y;R=uv.R;}
     const step=[.1,.25,.5,1,2,3,6,12,24,48,96].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=Math.max(plotBase.R/32,.17)*R/plotBase.R,vx=cx,vy=-cy;
     let g="";for(let v=Math.ceil((vx-R)/step)*step;v<=vx+R;v+=step)g+='<line x1="'+v+'" y1="'+(vy-R)+'" x2="'+v+'" y2="'+(vy+R)+'" class="'+(Math.abs(v)>1e-9?"g":"a")+'"/>';
@@ -18467,6 +18485,9 @@ window.RB_SNAPR=(function(){
       // just the number by the arrow; the distances go in a line under the plot, so nothing covers a hit
       const nx=ex-Math.cos(an)*s*2.4,ny=ey-Math.sin(an)*s*2;
       g+='<text x="'+nx+'" y="'+ny+'" font-size="'+afs+'" text-anchor="middle" dominant-baseline="central" class="fart'+(h===last?" new":"")+'">'+esc(ordOf(h))+'</text></g>';});
+    // a red X over each mic that missed the latest shot
+    missNow.forEach(i=>{const x=MP[i-1][0],y=-MP[i-1][1],q=12*u,d='M'+(x-q)+' '+(y-q)+'L'+(x+q)+' '+(y+q)+'M'+(x+q)+' '+(y-q)+'L'+(x-q)+' '+(y+q);
+      g+='<g class="snx"><path d="'+d+'" stroke="#000" stroke-opacity=".55" stroke-width="9" stroke-linecap="round"/><path d="'+d+'" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/></g>';});
     const ftI=v=>Math.abs(v)>=10?String(Math.round(Math.abs(v))):f1(Math.abs(v));
     const offList=arrows.filter(h=>!pp||(h.ai!=null?h.ai:sel)===sel).map(h=>{const rx=inch(h.x)-ref[0],ry=inch(h.y)-ref[1];return '<b class="sn-far'+(h===last?' new':'')+'">#'+esc(ordOf(h))+'</b> '+ftI(rx)+' in '+(rx>=0?'right':'left')+', '+ftI(ry)+' in '+(ry>=0?'high':'low');});
     const nOut=S.filter(h=>outD(inch(h.x),inch(h.y))>0).length;
@@ -18474,7 +18495,7 @@ window.RB_SNAPR=(function(){
       view==="frame"?'The frame and the shots near it.'+(arrows.length?' '+arrows.length+' further out (arrows).':''):'Every shot'+(pp?' since this paper target':'')+', however far out.';
     const vs=(pp?[["paper","Paper"]]:[]).concat([["frame","Whole frame"],["all","Everything"]]);
     const seg='<div class="segtabs small" role="radiogroup" aria-label="Show">'+vs.map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>';
-    const svg='<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits, '+S.length+' so far">'+g+'</svg>';
+    const svg='<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits, '+S.length+' so far'+(missNow.length?'. Mic '+andList(missNow)+' missed the last shot':'')+'">'+g+'</svg>';
     const offP=offList.length?'Off the screen'+(pp?' (from the aim point)':' (from the frame\'s middle)')+': '+offList.join(' · ')+'.':'';
     if(scr){// the shooting screen: the plot fills the camera's place, the view buttons over its top left, the numbers in the strip below
       e.innerHTML=svg+'<div class="lvbtns snl-btns">'+seg+(uv?'<button type="button" class="btn" id="snFit">Fit</button>':'')+'</div>'+
