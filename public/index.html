@@ -444,6 +444,7 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-plot .last{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.6}
 .sn-photo{display:block;width:100%;max-width:560px;margin:6px auto;border:1px solid var(--line);border-radius:8px}
 .sn-plot .paper{fill:#fff;fill-opacity:.08;stroke:var(--muted);stroke-width:1}.sn-plot .aim{fill:#f2a3a3;fill-opacity:.35;stroke:var(--muted);stroke-width:1}.sn-plot .aim.on{fill-opacity:.9;stroke:var(--fg);stroke-width:1.5}.sn-plot .aimx{stroke:var(--fg);stroke-width:1}.sn-plot .paper,.sn-plot .aimx{vector-effect:non-scaling-stroke}
+.sn-saved{display:grid;gap:8px;margin:0 0 8px}.sn-sv{display:flex;gap:12px;align-items:center;text-align:left;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-size:calc(14px*var(--fs));cursor:pointer}.sn-sv img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:none}
 .sn-k.x{color:#ff3b30;font-weight:800}.snmiss{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}.snmissbox{max-width:360px;width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}.snmissbox h2{margin:0 0 8px}.snmissbox p{margin:0 0 14px}.snmissbox .btn{width:100%}
 .sn-plot .frm{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:6 4}
 .sn-k.a{color:var(--accent)}.sn-k.g{color:var(--muted);opacity:.6}.sn-k.m{color:var(--fg)}tr.sn-bad td{color:var(--muted)}
@@ -11079,7 +11080,7 @@ function openMeasure(pid,C){
     const del=$("mDelG");
     del.addEventListener("click",()=>arm(del,"tg"+(cur()&&cur().id),"Tap again to delete",()=>{if(!cur())return;snap();M.groups.splice(act,1);act=Math.max(0,act-1);syncFields();draw();}));
     $("mSave").addEventListener("click",()=>{
-      const out={v:2,a:M.a,b:M.b,scaleIn:M.scaleIn,H:M.H||null,layout:M.layout||null,dia:M.dia,distance:M.distance,live:M.live||undefined,chronos:M.chronos||undefined,groups:[]};
+      const out={v:2,a:M.a,b:M.b,scaleIn:M.scaleIn,H:M.H||null,layout:M.layout||null,dia:M.dia,distance:M.distance,live:M.live||undefined,sn:M.sn||undefined,chronos:M.chronos||undefined,groups:[]};
       M.groups.forEach(t=>{
         if(!t.shots.length&&!t.aim)return;
         const r=computeGroup(M,t,W,H),f=x=>x!=null?+x.toFixed(3):null;
@@ -12246,6 +12247,10 @@ function renderLiveSaved(){
   box.querySelectorAll("[data-photo]").forEach(b=>b.addEventListener("click",()=>openViewer(b.dataset.photo,liveCtx())));
 }
 window.RB_LIVE_OPEN=o=>startLive(Object.assign({store:liveStore},o));
+// for the SNAPR page (Dec 15): its groups are saved here too (measure.sn holds what the boxes sent), so they upload later
+// without a signal, are in the backups and can go on a range trip or a ladder
+window.RB_LIVE_KEEP={store:(data,w,h,M)=>liveStore(data,w,h,M,measureText(M,null)||M.groups.map(t=>t.n+" shot"+(t.n===1?"":"s")).join(" · ")),list:()=>liveEnsure(),open:id=>openViewer(id,liveCtx()),
+  drop:id=>{liveSaved=liveSaved.filter(x=>x.id!==id);renderLiveSaved();return API.del("/api/photos/"+id);},when:liveWhen};
 window.RB_LIVE_LIST=()=>{renderLiveSaved();watchList();};
 /* ----- watching a phone's Live target from another device (an iPad, say) signed in to the same account ----- */
 const rfetch=(method,url,body)=>window.RB_PEER?RB_PEER.fetch(method,url,body):fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>{const e=new Error(j.error||"error "+r.status);e.status=r.status;throw e;}));
@@ -17927,7 +17932,8 @@ window.RB_SNAPR=(function(){
         '<div id="snMicNow"></div><div id="snPhotoOut" aria-live="polite"></div><p class="note" id="snCfg2" aria-live="polite"></p></section>'+
       '<section class="card" aria-label="Hits"><h2>Hits</h2><p class="note">Inches from the frame center as you look at it from the bench. The numbers are the hit numbers. Not corrected for the frame\'s roll or a calibration shot yet.</p>'+
         '<div class="row"><button class="btn primary" type="button" id="snScreen">Open the shooting screen</button></div><div id="snAims"></div><div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic &nbsp; <span class="sn-k x">✕</span> mic missed the last shot</p>'+
-        '<div class="row"><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div></section>'+
+        '<div class="row"><button class="btn primary" type="button" id="snSave">Save group, start a new one</button><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div><p class="note" id="snSaveMsg" role="status"></p></section>'+
+      '<section class="card" aria-label="Saved groups"><h2>Saved groups</h2><div id="snSaved"></div></section>'+
       '<section class="card" aria-label="Hit log"><h2>Hit log</h2><div id="snHits"></div></section>'+
       '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbor\'s too.</p><div id="snShots"></div></section>';
     SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});});
@@ -17945,7 +17951,7 @@ window.RB_SNAPR=(function(){
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){if(window.RB_TRAJ&&SET.distProf)RB_TRAJ.open(SET.distProf);}
-      else if(b.id==="snPair")sendPair();else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
+      else if(b.id==="snPair")sendPair();else if(b.id==="snSave")saveGroup();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
      cross pipes W - 41 mm, uprights H + bottom - 2 in, four 10 in legs; mark H - 81 mm down from the upright's top end, for the
@@ -18159,6 +18165,62 @@ window.RB_SNAPR=(function(){
       (t.mics&&m&&SET.mics.at?' (sent from this phone '+new Date(SET.mics.at).toLocaleDateString()+')':t.mics?' (sent from another phone, so this one can\'t draw them)':'')+'.</p>';}
   function clearLog(){const before=JSON.stringify(L);L.hits=[];L.shots=[];missReset();saveLog();draw();
     if(window.RB_UNDO)RB_UNDO("SNAPR hits and shots cleared",()=>{try{L=JSON.parse(before);saveLog();draw();}catch(e){}});}
+  /* ----- Save group (Sean, Dec 15): keep this group and start the next without leaving the shooting screen. Saved like a
+     Live target (RB_LIVE_KEEP): a drawn picture, the marks, velocities, and in measure.sn what the boxes sent. Pretend shots
+     are never saved. The log's boot and lastN stay, so the bench box doesn't send the saved hits again. ----- */
+  let saving=false,saveMsg="";
+  const saveable=()=>{const p=savedPaper();return L.hits.filter(h=>!h.test&&h.x!=null&&h.y!=null&&(!p||h.at>=(p.at||0)));};
+  async function groupPicture(hs){
+    const pp=savedPaper(),sel=pp?Math.min(SET.aimSel||0,pp.aims.length-1):0,aims=pp?pp.aims:[[0,0]],dia=.308,good=hs.filter(h=>!h.bad);
+    const G=aims.map((a,i)=>({i,a:a.map(inch),hs:good.filter(h=>!pp||((h.ai!=null?h.ai:sel)===i&&onPaper(inch(h.x),inch(h.y))))})).filter(g=>g.hs.length);
+    if(!G.length)return null;
+    const pg=pp?pp.page.map(p=>p.map(inch)):null,pts=(pg||[]).concat(...G.map(g=>[g.a,...g.hs.map(h=>[inch(h.x),inch(h.y)])]));
+    let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+    if(pg){x0-=.3;x1+=.3;y0-=.3;y1+=.3;}
+    else{const r=Math.max(3,Math.max(x1-x0,y1-y0)/2*1.35+.5),cx=(x0+x1)/2,cy=(y0+y1)/2;x0=cx-r;x1=cx+r;y0=cy-r;y1=cy+r;}
+    const k=1600/Math.max(x1-x0,y1-y0),W=Math.round((x1-x0)*k),H=Math.round((y1-y0)*k),c=document.createElement("canvas");c.width=W;c.height=H;
+    const g=c.getContext("2d"),X=x=>(x-x0)*k,Y=y=>(y1-y)*k;g.fillStyle="#e9e4d6";g.fillRect(0,0,W,H);
+    if(pg){g.save();g.fillStyle="#fff";g.beginPath();pg.forEach((p,i)=>g[i?"lineTo":"moveTo"](X(p[0]),Y(p[1])));g.closePath();g.fill();
+      const T=tgT||(window.RB_TGTLIST?await RB_TGTLIST().catch(()=>null):null),Lt=T&&(T.layouts||[]).find(l=>l.id===pp.id);
+      if(Lt&&window.RB_TGSVG&&window.RB_TGFMT){const [PW,PH]=RB_TGFMT(T,Lt).page,pw=Math.round(PW*k),ph=Math.round(PH*k);
+        let sv=RB_TGSVG(T,Lt,"color").replace(/^<svg /,'<svg width="'+pw+'" height="'+ph+'" ');if(!/xmlns=/.test(sv))sv=sv.replace(/^<svg /,'<svg xmlns="http://www.w3.org/2000/svg" ');
+        const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv);});
+        if(im){const P=pg.map(p=>[X(p[0]),Y(p[1])]);g.transform((P[1][0]-P[0][0])/pw,(P[1][1]-P[0][1])/pw,(P[3][0]-P[0][0])/ph,(P[3][1]-P[0][1])/ph,P[0][0],P[0][1]);g.drawImage(im,0,0,pw,ph);}}
+      g.restore();}
+    else{const st=[1,2,3,6,12,24].find(s=>(x1-x0)/s<=14)||48;g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=1.5;g.beginPath();
+      for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st){g.moveTo(X(v),0);g.lineTo(X(v),H);}for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st){g.moveTo(0,Y(v));g.lineTo(W,Y(v));}g.stroke();
+      g.strokeStyle="#222";g.lineWidth=5;g.beginPath();g.arc(X(0),Y(0),k*.5,0,7);g.stroke();g.beginPath();g.moveTo(X(-.8),Y(0));g.lineTo(X(.8),Y(0));g.moveTo(X(0),Y(-.8));g.lineTo(X(0),Y(.8));g.stroke();}
+    G.forEach(q=>q.hs.forEach(h=>{g.beginPath();g.arc(X(inch(h.x)),Y(inch(h.y)),Math.max(5,dia/2*k),0,7);g.fillStyle="#111";g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke();}));
+    const nr=p=>[+(X(p[0])/W).toFixed(5),+(Y(p[1])/H).toFixed(5)],f3=v=>v==null?null:+v.toFixed(3),C=window.RB_BTCHRONO,now=Date.now();
+    const M={v:2,a:[.1,.5],b:[.9,.5],scaleIn:+(.8*W/k).toFixed(4),H:[1/k,0,0,0,1/k,0,0,0,1],layout:null,dia,distance:dist(),live:true,groups:[]};
+    if(good.some(h=>h.v2>0))M.chronos=[C&&C.state()!=="off"&&C.name?C.name():"Main",C&&C.state2&&C.state2()!=="off"&&C.name2?C.name2():"Second"];
+    G.forEach(q=>{const P=q.hs.map(h=>[inch(h.x),inch(h.y)]),n=P.length,mx=P.reduce((t,p)=>t+p[0],0)/n,my=P.reduce((t,p)=>t+p[1],0)/n;let sz=null;
+      if(n>1){sz=0;P.forEach((p,i)=>P.forEach((r,j)=>{if(j>i)sz=Math.max(sz,Math.hypot(p[0]-r[0],p[1]-r[1]));}));}
+      const B=P.concat([q.a]),pad=.6,b0=nr([Math.min(...B.map(p=>p[0]))-pad,Math.max(...B.map(p=>p[1]))+pad]),b1=nr([Math.max(...B.map(p=>p[0]))+pad,Math.min(...B.map(p=>p[1]))-pad]),cl=v=>Math.max(0,Math.min(1,v));
+      const o={id:"t"+now.toString(36)+q.i,...(pp?{ai:q.i}:{}),groupId:null,aim:nr(q.a),box:[cl(b0[0]),cl(b0[1]),cl(b1[0]),cl(b1[1])],want:num(SET.want)||null,shots:P.map(nr),hin:P.map(p=>[f3(p[0]-q.a[0]),f3(p[1]-q.a[1])]),
+        at:q.hs.map(h=>h.at),n,size:f3(sz),moa:sz!=null?f3(sz/(1.047*dist()/100)):null,mr:n>1?f3(P.reduce((t,p)=>t+Math.hypot(p[0]-mx,p[1]-my),0)/n):null,dx:f3(mx-q.a[0]),dy:f3(my-q.a[1])};
+      if(q.hs.some(h=>h.v>0))o.vel=q.hs.map(h=>h.v>0?h.v:null);if(q.hs.some(h=>h.v2>0))o.vel2=q.hs.map(h=>h.v2>0?h.v2:null);M.groups.push(o);});
+    // what the boxes sent, every hit (also poor fits and ones off the paper): number, x and y (mm), mics (bits), fit, poor, time of flight, fps, fps 2
+    M.sn={frame:frame().map(f3),hits:hs.map(h=>[h.n,h.x,h.y,h.m,h.f,h.bad?1:0,h.tof,h.v!=null?h.v:null,h.v2!=null?h.v2:null])};
+    if(JSON.stringify(M).length>48000)delete M.sn.hits;
+    return {data:c.toDataURL("image/jpeg",.86),W,H,M,n:G.reduce((t,q)=>t+q.hs.length,0)};}
+  async function saveGroup(){
+    if(saving)return;const hs=saveable(),shots=L.shots.slice();if(!hs.length){setSave("No shots to save yet.");return;}
+    const real=hs.filter(h=>!h.sim),next=()=>{const all=new Set(L.hits.filter(h=>hs.includes(h)||h.test||h.x==null)),sh=new Set(shots);L.hits=L.hits.filter(h=>!all.has(h));L.shots=L.shots.filter(x=>!sh.has(x));missNow=[];missView=false;uv=null;saveLog();return [...all];};
+    if(!real.length){next();setSave("Pretend shots aren't saved. Ready for a new group.");return;}
+    saving=true;setSave("Saving…");
+    try{const P=await groupPicture(real);if(!P){setSave("Every shot is a poor fit or off the paper, so there's no group to save.");return;}
+      if(!window.RB_LIVE_KEEP)throw new Error("store");
+      const r=await RB_LIVE_KEEP.store(P.data,P.W,P.H,P.M),gone=next();
+      setSave("Saved "+P.n+" shot"+(P.n===1?"":"s")+(r.pending?" on this device (uploads when there's a signal)":"")+". Ready for a new group.");
+      if(window.RB_UNDO)RB_UNDO("Group saved",()=>{L.hits=gone.concat(L.hits);L.shots=shots.concat(L.shots);saveLog();RB_LIVE_KEEP.drop(r.id).catch(()=>{});drawSaved();setSave("Back to the group you had.");});}
+    catch(e){console.warn("snapr save",e);setSave("Couldn't save, so nothing was cleared. Check your connection and try again.");}
+    finally{saving=false;draw();if(scrOpen)drawScr();drawSaved();}}
+  function setSave(t){scrStat=t;saveMsg=t;draw();if(scrOpen)drawScr();}
+  function drawSaved(){const e=$("snSaved");if(!e||!window.RB_LIVE_KEEP)return;
+    RB_LIVE_KEEP.list().then(a=>{const S=a.filter(p=>p.measure&&p.measure.sn);
+      e.innerHTML=S.length?'<div class="sn-saved">'+S.map(p=>'<button type="button" class="sn-sv" data-sv="'+esc(p.id)+'"><img alt="" loading="lazy" src="'+esc(p.url||"/api/photos/"+p.id)+'"><span><b>'+esc(RB_LIVE_KEEP.when(p))+'</b><br>'+esc(p.caption||"")+'</span></button>').join("")+'</div><p class="note">Tap one to see it or add it to a range trip or a ladder. They\'re also under Tools › Live target › Saved. One you move to a trip or a ladder leaves this list.</p>':'<p class="note">No saved groups yet. Tap <b>Save group</b> on the shooting screen.</p>';
+    },()=>{e.innerHTML='<p class="note">Couldn\'t load your saved groups.</p>';});}
   const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<60?s+" s ago":Math.round(s/60)+" min ago";};
   function drawCfg(){const e=$("snCfg");if(!e)return;drawCfg1(e);const e2=$("snCfg2");if(e2)e2.innerHTML=e.innerHTML;drawMicNow();}
   function drawCfg1(e){
@@ -18330,6 +18392,7 @@ window.RB_SNAPR=(function(){
   function drawScr(){const v=$("snLive");if(!v)return;const pp=savedPaper();
     $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
     const go=$("snlGo");go.textContent=state==="on"?"Disconnect":state==="off"?"Connect SNAPR":"Connecting…";go.classList.toggle("primary",state==="off"&&!sim);
+    {const sb=$("snlSave"),n=saveable().length;sb.disabled=saving||!n;sb.textContent=saving?"Saving…":"Save group";}
     $("snlSim").hidden=state!=="off";$("snlSim").textContent=sim?"Stop simulating":"Simulate";
     if(window.RB_LIVECH){RB_LIVECH.paint($("snlChB"),"blipr");RB_LIVECH.paint($("snlCh"),"athlon");}if(window.RB_BTCHRONO&&RB_BTCHRONO.paint)RB_BTCHRONO.paint();
     // aim points on a small copy of the paper (Live target's aim map)
@@ -18362,7 +18425,7 @@ window.RB_SNAPR=(function(){
     drawPlot("snlPlot",true);}
   function openScr(){if($("snLive"))return;scrOpen=true;uv=null;
     const v=document.createElement("div");v.className="viewer live";v.id="snLive";v.setAttribute("role","dialog");v.setAttribute("aria-label","SNAPR");
-    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><button class="btn lvchgo" type="button" data-c2btn hidden>+ Second chronograph</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
+    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn primary" id="snlSave" type="button">Save group</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><button class="btn lvchgo" type="button" data-c2btn hidden>+ Second chronograph</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
       '<div class="lvmain"><div class="lvleft"><div class="lvcam snl-cam" id="snlPlot"></div><div class="lvstats lvstrip" id="snlStats"></div></div>'+
       '<div class="lvside"><div class="lvinfo"><span class="lvchip" id="snlChip"></span></div>'+
         '<h3 class="lvh">Aim points</h3><div class="lvaimrow"><div class="lvaims snl-aims" id="snlAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
@@ -18382,6 +18445,7 @@ window.RB_SNAPR=(function(){
     $("snlShowV").addEventListener("change",e=>{SET.showV=e.target.checked;saveSet();drawAll();});
     v.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
       if(b.id==="snlClose")closeScr();
+      else if(b.id==="snlSave")saveGroup();
       else if(b.id==="snlGo"){if(state==="off"&&!sim)connect();else disconnect();}
       else if(b.id==="snlSim"){if(sim)disconnect();else startSim();}
       else if(b.id==="snlChB"||b.id==="snlCh"){if(window.RB_LIVECH)RB_LIVECH.go((t)=>{scrStat=t;drawScr();},b.id==="snlCh"?"athlon":"blipr");}
@@ -18530,7 +18594,7 @@ window.RB_SNAPR=(function(){
   const micsTxt=h=>{if(Array.isArray(h.dt))return h.dt.map((v,i)=>v==null?null:i+1).filter(Boolean).join(" ");return h.m!=null?micList(h.m).join(" "):"";};
   const timeTxt=h=>h.tof!=null?(h.tof/1000).toFixed(1)+" ms":h.ago!=null?h.ago+" ms after the shot (radio, no GPS)":"";
   const notesTxt=(h,[W,Hh])=>[h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
-  function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;const fr=frame();
+  function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;$("snSaveMsg").textContent=saveMsg;$("snSave").disabled=saving||!saveable().length;const fr=frame();
     const hs=L.hits.slice().reverse();
     e.innerHTML=hs.length?'<div class="tablewrap" style="max-height:min(420px,55vh)"><table><thead><tr><th>#</th><th>X in</th><th>Y in</th>'+(savedPaper()?'<th style="text-align:left">From aim</th>':'')+'<th>Fit µs</th><th>Mics</th><th>Time of flight</th><th>Blast delay</th><th>Shot</th><th style="text-align:left">Notes</th></tr></thead><tbody>'+
       hs.map(h=>'<tr'+(h.bad?' class="sn-bad"':'')+'><td>'+esc(h.n)+'</td><td>'+f2(inch(h.x))+'</td><td>'+f2(inch(h.y))+'</td>'+(savedPaper()?'<td style="text-align:left;white-space:nowrap">'+(()=>{const d=fromAim(h);return d?(savedPaper().aims.length>1?"#"+((h.ai!=null?h.ai:SET.aimSel||0)+1)+": ":"")+esc(offTxt(d)):"";})()+'</td>':'')+'<td>'+(h.f!=null?f1(h.f):"")+'</td><td>'+esc(micsTxt(h))+'</td><td>'+esc(timeTxt(h))+'</td><td>'+(h.blast&&h.blast.d!=null?(h.blast.d/1000).toFixed(1)+" ms":"")+'</td><td>'+(h.s!=null?esc(h.s):"")+'</td><td style="text-align:left">'+esc(notesTxt(h,fr))+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">No hits yet.</p>';
@@ -18555,7 +18619,7 @@ window.RB_SNAPR=(function(){
   function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
-    show(){build();draw();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();}},1000);},
+    show(){build();saveMsg="";draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();}},1000);},
     // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
     hide(){clearInterval(tick);tick=null;stopSim();},
     _log:()=>L,
