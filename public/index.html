@@ -17800,6 +17800,7 @@ window.RB_SNAPR=(function(){
     setState("connecting");
     const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(SVC);C={};
     for(const [k,n] of KEYS)C[k]=await svc.getCharacteristic(uuid(n));
+    try{C.ota=await svc.getCharacteristic(uuid(7));}catch(e){}   // firmware updates: bench box 0.5.0 and newer
     await start();
   }
   async function connect(){
@@ -17819,6 +17820,7 @@ window.RB_SNAPR=(function(){
   async function relink(){
     if(relinking)return;relinking=true;
     while(wantOn&&state!=="on"&&dev){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!wantOn||state==="on")break;
+      if(fw.busy)continue;   // the phone is busy updating the target box
       try{await link();}catch(e){setState("lost");}}
     relinking=false;}
   function disconnect(){wantOn=false;missReset();stopSim();try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}C={};st=null;cfgMsg=null;setState("off");}
@@ -17832,22 +17834,36 @@ window.RB_SNAPR=(function(){
     // one notification carries at most 182 bytes (MTU 185): a longer message arrives cut short, as on a real phone
     t.notify=txt=>{t.val=txt;t.value=new DataView(te.encode(txt.length>182?txt.slice(0,182):txt).buffer);t.dispatchEvent(new Event("characteristicvaluechanged"));};
     return t;}
+  // the pretend boxes' update characteristic: B, D pieces, E, as in PROTOCOL.md; loses a piece now and then
+  function fakeOta(box,FWV,finished){let o={ota:"idle",got:0,size:0},k=0;
+    const set=(x,why)=>{o.ota=x;if(why)o.why=why;else delete o.why;};
+    const wr=async b=>{const u=new Uint8Array(b.buffer||b),c=String.fromCharCode(u[0]);
+      if(c==="B"){const m=td.decode(u.slice(1)).split(" ");o={ota:"ready",got:0,size:+m[0]};}
+      else if(c==="D"){if(!o.size){set("error","not started");return;}if(++k%500===0)return;
+        const off=u[1]|(u[2]<<8)|(u[3]<<16)|(u[4]*16777216);if(off!==o.got){set("resend");return;}o.got+=u.length-5;set("rx");}
+      else if(c==="E"){if(o.got!==o.size){set("error","incomplete");return;}set("checking");setTimeout(()=>{set("done");finished();},600);}
+      else if(c==="A")o={ota:"idle",got:0,size:0};};
+    return {writeValueWithResponse:async b=>{await sleep(15);await wr(b);},writeValueWithoutResponse:wr,
+      readValue:async()=>{await sleep(25);return new DataView(te.encode(JSON.stringify(Object.assign({},o,{box,fw:FWV[box]}))).buffer);}};}
   function makeSim(){
     const boot=((Math.random()*0xffffffff)>>>0).toString(16).padStart(8,"0");
     const ch={hit:fakeChar(),status:fakeChar(),cmd:fakeChar(),shot:fakeChar()};
+    const FWV={bench:"0.4.9",target:"0.4.9"};let tBt=0;   // pretend versions, older than the files, and the target's Bluetooth
+    ch.ota=fakeOta("bench",FWV,()=>{FWV.bench=fw.info?fw.info.bench.version:"9.9.9";later(2500,()=>{S.boot=((Math.random()*0xffffffff)>>>0).toString(16).padStart(8,"0");status();});});
+    const tOta=fakeOta("target",FWV,()=>{FWV.target=fw.info?fw.info.target.version:"9.9.9";tBt=0;later(4000,()=>{S.tUp=2;report();status();});});
     const S={boot,ch,hitN:0,shotN:0,kept:[],w:914,h:914,temp:15,spd:2600,descent:0.1,limit:8,pair:1,tPair:1,
       tilt:1,ln:0.42,rl:-0.10,sw:0.3,tAge:0,tSeen:false,tRep:0,tUp:1800,low:4,timers:[],k:0,mics:null,t0:Date.now(),gdN:0,gdM:0};
     const r2=v=>Math.round(v*100)/100,rnd=(a,b)=>a+Math.random()*(b-a);
     const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
     const heard=()=>S.tPair===S.pair;
     function statusTxt(){
-      const o={bat:3950-Math.floor(S.shotN/4),gps:1,sat:9,pair:S.pair,shots:S.shotN,hits:S.hitN,low:0,fw:"0.4.0",b:boot};
+      const o={bat:3950-Math.floor(S.shotN/4),gps:1,sat:9,pair:S.pair,shots:S.shotN,hits:S.hitN,low:0,fw:FWV.bench,b:S.boot};
       // GPS distance: pretend minutes go by every 15 s (the real boxes take a minute each); the pretend target is 352 yd away
       {const mins=Math.floor((Date.now()-S.t0)/15000),tm=heard()&&S.tSeen?Math.max(0,mins-1):0,nn=Math.min(mins,tm,16);
         o.gd={n:nn,bm:Math.min(mins,16),tm:Math.min(tm,16)};
         if(nn>0){if(S.gdN!==nn){S.gdN=nn;S.gdM=321.9+gauss()*2.4/Math.sqrt(nn);}const pm=Math.sqrt(4*2.2*2.2/nn+1);o.gd.m=r2(S.gdM);o.gd.pm=r2(nn<3?Math.max(8,pm):pm);o.gd.dz=1.8;o.gd.age=4;}}
       if(S.tSeen)o.t={age:S.tAge,rssi:-88-Math.round(Math.random()*8),bat:3880,ln:r2(S.ln),rl:r2(S.rl),sw:r2(S.sw),tilt:S.tilt,gps:1,sat:8,dead:0,low:S.low,
-        w:S.w,h:S.h,temp:S.temp,spd:S.spd,shots:S.shotN,up:S.tUp,mics:S.mics?1:0};
+        w:S.w,h:S.h,temp:S.temp,spd:S.spd,shots:S.shotN,up:S.tUp,mics:S.mics?1:0,fw:FWV.target,bt:tBt};
       return JSON.stringify(o);}
     const status=()=>ch.status.notify(statusTxt());
     // the target's report every 30 s (the first one 3 s after starting); none if the pair numbers differ
@@ -17887,13 +17903,14 @@ window.RB_SNAPR=(function(){
       else if(C==="MICS"){const v=a.map(parseFloat);
         if(heard()){if(/^off$/i.test(a[0]||""))S.mics=null;else if(v.length===8&&v.every(isFinite))S.mics=[0,1,2,3].map(i=>[Math.round(v[2*i]),Math.round(v[2*i+1])]);}
         cfgReply();later(900,status);}
+      else if(C==="TARGET"){if(heard()){tBt=/^on$/i.test(a[1]||"")?1:0;later(900,()=>{report();status();});}cfgReply();}
       else if(C==="ZERO"){if(heard()){S.tilt=3;S.ln=0.01;S.rl=-0.02;}cfgReply();}
       else if(C==="PAIR"){const n=parseInt(a[0],10);if(isFinite(n))S.pair=n;later(200,status);}
       else if(C==="STATUS")later(100,status);
       else if(C==="SYNC"){const from=parseInt(a[0],10)||0;let i=0;S.kept.forEach(txt=>{const j=JSON.parse(txt);if(j.n>from)later(150+80*i++,()=>ch.hit.notify(txt));});}
       else if(C==="TEST")fire(true);
     }
-    const api={ch,cmd,status,boot,
+    const api={ch,cmd,status,boot,tOta:()=>tBt?tOta:null,
       run(){S.timers.push(setInterval(()=>{if(S.tSeen)S.tAge+=2;S.tUp+=2;S.sw=Math.abs(0.2+gauss()*0.08);if(S.tAge>=30)report();status();},2000));
         later(3000,()=>{report();status();});
         S.timers.push(setInterval(()=>fire(false),5000));later(1500,()=>fire(false));},
@@ -17935,7 +17952,8 @@ window.RB_SNAPR=(function(){
         '<div class="row"><button class="btn primary" type="button" id="snSave">Save group, start a new one</button><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div><p class="note" id="snSaveMsg" role="status"></p></section>'+
       '<section class="card" aria-label="Saved groups"><h2>Saved groups</h2><div id="snSaved"></div></section>'+
       '<section class="card" aria-label="Hit log"><h2>Hit log</h2><div id="snHits"></div></section>'+
-      '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbor\'s too.</p><div id="snShots"></div></section>';
+      '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbor\'s too.</p><div id="snShots"></div></section>'+
+      '<section class="card" aria-label="Firmware"><h2>Firmware</h2><div id="snFw"></div></section>';
     SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});});
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
     $("snPhotoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readPhoto(f);});
@@ -17951,7 +17969,8 @@ window.RB_SNAPR=(function(){
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){if(window.RB_TRAJ&&SET.distProf)RB_TRAJ.open(SET.distProf);}
-      else if(b.id==="snPair")sendPair();else if(b.id==="snSave")saveGroup();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
+      else if(b.id==="snPair")sendPair();
+      else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.id==="snSave")saveGroup();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
      cross pipes W - 41 mm, uprights H + bottom - 2 in, four 10 in legs; mark H - 81 mm down from the upright's top end, for the
@@ -18255,6 +18274,7 @@ window.RB_SNAPR=(function(){
     else{
       const age=Math.round((num(t.age)||0)+(Date.now()-stAt)/1000);
       T.push(["Last report",age+" s ago"]);if(age>260)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
+      T.push(["Firmware",esc(t.fw||"older than 0.5.0")]);
       T.push(["Battery",volts(num(t.bat))]);if(num(t.bat)!=null&&t.bat<3700)W.push("The target box's battery is low. Charge it.");
       T.push(["Radio signal",signal(num(t.rssi))]);if(num(t.rssi)!=null&&t.rssi<-115)W.push("The radio signal from the target is very weak.");
       const tilt=num(t.tilt)||0,ln=num(t.ln),rl=num(t.rl),sw=num(t.sw);
@@ -18614,12 +18634,117 @@ window.RB_SNAPR=(function(){
     const blob=new Blob([rows.map(r=>r.map(q).join(",")).join("\r\n")+"\r\n"],{type:"text/csv"});
     if(window.RB_SAVE)RB_SAVE(blob,name);
   }
+  /* ----- firmware updates over Bluetooth (Dec 15): the same steps as BLIPR's (bench PROTOCOL.md "Firmware update"). The files
+     ship with Range Book (snapr/firmware.json) and are fetched when this page opens, so they're on the phone before a walk to the
+     target. Bench box: straight over its connection. Target box: its Bluetooth is off, so the bench box asks it by radio to switch
+     it on for 10 minutes; then the phone, next to the target, connects to the target itself. ----- */
+  const TSVC="bac90010-31a3-4253-8e7f-46e05b0e1f96",BOX={bench:"bench box",target:"target box"};
+  let fw={info:null,buf:{},loading:false,busy:"",pct:0,msg:{},done:{},askedAt:0,btUntil:0};
+  async function loadFw(){if(fw.loading||(fw.info&&fw.buf.bench&&fw.buf.target))return;fw.loading=true;
+    try{const r=await fetch("snapr/firmware.json",{cache:"no-cache"});if(!r.ok)throw 0;fw.info=await r.json();
+      for(const k of ["bench","target"]){const f=fw.info[k],q=await fetch("snapr/"+f.file,{cache:"no-cache"});if(!q.ok)throw 0;
+        const b=await q.arrayBuffer();if(b.byteLength!==f.size)throw 0;fw.buf[k]=b;}}
+    catch(e){console.warn("snapr firmware files",e);}
+    fw.loading=false;draw();}
+  const verCmp=(a,b)=>{const x=String(a||"0").split(".").map(Number),y=String(b||"0").split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;};
+  async function otaSend(ch,which,alive){
+    const buf=fw.buf[which],f=fw.info[which],len=buf.byteLength,u8=new Uint8Array(buf),old="It\'s still on its old firmware.";
+    const wr=b=>ch.writeValueWithResponse?ch.writeValueWithResponse(b):ch.writeValue(b);
+    const rd=async()=>JSON.parse(td.decode(await ch.readValue()));
+    let s=await rd();
+    if(s.box!==which)throw new Error("That\'s not the "+BOX[which]+".");
+    try{
+      await wr(te.encode("B"+len+" "+f.md5));s=await rd();
+      if(s.ota!=="ready")throw new Error("The "+BOX[which]+" didn\'t accept the update"+(s.why?" ("+s.why+")":"")+". "+old);
+      const CH=176;let off=0,nr=!!ch.writeValueWithoutResponse,k=0,back=0;
+      while(off<len){
+        if(!alive())throw new Error("The connection dropped, so the update stopped. "+old+" Connect and try again.");
+        const n=Math.min(CH,len-off),p=new Uint8Array(5+n);
+        p[0]=68;p[1]=off&255;p[2]=(off>>8)&255;p[3]=(off>>16)&255;p[4]=(off>>>24)&255;p.set(u8.subarray(off,off+n),5);
+        try{if(nr)await ch.writeValueWithoutResponse(p);else await wr(p);}catch(e){if(nr&&alive()){nr=false;continue;}throw e;}
+        off+=n;
+        if(++k%16===0||off>=len){
+          s=await rd();
+          if(s.ota==="error"||s.ota==="idle")throw new Error("The update stopped"+(s.why?" ("+s.why+")":"")+". "+old);
+          const g=num(s.got);
+          if(g!=null&&g!==off){if(g<off&&++back>60)throw new Error("Too many pieces went missing. "+old+" Move the phone closer and try again.");off=g;}
+          fw.pct=Math.round(off/len*100);draw();}
+      }
+      await wr(te.encode("E"));
+      for(let i=0;i<60;i++){s=await rd();if(s.ota!=="checking")break;await sleep(250);}   // the box checks the whole file
+      if(s.ota!=="done")throw new Error("The "+BOX[which]+" didn\'t take the update"+(s.why?" ("+s.why+")":"")+". "+old);
+    }catch(e){if(alive()){try{await wr(te.encode("A"));}catch(x){}}
+      if(!alive())throw new Error("The connection dropped, so the update stopped. "+old+" Connect and try again.");throw e;}
+  }
+  async function runFw(which,getCh){
+    if(fw.busy||!fw.info||!fw.buf[which])return;
+    const from=which==="bench"?st&&st.fw:st&&st.t&&st.t.fw,boot=st&&st.b;let lock=null;
+    fw.busy=which;fw.pct=0;fw.msg[which]="";delete fw.done[which];draw();
+    try{lock=await navigator.wakeLock.request("screen");}catch(e){}
+    try{const c=await getCh();if(c){await otaSend(c.ch,which,c.alive);fw.done[which]={want:fw.info[which].version,from,boot,at:Date.now()};if(which==="target")fw.btUntil=0;}}
+    catch(e){fw.msg[which]=e&&e.message||"The update stopped.";}
+    if(lock)lock.release().catch(()=>{});
+    fw.busy="";draw();
+  }
+  function updateBench(){if(state!=="on"||!C.ota)return;const ch=C.ota;gatt(()=>runFw("bench",async()=>({ch,alive:()=>C.ota===ch})));}
+  function askTargetBt(){if(!ready())return;fw.askedAt=Date.now();fw.btUntil=0;fw.msg.target="";delete fw.done.target;send("TARGET BT ON");draw();}
+  // must start from a tap: the browser only shows its device list then
+  async function updateTarget(){
+    let d=null;
+    if(sim){const ch=sim.tOta(),me=sim;if(!ch){fw.msg.target="The pretend target\'s Bluetooth isn\'t on.";draw();return;}return runFw("target",async()=>({ch,alive:()=>sim===me}));}
+    if(!navigator.bluetooth){fw.msg.target="This browser can\'t use Bluetooth from a web page.";draw();return;}
+    try{d=await navigator.bluetooth.requestDevice({filters:[{services:[TSVC]}],optionalServices:[TSVC]});}
+    catch(e){if(!(e&&e.name==="NotFoundError"))fw.msg.target="Couldn\'t open Bluetooth: "+(e&&e.message||e);draw();return;}
+    await runFw("target",async()=>{
+      let ch=null;
+      for(let i=0;!ch;i++){try{const srv=await d.gatt.connect();ch=await (await srv.getPrimaryService(TSVC)).getCharacteristic(uuid(7));}
+        catch(e){if(i>=2)throw new Error("Found the target box but couldn\'t connect. Stand right next to it and try again.");await sleep(800);}}
+      return {ch,alive:()=>!!d.gatt.connected};});
+    try{if(d.gatt.connected)d.gatt.disconnect();}catch(e){}
+  }
+  // after an update: what is the box running now? null = it hasn't reported since
+  function fwAfter(which){const d=fw.done[which];if(!d||!st)return null;
+    if(which==="bench")return st.b&&st.b!==d.boot?st.fw:null;
+    return st.t&&stAt-(num(st.t.age)||0)*1000>d.at?st.t.fw:null;}
+  function fwBox(which){
+    const f=fw.info&&fw.info[which],have=which==="bench"?st&&st.fw:st&&st.t&&st.t.fw,d=fw.done[which],now=fwAfter(which);
+    let h='<h3>'+(which==="bench"?"Bench box":"Target box")+'</h3>';
+    if(fw.busy===which)return h+'<progress class="chfw" max="100" value="'+fw.pct+'" aria-label="Firmware update progress"></progress><p class="note" role="status">'+
+      (fw.pct?"Updating the "+BOX[which]+": "+fw.pct+"%.":"Connecting…")+' Keep the phone close with its screen on, and don\'t shoot until it\'s done (a few minutes).</p>';
+    if(d&&now==null)h+='<p class="note" role="status"><b class="sn-ok">The update is in.</b> The box is restarting. '+(which==="target"?"Its new version shows here once the bench box hears from it.":"It reconnects by itself in a few seconds.")+'</p>';
+    else if(d&&verCmp(now,d.want)===0)h+='<p class="note" role="status"><b class="sn-ok">Updated.</b> It\'s running '+esc(now)+'.</p>';
+    else if(d)h+='<p class="note" role="status"><b class="warn">It went back to '+esc(now||"its old firmware")+'.</b> The new one didn\'t start properly. Nothing is lost; you can try again.</p>';
+    if(fw.msg[which])h+='<p class="warn" role="status">'+esc(fw.msg[which])+'</p>';
+    if(d&&now==null&&Date.now()-d.at<180000)return h;   // nothing to press while it restarts
+    const bt=which==="target"&&fw.btUntil>Date.now();
+    if(!bt){
+      if(which==="bench"&&!ready())return h+'<p class="note">Connect the bench box to see its version.</p>';
+      if(which==="target"&&!(st&&st.t))return h+'<p class="note">'+(ready()?"No report from the target box yet.":"Connect the bench box first. It asks the target box by radio.")+'</p>';
+      h+='<p class="note">Version '+esc(have||(which==="bench"?"?":"older than 0.5.0"))+'</p>';
+      if(which==="bench"?!C.ota:!have)return h+'<p class="note">This version can\'t update over Bluetooth yet. Load 0.5.0 or newer on it once with the USB cable; after that, updates come from here.</p>';
+    }
+    if(!f||!fw.buf[which])return h+'<p class="note">'+(fw.loading?"Getting the firmware file…":"The firmware file isn\'t on this device. Open this page once with an internet connection.")+'</p>';
+    const newer=verCmp(f.version,have)>0,lab=(newer?"Update to ":"Reinstall ")+esc(f.version),dis=fw.busy?" disabled":"";
+    if(!bt&&!d)h+=newer?'<p class="note"><b>Version '+esc(f.version)+' is available.</b></p>':'<p class="note">It\'s up to date.</p>';
+    if(which==="bench")return h+'<div class="row"><button class="btn'+(newer?" primary":"")+'" type="button" id="snFwBench"'+dis+'>'+lab+'</button></div>';
+    if(bt)return h+'<p class="note"><b class="sn-ok">The target box\'s Bluetooth is on</b> for about '+Math.max(1,Math.ceil((fw.btUntil-Date.now())/60000))+' more min. Make sure the range is cold, walk to the target with this phone, stand next to the box, then tap the button and pick <b>SNAPR target box</b>. Leave this page open on the way.</p>'+
+      '<div class="row"><button class="btn primary" type="button" id="snFwTarget"'+dis+'>I\'m at the target: '+lab+'</button></div>';
+    const wait=fw.askedAt&&Date.now()-fw.askedAt<12000&&!(cfgMsg&&!cfgMsg.ok&&cfgMsg.at>fw.askedAt);
+    if(wait)return h+'<p class="note" role="status">Asking the target box to switch its Bluetooth on…</p>';
+    if(fw.askedAt&&Date.now()-fw.askedAt<60000)h+='<p class="warn" role="status">No answer from the target box. Is it on and in radio range? Try again.</p>';
+    return h+'<p class="note">Its Bluetooth is normally off. First the bench box asks it by radio to switch it on for 10 minutes; then you walk to the target with this phone and update it there.</p>'+
+      '<div class="row"><button class="btn'+(newer?" primary":"")+'" type="button" id="snFwAsk"'+(ready()?dis:" disabled")+'>Turn its Bluetooth on</button></div>';
+  }
+  function drawFw(){const e=$("snFw");if(!e)return;
+    // the target says its Bluetooth is on, in a report newer than the asking: 10 minutes from then
+    if(fw.askedAt&&!fw.btUntil&&st&&st.t&&st.t.bt){const at=stAt-(num(st.t.age)||0)*1000;if(at>fw.askedAt){fw.btUntil=at+600000;fw.askedAt=0;}}
+    setH(e,fwBox("bench")+fwBox("target"));}
   const visible=()=>{const s=document.querySelector('[data-toolsec="snapr"]');return !!(s&&!s.hidden&&!$("panel-tools").hidden);};
   let drawQ=false;
-  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
+  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawFw();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
-    show(){build();saveMsg="";draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();}},1000);},
+    show(){build();saveMsg="";loadFw();draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();drawFw();}},1000);},
     // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
     hide(){clearInterval(tick);tick=null;stopSim();},
     _log:()=>L,
