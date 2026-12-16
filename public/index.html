@@ -17758,7 +17758,7 @@ window.RB_SNAPR=(function(){
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
     uv=null;if(!h.test){velFor(h);micMiss(h);}
     {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
-      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the frame's middle")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
+      scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the bullseye")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
   }
@@ -18325,7 +18325,7 @@ window.RB_SNAPR=(function(){
     e.innerHTML='<div><b>'+hs.length+(want?'<small>/'+want+'</small>':'')+'</b><span>Shots</span></div>'+
       '<div class="lvgs"><b>'+(sz!=null?sz.toFixed(2)+'<small> in</small> · '+ang.toFixed(2):'–')+'</b><span>Group size <span class="lvgu" role="group" aria-label="Group size in"><button type="button" data-gu="moa" aria-pressed="'+(gu()==="moa")+'">MOA</button><button type="button" data-gu="mil" aria-pressed="'+(gu()==="mil")+'">MIL</button></span></span></div>'+
       '<div><b>'+(mr!=null?mr.toFixed(2):'–')+'</b><span>Mean radius</span></div>'+
-      '<div class="wide">Center from '+(pp?'aim':'the frame\'s middle')+': <b>'+(ctr?esc(ctr):'–')+'</b>'+(off?' · '+off+' off the paper, not counted':'')+'</div>'+
+      '<div class="wide">Center from '+(pp?'aim':'bullseye')+': <b>'+(ctr?esc(ctr):'–')+'</b>'+(off?' · '+off+' off the paper, not counted':'')+'</div>'+
       (offP?'<div class="wide snl-off">'+offP+'</div>':'');}
   function drawScr(){const v=$("snLive");if(!v)return;const pp=savedPaper();
     $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
@@ -18368,7 +18368,7 @@ window.RB_SNAPR=(function(){
         '<h3 class="lvh">Aim points</h3><div class="lvaimrow"><div class="lvaims snl-aims" id="snlAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
           '<label>Shots per aim point<input id="snlWant" type="number" inputmode="numeric" min="1" step="1"></label>'+
           '<label>Distance (yd)<input id="snlDist" type="number" inputmode="numeric" step="any"></label></div></div>'+
-        '<p class="note" id="snlNoPaper">No paper target picked: hits are measured from the frame\'s middle. Take the caps photo with a Range Book target on the frame to shoot at its aim points.</p>'+
+        '<p class="note" id="snlNoPaper">No paper target picked: the middle of the frame, halfway between the mics, counts as your bullseye. Or take the caps photo with a Range Book target on the frame to shoot at its aim points.</p>'+
         '<h3 class="lvh">On the holes</h3>'+
         '<label class="lvmic"><input type="checkbox" id="snlShowN"><span class="lvtog" aria-hidden="true"></span><span>Shot numbers</span></label>'+
         '<label class="lvmic"><input type="checkbox" id="snlShowV"><span class="lvtog" aria-hidden="true"></span><span>Velocities</span></label>'+
@@ -18405,28 +18405,29 @@ window.RB_SNAPR=(function(){
     const fcx=(fx0+fx1)/2,fcy=(fy0+fy1)/2,fsz=Math.max(6,(fx1-fx0+fy1-fy0)/2);
     const outD=(x,y)=>Math.hypot(Math.max(0,fx0-x,x-fx1),Math.max(0,fy0-y,y-fy1));
     const errIn=(x,y)=>.2+.45*Math.pow(Math.hypot(x-fcx,y-fcy)/24,3)*Math.pow(36/fsz,2.5);
-    // views: Paper (zoomed to the group on the paper), Whole frame (the frame and shots near it), Everything (every shot)
-    const pp=savedPaper(),grp=pp?groupHits():[];
-    let view=SET.plotView==="all"?"all":SET.plotView==="frame"||!pp||missView?"frame":"paper";
+    // views: Paper (zoomed to the group on the paper; without a paper target it's Group: the frame's middle counts as the
+    // bullseye, Sean Dec 15, zoomed from the 2nd hit on, the whole frame until then), Whole frame (the frame and shots near it), Everything (every shot)
+    const pp=savedPaper(),grp=scrGroup();
+    let view=SET.plotView==="all"?"all":SET.plotView==="frame"||missView?"frame":"paper";
     // the shots this covers: since this paper target was picked, or the whole log without one
     const S=pp?hs.filter(h=>h.at>=(pp.at||0)):hs;
     const pageIn=pp?pp.page.map(p=>[inch(p[0]),inch(p[1])]):null;
     let cx=0,cy=0,R,zoomed=false,gOut=0;
     const fitPts=(pts,pad,min)=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       cx=(x0+x1)/2;cy=(y0+y1)/2;R=Math.max(min||0,Math.max(x1-x0,y1-y0)/2*pad+.5);};
-    if(view==="paper"){const a=pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)];zoomed=grp.length>=2;
+    if(view==="paper"){const a=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)]:[0,0];zoomed=grp.length>=2;
       // the zoom fits the group, not a stray: hits more than 3x the middle distance from the group's middle (and over 2 in)
       // stay out of the zoom (still in the log and the counts)
       let gp=grp.map(h=>[inch(h.x),inch(h.y)]);
       if(zoomed){const md=v=>{const q=v.slice().sort((p,r)=>p-r);return q[q.length>>1];},mx=md(gp.map(p=>p[0])),my=md(gp.map(p=>p[1])),
         ds=gp.map(p=>Math.hypot(p[0]-mx,p[1]-my)),lim=Math.max(2,3*md(ds));gp=gp.filter((p,i)=>ds[i]<=lim);}
       gOut=grp.length-gp.length;
-      if(zoomed)fitPts(gp.concat([[inch(a[0]),inch(a[1])]]),1.35,3);else fitPts(pageIn,1.08);}
+      if(zoomed)fitPts(gp.concat([[inch(a[0]),inch(a[1])]]),1.35,3);else if(pageIn)fitPts(pageIn,1.08);else fitPts(MP.concat(grp.map(h=>[inch(h.x),inch(h.y)]).filter(p=>outD(p[0],p[1])<=12)),1.12);}
     else if(view==="frame")fitPts(MP.concat(S.map(h=>[inch(h.x),inch(h.y)]).filter(p=>outD(p[0],p[1])<=12)),1.12);
     else{const pts=MP.slice();if(pageIn)pts.push(...pageIn);
       S.forEach(h=>{const x=inch(h.x),y=inch(h.y),r=outD(x,y)>0?errIn(x,y):0;pts.push([x-r,y-r],[x+r,y+r]);});fitPts(pts,1.08);}
     // the shooting screen: keep the mics clear of the view buttons over the plot's top and the line at its bottom
-    if(scr&&view!=="paper"&&e.clientHeight){const sd=Math.min(e.clientWidth,e.clientHeight),rs=Math.max(0,74-(e.clientHeight-sd)/2);
+    if(scr&&(view!=="paper"||(!pp&&!zoomed))&&e.clientHeight){const sd=Math.min(e.clientWidth,e.clientHeight),rs=Math.max(0,74-(e.clientHeight-sd)/2);
       if(rs<sd*.35)R=Math.max(R,Math.max(fy1-cy,cy-fy0)/(1-2*rs/sd));}
     plotBase={x:cx,y:-cy,R};if(uv){cx=uv.x;cy=-uv.y;R=uv.R;}
     const step=[.1,.25,.5,1,2,3,6,12,24,48,96].find(s=>R/s<=7)||Math.ceil(R/7),fs=R/18,dot=Math.max(plotBase.R/32,.17)*R/plotBase.R,vx=cx,vy=-cy;
@@ -18445,6 +18446,8 @@ window.RB_SNAPR=(function(){
       // aim points: a thin cross in the group's color, as in Live target's saved targets (the one being shot at stands out)
       pp.aims.forEach((a,i)=>{const x=inch(a[0]),y=-inch(a[1]),on=i===sel,c=TGC[i%TGC.length],q=14*u;
         g+='<g opacity="'+(on?1:.45)+'"><path d="M'+(x-q)+' '+y+'h'+(2*q)+'M'+x+' '+(y-q)+'v'+(2*q)+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="M'+(x-q)+' '+y+'h'+(2*q)+'M'+x+' '+(y-q)+'v'+(2*q)+'" stroke="'+c+'" stroke-width="2"/></g>';});}
+    else{const q=14*u,d='M'+(-q)+' 0h'+(2*q)+'M0 '+(-q)+'v'+(2*q),c='<circle cx="0" cy="0" r="'+(8*u)+'" fill="none" ';   // no paper: a bullseye in the frame's middle
+      g+='<g class="snbull">'+c+'stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="'+d+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/>'+c+'stroke="'+TGC[0]+'" stroke-width="2"/><path d="'+d+'" stroke="'+TGC[0]+'" stroke-width="2"/></g>';}
     // each shot's order on its aim point (1, 2, 3 ... as fired), like Live target numbers its holes
     const ordM=shotOrders(),ordOf=h=>ordM.get(h)||"";
     const last=S[S.length-1],inG=new Set(grp),inView=(x,y)=>x>vx-R&&x<vx+R&&y>vy-R&&y<vy+R,arrows=[];
@@ -18477,8 +18480,8 @@ window.RB_SNAPR=(function(){
         if(!best)best={b:{x:q.x+hr,y:q.y-hr-bh,w,h:bh},far:false};boxes.push(best.b);const b=best.b;
         if(best.far){const lx=Math.max(b.x,Math.min(q.x,b.x+b.w)),ly=Math.max(b.y,Math.min(q.y,b.y+b.h));g+='<line x1="'+q.x+'" y1="'+q.y+'" x2="'+lx+'" y2="'+ly+'" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>';}
         g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+w+'" height="'+bh+'" rx="'+(bh/2)+'" fill="rgba(12,12,12,.78)"/><text x="'+(b.x+w/2)+'" y="'+(b.y+bh/2)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(12.5*u)+'" font-weight="700" fill="#fff">'+esc(q.t)+'</text>';});}
-    // off the screen: an arrow at the edge pointing at the shot, with how far it is from the aim point (or the frame's middle)
-    const ref=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)].map(inch):[fcx,fcy],afs=12*u;
+    // off the screen: an arrow at the edge pointing at the shot, with how far it is from the aim point (or the bullseye)
+    const ref=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)].map(inch):[0,0],afs=12*u;
     arrows.forEach(h=>{const x=inch(h.x),y=-inch(h.y),dx=x-vx,dy=y-vy,m=R*.9,t=Math.min(dx?m/Math.abs(dx):9e9,dy?m/Math.abs(dy):9e9);
       const ex=vx+dx*t,ey=vy+dy*t,an=Math.atan2(dy,dx),s=12*u,P=(a,l)=>(ex+l*Math.cos(an+a))+' '+(ey+l*Math.sin(an+a));
       const oa=pp&&(h.ai!=null?h.ai:sel)!==sel&&h!==last;g+='<g'+(oa?' opacity=".3"':'')+'><path d="M'+P(0,s*1.4)+'L'+P(2.5,s)+'L'+P(-2.5,s)+'Z" class="farr'+(h===last?" new":"")+'"/>';
@@ -18493,10 +18496,10 @@ window.RB_SNAPR=(function(){
     const nOut=S.filter(h=>outD(inch(h.x),inch(h.y))>0).length;
     const note=uv?'':view==="paper"?(zoomed?'Zoomed to the group'+(gOut?' ('+gOut+' stray hit'+(gOut>1?"s":"")+' left out)':'')+'. ':'')+(arrows.length?arrows.length+' off the screen (arrows).':''):
       view==="frame"?'The frame and the shots near it.'+(arrows.length?' '+arrows.length+' further out (arrows).':''):'Every shot'+(pp?' since this paper target':'')+', however far out.';
-    const vs=(pp?[["paper","Paper"]]:[]).concat([["frame","Whole frame"],["all","Everything"]]);
+    const vs=[["paper",pp?"Paper":"Group"]].concat([["frame","Whole frame"],["all","Everything"]]);
     const seg='<div class="segtabs small" role="radiogroup" aria-label="Show">'+vs.map(([v,t])=>'<button type="button" role="radio" data-view="'+v+'" aria-selected="'+(v===view)+'" aria-checked="'+(v===view)+'">'+t+'</button>').join("")+'</div>';
     const svg='<svg class="sn-plot" viewBox="'+(vx-R)+' '+(vy-R)+' '+(2*R)+' '+(2*R)+'" role="img" aria-label="Hits, '+S.length+' so far'+(missNow.length?'. Mic '+andList(missNow)+' missed the last shot':'')+'">'+g+'</svg>';
-    const offP=offList.length?'Off the screen'+(pp?' (from the aim point)':' (from the frame\'s middle)')+': '+offList.join(' · ')+'.':'';
+    const offP=offList.length?'Off the screen'+(pp?' (from the aim point)':' (from the bullseye)')+': '+offList.join(' · ')+'.':'';
     if(scr){// the shooting screen: the plot fills the camera's place, the view buttons over its top left, the numbers in the strip below
       e.innerHTML=svg+'<div class="lvbtns snl-btns">'+seg+(uv?'<button type="button" class="btn" id="snFit">Fit</button>':'')+'</div>'+
         '<div class="lvstat"><span class="lvpill" id="snlStat"><i></i><span>'+esc(scrStat||(note||"Waiting for shots."))+'</span></span></div>';
