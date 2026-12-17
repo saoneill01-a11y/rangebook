@@ -12231,10 +12231,26 @@ function liveDest(){
   if(lads.length)h+='<optgroup label="Reloading ladder">'+lads.join("")+'</optgroup>';
   return {html:h,any:ts.length||lads.length};
 }
+/* a SNAPR group (measure.sn) added to a range trip brings its velocities to the trip's chronograph strings and average too
+   (Sean, Dec 17), as if it had been shot from the trip. Ones the trip already has (its own chronograph was on) aren't added twice. */
+function liveVelToTrip(t,M){
+  if(!t||!M||!M.sn||!Array.isArray(M.groups))return;
+  // the same shot = the same velocity within 15 s in the trip's own log: groups with the same ammo often share a velocity
+  const have=(t.chronoLog||[]).filter(e=>num(e.v)>0&&e.at).map(e=>({v:+e.v,at:+e.at})),S=[];
+  M.groups.forEach(g=>(Array.isArray(g.vel)?g.vel:[]).forEach((v,i)=>{v=num(v);if(!(v>0))return;const at=Array.isArray(g.at)?+g.at[i]||0:0,
+    k=have.findIndex(q=>Math.abs(q.v-v)<=1&&Math.abs(q.at-at)<15000);if(k>=0){have.splice(k,1);return;}
+    S.push({v,v2:Array.isArray(g.vel2)&&num(g.vel2[i])>0?num(g.vel2[i]):null,at});}));
+  if(!S.length)return;S.sort((a,b)=>a.at-b.at);
+  const x={id:newId(),name:M.sn.cn||"Chronograph",date:t.date||todayISO(),chrono:true,shots:S.map(q=>q.v)};
+  if(S.some(q=>q.v2!=null)){x.shots2=S.map(q=>q.v2);x.chrono2=M.chronos&&M.chronos[1]||"Second";}
+  t.strings=t.strings||[];t.strings.push(x);
+  const all=t.strings.flatMap(o=>o.shots||[]),st=all.some(v=>v!=null)?stats({shots:all},null):null;t.avgVel=st?Math.round(st.avg):null;t.sd=st&&st.n>1?st.sd:null;t.updated=Date.now();queueTrips();
+  if(tripOpen===t.id&&typeof TRIP_HOOK!=="undefined"&&TRIP_HOOK&&TRIP_HOOK.id===t.id){TRIP_HOOK.totals();TRIP_HOOK.render();}}
 async function liveMove(pid,v){
   const [k,a,b]=v.split(":"),body=k==="t"?{tripId:a}:{loadId:a,ladderId:b};
   const item=liveSaved.find(x=>x.id===pid),r=await API.post("/api/live/"+pid+"/move",body),ph=(r&&r.photo)||(item&&Object.assign({},item,k==="l"?{ladderId:b}:{}));
   liveSaved=liveSaved.filter(x=>x.id!==pid);
+  if(k==="t"&&ph)liveVelToTrip(trips.find(x=>x.id===a),ph.measure||(item&&item.measure));
   if(k==="t"&&tripOpen===a&&ph){freshKeep(a);tripPhotos.push(ph);renderTripPhotos();}
   if(k==="l"&&openId===a&&ph){photos.push(ph);renderPhotos();}
   renderLiveSaved();
@@ -12242,6 +12258,7 @@ async function liveMove(pid,v){
   const L=loads.get(a),l=L&&(L.ladders||[]).find(x=>x.id===b);return "Added to "+(L?(L.title||"the load")+(l?" · "+ladderName(L,l):""):"the load")+". Open the photo there and pick each group's charge under Edit measurement.";
 }
 function renderLiveSaved(){
+  window.dispatchEvent(new Event("rb-live-saved"));   // the SNAPR page shows its own groups from this list
   const box=document.getElementById("lt_saved");if(!box)return;
   if(!liveLoaded){box.innerHTML='<p class="note">Loading…</p>';liveEnsure().then(renderLiveSaved,()=>{box.innerHTML='<p class="note">Couldn\'t load your saved Live targets.</p>';});return;}
   let h='<h2>Saved</h2>';
@@ -17939,7 +17956,7 @@ window.RB_SNAPR=(function(){
     ["sn_spd","Speed at the target (fps)",2600],["sn_desc","Angle it comes down at (°)",0.1],["sn_lim","Ignore hits farther from the center than (ft, 0 = no limit)",8]];
   let SET={};try{SET=JSON.parse(localStorage.getItem(SETKEY)||"{}")||{};}catch(e){}
   // what the hits screen is called (Live target is the camera, this one is the mics)
-  const LIVE="Live plot";
+  const LIVE="SNAPR Target";
   const fld=id=>{const f=SETF.find(q=>q[0]===id);return '<div class="field"><label for="'+id+'">'+esc(f[1])+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>';};
   const dlg=(id,t,h)=>'<dialog class="sndlg" id="'+id+'" aria-labelledby="'+id+'T"><div class="snc"><div class="snc-head"><h2 id="'+id+'T">'+t+'</h2><button class="snc-x" type="button" aria-label="Close">×</button></div><div class="snc-body">'+h+'</div></div></dialog>';
   function build(){
@@ -18281,9 +18298,10 @@ window.RB_SNAPR=(function(){
         const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv);});
         if(im){const P=pg.map(p=>[X(p[0]),Y(p[1])]);g.transform((P[1][0]-P[0][0])/pw,(P[1][1]-P[0][1])/pw,(P[3][0]-P[0][0])/ph,(P[3][1]-P[0][1])/ph,P[0][0],P[0][1]);g.drawImage(im,0,0,pw,ph);}}
       g.restore();}
-    else{const st=[1,2,3,6,12,24].find(s=>(x1-x0)/s<=14)||48;g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=1.5;g.beginPath();
+    else{g.fillStyle="#fff";g.fillRect(0,0,W,H);const st=[1,2,3,6,12,24].find(s=>(x1-x0)/s<=14)||48;g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=1.5;g.beginPath();
       for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st){g.moveTo(X(v),0);g.lineTo(X(v),H);}for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st){g.moveTo(0,Y(v));g.lineTo(W,Y(v));}g.stroke();
-      g.strokeStyle="#222";g.lineWidth=5;g.beginPath();g.arc(X(0),Y(0),k*.5,0,7);g.stroke();g.beginPath();g.moveTo(X(-.8),Y(0));g.lineTo(X(.8),Y(0));g.moveTo(X(0),Y(-.8));g.lineTo(X(0),Y(.8));g.stroke();}
+      // the bullseye on the backer, as on the plot: rings 9 to 7 in and 5 to 3 in across, a 1 in red dot
+      g.strokeStyle="#1b1b22";g.lineWidth=k;[4,2].forEach(r=>{g.beginPath();g.arc(X(0),Y(0),r*k,0,7);g.stroke();});g.fillStyle="#d5342c";g.beginPath();g.arc(X(0),Y(0),k*.5,0,7);g.fill();}
     G.forEach(q=>q.hs.forEach(h=>{g.beginPath();g.arc(X(inch(h.x)),Y(inch(h.y)),Math.max(5,dia/2*k),0,7);g.fillStyle="#111";g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke();}));
     const nr=p=>[+(X(p[0])/W).toFixed(5),+(Y(p[1])/H).toFixed(5)],f3=v=>v==null?null:+v.toFixed(3),C=window.RB_BTCHRONO,now=Date.now();
     const M={v:2,a:[.1,.5],b:[.9,.5],scaleIn:+(.8*W/k).toFixed(4),H:[1/k,0,0,0,1/k,0,0,0,1],layout:null,dia,distance:dist(),live:true,groups:[]};
@@ -18295,7 +18313,7 @@ window.RB_SNAPR=(function(){
         at:q.hs.map(h=>h.at),n,size:f3(sz),moa:sz!=null?f3(sz/(1.047*dist()/100)):null,mr:n>1?f3(P.reduce((t,p)=>t+Math.hypot(p[0]-mx,p[1]-my),0)/n):null,dx:f3(mx-q.a[0]),dy:f3(my-q.a[1])};
       if(q.hs.some(h=>h.v>0))o.vel=q.hs.map(h=>h.v>0?h.v:null);if(q.hs.some(h=>h.v2>0))o.vel2=q.hs.map(h=>h.v2>0?h.v2:null);M.groups.push(o);});
     // what the boxes sent, every hit (also poor fits and ones off the paper): number, x and y (mm), mics (bits), fit, poor, time of flight, fps, fps 2
-    M.sn={frame:frame().map(f3),hits:hs.map(h=>[h.n,h.x,h.y,h.m,h.f,h.bad?1:0,h.tof,h.v!=null?h.v:null,h.v2!=null?h.v2:null])};
+    M.sn={...(good.some(h=>h.v>0)&&C&&C.state()!=="off"&&C.name?{cn:C.name()}:{}),frame:frame().map(f3),hits:hs.map(h=>[h.n,h.x,h.y,h.m,h.f,h.bad?1:0,h.tof,h.v!=null?h.v:null,h.v2!=null?h.v2:null])};
     if(JSON.stringify(M).length>48000)delete M.sn.hits;
     return {data:c.toDataURL("image/jpeg",.86),W,H,M,n:G.reduce((t,q)=>t+q.hs.length,0)};}
   async function saveGroup(){
@@ -18315,6 +18333,7 @@ window.RB_SNAPR=(function(){
     RB_LIVE_KEEP.list().then(a=>{const S=a.filter(p=>p.measure&&p.measure.sn);
       e.innerHTML=S.length?'<div class="sn-saved">'+S.map(p=>'<button type="button" class="sn-sv" data-sv="'+esc(p.id)+'"><img alt="" loading="lazy" src="'+esc(p.url||"/api/photos/"+p.id)+'"><span><b>'+esc(RB_LIVE_KEEP.when(p))+'</b><br>'+esc(p.caption||"")+'</span></button>').join("")+'</div><p class="note">Tap one to see it or add it to a range trip or a ladder. They\'re also under Tools › Live target › Saved. One you move to a trip or a ladder leaves this list.</p>':'<p class="note">No saved groups yet. Tap <b>Save group</b> on '+LIVE+'.</p>';
     },()=>{e.innerHTML='<p class="note">Couldn\'t load your saved groups.</p>';});}
+  window.addEventListener("rb-live-saved",()=>{if(built&&visible())drawSaved();});
   const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<60?s+" s ago":Math.round(s/60)+" min ago";};
   function drawCfg(){const E=[...document.querySelectorAll("#snRoot .sn-cfg")];if(!E.length)return;const e=document.createElement("p");drawCfg1(e);
     // under the buttons it's about: the tilt message by the tilt buttons, the rest by Send settings and in the pop-ups
