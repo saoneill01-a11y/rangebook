@@ -17983,7 +17983,7 @@ window.RB_SNAPR=(function(){
         '<div id="snBulOwn" class="grid toolgrid t4" hidden>'+fld("sn_spd")+fld("sn_desc")+'</div>'+
         '<label class="lvmic"><input type="checkbox" id="snBulMe"><span class="lvtog" aria-hidden="true"></span><span>Type the speed and angle myself</span></label>'+
         '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button></div><p class="note sn-cfg" aria-live="polite"></p>'+
-        '<h3>Boxes</h3><div class="row"><button class="btn" type="button" id="snTiltGo">Tilt sensor</button><button class="btn" type="button" id="snFwGo">Firmware</button><button class="btn" type="button" id="snTest">Test hit</button></div></details>'+
+        '<h3>Boxes</h3><div class="row"><button class="btn" type="button" id="snTiltGo">Calibrate tilt sensor</button><button class="btn" type="button" id="snFwGo">Firmware</button><button class="btn" type="button" id="snTest">Test hit</button></div></details>'+
       '<section class="card" aria-label="Saved groups"><h2>Saved groups</h2><div id="snSaved"></div></section>'+
       '<details class="card snfold" id="snLog" aria-label="Shot log"><summary><h2>Shot log</h2></summary>'+
         '<h3>Hits</h3><p class="note">Inches from the frame center as you look at it from the bench.</p><div id="snHits"></div>'+
@@ -18463,8 +18463,8 @@ window.RB_SNAPR=(function(){
       const tilt=num(t.tilt)||0,ln=num(t.ln),rl=num(t.rl),sw=num(t.sw);
       if(!(tilt&1)){T.push(["Tilt","No tilt sensor found"]);W.push("The target box can't find its tilt sensor.");}
       else{T.push(["Lean",f1(ln)+"°"]);T.push(["Roll",f1(rl)+"°"]);T.push(["Sway",f1(sw)+"°"]);T.push(["Tilt zeroed",tilt&2?"Yes":'<span class="warn">No</span>']);
-        if(!(tilt&2))W.push("Tilt isn't zeroed yet. Settings › Tilt sensor sets it up.");
-        else if(Math.abs(ln||0)>1||Math.abs(rl||0)>1)W.push("The frame has moved since it was zeroed (lean "+f1(ln)+"°, roll "+f1(rl)+"°). Plumb it again: Settings › Tilt sensor shows it live.");
+        if(!(tilt&2))W.push("Tilt isn't zeroed yet. Settings › Calibrate tilt sensor sets it up.");
+        else if(Math.abs(ln||0)>1||Math.abs(rl||0)>1)W.push("The frame has moved since it was zeroed (lean "+f1(ln)+"°, roll "+f1(rl)+"°). Plumb it again: Settings › Calibrate tilt sensor shows it live.");
         if(Math.abs(sw||0)>0.5)W.push("The frame is swaying "+f1(sw)+"°. Wind? Brace it.");}
       T.push(["GPS",t.gps?"Fix, "+(t.sat||0)+" satellites":"No fix yet ("+(t.sat||0)+" satellites)"]);
       if(!t.gps)W.push("The target box has no GPS fix yet, so there's no time of flight.");
