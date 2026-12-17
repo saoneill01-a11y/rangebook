@@ -450,6 +450,9 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 .sn-k.x{color:#ff3b30;font-weight:800}.snmiss{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}.snmissbox{max-width:360px;width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}.snmissbox h2{margin:0 0 8px}.snmissbox p{margin:0 0 14px}.snmissbox .btn{width:100%}
 .sn-plot .frm{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:6 4}
 .sn-k.a{color:var(--accent)}.sn-k.g{color:var(--muted);opacity:.6}.sn-k.m{color:var(--fg)}tr.sn-bad td{color:var(--muted)}
+.snfold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.snfold>summary::-webkit-details-marker{display:none}.snfold>summary h2{margin:0}.snfold>summary::after{content:"▾";font-size:calc(18px*var(--fs));color:var(--muted)}.snfold[open]>summary::after{content:"▴"}.snfold[open]>summary{margin-bottom:8px}
+.snfold h3{margin:18px 0 4px}.sn-wh{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.sn-wh .field{flex:1 1 72px;min-width:0;max-width:150px;margin:0}.sn-wh .btn{flex:0 0 auto}.snfold .row,.sndlg .row{margin-top:10px}.snfold .lvmic{margin:12px 0}.snfold .grid{align-items:end}#snBulSel select{min-height:0;height:auto;width:100%}#snBulSel{align-items:end}#snRoot #snConn+.row,#snRoot #snStat+.row{margin-top:10px}
+dialog.sndlg{border:0;padding:0;background:transparent;color:var(--fg);width:min(460px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;overflow:auto}dialog.sndlg::backdrop{background:rgba(0,0,0,.5)}dialog.sndlg .snc{max-width:none;box-shadow:none;border:1px solid var(--line)}dialog.sndlg .snc-head{position:sticky;top:0;background:var(--surface);border-radius:12px 12px 0 0;z-index:1}
 .snc-back{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}
 .snc{background:var(--surface);color:var(--fg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);width:100%;max-width:460px}
 .snc-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}.snc-head h2{margin:0;font-family:var(--display);font-size:calc(24px*var(--fs))}
@@ -17932,45 +17935,62 @@ window.RB_SNAPR=(function(){
   function stopSim(){if(!sim)return;sim.stop();sim=null;C={};st=null;cfgMsg=null;if(!wantOn)state="off";draw();}
 
   /* ----- the page ----- */
-  const SETF=[["sn_w","Frame width, mic to mic (in)",36],["sn_h","Frame height, mic to mic (in)",36],["sn_temp","Air temperature (°F)",59],
-    ["sn_spd","Bullet speed at the target (fps)",2600],["sn_desc","Bullet's descent angle (°)",0.1],["sn_lim","Ignore hits farther from the center than (ft, 0 = no limit)",8]];
+  const SETF=[["sn_w","Width (in)",36],["sn_h","Height (in)",36],["sn_temp","Air temperature (°F)",59],
+    ["sn_spd","Speed at the target (fps)",2600],["sn_desc","Angle it comes down at (°)",0.1],["sn_lim","Ignore hits farther from the center than (ft, 0 = no limit)",8]];
   let SET={};try{SET=JSON.parse(localStorage.getItem(SETKEY)||"{}")||{};}catch(e){}
+  // what the hits screen is called (Live target is the camera, this one is the mics)
+  const LIVE="Live plot";
+  const fld=id=>{const f=SETF.find(q=>q[0]===id);return '<div class="field"><label for="'+id+'">'+esc(f[1])+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>';};
+  const dlg=(id,t,h)=>'<dialog class="sndlg" id="'+id+'" aria-labelledby="'+id+'T"><div class="snc"><div class="snc-head"><h2 id="'+id+'T">'+t+'</h2><button class="snc-x" type="button" aria-label="Close">×</button></div><div class="snc-body">'+h+'</div></div></dialog>';
   function build(){
     const root=$("snRoot");if(!root||built)return;built=true;
     root.innerHTML=
-      '<section class="card" aria-label="Bench box"><h2>Bench box</h2><p class="note">Setup and test page for the SNAPR acoustic target. Development only: it isn\'t part of Live target yet, and only shows on a device where it was turned on.</p><div id="snConn"></div></section>'+
-      '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div></section>'+
+      '<section class="card" aria-label="Connection"><h2>Connection</h2><div id="snConn"></div>'+
+        '<div class="row"><button class="btn primary" type="button" id="snScreen">Open '+LIVE+'</button><button class="btn" type="button" id="snPairGo">Change pairing</button></div></section>'+
+      '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div><div class="row"><button class="btn" type="button" id="snAsk">Refresh status</button></div></section>'+
       '<section class="card" aria-label="Distance to target"><h2>Distance to target</h2><div id="snDist"></div><div id="snDistSel" hidden></div><div id="snDistDial"></div></section>'+
-      '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
-        '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
-        '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snCutGo">PVC cut list</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
-        '<h3>Which way the target box faces</h3><p class="note">Needed once, and again if you turn the box on its pipe. First plumb the frame and tap Frame is plumb now. Then put a book about 1 in thick under both front legs, so the top tips straight back, away from you. Wait a few seconds and tap the button. Take the book out again afterwards.</p>'+
-        '<div class="row"><button class="btn" type="button" id="snTip">Frame is tipped back now</button></div>'+
-        '<div class="grid toolgrid t4" style="margin-top:12px"><div class="field"><label for="sn_pair">Pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="1"></div></div>'+
-        '<p class="note">Each SNAPR needs its own number, so two side by side don\'t get each other\'s hits. It\'s in the Bluetooth names too (RB SNAPR 1, SNAPR target 1). If another SNAPR nearby has the same number, switch that one off while you change yours.</p>'+
-        '<div class="row"><button class="btn" type="button" id="snPair">Set pair number</button></div>'+
-        '<p class="note" id="snCfg" aria-live="polite"></p></section>'+
-      '<section class="card" aria-label="Mic positions from a photo"><h2>Mic positions from a photo</h2>'+
+      '<details class="card snfold" id="snSet" aria-label="Settings"><summary><h2>Settings</h2></summary><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
+        '<h3>Frame, mic to mic</h3><div class="sn-wh">'+fld("sn_w")+fld("sn_h")+'<button class="btn" type="button" id="snMicsGo" aria-label="Mic positions from a photo">From a photo</button></div><p class="note" id="snMicSet" hidden></p>'+
+        '<div class="row"><button class="btn small" type="button" id="snCutGo">PVC cut list</button></div>'+
+        '<h3>Air and limit</h3><div class="grid toolgrid t4">'+fld("sn_temp")+fld("sn_lim")+'</div>'+
+        '<h3>Bullet at the target</h3><div id="snBul"></div><div id="snBulSel" class="grid toolgrid t4"></div>'+
+        '<div id="snBulOwn" class="grid toolgrid t4" hidden>'+fld("sn_spd")+fld("sn_desc")+'</div>'+
+        '<label class="lvmic"><input type="checkbox" id="snBulMe"><span class="lvtog" aria-hidden="true"></span><span>Type the speed and angle myself</span></label>'+
+        '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button></div><p class="note sn-cfg" aria-live="polite"></p>'+
+        '<h3>Tilt sensor</h3><p class="note">At home, once. Plumb the frame with a level, then tap the first button. Then put a book about 1 in thick under both front legs, so the top tips straight back, away from you. Wait a few seconds and tap the second one, so the box learns which way it faces. Do both again only if the box moves on its pipe.</p>'+
+        '<div class="row"><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTip">Frame is tipped back now</button></div><p class="note sn-cfg" aria-live="polite"></p>'+
+        '<h3>Boxes</h3><div class="row"><button class="btn" type="button" id="snFwGo">Firmware</button><button class="btn" type="button" id="snTest">Test hit</button></div></details>'+
+      '<section class="card" aria-label="Saved groups"><h2>Saved groups</h2><div id="snSaved"></div></section>'+
+      '<details class="card snfold" id="snLog" aria-label="Shot log"><summary><h2>Shot log</h2></summary>'+
+        '<h3>Hits</h3><p class="note">Inches from the frame center as you look at it from the bench.</p><div id="snHits"></div>'+
+        '<h3>Shots the bench box heard</h3><p class="note">Every loud bang counts, a neighbor\'s too.</p><div id="snShots"></div>'+
+        '<div class="row"><button class="btn" type="button" id="snCsv">Export CSV</button><button class="btn" type="button" id="snClear">Clear hits and shots</button></div></details>'+
+      dlg("snDMics","Mic positions from a photo",
         '<p class="note">For a big or odd-shaped target, where the mics aren\'t on an exact rectangle. Push marker caps 1-4 onto the mics (1 top left, 2 top right, 3 bottom left, 4 bottom right, as seen from the bench). Measure mic 1 to mic 2 with a tape, center to center. Then take one photo, straight on, from far enough back that all four caps are in it, with the phone\'s normal (1x) camera. Take the caps off afterwards.</p>'+
-        '<div class="grid toolgrid t4"><div class="field"><label for="sn_tape">Mic 1 to mic 2 by tape (in)</label><input id="sn_tape" type="number" inputmode="decimal" step="any" min="0"></div></div>'+
+        '<div class="field"><label for="sn_tape">Mic 1 to mic 2 by tape (in)</label><input id="sn_tape" type="number" inputmode="decimal" step="any" min="0"></div>'+
         '<input id="snPhotoIn" type="file" accept="image/*" capture="environment" hidden>'+
         '<div class="row"><button class="btn primary" type="button" id="snPhoto">Take or pick a photo</button><button class="btn" type="button" id="snRect">Use the frame rectangle</button></div>'+
-        '<div id="snMicNow"></div><div id="snPhotoOut" aria-live="polite"></div><p class="note" id="snCfg2" aria-live="polite"></p></section>'+
-      '<section class="card" aria-label="Hits"><h2>Hits</h2><p class="note">Inches from the frame center as you look at it from the bench. The numbers are the hit numbers. Not corrected for the frame\'s roll or a calibration shot yet.</p>'+
-        '<div class="row"><button class="btn primary" type="button" id="snScreen">Open the shooting screen</button></div><div id="snAims"></div><div id="snPlot"></div><p class="note sn-legend"><span class="sn-k a">●</span> hit &nbsp; <span class="sn-k g">●</span> poor fit &nbsp; <span class="sn-k a">◇</span> only 3 mics heard it &nbsp; <span class="sn-k a">○</span> test hit &nbsp; <span class="sn-k m">■</span> mic &nbsp; <span class="sn-k x">✕</span> mic missed the last shot</p>'+
-        '<div class="row"><button class="btn primary" type="button" id="snSave">Save group, start a new one</button><button class="btn" type="button" id="snClear">Clear hits and shots</button><button class="btn" type="button" id="snCsv">Export CSV</button></div><p class="note" id="snSaveMsg" role="status"></p></section>'+
-      '<section class="card" aria-label="Saved groups"><h2>Saved groups</h2><div id="snSaved"></div></section>'+
-      '<section class="card" aria-label="Hit log"><h2>Hit log</h2><div id="snHits"></div></section>'+
-      '<section class="card" aria-label="Bench shots"><h2>Shots the bench box heard</h2><p class="note">Every loud bang counts, a neighbor\'s too.</p><div id="snShots"></div></section>'+
-      '<section class="card" aria-label="Firmware"><h2>Firmware</h2><div id="snFw"></div></section>';
+        '<div id="snMicNow"></div><div id="snPhotoOut" aria-live="polite"></div><div id="snAims"></div><p class="note sn-cfg" aria-live="polite"></p>')+
+      dlg("snDPair","Change pairing",
+        '<p class="note">A bench box and its target box share a pair number, so two SNAPRs side by side don\'t get each other\'s hits. It\'s in the Bluetooth names too (RB SNAPR 1, SNAPR target 1). If another SNAPR nearby has the same number, switch that one off while you change yours.</p>'+
+        '<p id="snPairNow"></p><div class="field"><label for="sn_pair">New pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="1"></div>'+
+        '<div class="row"><button class="btn primary" type="button" id="snPair">Change both boxes</button></div><p class="note sn-cfg" aria-live="polite"></p>')+
+      dlg("snDFw","Firmware",'<div id="snFw"></div>');
+    root.querySelectorAll("dialog.sndlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".snc-x"))d.close();}));
+    [["snSet","foldSet"],["snLog","foldLog"]].forEach(([id,k])=>{const d=$(id);d.open=!!SET[k];d.addEventListener("toggle",()=>{SET[k]=d.open?1:0;saveSet();});});
+    $("snBulMe").checked=!!SET.bulOwn;$("snBulMe").addEventListener("change",e=>{SET.bulOwn=e.target.checked?1:0;saveSet();drawBul();});
     SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});});
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
     $("snPhotoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readPhoto(f);});
     $("sn_pair").value=SET.sn_pair!=null?SET.sn_pair:1;$("sn_pair").addEventListener("input",()=>{SET.sn_pair=$("sn_pair").value;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});
-    root.addEventListener("change",e=>{if(e.target.id==="snDistProf"){SET.distProf=e.target.value;saveSet();distMsg=null;drawDist();}});
+    root.addEventListener("change",e=>{if(e.target.id==="snDistProf"||e.target.id==="snBulProf"){SET.distProf=e.target.value;saveSet();distMsg=null;drawDist();drawBul();}
+      else if(e.target.id==="snBulDist"){SET.dist=e.target.value;saveSet();drawBul();}});
     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-      if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
-      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snTip")sendTip();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
+      if(b.id==="snMicsGo"){sentMsg=cfgMsg=null;$("snDMics").showModal();drawCfg();}
+      else if(b.id==="snPairGo"){if(st&&st.pair)$("sn_pair").value=st.pair;sentMsg=cfgMsg=null;$("snDPair").showModal();drawCfg();}
+      else if(b.id==="snFwGo"){$("snDFw").showModal();drawFw();}
+      else if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
+      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snTip")sendTip();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.",1);
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
       else if(b.dataset.view){SET.plotView=b.dataset.view;missView=false;saveSet();uv=null;draw();}
@@ -17979,7 +17999,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){if(window.RB_TRAJ&&SET.distProf)RB_TRAJ.open(SET.distProf);}
       else if(b.id==="snPair")sendPair();else if(b.dataset.pairb)pairBench(+b.dataset.pairb);
-      else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.id==="snSave")saveGroup();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
+      else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
      cross pipes W - 41 mm, uprights H + bottom - 2 in, four 10 in legs; mark H - 81 mm down from the upright's top end, for the
@@ -18079,26 +18099,60 @@ window.RB_SNAPR=(function(){
     $("sncL").addEventListener("input",()=>{const v=$("sncL").value;legOwn=num(v)>0?v:"";SET.cutLegOwn=legOwn;saveSet();draw1();});draw1();$("sncW").focus();}
   const ready=()=>state==="on";
   function need(){if(ready())return true;sentMsg={txt:"Connect the bench box (or Simulate) first.",at:Date.now(),bad:1};drawCfg();return false;}
-  function cmdSent(t,msg){if(!need())return;send(t);if(msg){sentMsg={txt:msg+" Waiting for the target box…",at:Date.now()};cfgMsg=null;drawCfg();}}
+  function cmdSent(t,msg,tilt){if(!need())return;send(t);if(msg){sentMsg={txt:msg+" Waiting for the target box…",at:Date.now(),tilt};cfgMsg=null;drawCfg();}}
+  /* the bullet's speed and angle at the target (Sean, Dec 17: it should work them out itself): from the Shooting profile picked
+     on this page, at the GPS distance once that has 3 minutes, else at the distance typed in. Sent to the target by itself
+     when they change. SET.bulOwn: typed by hand instead. */
+  let bulSent=null;
+  function bulCalc(){const P=distProf();if(!P.id)return {err:"Add a Shooting profile (with its velocity and BC) and the speed and angle come from it."};
+    const g=gdNow(),gps=g&&num(g.n)>=3,yd=gps?num(g.m)/0.9144:dist(),B=RB_TRAJ.solve(P.id);
+    if(!B||B.err)return {err:B&&B.err||"That Shooting profile isn't complete.",P};
+    if(yd+2>B.last)return {err:"Too far for this profile.",P,yd,gps};
+    const x=Math.max(2,yd),a=B.at(x),m=(B.at(x+1).path-B.at(x-1).path)/72;
+    return {P,yd,gps,v:a.v,desc:Math.round(-Math.atan(m)*18000/Math.PI)/100,name:B.name};}
+  const bulNow=()=>{if(SET.bulOwn)return null;const b=bulCalc();return b&&!b.err&&b.v>0?b:null;};
+  const bulMine=()=>!!SET.bulOwn||!bulNow();
+  const airF=()=>{const t=st&&st.t;return t&&t.temp!=null?t.temp*9/5+32:num($("sn_temp")&&$("sn_temp").value);};
+  const mach1=()=>{const f=airF();return 49.0223*Math.sqrt((f==null?59:f)+459.67);};   // speed of sound, fps
+  function drawBul(){const e=$("snBul"),sel=$("snBulSel"),own=$("snBulOwn");if(!e||!sel||!own)return;
+    const me=!!SET.bulOwn,b=bulCalc(),t=st&&st.t;own.hidden=!bulMine();sel.hidden=me;
+    const L=distProf();
+    if(!me)setH(sel,(L.list.length?'<div class="field"><label for="snBulProf">Shooting profile</label><select id="snBulProf" class="fieldselect">'+L.list.map(q=>'<option value="'+esc(q.id)+'"'+(q.id===L.id?' selected':'')+'>'+esc(q.name)+'</option>').join("")+'</select></div>':'')+
+      (b.gps?'':'<div class="field"><label for="snBulDist">Distance (yd)</label><input id="snBulDist" type="number" inputmode="numeric" step="any" min="0" value="'+esc(dist())+'"></div>'));
+    if(me){setH(e,'<p class="note">SNAPR uses these to turn the crack\'s timing into a position.</p>');return;}
+    if(b.err){setH(e,'<p class="warn">'+esc(b.err)+'</p><p class="note">Until then, the boxes below are used.</p>');return;}
+    const v=Math.round(b.v),has=t&&t.spd!=null&&Math.abs(t.spd-v)<15,slow=b.v<mach1()*1.05;
+    setH(e,'<p><b>'+v+' fps</b>, '+(b.desc>=.1?'coming down at <b>'+b.desc.toFixed(1)+'°</b>':b.desc<=-.1?'still climbing <b>'+(-b.desc).toFixed(1)+'°</b>':'flying about <b>level</b>')+' <span class="sn-t">at '+Math.round(b.yd)+' yd'+(b.gps?' (GPS)':'')+'</span></p>'+
+      (slow?'<p class="warn">That\'s too slow to make a crack, so SNAPR won\'t hear it. It needs a supersonic bullet.</p>':'')+
+      '<p class="note">Worked out from your Shooting profile. '+(t&&ready()?(has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
+  // send a changed speed or angle to the target by itself: not within 15 s of a shot, and at most once a minute
+  function autoBul(){const b=bulNow(),t=st&&st.t,now=Date.now();if(!b||!t||!ready()||fw.busy)return;
+    if(bulSent&&!bulSent.ok&&t.spd!=null&&Math.abs(t.spd-bulSent.spd)<=2&&stAt-(num(t.age)||0)*1000>bulSent.at){bulSent.ok=1;SET.descSent=bulSent.desc;saveSet();}
+    const age=(num(t.age)||0)*1000+(now-stAt);
+    if(t.spd==null||age>150000||Math.abs(t.spd-b.v)<15&&SET.descSent!=null&&Math.abs(SET.descSent-b.desc)<.05)return;
+    const lastBang=Math.max(0,...L.hits.slice(-1).map(h=>h.at),...L.shots.slice(-1).map(x=>x.at));
+    if(now-lastBang<15000||bulSent&&now-bulSent.at<60000||sentMsg&&now-sentMsg.at<8000)return;
+    bulSent={spd:Math.round(b.v),desc:b.desc,at:now};send("SET speed="+Math.round(b.v)+" descent="+b.desc);
+    sentMsg={txt:"Sent the bullet's speed and angle for "+Math.round(b.yd)+" yd. Waiting for the target box…",at:now};cfgMsg=null;drawCfg();}
   function sendSet(){
     if(!need())return;const v=id=>num($(id).value),p=[];
-    const w=v("sn_w"),h=v("sn_h"),tF=v("sn_temp"),s=v("sn_spd"),d=v("sn_desc"),l=v("sn_lim");
+    const w=v("sn_w"),h=v("sn_h"),tF=v("sn_temp"),b=bulNow(),own=bulMine(),s=b?b.v:own?v("sn_spd"):null,d=b?b.desc:own?v("sn_desc"):null,l=v("sn_lim");
     if(!micsOn()){if(w>0)p.push("w="+Math.round(w*MM));if(h>0)p.push("h="+Math.round(h*MM));}
     if(tF!=null)p.push("temp="+(Math.round((tF-32)*5/9*10)/10));if(s>0)p.push("speed="+Math.round(s));
-    if(d!=null)p.push("descent="+(Math.round(d*100)/100));if(l!=null&&l>=0)p.push("limit="+(Math.round(l*10)/10));
+    if(d!=null)p.push("descent="+(Math.round(d*100)/100));if(b)bulSent={spd:Math.round(b.v),desc:b.desc,at:Date.now()};if(l!=null&&l>=0)p.push("limit="+(Math.round(l*10)/10));
     if(!p.length){sentMsg={txt:"Nothing to send: fill in at least one box.",at:Date.now(),bad:1};drawCfg();return;}
     cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+".");
   }
   // the target learns which way its box faces on the pipe from a frame tipped straight back (firmware 0.5.2 on both boxes)
-  function sendTip(){if(!need())return;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1};cfgMsg=null;drawCfg();},t=st&&st.t;
-    if(!sim&&(!st||verCmp(st.fw,"0.5.2")<0))return say("Update the bench box to 0.5.2 first (Firmware, at the bottom of this page).");
+  function sendTip(){if(!need())return;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1,tilt:1};cfgMsg=null;drawCfg();},t=st&&st.t;
+    if(!sim&&(!st||verCmp(st.fw,"0.5.2")<0))return say("Update the bench box to 0.5.2 first (Settings › Firmware).");
     if(!t)return say("No report from the target box yet. Tap Ask for status, then try again.");
-    if(!sim&&verCmp(t.fw,"0.5.2")<0)return say("Update the target box to 0.5.2 first (Firmware, at the bottom of this page).");
+    if(!sim&&verCmp(t.fw,"0.5.2")<0)return say("Update the target box to 0.5.2 first (Settings › Firmware).");
     if(!((num(t.tilt)||0)&2))return say("Plumb the frame and tap Frame is plumb now first. Then tip it back.");
     send("TIPPED");sentMsg={txt:"Asked the target box to learn which way it faces. Keep the frame tipped and still…",at:Date.now(),tip:1};cfgMsg=null;drawCfg();}
   function sendPair(){if(!need())return;const n=parseInt($("sn_pair").value,10);
     if(!(n>=1&&n<=65535)){sentMsg={txt:"Type a pair number first (1 or more).",at:Date.now(),bad:1};drawCfg();return;}
-    if(!sim&&(!st||verCmp(st.fw,"0.5.1")<0)){sentMsg={txt:"Update the bench box to 0.5.1 first (Firmware, at the bottom of this page).",at:Date.now(),bad:1};drawCfg();return;}
+    if(!sim&&(!st||verCmp(st.fw,"0.5.1")<0)){sentMsg={txt:"Update the bench box to 0.5.1 first (Settings › Firmware).",at:Date.now(),bad:1};drawCfg();return;}
     if(st&&st.pair===n){sentMsg={txt:"The bench box is already pair "+n+".",at:Date.now()};cfgMsg=null;drawCfg();return;}
     send("PAIR "+n);sentMsg={txt:"Asking the target box to change to pair "+n+". The bench box follows once it answers…",at:Date.now(),pair:n};cfgMsg=null;drawCfg();}
   // only this bench box: for a target that already has the number, or a replacement box
@@ -18191,6 +18245,7 @@ window.RB_SNAPR=(function(){
     if(!quiet){sentMsg={txt:"Using this paper target: hits now show how far they are from its aim point.",at:Date.now()};cfgMsg=null;drawCfg();}draw();}
   function forgetPaper(){const before=SET.paper;SET.paper=null;saveSet();draw();
     if(window.RB_UNDO)RB_UNDO("Paper target forgotten",()=>{SET.paper=before;saveSet();draw();});}
+  function drawMicSet(){const e=$("snMicSet");if(!e)return;e.hidden=!micsOn();setH(e,"The target box uses <b>mic positions from a photo</b> now, so the width and height aren't used.");}
   function drawAimSel(){const e=$("snAims");if(!e)return;const p=savedPaper();
     if(!p){e.innerHTML="";return;}
     const sel=Math.min(SET.aimSel||0,p.aims.length-1);
@@ -18258,10 +18313,13 @@ window.RB_SNAPR=(function(){
   function setSave(t){scrStat=t;saveMsg=t;draw();if(scrOpen)drawScr();}
   function drawSaved(){const e=$("snSaved");if(!e||!window.RB_LIVE_KEEP)return;
     RB_LIVE_KEEP.list().then(a=>{const S=a.filter(p=>p.measure&&p.measure.sn);
-      e.innerHTML=S.length?'<div class="sn-saved">'+S.map(p=>'<button type="button" class="sn-sv" data-sv="'+esc(p.id)+'"><img alt="" loading="lazy" src="'+esc(p.url||"/api/photos/"+p.id)+'"><span><b>'+esc(RB_LIVE_KEEP.when(p))+'</b><br>'+esc(p.caption||"")+'</span></button>').join("")+'</div><p class="note">Tap one to see it or add it to a range trip or a ladder. They\'re also under Tools › Live target › Saved. One you move to a trip or a ladder leaves this list.</p>':'<p class="note">No saved groups yet. Tap <b>Save group</b> on the shooting screen.</p>';
+      e.innerHTML=S.length?'<div class="sn-saved">'+S.map(p=>'<button type="button" class="sn-sv" data-sv="'+esc(p.id)+'"><img alt="" loading="lazy" src="'+esc(p.url||"/api/photos/"+p.id)+'"><span><b>'+esc(RB_LIVE_KEEP.when(p))+'</b><br>'+esc(p.caption||"")+'</span></button>').join("")+'</div><p class="note">Tap one to see it or add it to a range trip or a ladder. They\'re also under Tools › Live target › Saved. One you move to a trip or a ladder leaves this list.</p>':'<p class="note">No saved groups yet. Tap <b>Save group</b> on '+LIVE+'.</p>';
     },()=>{e.innerHTML='<p class="note">Couldn\'t load your saved groups.</p>';});}
   const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<60?s+" s ago":Math.round(s/60)+" min ago";};
-  function drawCfg(){const e=$("snCfg");if(!e)return;drawCfg1(e);const e2=$("snCfg2");if(e2)e2.innerHTML=e.innerHTML;drawMicNow();}
+  function drawCfg(){const E=[...document.querySelectorAll("#snRoot .sn-cfg")];if(!E.length)return;const e=document.createElement("p");drawCfg1(e);
+    // under the buttons it's about: the tilt message by the tilt buttons, the rest by Send settings and in the pop-ups
+    const h=e.innerHTML,tilt=!!(sentMsg&&(sentMsg.tip||sentMsg.tilt));E.forEach(x=>{const inSet=x.closest("#snSet"),last=inSet&&x===[...inSet.querySelectorAll(".sn-cfg")].pop();setH(x,inSet&&last!==tilt?"":h);});
+    const n=$("snPairNow");if(n)setH(n,st&&st.pair?"Now: <b>pair "+esc(st.pair)+"</b>":"Connect the bench box to see its number.");drawMicNow();}
   function drawCfg1(e){
     const pn=sentMsg&&sentMsg.pair;
     if(sentMsg&&sentMsg.tip&&cfgMsg&&cfgMsg.ok){const d=sentMsg.done;
@@ -18273,12 +18331,12 @@ window.RB_SNAPR=(function(){
       '<b class="warn">No answer from the target box.</b> Is it switched on, in radio range and on the same pair number? <span class="sn-t">('+ago(cfgMsg.at)+')</span>';
     else if(sentMsg)e.innerHTML=(sentMsg.bad?'<span class="warn">':'<span>')+esc(sentMsg.txt)+'</span>';else e.textContent="";}
   function drawConn(){const e=$("snConn");if(!e)return;let h="";
-    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a poor fit, and a mic that misses a shot now and then (mic 3 misses three in a row after about a minute). Try Send settings, Frame is plumb now, Test hit, and a different pair number (99 = the pretend target doesn\'t answer).</p><div class="row"><button class="btn primary" type="button" id="snOff">Stop simulating</button></div>';
+    if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a poor fit, and a mic that misses a shot now and then (mic 3 misses three in a row after about a minute). Try Send settings, Frame is plumb now, Test hit, and a different pair number (99 = the pretend target doesn\'t answer).</p><div class="row"><button class="btn" type="button" id="snOff">Stop simulating</button></div>';
     else if(state==="on")h+='<p><b>'+esc(st&&st.pair&&verCmp(st.fw,"0.5.1")>=0?"RB SNAPR "+st.pair:dev&&dev.name||"RB SNAPR")+'</b> <span class="chip">Connected</span></p><div class="row"><button class="btn" type="button" id="snOff">Disconnect</button></div>';
     else{h+='<p class="note">'+(state==="lost"?'<b>Out of reach.</b> Range Book keeps trying to reconnect by itself.':state==="connecting"||state==="picking"?'Connecting…':'Switch the bench box on, then connect. No boxes yet? Simulate makes pretend ones.')+'</p>'+
       '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
     if(err)h+='<p class="warn">'+esc(err)+'</p>';
-    e.innerHTML=h;}
+    e.innerHTML=h;$("snScreen").classList.toggle("primary",state==="on"||!!sim);}
   const volts=mv=>{if(mv==null)return "?";const K=[[3300,0],[3500,3],[3600,8],[3700,20],[3800,42],[3900,62],[4000,79],[4100,90],[4200,100]];
     if(mv<=K[0][0])return "0%";for(let i=1;i<K.length;i++)if(mv<=K[i][0]){const a=K[i-1],b=K[i];return Math.round(a[1]+(b[1]-a[1])*(mv-a[0])/(b[0]-a[0]))+"%";}return "100%";};
   const micList=bits=>[0,1,2,3].filter(i=>bits&(1<<i)).map(i=>i+1);
@@ -18316,10 +18374,10 @@ window.RB_SNAPR=(function(){
       if(dead.length)W.push("Mic"+(dead.length>1?"s ":" ")+andList(dead)+" missed the last 3 shots. Check "+(dead.length>1?"their cables and pods":"its cable and pod")+".");
       if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
       if(t.mics)T.push(["Mic positions","From a photo"]);else T.push(["Frame",t.w&&t.h?f1(inch(t.w))+" × "+f1(inch(t.h))+" in (mic to mic)":"?"]);
-      T.push(["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]);T.push(["Bullet speed at target",t.spd!=null?t.spd+" fps":"?"]);
+      T.push(["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]);T.push(["Bullet speed at target",t.spd!=null?t.spd+" fps":"?"]);{const b=bulNow();if(b)T.push(["Shooting profile",esc(b.name)]);}
       if(t.up!=null)T.push(["On for",t.up<3600?Math.round(t.up/60)+" min":(t.up/3600).toFixed(1)+" h"]);
       // the boxes are empty and nobody's typed in them: start from what the target already has
-      if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=f2(inch(t.w));if(t.h)$("sn_h").value=f2(inch(t.h));if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}}
+      if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=Math.round(inch(t.w)*10)/10;if(t.h)$("sn_h").value=Math.round(inch(t.h)*10)/10;if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}}
     const kv=a=>'<dl class="sn-kv">'+a.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+v+'</dd>').join("")+'</dl>';
     e.innerHTML=(W.length?'<ul class="sn-warn">'+W.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>':'<p class="sn-ok"><b>All good.</b></p>')+
       '<div class="sn-grid"><div><h3>Bench box</h3>'+kv(B)+'</div><div><h3>Target box</h3>'+(t?kv(T):'<p class="note">No report yet.</p>')+'</div></div>';
@@ -18452,7 +18510,7 @@ window.RB_SNAPR=(function(){
         box.innerHTML='<div class="snl-mini" style="width:'+w+'px;height:'+h+'px">'+RB_TGSVG(tgT,Lt,"color").replace(/^<svg /,'<svg width="'+w+'" height="'+h+'" ')+'</div>'+
           Lt.aims.map((a,i)=>'<button type="button" class="lvap '+(i===sel?"cur":n(i)?"done":"")+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px" aria-label="Aim '+(i+1)+'"'+(i===sel?' aria-current="true"':'')+'>'+(i+1)+'</button>').join("");}
       else box.hidden=true;}else box.hidden=true;
-    $("snlNoPaper").hidden=!!pp;
+    $("snlNoPaper").hidden=!!pp;$("snlPaper").hidden=!pp;
     $("snlShowN").checked=SET.showN!==false;$("snlShowV").checked=SET.showV!==false;
     // velocities on the aim point being shot at, newest first
     const pp2=savedPaper(),hs=(pp2?groupHits(true):scrGroup()),C=window.RB_BTCHRONO,ordM=shotOrders();
@@ -18472,14 +18530,15 @@ window.RB_SNAPR=(function(){
         (two?'<span>'+(h.v2>0?fv(h.v2):nd)+'</span><span>'+(h.v>0&&h.v2>0?sg(h.v-h.v2):"")+'</span>':'')+'</div>').join("");
     drawPlot("snlPlot",true);}
   function openScr(){if($("snLive"))return;scrOpen=true;uv=null;
-    const v=document.createElement("div");v.className="viewer live";v.id="snLive";v.setAttribute("role","dialog");v.setAttribute("aria-label","SNAPR");
-    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn primary" id="snlSave" type="button">Save group</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><button class="btn lvchgo" type="button" data-c2btn hidden>+ Second chronograph</button><b class="mtitle">SNAPR</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
+    const v=document.createElement("div");v.className="viewer live";v.id="snLive";v.setAttribute("role","dialog");v.setAttribute("aria-label",LIVE);
+    v.innerHTML='<div class="lvtop"><button class="btn" id="snlClose" type="button">← Back</button><button class="btn primary" id="snlSave" type="button">Save group</button><button class="btn lvchgo" id="snlGo" type="button">Connect SNAPR</button><button class="btn lvchgo" id="snlSim" type="button">Simulate</button><button class="btn lvchgo" id="snlChB" type="button" hidden>Connect BLIPR</button><button class="btn lvchgo" id="snlCh" type="button" hidden>Connect Athlon</button><button class="btn lvchgo" type="button" data-c2btn hidden>+ Second chronograph</button><b class="mtitle">'+LIVE+'</b><button class="btn lvdarkb" id="snlDark" type="button">Dark</button></div>'+
       '<div class="lvmain"><div class="lvleft"><div class="lvcam snl-cam" id="snlPlot"></div><div class="lvstats lvstrip" id="snlStats"></div></div>'+
       '<div class="lvside"><div class="lvinfo"><span class="lvchip" id="snlChip"></span></div>'+
         '<h3 class="lvh">Aim points</h3><div class="lvaimrow"><div class="lvaims snl-aims" id="snlAims" role="group" aria-label="Aim points"></div><div class="lvgrid">'+
           '<label>Shots per aim point<input id="snlWant" type="number" inputmode="numeric" min="1" step="1"></label>'+
           '<label>Distance (yd)<input id="snlDist" type="number" inputmode="numeric" step="any"></label></div></div>'+
         '<p class="note" id="snlNoPaper">No paper target picked: the middle of the frame, halfway between the mics, counts as your bullseye. Or take the caps photo with a Range Book target on the frame to shoot at its aim points.</p>'+
+        '<div class="row" id="snlPaper" hidden><button class="btn small" type="button" id="snPaperOff">Forget this paper target</button></div>'+
         '<h3 class="lvh">On the holes</h3>'+
         '<label class="lvmic"><input type="checkbox" id="snlShowN"><span class="lvtog" aria-hidden="true"></span><span>Shot numbers</span></label>'+
         '<label class="lvmic"><input type="checkbox" id="snlShowV"><span class="lvtog" aria-hidden="true"></span><span>Velocities</span></label>'+
@@ -18493,7 +18552,7 @@ window.RB_SNAPR=(function(){
     $("snlShowV").addEventListener("change",e=>{SET.showV=e.target.checked;saveSet();drawAll();});
     v.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
       if(b.id==="snlClose")closeScr();
-      else if(b.id==="snlSave")saveGroup();
+      else if(b.id==="snlSave")saveGroup();else if(b.id==="snPaperOff"){forgetPaper();drawScr();}
       else if(b.id==="snlGo"){if(state==="off"&&!sim)connect();else disconnect();}
       else if(b.id==="snlSim"){if(sim)disconnect();else startSim();}
       else if(b.id==="snlChB"||b.id==="snlCh"){if(window.RB_LIVECH)RB_LIVECH.go((t)=>{scrStat=t;drawScr();},b.id==="snlCh"?"athlon":"blipr");}
@@ -18650,7 +18709,7 @@ window.RB_SNAPR=(function(){
   const micsTxt=h=>{if(Array.isArray(h.dt))return h.dt.map((v,i)=>v==null?null:i+1).filter(Boolean).join(" ");return h.m!=null?micList(h.m).join(" "):"";};
   const timeTxt=h=>h.tof!=null?(h.tof/1000).toFixed(1)+" ms":h.ago!=null?h.ago+" ms after the shot (radio, no GPS)":"";
   const notesTxt=(h,[W,Hh])=>[h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
-  function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;$("snSaveMsg").textContent=saveMsg;$("snSave").disabled=saving||!saveable().length;const fr=frame();
+  function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;const fr=frame();
     const hs=L.hits.slice().reverse();
     e.innerHTML=hs.length?'<div class="tablewrap" style="max-height:min(420px,55vh)"><table><thead><tr><th>#</th><th>X in</th><th>Y in</th>'+(savedPaper()?'<th style="text-align:left">From aim</th>':'')+'<th>Fit µs</th><th>Mics</th><th>Time of flight</th><th>Blast delay</th><th>Shot</th><th style="text-align:left">Notes</th></tr></thead><tbody>'+
       hs.map(h=>'<tr'+(h.bad?' class="sn-bad"':'')+'><td>'+esc(h.n)+'</td><td>'+f2(inch(h.x))+'</td><td>'+f2(inch(h.y))+'</td>'+(savedPaper()?'<td style="text-align:left;white-space:nowrap">'+(()=>{const d=fromAim(h);return d?(savedPaper().aims.length>1?"#"+((h.ai!=null?h.ai:SET.aimSel||0)+1)+": ":"")+esc(offTxt(d)):"";})()+'</td>':'')+'<td>'+(h.f!=null?f1(h.f):"")+'</td><td>'+esc(micsTxt(h))+'</td><td>'+esc(timeTxt(h))+'</td><td>'+(h.blast&&h.blast.d!=null?(h.blast.d/1000).toFixed(1)+" ms":"")+'</td><td>'+(h.s!=null?esc(h.s):"")+'</td><td style="text-align:left">'+esc(notesTxt(h,fr))+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">No hits yet.</p>';
@@ -18777,13 +18836,15 @@ window.RB_SNAPR=(function(){
   function drawFw(){const e=$("snFw");if(!e)return;
     // the target says its Bluetooth is on, in a report newer than the asking: 10 minutes from then
     if(fw.askedAt&&!fw.btUntil&&st&&st.t&&st.t.bt){const at=stAt-(num(st.t.age)||0)*1000;if(at>fw.askedAt){fw.btUntil=at+600000;fw.askedAt=0;}}
-    setH(e,fwBox("bench")+fwBox("target"));}
+    setH(e,fwBox("bench")+fwBox("target"));
+    const b=$("snFwGo"),has=w=>w==="bench"?st&&st.fw:st&&st.t&&st.t.fw,nw=["bench","target"].some(w=>fw.info&&has(w)&&verCmp(fw.info[w].version,has(w))>0);
+    if(b)setH(b,fw.busy?"Updating… "+fw.pct+"%":nw?"Firmware: update available":"Firmware");}
   const visible=()=>{const s=document.querySelector('[data-toolsec="snapr"]');return !!(s&&!s.hidden&&!$("panel-tools").hidden);};
   let drawQ=false;
-  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawFw();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
+  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawFw();drawMicSet();drawBul();autoBul();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
-    show(){build();saveMsg="";loadFw();draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();drawFw();}},1000);},
+    show(){build();saveMsg="";loadFw();draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();drawFw();drawBul();autoBul();}},1000);},
     // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
     hide(){clearInterval(tick);tick=null;stopSim();},
     _log:()=>L,
