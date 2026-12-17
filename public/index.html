@@ -17749,6 +17749,7 @@ window.RB_SNAPR=(function(){
     if(k==="status"){
       if(j.cfg!=null&&j.bat==null){cfgMsg={ok:j.cfg==="ok",txt:String(j.cfg),at:Date.now()};}
       else{st=j;stAt=Date.now();
+        if(sentMsg&&sentMsg.tip&&cfgMsg&&cfgMsg.ok&&!sentMsg.done&&j.t&&Date.now()-(num(j.t.age)||0)*1000>=cfgMsg.at-1500)sentMsg.done={ln:num(j.t.ln)||0,rl:num(j.t.rl)||0};
         // a different boot id: the bench box was switched off and on, so its numbers start again (SYNC from 0)
         if(j.b&&j.b!==L.boot){L.boot=j.b;L.lastN=0;saveLog();}}}
     else if(k==="hit")hit(j);
@@ -17907,6 +17908,7 @@ window.RB_SNAPR=(function(){
         cfgReply();later(900,status);}
       else if(C==="TARGET"){if(heard()){tBt=/^on$/i.test(a[1]||"")?1:0;later(900,()=>{report();status();});}cfgReply();}
       else if(C==="ZERO"){if(heard()){S.tilt=3;S.ln=0.01;S.rl=-0.02;}cfgReply();}
+      else if(C==="TIPPED"){if(heard()){S.ln=3.5;S.rl=0.02;}cfgReply();later(900,()=>{report();status();});}
       else if(C==="PAIR"){const n=parseInt(a[0],10);
         if(/^bench$/i.test(a[1]||"")){S.pair=n;S.tSeen=false;later(200,status);}
         else{const ok=heard()&&n!==99;later(700,()=>{if(ok)S.pair=S.tPair=n;ch.status.notify(JSON.stringify({cfg:ok?"ok":"no answer"}));status();});}}
@@ -17942,6 +17944,8 @@ window.RB_SNAPR=(function(){
       '<section class="card" aria-label="Settings"><h2>Settings</h2><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
         '<div class="grid toolgrid t4">'+SETF.map(([id,l])=>'<div class="field"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>').join("")+'</div>'+
         '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button><button class="btn" type="button" id="snCutGo">PVC cut list</button><button class="btn" type="button" id="snZero">Frame is plumb now</button><button class="btn" type="button" id="snTest">Test hit</button><button class="btn" type="button" id="snAsk">Ask for status</button></div>'+
+        '<h3>Which way the target box faces</h3><p class="note">Needed once, and again if you turn the box on its pipe. First plumb the frame and tap Frame is plumb now. Then put a book about 1 in thick under both front legs, so the top tips straight back, away from you. Wait a few seconds and tap the button. Take the book out again afterwards.</p>'+
+        '<div class="row"><button class="btn" type="button" id="snTip">Frame is tipped back now</button></div>'+
         '<div class="grid toolgrid t4" style="margin-top:12px"><div class="field"><label for="sn_pair">Pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="1"></div></div>'+
         '<p class="note">Each SNAPR needs its own number, so two side by side don\'t get each other\'s hits. It\'s in the Bluetooth names too (RB SNAPR 1, SNAPR target 1). If another SNAPR nearby has the same number, switch that one off while you change yours.</p>'+
         '<div class="row"><button class="btn" type="button" id="snPair">Set pair number</button></div>'+
@@ -17966,7 +17970,7 @@ window.RB_SNAPR=(function(){
     root.addEventListener("change",e=>{if(e.target.id==="snDistProf"){SET.distProf=e.target.value;saveSet();distMsg=null;drawDist();}});
     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
       if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
-      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
+      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snTip")sendTip();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.");
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
       else if(b.dataset.view){SET.plotView=b.dataset.view;missView=false;saveSet();uv=null;draw();}
@@ -18085,6 +18089,13 @@ window.RB_SNAPR=(function(){
     if(!p.length){sentMsg={txt:"Nothing to send: fill in at least one box.",at:Date.now(),bad:1};drawCfg();return;}
     cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+".");
   }
+  // the target learns which way its box faces on the pipe from a frame tipped straight back (firmware 0.5.2 on both boxes)
+  function sendTip(){if(!need())return;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1};cfgMsg=null;drawCfg();},t=st&&st.t;
+    if(!sim&&(!st||verCmp(st.fw,"0.5.2")<0))return say("Update the bench box to 0.5.2 first (Firmware, at the bottom of this page).");
+    if(!t)return say("No report from the target box yet. Tap Ask for status, then try again.");
+    if(!sim&&verCmp(t.fw,"0.5.2")<0)return say("Update the target box to 0.5.2 first (Firmware, at the bottom of this page).");
+    if(!((num(t.tilt)||0)&2))return say("Plumb the frame and tap Frame is plumb now first. Then tip it back.");
+    send("TIPPED");sentMsg={txt:"Asked the target box to learn which way it faces. Keep the frame tipped and still…",at:Date.now(),tip:1};cfgMsg=null;drawCfg();}
   function sendPair(){if(!need())return;const n=parseInt($("sn_pair").value,10);
     if(!(n>=1&&n<=65535)){sentMsg={txt:"Type a pair number first (1 or more).",at:Date.now(),bad:1};drawCfg();return;}
     if(!sim&&(!st||verCmp(st.fw,"0.5.1")<0)){sentMsg={txt:"Update the bench box to 0.5.1 first (Firmware, at the bottom of this page).",at:Date.now(),bad:1};drawCfg();return;}
@@ -18253,6 +18264,9 @@ window.RB_SNAPR=(function(){
   function drawCfg(){const e=$("snCfg");if(!e)return;drawCfg1(e);const e2=$("snCfg2");if(e2)e2.innerHTML=e.innerHTML;drawMicNow();}
   function drawCfg1(e){
     const pn=sentMsg&&sentMsg.pair;
+    if(sentMsg&&sentMsg.tip&&cfgMsg&&cfgMsg.ok){const d=sentMsg.done;
+      e.innerHTML=!d?'<span>The target box got it. Waiting for its next report…</span>':d.ln>=1.5&&Math.abs(d.rl)<=.7?'<b class="sn-ok">Learned which way the target box faces.</b> It now reads lean '+f1(d.ln)+'°, roll '+f1(d.rl)+'°. Take the book out: both should go back to about 0.':
+        '<b class="warn">That didn\'t work</b> (lean '+f1(d.ln)+'°, roll '+f1(d.rl)+'°). The top has to be tipped straight back at least 2°, and held still. Try a thicker book under both front legs.';return;}
     if(pn&&cfgMsg&&cfgMsg.at>=sentMsg.at){e.innerHTML=cfgMsg.ok?'<b class="sn-ok">Both boxes are now pair '+pn+'.</b> In the Bluetooth list they\'re now RB SNAPR '+pn+' and SNAPR target '+pn+'.':
       '<b class="warn">No answer from the target box, so the bench box kept its number.</b> Is the target switched on, in radio range and on version 0.5.1 or newer? Then try again. If the target already is pair '+pn+': <button class="btn" type="button" data-pairb="'+pn+'">Change only the bench box</button>';return;}
     if(cfgMsg&&(!sentMsg||cfgMsg.at>=sentMsg.at))e.innerHTML=cfgMsg.ok?'<b class="sn-ok">The target box got it.</b> <span class="sn-t">('+ago(cfgMsg.at)+')</span>':
