@@ -17919,6 +17919,12 @@ window.RB_SNAPR=(function(){
         if(!test&&Math.random()<.8)later(420,()=>ch.hit.notify(JSON.stringify({blast:n,d:Math.round(412000+rnd(-3000,3000)),sp:Math.round(rnd(700,950)),b:boot})));});
     }
     function later(ms,f){const t=setTimeout(()=>{S.timers=S.timers.filter(x=>x!==t);if(sim===api)f();},ms);S.timers.push(t);}
+    // the target box's own tilt channel: what a phone at the target gets
+    function tTilt(got){let T=null;const say=o=>later(120,()=>got(JSON.stringify(o)));
+      return async c=>{clearInterval(T);T=null;
+        if(c==="ZERO"){S.tilt=3;S.ln=S.rl=0;later(600,()=>got('{"zero":1}'));}
+        else if(c==="TIPPED"){const ok=S.tilt===3;if(ok){S.ln=3.5;S.rl=0;}say({tipped:ok?1:0});}
+        if(c!=="OFF")T=setInterval(()=>{if(sim!==api){clearInterval(T);return;}if(Math.abs(S.ln)>.03)S.ln*=.985;if(Math.abs(S.rl)>.03)S.rl*=.985;got(JSON.stringify({tl:[r2(S.ln+gauss()*.02),r2(S.rl+gauss()*.02),.1,S.tilt]}));},200);};}
     function cfgReply(){later(700,()=>ch.status.notify(JSON.stringify({cfg:heard()?"ok":"no answer"})));}
     function cmd(t){const [c,...a]=String(t).trim().split(/\s+/),C=c.toUpperCase();
       if(C==="SET"){for(const p of a){const [k,v]=p.split("=");const n=parseFloat(v);if(!isFinite(n))continue;
@@ -17939,7 +17945,7 @@ window.RB_SNAPR=(function(){
       else if(C==="SYNC"){const from=parseInt(a[0],10)||0;let i=0;S.kept.forEach(txt=>{const j=JSON.parse(txt);if(j.n>from)later(150+80*i++,()=>ch.hit.notify(txt));});}
       else if(C==="TEST")fire(true);
     }
-    const api={ch,cmd,status,boot,tOta:()=>tOta,   // always: as if you had just switched the pretend target off and on
+    const api={ch,cmd,status,boot,tTilt,tOta:()=>tOta,   // always: as if you had just switched the pretend target off and on
       run(){S.timers.push(setInterval(()=>{if(S.tSeen)S.tAge+=2;S.tUp+=2;S.sw=Math.abs(0.2+gauss()*0.08);if(S.tAge>=30)report();status();},2000));
         later(3000,()=>{report();status();});
         S.timers.push(setInterval(()=>fire(false),5000));later(1500,()=>fire(false));},
@@ -17994,12 +18000,12 @@ window.RB_SNAPR=(function(){
         '<p id="snPairNow"></p><div class="field"><label for="sn_pair">New pair number</label><input id="sn_pair" type="number" inputmode="numeric" step="1" min="1"></div>'+
         '<div class="row"><button class="btn primary" type="button" id="snPair">Change both boxes</button></div><p class="note sn-cfg" aria-live="polite"></p>')+
       dlg("snDTilt","Tilt sensor",
-        '<div id="snTiltNow"></div><div class="row"><button class="btn primary" type="button" id="snLive1">Start live readings</button></div>'+
-        '<p class="note">While it\'s live, the target box sends its tilt about 3 times a second. It goes back to normal when you tap Stop or close this.</p>'+
+        '<div id="snTiltNow"></div><div class="row"><button class="btn primary" type="button" id="snTb">Connect to the target box</button><button class="btn" type="button" id="snLive1">Use the bench box</button></div>'+
+        '<p class="note" id="snTiltHow">At the target, switch the target box off and on. Its Bluetooth is on for 2 minutes after that. Tap Connect and pick <b>SNAPR target</b>: the tilt shows live, and the bench box isn\'t needed. If the boxes are close together, Use the bench box does it without switching anything off.</p>'+
         '<h3>Set it up, at home, once</h3><ol class="sn-ol"><li>Plumb the frame with a real level, side to side and front to back, then tap:<div class="row"><button class="btn" type="button" id="snZero">Frame is plumb now</button></div></li>'+
         '<li>Put a book about 1 in thick under both front legs, so the top tips straight back, away from you. Wait a few seconds, then tap:<div class="row"><button class="btn" type="button" id="snTip">Frame is tipped back now</button></div></li>'+
         '<li>Take the book out. It should read about 0 again.</li></ol>'+
-        '<p class="note sn-cfg" aria-live="polite"></p><p class="note">At the range you don\'t need these two buttons again: start live readings and move the frame until it reads about 0. Do both again only if the box moves on its pipe.</p>')+
+        '<p class="note sn-cfg" aria-live="polite"></p><p class="note">At the range you don\'t need these two buttons again: connect and move the frame until it reads about 0. Do both again only if the box moves on its pipe.</p>')+
       dlg("snDFw","Firmware",'<div id="snFw"></div>');
     root.querySelectorAll("dialog.sndlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".snc-x"))d.close();}));
     $("snDTilt").addEventListener("close",()=>lvStop());
@@ -18015,10 +18021,10 @@ window.RB_SNAPR=(function(){
       if(b.id==="snMicsGo"){sentMsg=cfgMsg=null;$("snDMics").showModal();drawCfg();}
       else if(b.id==="snPairGo"){if(st&&st.pair)$("sn_pair").value=st.pair;sentMsg=cfgMsg=null;$("snDPair").showModal();drawCfg();}
       else if(b.id==="snTiltGo"){sentMsg=cfgMsg=null;lv.msg="";$("snDTilt").showModal();drawCfg();drawTilt();}
-      else if(b.id==="snLive1"){if(lv.on)lvStop();else lvStart();}
+      else if(b.id==="snLive1")lvStart();else if(b.id==="snTb"){if(lv.on)lvStop();else tbStart();}
       else if(b.id==="snFwGo"){$("snDFw").showModal();drawFw();}
       else if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
-      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snTip")sendTip();else if(b.id==="snZero")cmdSent("ZERO","Asked the target to take this as plumb.",1);
+      else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snTip"){if(tb.send)tbCmd("TIPPED");else sendTip();}else if(b.id==="snZero"){if(tb.send)tbCmd("ZERO");else cmdSent("ZERO","Asked the target to take this as plumb.",1);}
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
       else if(b.dataset.view){SET.plotView=b.dataset.view;missView=false;saveSet();uv=null;draw();}
@@ -18172,7 +18178,7 @@ window.RB_SNAPR=(function(){
     cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+".");
   }
   // the target learns which way its box faces on the pipe from a frame tipped straight back (firmware 0.5.2 on both boxes)
-  function sendTip(){if(!need())return;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1,tilt:1};cfgMsg=null;drawCfg();},t=st&&st.t;
+  function sendTip(){if(!need())return;sentMsg=null;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1,tilt:1};cfgMsg=null;drawCfg();},t=st&&st.t;
     if(!sim&&(!st||verCmp(st.fw,"0.5.2")<0))return say("Update the bench box to 0.5.2 first (Settings › Firmware).");
     if(!t)return say("No report from the target box yet. Tap Ask for status, then try again.");
     if(!sim&&verCmp(t.fw,"0.5.2")<0)return say("Update the target box to 0.5.2 first (Settings › Firmware).");
@@ -18183,26 +18189,63 @@ window.RB_SNAPR=(function(){
      by themselves within about 20 s. ----- */
   const lv={on:false,ln:0,rl:0,fl:0,at:0,t0:0,tm:null,lock:null,msg:""};
   function lvStart(){lv.msg="";const say=t=>{lv.msg=t;drawTilt();},t=st&&st.t;
-    if(!ready())return say("Connect the bench box (or Simulate) first.");
+    if(!ready())return say("Connect the bench box first.");tbClose();
     if(!sim&&(!st||verCmp(st.fw,"0.5.3")<0))return say("Update the bench box to 0.5.3 first (Settings › Firmware).");
     if(!sim&&t&&verCmp(t.fw,"0.5.3")<0)return say("Update the target box to 0.5.3 first (Settings › Firmware).");
     lv.on=true;lv.at=0;lv.t0=Date.now();send("LEVEL ON");
     clearInterval(lv.tm);lv.tm=setInterval(()=>{if(!lv.on)return;if(!ready()){lvStop();return;}if(++lv.k%4===0)send("LEVEL ON");drawTilt();},1000);lv.k=0;
     if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{if(lv.on)lv.lock=l;else l.release().catch(()=>{});},()=>{});
     drawTilt();}
-  function lvStop(){if(!lv.on)return;lv.on=false;clearInterval(lv.tm);if(ready())send("LEVEL OFF");if(lv.lock){lv.lock.release().catch(()=>{});lv.lock=null;}drawTilt();}
+  function lvStop(){if(!lv.on&&!tb.dev&&!tb.busy)return;const direct=!!tb.send;lv.on=false;clearInterval(lv.tm);if(!direct&&ready())send("LEVEL OFF");tbClose();if(lv.lock){lv.lock.release().catch(()=>{});lv.lock=null;}drawTilt();}
+  /* the tilt straight from the target box (Sean, Dec 17; its firmware 0.5.4), for standing at the target where the bench box's
+     Bluetooth doesn't reach: its own Bluetooth is on for 2 min after it's switched on, and stays on while this is connected */
+  const tb={dev:null,ch:null,send:null,busy:false,n:0};
+  function tbClose(){const d=tb.dev,f=tb.send;tb.n++;tb.dev=tb.ch=tb.send=null;tb.busy=false;
+    if(f)Promise.resolve(f("OFF")).catch(()=>{}).then(()=>{try{if(d&&d.gatt&&d.gatt.connected)d.gatt.disconnect();}catch(e){}});
+    else try{if(d&&d.gatt&&d.gatt.connected)d.gatt.disconnect();}catch(e){}}
+  function tbGot(txt){let j=null;try{j=JSON.parse(txt);}catch(e){return;}if(!j||!tb.send)return;
+    if(Array.isArray(j.tl)){lv.ln=num(j.tl[0])||0;lv.rl=num(j.tl[1])||0;lv.fl=num(j.tl[3])||0;lv.at=Date.now();drawTilt();return;}
+    const say=(t,bad)=>{sentMsg={txt:t,at:Date.now(),tilt:1,bad};cfgMsg=null;drawCfg();};
+    if(j.zero!=null)say(j.zero?"Got it: this is plumb now.":"The target box can't find its tilt sensor.",!j.zero);
+    else if(j.tipped!=null)say(j.tipped?"Learned which way the target box faces. Take the book out: it should read about 0 again.":"That didn't work. Plumb the frame and tap Frame is plumb now first. Then tip the top straight back at least 2° and hold still.",!j.tipped);}
+  function tbCmd(c){sentMsg={txt:"Hold still…",at:Date.now(),tilt:1};cfgMsg=null;drawCfg();Promise.resolve(tb.send(c)).catch(()=>{sentMsg={txt:"That didn't reach the target box. Try again.",at:Date.now(),tilt:1,bad:1};drawCfg();});}
+  async function tbStart(){                       // from a tap: the browser only shows its device list then
+    lv.msg="";const me=++tb.n,mine=()=>tb.n===me,fail=t=>{if(!mine())return;tbClose();lv.on=false;lv.msg=t;drawTilt();};
+    if(sim){tb.dev={};tb.send=sim.tTilt(tbGot);}
+    else{
+      if(!navigator.bluetooth)return fail("This browser can't use Bluetooth from a web page.");
+      let d=null;try{d=await navigator.bluetooth.requestDevice({filters:[{services:[TSVC]}],optionalServices:[TSVC]});}
+      catch(e){if(!(e&&e.name==="NotFoundError"))fail("Couldn't open Bluetooth: "+(e&&e.message||e));return;}
+      if(!mine()||!$("snDTilt").open)return;
+      tb.busy=true;tb.dev=d;drawTilt();let svc=null;
+      for(let k=0;!svc;k++){try{svc=await (await d.gatt.connect()).getPrimaryService(TSVC);}
+        catch(e){if(!mine())return;if(k>=2)return fail("Found the target box but couldn't connect. Stand right next to it and try again.");await sleep(800);}}
+      if(!mine()){try{d.gatt.disconnect();}catch(e){}return;}
+      try{tb.ch=await svc.getCharacteristic(uuid(8));}
+      catch(e){let v="";try{v=JSON.parse(td.decode(await (await svc.getCharacteristic(uuid(7))).readValue())).fw||"";}catch(x){}
+        return fail(v&&verCmp(v,"0.5.4")>=0?"Your phone still remembers the target box's old version. Turn the phone's Bluetooth off and on, then try again.":"Update the target box to 0.5.4 first (Settings › Firmware).");}
+      const ch=tb.ch;
+      try{ch.addEventListener("characteristicvaluechanged",ev=>{if(tb.ch===ch)tbGot(td.decode(ev.target.value));});await ch.startNotifications();}
+      catch(e){return fail("Connected, but the target box didn't answer. Try again.");}
+      if(!mine())return;
+      d.addEventListener("gattserverdisconnected",()=>{if(tb.dev===d)fail("The connection to the target box dropped. Tap Connect again: its Bluetooth stays on for 2 more minutes. After that, switch the box off and on first.");},{once:true});
+      tb.send=t=>ch.writeValueWithResponse?ch.writeValueWithResponse(te.encode(t)):ch.writeValue(te.encode(t));tb.busy=false;}
+    lv.on=true;lv.at=0;lv.t0=Date.now();clearInterval(lv.tm);lv.tm=setInterval(drawTilt,1000);
+    if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{if(lv.on)lv.lock=l;else l.release().catch(()=>{});},()=>{});
+    drawTilt();try{await tb.send("ON");}catch(e){fail("Connected, but the target box didn't answer. Try again.");}}
   function drawTilt(){const e=$("snTiltNow"),b=$("snLive1");if(!e||!b||!$("snDTilt").open)return;
     const t=st&&st.t,live=lv.on&&lv.at,now=Date.now(),old=live&&now-lv.at>2500,ln=live?lv.ln:t?num(t.ln):null,rl=live?lv.rl:t?num(t.rl):null,fl=live?lv.fl:t?num(t.tilt)||0:0;
-    const bt=lv.on?"Stop live readings":"Start live readings";if(b.textContent!==bt){b.textContent=bt;b.classList.toggle("primary",!lv.on);}
+    const g=$("snTb"),bt=tb.busy?"Connecting…":lv.on?(tb.send?"Disconnect":"Stop"):"Connect to the target box";if(g.textContent!==bt)g.textContent=bt;g.disabled=tb.busy;g.classList.toggle("primary",!lv.on);
+    b.hidden=lv.on||tb.busy||!ready();$("snTiltHow").hidden=lv.on;
     const msg=lv.msg?'<p class="warn">'+esc(lv.msg)+'</p>':"";
-    if(ln==null||rl==null){setH(e,msg+'<p class="note">'+(lv.on?"Asking the target box…":ready()?"No report from the target box yet.":"Not connected.")+'</p>');return;}
+    if(ln==null||rl==null){setH(e,msg+'<p class="note">'+(lv.on?"Asking the target box…":tb.busy?"Connecting to the target box…":ready()?"No report from the target box yet.":"Not connected.")+'</p>');return;}
     if(!(fl&1)){setH(e,msg+'<p class="warn">The target box can\'t find its tilt sensor.</p>');return;}
     const ok=Math.abs(ln)<=.2&&Math.abs(rl)<=.2,d=v=>Math.abs(v)<.05?"0.0":Math.abs(v).toFixed(1),R=3,
       bx=Math.max(-1,Math.min(1,rl/R))*44,by=-Math.max(-1,Math.min(1,ln/R))*44,age=live?0:Math.round((num(t.age)||0)+(now-stAt)/1000);
     setH(e,msg+'<div class="sn-lv'+(ok?' ok':'')+(old?' old':'')+'"><svg viewBox="-62 -62 124 124" role="img" aria-label="Which way the top of the frame leans"><circle r="54" class="o"/><circle r="'+(.5/R*44+6)+'" class="i"/><path d="M-54 0H54M0 -54V54" class="x"/><circle cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="6" class="b"/></svg>'+
       '<div><div class="n"><b>'+d(ln)+'°</b><span>'+(Math.abs(ln)<.05?"front to back":ln>0?"top leans away from you":"top leans toward you")+'</span></div>'+
       '<div class="n"><b>'+d(rl)+'°</b><span>'+(Math.abs(rl)<.05?"side to side":rl>0?"top leans right":"top leans left")+'</span></div></div></div>'+
-      '<p class="note">'+(old?'<b class="warn">Nothing new for '+Math.round((now-lv.at)/1000)+' s.</b> Is the target box on and in range?':lv.on&&!lv.at?(now-lv.t0>6000?'<b class="warn">No answer yet.</b> Is the target box on and in range?':'Asking the target box…'):live?'<b class="sn-ok">● Live.</b> '+(ok?'It\'s plumb.':'The dot shows which way the top leans.'):'From its last report, '+age+' s ago.')+
+      '<p class="note">'+(old?'<b class="warn">Nothing new for '+Math.round((now-lv.at)/1000)+' s.</b> Is the target box on and in range?':lv.on&&!lv.at?(now-lv.t0>6000?'<b class="warn">No answer yet.</b> Is the target box on and in range?':'Asking the target box…'):live?'<b class="sn-ok">● Live'+(tb.send?', straight from the target box':', through the bench box')+'.</b> '+(ok?'It\'s plumb.':'The dot shows which way the top leans.'):'From its last report, '+age+' s ago.')+
       (fl&2?'':' <b class="warn">Not zeroed yet, so these numbers don\'t mean much.</b>')+'</p>');}
   function sendPair(){if(!need())return;const n=parseInt($("sn_pair").value,10);
     if(!(n>=1&&n<=65535)){sentMsg={txt:"Type a pair number first (1 or more).",at:Date.now(),bad:1};drawCfg();return;}
