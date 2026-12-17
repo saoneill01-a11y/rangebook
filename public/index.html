@@ -18548,8 +18548,12 @@ window.RB_SNAPR=(function(){
       // aim points: a thin cross in the group's color, as in Live target's saved targets (the one being shot at stands out)
       pp.aims.forEach((a,i)=>{const x=inch(a[0]),y=-inch(a[1]),on=i===sel,c=TGC[i%TGC.length],q=14*u;
         g+='<g opacity="'+(on?1:.45)+'"><path d="M'+(x-q)+' '+y+'h'+(2*q)+'M'+x+' '+(y-q)+'v'+(2*q)+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="M'+(x-q)+' '+y+'h'+(2*q)+'M'+x+' '+(y-q)+'v'+(2*q)+'" stroke="'+c+'" stroke-width="2"/></g>';});}
-    else{const q=14*u,d='M'+(-q)+' 0h'+(2*q)+'M0 '+(-q)+'v'+(2*q),c='<circle cx="0" cy="0" r="'+(8*u)+'" fill="none" ';   // no paper: a bullseye in the frame's middle
-      g+='<g class="snbull">'+c+'stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="'+d+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/>'+c+'stroke="'+TGC[0]+'" stroke-width="2"/><path d="'+d+'" stroke="'+TGC[0]+'" stroke-width="2"/></g>';}
+    else{const q=14*u,d='M'+(-q)+' 0h'+(2*q)+'M0 '+(-q)+'v'+(2*q);
+      // no paper: the bullseye drawn on the backer in the frame's middle, at its real size (Sean's, measured from his photo
+      // Dec 16: black rings 9 to 7 in and 5 to 3 in across, a 1 in red dot), on the white sheet inside the pipes
+      g+='<g class="snbull">'+(pm?'<circle cx="0" cy="0" r="5" fill="#fff"/>':'<rect x="'+(1-W/2)+'" y="'+(1-Hh/2)+'" width="'+Math.max(0,W-2)+'" height="'+Math.max(0,Hh-2)+'" fill="#fff"/>')+
+        '<g fill="none" stroke="#1b1b22" stroke-width="1"><circle cx="0" cy="0" r="4" style="vector-effect:none"/><circle cx="0" cy="0" r="2" style="vector-effect:none"/></g><circle cx="0" cy="0" r=".5" fill="#d5342c"/>'+
+        '<path d="'+d+'" stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="'+d+'" stroke="'+TGC[0]+'" stroke-width="2"/></g>';}
     // each shot's order on its aim point (1, 2, 3 ... as fired), like Live target numbers its holes
     const ordM=shotOrders(),ordOf=h=>ordM.get(h)||"";
     const last=S[S.length-1],inG=new Set(grp),inView=(x,y)=>x>vx-R&&x<vx+R&&y>vy-R&&y<vy+R,arrows=[];
