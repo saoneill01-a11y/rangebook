@@ -106,6 +106,8 @@ select{flex:1 1 220px;min-width:0;padding:10px 12px;border-radius:8px;border:1px
 #hLicense a{color:var(--accent);word-break:break-all}
 .pullref{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:90;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:calc(14px*var(--fs));font-weight:600;transform:translate(-50%,-70px);opacity:0;pointer-events:none;transition:transform .18s,opacity .18s}
 .pullref.dragging{transition:none}
+/* a Bluetooth box is connected on this page: the phone's own pull to refresh would reload the page and drop it (Sean, Dec 18) */
+html.keeplink,html.keeplink body{overscroll-behavior-y:none}
 .pullref svg{width:18px;height:18px;flex:none;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;transition:transform .15s}
 .pullref.ready svg{transform:rotate(180deg)}
 .pullref.ready{border-color:var(--accent)}
@@ -12273,7 +12275,7 @@ function renderLiveSaved(){
 window.RB_LIVE_OPEN=o=>startLive(Object.assign({store:liveStore},o));
 // for the SNAPR page (Dec 15): its groups are saved here too (measure.sn holds what the boxes sent), so they upload later
 // without a signal, are in the backups and can go on a range trip or a ladder
-window.RB_LIVE_KEEP={store:(data,w,h,M)=>liveStore(data,w,h,M,measureText(M,null)||M.groups.map(t=>t.n+" shot"+(t.n===1?"":"s")).join(" · ")),list:()=>liveEnsure(),open:id=>openViewer(id,liveCtx()),
+window.RB_LIVE_KEEP={store:(data,w,h,M)=>liveStore(data,w,h,M,measureText(M,null)||M.groups.map(t=>t.n+" shot"+(t.n===1?"":"s")).join(" · ")),list:()=>liveEnsure(),fresh(){if(!liveSaved.some(x=>/^tmp-/.test(x.id)))liveLoaded=false;return liveEnsure();},open:id=>openViewer(id,liveCtx()),
   drop:id=>{liveSaved=liveSaved.filter(x=>x.id!==id);renderLiveSaved();return API.del("/api/photos/"+id);},when:liveWhen};
 window.RB_LIVE_LIST=()=>{renderLiveSaved();watchList();};
 /* ----- watching a phone's Live target from another device (an iPad, say) signed in to the same account ----- */
@@ -16321,7 +16323,9 @@ function goUp(){const t=upTarget();if(!t)return false;const n=Date.now();if(n-up
    newest data from the server (say, something you just changed on a computer) and puts you back where you were. */
 function setupPullRefresh(){
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||window.RB_FORCE_PULL;
-  if(!standalone||!("ontouchstart" in window))return;
+  // connected to the SNAPR bench box: refresh without reloading, everywhere (also in the iPhone app and browser tabs)
+  const keep=()=>!!(window.RB_SNAPR&&RB_SNAPR.keep&&RB_SNAPR.keep());
+  if(!("ontouchstart" in window))return;
   const el=document.createElement("div");el.className="pullref";el.setAttribute("role","status");
   el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14M6 12l6 6 6-6"/></svg><span>Pull to refresh</span>';document.body.appendChild(el);
   const txt=el.querySelector("span"),GO=70;
@@ -16331,7 +16335,7 @@ function setupPullRefresh(){
   const show=d=>{const p=Math.min(d,GO*1.4);el.style.transform="translate(-50%,"+(p-56)+"px)";el.style.opacity=String(Math.min(1,p/40));
     const ready=d>=GO;el.classList.toggle("ready",ready);txt.textContent=ready?"Release to refresh":"Pull to refresh";};
   const hide=()=>{el.classList.remove("dragging","ready");el.style.transform="";el.style.opacity="";};
-  document.addEventListener("touchstart",e=>{on=false;dy=0;if(busy||e.touches.length!==1||window.scrollY>2||blocked(e.target))return;
+  document.addEventListener("touchstart",e=>{on=false;dy=0;if(!standalone&&!keep())return;if(busy||e.touches.length!==1||window.scrollY>2||blocked(e.target))return;
     const t=e.touches[0];sy=t.clientY;sx=t.clientX;on=true;},{passive:true});
   document.addEventListener("touchmove",e=>{if(!on)return;const t=e.touches[0],ddx=t.clientX-sx,ddy=t.clientY-sy;
     if(dy===0&&Math.abs(ddx)>Math.abs(ddy)){on=false;return;}            // sideways: that's the swipe back, not a pull
@@ -16342,6 +16346,8 @@ function setupPullRefresh(){
   async function refresh(){
     busy=true;el.classList.remove("dragging","ready");el.classList.add("busy");txt.textContent="Refreshing…";el.style.transform="translate(-50%,0)";el.style.opacity="1";
     try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}
+    if(keep()){try{await Promise.all([RB_SNAPR.refresh(),new Promise(r=>setTimeout(r,700))]);}catch(e){}
+      txt.textContent="Up to date";el.classList.remove("busy");await new Promise(r=>setTimeout(r,700));busy=false;hide();return;}
     try{if(window.RB_UNDO_FLUSH)RB_UNDO_FLUSH();}catch(e){}
     await new Promise(r=>setTimeout(r,1000));                              // the app saves typing after a short pause (under a second)
     const t0=Date.now();while(window.RB_BUSY&&RB_BUSY()&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,150));
@@ -18976,13 +18982,19 @@ window.RB_SNAPR=(function(){
     if(b)setH(b,fw.busy?"Updating… "+fw.pct+"%":nw?"Firmware: update available":"Firmware");}
   const visible=()=>{const s=document.querySelector('[data-toolsec="snapr"]');return !!(s&&!s.hidden&&!$("panel-tools").hidden);};
   let drawQ=false;
-  function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawFw();drawMicSet();drawBul();autoBul();drawTilt();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
+  const keepCls=()=>document.documentElement.classList.toggle("keeplink",!!RB_SNAPR.keep());
+  function draw(){if(window.RB_SNAPR)keepCls();if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawFw();drawMicSet();drawBul();autoBul();drawTilt();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
     prefs:()=>SET.cl&&Object.keys(SET.cl).length?SET.cl:undefined,loadPrefs,
+    // pulling down to refresh while connected (Sean, Dec 18): everything new, without reloading the page, which would drop the bench box
+    keep:()=>built&&(!!sim&&visible()||wantOn&&!!dev),   // a real one stays connected on Range Book's other pages too
+    async refresh(){peekAt=0;if(ready()){send("STATUS");send("SYNC "+(L.lastN||0));}
+      await Promise.all([peekPrefs(),window.RB_LIVE_KEEP?RB_LIVE_KEEP.fresh().then(drawSaved,()=>{}):null]);
+      document.dispatchEvent(new Event("visibilitychange"));draw();},   // the rest of Range Book looks for changes too
     show(){build();saveMsg="";peekPrefs();loadFw();draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){if(!document.hidden&&Date.now()-peekAt>30000)peekPrefs();drawStat();drawDist();drawCfg();drawFw();drawBul();autoBul();if(!lv.on)drawTilt();}},1000);},
     // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
-    hide(){lvStop();clearInterval(tick);tick=null;stopSim();},
+    hide(){lvStop();clearInterval(tick);tick=null;stopSim();keepCls();},
     _log:()=>L,
     _photo:()=>photo   // for tests
   };
