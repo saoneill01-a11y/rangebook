@@ -18608,17 +18608,26 @@ window.RB_SNAPR=(function(){
   /* ----- the shooting screen (Dec 11, Sean): laid out like Live target. The hits plot where the camera picture goes, the
      numbers in the strip under it (shots, group size in MOA or MIL, mean radius, center from the aim point), and the side
      panel: aim points on a small copy of the paper, shots per aim point and distance, what to show on the holes (shot
-     order, velocities) and the velocities, from a BLIPR or Athlon connected here (each hit takes the shot it heard just before). */
+     order, velocities) and the velocities, from a BLIPR or Athlon connected here (velFor / velPut: each hit and its reading find each other). */
   let scrOpen=false,scrStat="";
-  const chS=[];   // chronograph shots (BLIPR or Athlon) heard here, for the next hits
-  if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(s&&!s.test&&(s.v>0||s.miss1)){chS.push({s,at:Date.now()});if(chS.length>50)chS.shift();}});
+  /* Whose shot was it? (Sean, Dec 18) A hit inside the distance limit counts as his whether the chronograph read it or not: one
+     missed reading mustn't cost a hit. A reading with no hit means the bullet passed outside the frame or was too slow to crack.
+     Readings and hits reach the phone in either order (up close the hit is often first), so each looks for the other:
+     a reading up to 2.5 s before its hit or up to 3 s after it. The oldest one still waiting goes first. */
+  const chS=[],VEL_BEFORE=2500,VEL_AFTER=3000;   // chronograph shots (BLIPR or Athlon) heard here
   const r1=v=>Math.round(v*10)/10;
+  if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(!s||s.test||!(s.v>0||s.miss1))return;
+    const c={s,at:Date.now()};chS.push(c);if(chS.length>50)chS.shift();
+    if(state!=="on"||sim)return;
+    const h=L.hits.find(h=>!h.test&&!h.velOk&&h.v==null&&h.v2==null&&c.at>=h.at&&c.at-h.at<=VEL_AFTER);
+    if(h){velPut(h,c);if(h===L.hits[L.hits.length-1]&&h.v>0)scrStat=scrStat.replace(/( \(poor fit\))?$/," · "+Math.round(h.v)+" fps$1");saveLog();draw();}
+    else setTimeout(()=>{if(c.used||state!=="on")return;c.used=1;scrStat="The chronograph read "+(s.v>0?Math.round(s.v)+" fps":"a shot")+", but the target box didn't hear it. Off the frame?";draw();},VEL_BEFORE+200);});
   // the hit's velocity from the main chronograph (h.v) and, when a second one is connected, its reading too (h.v2), like
   // Live target, to compare them (testing BLIPR against an Athlon). The second reading comes up to 1.5 s after the first.
-  function velFor(h){const c=chS.filter(c=>!c.used&&h.at>=c.at&&h.at-c.at<6000).pop();
-    if(c){c.used=1;const s=c.s;if(!s.miss1)h.v=r1(s.v);if(s.v2!=null)h.v2=r1(s.v2);
-      else if(window.RB_BTCHRONO&&RB_BTCHRONO.state2()!=="off")setTimeout(()=>{if(s.v2!=null&&h.v2==null){h.v2=r1(s.v2);if(s.miss1)h.v=null;saveLog();draw();}},1700);
-      return;}
+  function velPut(h,c){c.used=1;h.velOk=1;const s=c.s;if(!s.miss1)h.v=r1(s.v);if(s.v2!=null)h.v2=r1(s.v2);
+    else if(window.RB_BTCHRONO&&RB_BTCHRONO.state2()!=="off")setTimeout(()=>{if(s.v2!=null&&h.v2==null){h.v2=r1(s.v2);if(s.miss1)h.v=null;saveLog();draw();}},1700);}
+  function velFor(h){const c=chS.find(c=>!c.used&&h.at>=c.at&&h.at-c.at<=VEL_BEFORE);
+    if(c){velPut(h,c);return;}
     if(sim){h.v=r1(2640+(Math.random()-.5)*30);if(SET.sim2)h.v2=r1(h.v-4+(Math.random()-.5)*6);}}   // Simulate makes pretend velocities
   const gu=()=>SET.gu==="mil"?"mil":"moa",dist=()=>{const d=num(SET.dist);return d>0?d:100;};
   function scrGroup(){const pp=savedPaper();if(pp)return groupHits();const hs=L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.test&&!h.bad);return hs;}
