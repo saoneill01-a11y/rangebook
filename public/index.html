@@ -15462,6 +15462,7 @@ function restore(w){return firstLoad.then(()=>{
   else if(t==="rifles"){gunArea=w.gunArea==="ammo"?"ammo":"guns";rifleOpen=w.gun&&rifles.some(r=>r.id===w.gun)?w.gun:null;ammoOpen=w.ammo&&ammo.some(a=>a.id===w.ammo)?w.ammo:null;showTab("rifles",false);renderRifles();}
   else if(t==="brass"&&w.comp&&comps[w.comp.kind]&&comps[w.comp.kind].some(c=>c.id===w.comp.id)){compKind=w.comp.kind;compOpen=w.comp.id;showTab("brass",false);renderComps();}
   else if(t==="rnotes"){noteOpen=w.note&&notes.some(n=>n.id===w.note)?w.note:null;showTab("rnotes",false);renderNotes();}
+  else if(t==="tools"&&w.tool&&w.tool.tool&&window.RB_TOOLS){RB_TOOLS.open(w.tool.tool,{from:w.tool.from});if(w.tool.lib&&window.RB_LIBPAGE)RB_LIBPAGE.show(w.tool.lib);}   // the tool that was open, not just Tools (Sean, Dec 18)
   else if(t&&t!=="home"&&t!=="admin")showTab(t,false);
   else return;
   if(w.y>0)setTimeout(()=>window.scrollTo(0,w.y),350);
@@ -16596,7 +16597,7 @@ async function startApp(user,api){
   showTab(want,false);
   // reopen where you left off (within 12 hours); otherwise start on Home
   if(!GUEST){
-    const saveWhere=()=>{try{const sel=tabs.find(k=>!$("panel-"+k).hidden)||"home";localStorage.setItem("rb.where",JSON.stringify({...REL.where(),tab:sel,traj:window.RB_TRAJ&&RB_TRAJ.where(),y:Math.round(window.scrollY),at:Date.now()}));}catch(e){}};
+    const saveWhere=()=>{try{const sel=tabs.find(k=>!$("panel-"+k).hidden)||"home";localStorage.setItem("rb.where",JSON.stringify({...REL.where(),tab:sel,traj:window.RB_TRAJ&&RB_TRAJ.where(),tool:sel==="tools"&&window.RB_TOOLS?RB_TOOLS.cur():null,y:Math.round(window.scrollY),at:Date.now()}));}catch(e){}};
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveWhere();});
     window.addEventListener("pagehide",saveWhere);
     let wt=null;window.addEventListener("scroll",()=>{clearTimeout(wt);wt=setTimeout(saveWhere,800);},{passive:true});
