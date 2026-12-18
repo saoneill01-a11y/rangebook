@@ -18464,8 +18464,9 @@ window.RB_SNAPR=(function(){
       if(!(tilt&1)){T.push(["Tilt","No tilt sensor found"]);W.push("The target box can't find its tilt sensor.");}
       else{T.push(["Lean",f1(ln)+"°"]);T.push(["Roll",f1(rl)+"°"]);T.push(["Sway",f1(sw)+"°"]);T.push(["Tilt zeroed",tilt&2?"Yes":'<span class="warn">No</span>']);
         if(!(tilt&2))W.push("Tilt isn't zeroed yet. Settings › Calibrate tilt sensor sets it up.");
-        else if(Math.abs(ln||0)>1||Math.abs(rl||0)>1)W.push("The frame has moved since it was zeroed (lean "+f1(ln)+"°, roll "+f1(rl)+"°). Plumb it again: Settings › Calibrate tilt sensor shows it live.");
-        if(Math.abs(sw||0)>0.5)W.push("The frame is swaying "+f1(sw)+"°. Wind? Brace it.");}
+        // the target corrects each hit for its lean, so only a big one matters (Sean, Dec 18)
+        else if(Math.abs(ln||0)>5||Math.abs(rl||0)>5)W.push("The frame is leaning a lot (lean "+f1(ln)+"°, roll "+f1(rl)+"°). Did it get bumped? Settings › Calibrate tilt sensor shows it live.");
+        if(Math.abs(sw||0)>2)W.push("The frame is swaying "+f1(sw)+"°. Put more weight on the legs.");}
       T.push(["GPS",t.gps?"Fix, "+(t.sat||0)+" satellites":"No fix yet ("+(t.sat||0)+" satellites)"]);
       if(!t.gps)W.push("The target box has no GPS fix yet, so there's no time of flight.");
       const dead=micList(num(t.dead)||0),low=micList(num(t.low)||0);
