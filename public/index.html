@@ -16546,6 +16546,7 @@ async function startApp(user,api){
   // the account's preferences (theme, units) arrive with the calculator data, so the app starts in the right units
   let calc=null;{const [pr,cr]=await Promise.all([GUEST?Promise.resolve(null):A.get("/api/doc/prefs").catch(()=>null),A.get("/api/doc/calc").catch(()=>null)]);
     if(pr&&pr.data){if(pr.data.theme)applyTheme(pr.data.theme,false);if(pr.data.units)U.set(pr.data.units);if(pr.data.unitsBy)U.setBy(pr.data.unitsBy);BETA_SEEN=pr.data.betaSeen||null;if(pr.data.order)RB_ORDER.load(pr.data.order);if(pr.data.forget)RB_FORGET.load(pr.data.forget);if(pr.data.chrono&&window.RB_BTCHRONO)RB_BTCHRONO.loadPrefs(pr.data.chrono);}
+    if(pr&&window.RB_SNAPR)RB_SNAPR.loadPrefs(pr.data&&pr.data.snapr);
     calc=cr?cr.data:null;}
   U.labels();
   /* Units on Account (2.55.24): Imperial, Metric, or Custom with each kind on its own (meters for distance and °F, say).
@@ -16619,7 +16620,16 @@ const FEEDBACK_EMAIL="hello@rangebook.org",FEEDBACK_GH="https://github.com/saone
   const m=document.getElementById("fbMail"),g=document.getElementById("fbGh");if(!g)return;
   if(FEEDBACK_EMAIL){m.href="mailto:"+FEEDBACK_EMAIL+"?subject="+encodeURIComponent("Range Book feedback")+"&body="+encodeURIComponent("What happened, or what's your idea?"+body);m.hidden=false;}
   g.href=FEEDBACK_GH+"?body="+encodeURIComponent("What happened, or what's your idea?"+body);})();
-function prefsData(){return {theme:THEME,units:U.base?"metric":"imperial",unitsBy:U.by(),betaSeen:BETA_SEEN||undefined,order:RB_ORDER.all(),forget:RB_FORGET.all(),chrono:window.RB_BTCHRONO?RB_BTCHRONO.prefs():undefined};}
+function prefsData(){return {theme:THEME,units:U.base?"metric":"imperial",unitsBy:U.by(),betaSeen:BETA_SEEN||undefined,order:RB_ORDER.all(),forget:RB_FORGET.all(),chrono:window.RB_BTCHRONO?RB_BTCHRONO.prefs():undefined,snapr:window.RB_SNAPR?RB_SNAPR.prefs():undefined};}
+/* SNAPR's settings changed on another device (Dec 18): read just that piece of the saved preferences again. The merge's own
+   record of what this device started from gets the same piece, so the next save here doesn't count it as a change made here.
+   null = nothing to say (no signal, or this device has changes of its own still waiting to go). */
+window.RB_PREFS_PEEK=async k=>{const url="/api/doc/prefs";if(GUEST||!DOC_GOT.has(url))return null;
+  try{const wait=async()=>(await OFF.queue()).some(e=>e.url===url);if(await wait())return null;
+    const r=await fetch(url,{credentials:"same-origin",headers:{"X-Requested-With":"rangebook"}});if(!r.ok)return null;
+    const j=await r.json(),v=await verOf(url);if(!j||!j.data||await wait())return null;
+    for(const w of ["sent","seen"])if(rbPlain(v[w])){if(j.data[k]===undefined)delete v[w][k];else v[w][k]=JSON.parse(JSON.stringify(j.data[k]));}
+    return {v:j.data[k]};}catch(e){return null;}};
 {let pt=null;const go=()=>{clearTimeout(pt);pt=null;if(!GUEST)API.put("/api/doc/prefs",{data:prefsData()}).catch(()=>{});};
   window.RB_PREFS_SAVE=()=>{clearTimeout(pt);pt=setTimeout(go,300);};
   // leaving the page with a change still waiting: send it now
@@ -17966,6 +17976,22 @@ window.RB_SNAPR=(function(){
   const SETF=[["sn_w","Width (in)",36],["sn_h","Height (in)",36],["sn_temp","Air temperature (°F)",59],
     ["sn_spd","Speed at the target (fps)",2600],["sn_desc","Angle it comes down at (°)",0.1],["sn_lim","Ignore hits farther from the center than (ft, 0 = no limit)",8]];
   let SET={};try{SET=JSON.parse(localStorage.getItem(SETKEY)||"{}")||{};}catch(e){}
+  /* the settings your account keeps, so a change on the computer is on the phone too (Sean, Dec 18): saved with Range Book's
+     other preferences (RB_PREFS_SAVE: merged piece by piece, and queued without a signal). SET stays this device's copy; SET.cl
+     is what the account has. Hits, zoom and folds stay on each device. */
+  const SYNC=["distProf","dist","sn_w","sn_h","sn_temp","sn_lim","sn_spd","sn_desc","bulOwn"];
+  let pubAt=0,peekAt=0;
+  function pub(...ks){SET.cl=SET.cl||{};ks.forEach(k=>{SET.cl[k]=SET[k]==null?null:SET[k];});saveSet();pubAt=Date.now();if(window.RB_PREFS_SAVE)RB_PREFS_SAVE();}
+  function setVals(){if(!built)return;SETF.forEach(([id,,d])=>{const e=$(id);if(e&&e!==document.activeElement)e.value=SET[id]!=null?SET[id]:d;});
+    $("snBulMe").checked=!!SET.bulOwn;const q=$("snlDist");if(q&&q!==document.activeElement)q.value=SET.dist||100;}
+  function loadPrefs(o){if(Date.now()-pubAt<3000)return;   // a change made here is still on its way out
+    o=o&&typeof o==="object"?o:{};const was=JSON.stringify([SET,SET.cl]);SET.cl=SET.cl||{};
+    SYNC.forEach(k=>{if(o[k]===undefined)return;SET.cl[k]=o[k];if(o[k]===null)delete SET[k];else{SET[k]=o[k];if(/^sn_/.test(k))SET.touched=1;}});
+    if(JSON.stringify([SET,SET.cl])!==was){saveSet();setVals();distMsg=null;draw();}
+    // the first time: what was already typed on this device goes to the account (not the profile: that was often just the first one)
+    if(enabled){const miss=SYNC.filter(k=>k!=="distProf"&&o[k]===undefined&&SET[k]!=null&&SET[k]!=="");if(miss.length)pub(...miss);}}
+  async function peekPrefs(){if(!window.RB_PREFS_PEEK||Date.now()-pubAt<3000||Date.now()-peekAt<5000)return;peekAt=Date.now();const r=await RB_PREFS_PEEK("snapr");if(r)loadPrefs(r.v);}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&built&&visible())peekPrefs();});
   // what the hits screen is called (Live target is the camera, this one is the mics)
   const LIVE="SNAPR Target";
   const fld=id=>{const f=SETF.find(q=>q[0]===id);return '<div class="field"><label for="'+id+'">'+esc(f[1])+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any"></div>';};
@@ -17977,7 +18003,7 @@ window.RB_SNAPR=(function(){
         '<div class="row"><button class="btn primary" type="button" id="snScreen">Open '+LIVE+'</button><button class="btn" type="button" id="snPairGo">Change pairing</button></div></section>'+
       '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div><details class="moredet" id="snStatMore" hidden><summary>More details</summary><div id="snStat2"></div></details><div class="row"><button class="btn" type="button" id="snAsk">Refresh status</button></div></section>'+
       '<section class="card" aria-label="Distance to target"><h2>Distance to target</h2><div id="snDist"></div><div id="snDistSel" hidden></div><div id="snDistDial"></div></section>'+
-      '<details class="card snfold" id="snSet" aria-label="Settings"><summary><h2>Settings</h2></summary><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
+      '<details class="card snfold" id="snSet" aria-label="Settings"><summary><h2>Settings</h2></summary><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is. What you set here is the same on all your devices.</p>'+
         '<h3>Frame, mic to mic</h3><div class="sn-wh">'+fld("sn_w")+fld("sn_h")+'<button class="btn" type="button" id="snMicsGo" aria-label="Mic positions from a photo">From a photo</button></div><p class="note" id="snMicSet" hidden></p>'+
         '<div class="row"><button class="btn small" type="button" id="snCutGo">PVC cut list</button></div>'+
         '<h3>Air and limit</h3><div class="grid toolgrid t4">'+fld("sn_temp")+fld("sn_lim")+'</div>'+
@@ -18012,13 +18038,13 @@ window.RB_SNAPR=(function(){
     root.querySelectorAll("dialog.sndlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".snc-x"))d.close();}));
     $("snDTilt").addEventListener("close",()=>lvStop());
     [["snSet","foldSet"],["snLog","foldLog"],["snStatMore","foldStat"]].forEach(([id,k])=>{const d=$(id);d.open=!!SET[k];d.addEventListener("toggle",()=>{SET[k]=d.open?1:0;saveSet();});});
-    $("snBulMe").checked=!!SET.bulOwn;$("snBulMe").addEventListener("change",e=>{SET.bulOwn=e.target.checked?1:0;saveSet();drawBul();});
-    SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});});
+    $("snBulMe").checked=!!SET.bulOwn;$("snBulMe").addEventListener("change",e=>{SET.bulOwn=e.target.checked?1:0;pub("bulOwn");drawBul();});
+    SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;pub(id);});});
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
     $("snPhotoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readPhoto(f);});
     $("sn_pair").value=SET.sn_pair!=null?SET.sn_pair:1;$("sn_pair").addEventListener("input",()=>{SET.sn_pair=$("sn_pair").value;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});
-    root.addEventListener("change",e=>{if(e.target.id==="snDistProf"||e.target.id==="snBulProf"){SET.distProf=e.target.value;saveSet();distMsg=null;drawDist();drawBul();}
-      else if(e.target.id==="snBulDist"){SET.dist=e.target.value;saveSet();drawBul();}});
+    root.addEventListener("change",e=>{if(e.target.id==="snDistProf"||e.target.id==="snBulProf"){SET.distProf=e.target.value;pub("distProf");distMsg=null;drawDist();drawBul();}
+      else if(e.target.id==="snBulDist"){SET.dist=e.target.value;pub("dist");drawBul();}});
     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
       if(b.id==="snMicsGo"){sentMsg=cfgMsg=null;$("snDMics").showModal();drawCfg();}
       else if(b.id==="snPairGo"){if(st&&st.pair)$("sn_pair").value=st.pair;sentMsg=cfgMsg=null;$("snDPair").showModal();drawCfg();}
@@ -18033,7 +18059,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snFit"){uv=null;drawAll();}
       else if(b.dataset.aim!=null){SET.aimSel=+b.dataset.aim;saveSet();uv=null;draw();}
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
-      else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){if(window.RB_TRAJ&&SET.distProf)RB_TRAJ.open(SET.distProf);}
+      else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){const q=distProf().id;if(window.RB_TRAJ&&q)RB_TRAJ.open(q);}
       else if(b.id==="snPair")sendPair();else if(b.dataset.pairb)pairBench(+b.dataset.pairb);
       else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
@@ -18113,7 +18139,7 @@ window.RB_SNAPR=(function(){
     const key=e=>{if(e.key==="Escape")close();};document.addEventListener("keydown",key);
     v.addEventListener("click",e=>{if(e.target===v||e.target.closest("#sncX,#sncDone"))close();
       else if(e.target.closest("#sncUse")){const W=num($("sncW").value),H=num($("sncH").value);if(!(W>0&&H>0))return;
-        $("sn_w").value=W;$("sn_h").value=H;SET.sn_w=String(W);SET.sn_h=String(H);SET.touched=1;saveSet();close();
+        $("sn_w").value=W;$("sn_h").value=H;SET.sn_w=String(W);SET.sn_h=String(H);SET.touched=1;pub("sn_w","sn_h");close();
         if(ready())sendSet();else{sentMsg={txt:"Width and height filled in. Press Send settings once the bench box is connected.",at:Date.now()};drawCfg();}}});
     const draw1=()=>{const W=num($("sncW").value),H=num($("sncH").value),B=num($("sncB").value),o=$("sncOut");
       SET.cutBot=$("sncB").value;saveSet();
@@ -18161,7 +18187,7 @@ window.RB_SNAPR=(function(){
     const v=Math.round(b.v),has=t&&t.spd!=null&&Math.abs(t.spd-v)<15,slow=!cracks(b.v);
     setH(e,'<p><b>'+v+' fps</b>, '+(b.desc>=.1?'coming down at <b>'+b.desc.toFixed(1)+'°</b>':b.desc<=-.1?'still climbing <b>'+(-b.desc).toFixed(1)+'°</b>':'flying about <b>level</b>')+' <span class="sn-t">at '+Math.round(b.yd)+' yd'+(b.gps?' (GPS)':'')+'</span></p>'+
       (slow?'<p class="warn">That\'s too slow to make a crack, so SNAPR won\'t hear it. It needs a supersonic bullet.</p>':'')+
-      '<p class="note">Worked out from your Shooting profile. '+(t&&ready()?(slow?'It isn\'t sent to the target box.':has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
+      (L.picked?'':'<p class="warn">No profile picked yet, so this is the first one in your list. Pick the one you\'re shooting.</p>')+'<p class="note">Worked out from your Shooting profile. '+(t&&ready()?(slow?'It isn\'t sent to the target box.':has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
   // send a changed speed or angle to the target by itself: not within 15 s of a shot, and at most once a minute
   function autoBul(){const b=bulNow(),t=st&&st.t,now=Date.now();if(!b||!t||!ready()||fw.busy||lv.on||!cracks(b.v))return;
     if(bulSent&&!bulSent.ok&&t.spd!=null&&Math.abs(t.spd-bulSent.spd)<=2&&stAt-(num(t.age)||0)*1000>bulSent.at){bulSent.ok=1;SET.descSent=bulSent.desc;saveSet();}
@@ -18497,10 +18523,10 @@ window.RB_SNAPR=(function(){
   const GD_GOOD=10;   // minutes for "settled"
   function gdNow(){const g=st&&st.gd;return g&&num(g.n)>0&&num(g.m)>0?g:null;}
   function distProf(){const T=(window.RB_TRAJ&&RB_TRAJ.all())||[];const ok=T.filter(t=>!t.sg);
-    if(!ok.some(t=>t.id===SET.distProf)){const c=window.RB_TRAJ&&RB_TRAJ.cur();SET.distProf=c&&ok.some(t=>t.id===c.id)?c.id:ok[0]?ok[0].id:null;}
-    return {list:ok,id:SET.distProf};}
+    if(ok.some(t=>t.id===SET.distProf))return {list:ok,id:SET.distProf,picked:true};
+    return {list:ok,id:ok[0]?ok[0].id:null};}
   function useDist(){const g=gdNow(),P=distProf();if(!g||!P.id||!window.RB_TRAJ)return;const yd=Math.round(g.m/0.9144);
-    RB_TRAJ.setRetDist(P.id,yd);SET.dist=String(Math.round(U.n("yd",yd,0)));saveSet();
+    RB_TRAJ.setRetDist(P.id,yd);SET.dist=String(Math.round(U.n("yd",yd,0)));pub("dist");
     distMsg='Done. Its dope card and reticle now show '+U.s("yd",yd,0)+'. <button class="btn small" type="button" id="snDistOpen">Open the profile</button>';drawDist();}
  // only what changed is redrawn, so the profile picker stays open while the status comes in every 2 s
   const setH=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h;}};
@@ -18655,7 +18681,7 @@ window.RB_SNAPR=(function(){
     document.body.appendChild(v);if(window.RB_LIVEDARK)RB_LIVEDARK(v,$("snlDark"));
     $("snlWant").value=SET.want||"";$("snlDist").value=SET.dist||100;
     $("snlWant").addEventListener("input",e=>{SET.want=e.target.value;saveSet();drawAll();});
-    $("snlDist").addEventListener("input",e=>{SET.dist=e.target.value;saveSet();drawAll();});
+    $("snlDist").addEventListener("input",e=>{SET.dist=e.target.value;pub("dist");drawAll();});
     $("snlShowN").addEventListener("change",e=>{SET.showN=e.target.checked;saveSet();drawAll();});
     $("snlShowV").addEventListener("change",e=>{SET.showV=e.target.checked;saveSet();drawAll();});
     v.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -18952,7 +18978,8 @@ window.RB_SNAPR=(function(){
   function draw(){if(drawQ)return;drawQ=true;requestAnimationFrame(()=>{drawQ=false;if(!built||!visible())return;drawConn();drawStat();drawDist();drawCfg();drawFw();drawMicSet();drawBul();autoBul();drawTilt();drawAimSel();drawAll();if(scrOpen)drawScr();drawTables();});}
   return {
     enabled:()=>enabled,
-    show(){build();saveMsg="";loadFw();draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){drawStat();drawDist();drawCfg();drawFw();drawBul();autoBul();if(!lv.on)drawTilt();}},1000);},
+    prefs:()=>SET.cl&&Object.keys(SET.cl).length?SET.cl:undefined,loadPrefs,
+    show(){build();saveMsg="";peekPrefs();loadFw();draw();drawSaved();clearInterval(tick);tick=setInterval(()=>{if(visible()){if(!document.hidden&&Date.now()-peekAt>30000)peekPrefs();drawStat();drawDist();drawCfg();drawFw();drawBul();autoBul();if(!lv.on)drawTilt();}},1000);},
     // leaving the page: a simulation stops; a real bench box stays connected, like BLIPR
     hide(){lvStop();clearInterval(tick);tick=null;stopSim();},
     _log:()=>L,
