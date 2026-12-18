@@ -433,6 +433,8 @@ a.goto:hover{text-decoration-thickness:2px}a.goto:focus-visible{outline:2px soli
 #snRoot{overflow-x:clip;margin-inline:-12px;padding-inline:12px}#snAims .segtabs{flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap}
 .sn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}.sn-grid h3{margin:6px 0}
 .sn-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:calc(14px*var(--fs))}.sn-kv dt{color:var(--muted)}.sn-kv dd{margin:0}
+.sn-say{border-radius:8px;padding:9px 12px;margin:0 0 10px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}.sn-say.bad{font-weight:500;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}.sn-say ul{margin:0;padding-left:18px}.sn-say li{margin:3px 0}
+table.sn-two{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 6px;font-family:var(--body);font-size:calc(15px*var(--fs));white-space:normal}table.sn-two th,table.sn-two tbody tr td,table.sn-two tbody tr td:first-child,table.sn-two th:first-child{position:static;background:none;text-align:left;vertical-align:top;min-width:0;padding:6px 8px 6px 0;font-weight:400;white-space:normal;overflow-wrap:anywhere;border:0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}table.sn-two thead th{border-top:0!important;font-weight:700!important;color:var(--fg);text-transform:none;letter-spacing:0;font-size:inherit}table.sn-two tbody tr td:first-child{color:var(--muted)}table.sn-two th:first-child{width:27%}table.sn-two.kv td:first-child{width:42%}table.sn-two small{color:var(--muted)}table.sn-two td .warn{color:var(--warn);font-weight:700}#snStat h3{margin:14px 0 2px;font-size:calc(16px*var(--fs))}#snStat2{margin-top:8px}
 .sn-warn{margin:0 0 10px;padding-left:20px;color:var(--warn);font-size:calc(14px*var(--fs))}.sn-warn li{margin:3px 0}
 .sn-dbig{font-size:calc(34px*var(--fs));font-weight:700;line-height:1.1;margin:4px 0 2px}.sn-dbig small{font-size:calc(17px*var(--fs));font-weight:600}
 .sn-dpm{color:var(--accent);font-weight:600;margin:0 0 6px}.sn-dbar{height:8px;background:color-mix(in srgb,var(--muted) 25%,transparent);border-radius:4px;overflow:hidden;margin:6px 0 4px;max-width:420px}.sn-dbar i{display:block;height:100%;background:var(--accent)}
@@ -17973,7 +17975,7 @@ window.RB_SNAPR=(function(){
     root.innerHTML=
       '<section class="card" aria-label="Connection"><h2>Connection</h2><div id="snConn"></div>'+
         '<div class="row"><button class="btn primary" type="button" id="snScreen">Open '+LIVE+'</button><button class="btn" type="button" id="snPairGo">Change pairing</button></div></section>'+
-      '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div><div class="row"><button class="btn" type="button" id="snAsk">Refresh status</button></div></section>'+
+      '<section class="card" aria-label="Status"><h2>Status</h2><div id="snStat"></div><details class="moredet" id="snStatMore" hidden><summary>More details</summary><div id="snStat2"></div></details><div class="row"><button class="btn" type="button" id="snAsk">Refresh status</button></div></section>'+
       '<section class="card" aria-label="Distance to target"><h2>Distance to target</h2><div id="snDist"></div><div id="snDistSel" hidden></div><div id="snDistDial"></div></section>'+
       '<details class="card snfold" id="snSet" aria-label="Settings"><summary><h2>Settings</h2></summary><p class="note">Sent to the target box by radio and kept there. Leave a box empty to leave that setting as it is.</p>'+
         '<h3>Frame, mic to mic</h3><div class="sn-wh">'+fld("sn_w")+fld("sn_h")+'<button class="btn" type="button" id="snMicsGo" aria-label="Mic positions from a photo">From a photo</button></div><p class="note" id="snMicSet" hidden></p>'+
@@ -18009,7 +18011,7 @@ window.RB_SNAPR=(function(){
       dlg("snDFw","Firmware",'<div id="snFw"></div>');
     root.querySelectorAll("dialog.sndlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".snc-x"))d.close();}));
     $("snDTilt").addEventListener("close",()=>lvStop());
-    [["snSet","foldSet"],["snLog","foldLog"]].forEach(([id,k])=>{const d=$(id);d.open=!!SET[k];d.addEventListener("toggle",()=>{SET[k]=d.open?1:0;saveSet();});});
+    [["snSet","foldSet"],["snLog","foldLog"],["snStatMore","foldStat"]].forEach(([id,k])=>{const d=$(id);d.open=!!SET[k];d.addEventListener("toggle",()=>{SET[k]=d.open?1:0;saveSet();});});
     $("snBulMe").checked=!!SET.bulOwn;$("snBulMe").addEventListener("change",e=>{SET.bulOwn=e.target.checked?1:0;saveSet();drawBul();});
     SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});});
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
@@ -18148,6 +18150,7 @@ window.RB_SNAPR=(function(){
   const bulMine=()=>!!SET.bulOwn||!bulNow();
   const airF=()=>{const t=st&&st.t;return t&&t.temp!=null?t.temp*9/5+32:num($("sn_temp")&&$("sn_temp").value);};
   const mach1=()=>{const f=airF();return 49.0223*Math.sqrt((f==null?59:f)+459.67);};   // speed of sound, fps
+  const cracks=v=>v>=mach1()*1.05;   // fast enough for a shock wave SNAPR can hear
   function drawBul(){const e=$("snBul"),sel=$("snBulSel"),own=$("snBulOwn");if(!e||!sel||!own)return;
     const me=!!SET.bulOwn,b=bulCalc(),t=st&&st.t;own.hidden=!bulMine();sel.hidden=me;
     const L=distProf();
@@ -18155,27 +18158,28 @@ window.RB_SNAPR=(function(){
       (b.gps?'':'<div class="field"><label for="snBulDist">Distance (yd)</label><input id="snBulDist" type="number" inputmode="numeric" step="any" min="0" value="'+esc(dist())+'"></div>'));
     if(me){setH(e,'<p class="note">SNAPR uses these to turn the crack\'s timing into a position.</p>');return;}
     if(b.err){setH(e,'<p class="warn">'+esc(b.err)+'</p><p class="note">Until then, the boxes below are used.</p>');return;}
-    const v=Math.round(b.v),has=t&&t.spd!=null&&Math.abs(t.spd-v)<15,slow=b.v<mach1()*1.05;
+    const v=Math.round(b.v),has=t&&t.spd!=null&&Math.abs(t.spd-v)<15,slow=!cracks(b.v);
     setH(e,'<p><b>'+v+' fps</b>, '+(b.desc>=.1?'coming down at <b>'+b.desc.toFixed(1)+'°</b>':b.desc<=-.1?'still climbing <b>'+(-b.desc).toFixed(1)+'°</b>':'flying about <b>level</b>')+' <span class="sn-t">at '+Math.round(b.yd)+' yd'+(b.gps?' (GPS)':'')+'</span></p>'+
       (slow?'<p class="warn">That\'s too slow to make a crack, so SNAPR won\'t hear it. It needs a supersonic bullet.</p>':'')+
-      '<p class="note">Worked out from your Shooting profile. '+(t&&ready()?(has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
+      '<p class="note">Worked out from your Shooting profile. '+(t&&ready()?(slow?'It isn\'t sent to the target box.':has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
   // send a changed speed or angle to the target by itself: not within 15 s of a shot, and at most once a minute
-  function autoBul(){const b=bulNow(),t=st&&st.t,now=Date.now();if(!b||!t||!ready()||fw.busy||lv.on)return;
+  function autoBul(){const b=bulNow(),t=st&&st.t,now=Date.now();if(!b||!t||!ready()||fw.busy||lv.on||!cracks(b.v))return;
     if(bulSent&&!bulSent.ok&&t.spd!=null&&Math.abs(t.spd-bulSent.spd)<=2&&stAt-(num(t.age)||0)*1000>bulSent.at){bulSent.ok=1;SET.descSent=bulSent.desc;saveSet();}
     const age=(num(t.age)||0)*1000+(now-stAt);
     if(t.spd==null||age>150000||Math.abs(t.spd-b.v)<15&&SET.descSent!=null&&Math.abs(SET.descSent-b.desc)<.05)return;
     const lastBang=Math.max(0,...L.hits.slice(-1).map(h=>h.at),...L.shots.slice(-1).map(x=>x.at));
-    if(now-lastBang<15000||bulSent&&now-bulSent.at<60000||sentMsg&&now-sentMsg.at<8000)return;
+    const stuck=t.spd!=null&&!cracks(t.spd);   // the target can't work out any hit with a subsonic speed: don't wait
+    if(!stuck&&now-lastBang<15000||bulSent&&now-bulSent.at<(stuck?10000:60000)||sentMsg&&now-sentMsg.at<8000)return;
     bulSent={spd:Math.round(b.v),desc:b.desc,at:now};send("SET speed="+Math.round(b.v)+" descent="+b.desc);
     sentMsg={txt:"Sent the bullet's speed and angle for "+Math.round(b.yd)+" yd. Waiting for the target box…",at:now};cfgMsg=null;drawCfg();}
   function sendSet(){
     if(!need())return;const v=id=>num($(id).value),p=[];
-    const w=v("sn_w"),h=v("sn_h"),tF=v("sn_temp"),b=bulNow(),own=bulMine(),s=b?b.v:own?v("sn_spd"):null,d=b?b.desc:own?v("sn_desc"):null,l=v("sn_lim");
+    const w=v("sn_w"),h=v("sn_h"),tF=v("sn_temp"),b0=bulNow(),b=b0&&cracks(b0.v)?b0:null,own=!b0&&bulMine(),s0=own?v("sn_spd"):null,s=b?b.v:s0!=null&&cracks(s0)?s0:null,d=b?b.desc:s!=null?v("sn_desc"):null,l=v("sn_lim"),slow=!!(b0&&!b)||s0!=null&&s==null;
     if(!micsOn()){if(w>0)p.push("w="+Math.round(w*MM));if(h>0)p.push("h="+Math.round(h*MM));}
     if(tF!=null)p.push("temp="+(Math.round((tF-32)*5/9*10)/10));if(s>0)p.push("speed="+Math.round(s));
     if(d!=null)p.push("descent="+(Math.round(d*100)/100));if(b)bulSent={spd:Math.round(b.v),desc:b.desc,at:Date.now()};if(l!=null&&l>=0)p.push("limit="+(Math.round(l*10)/10));
     if(!p.length){sentMsg={txt:"Nothing to send: fill in at least one box.",at:Date.now(),bad:1};drawCfg();return;}
-    cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+".");
+    cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+"."+(slow?" Not the bullet's speed: it's too slow to make a crack.":""));
   }
   // the target learns which way its box faces on the pipe from a frame tipped straight back (firmware 0.5.2 on both boxes)
   function sendTip(){if(!need())return;sentMsg=null;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1,tilt:1};cfgMsg=null;drawCfg();},t=st&&st.t;
@@ -18441,47 +18445,51 @@ window.RB_SNAPR=(function(){
   const micList=bits=>[0,1,2,3].filter(i=>bits&(1<<i)).map(i=>i+1);
   const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   const signal=r=>r==null?"?":(r>=-90?"strong":r>=-105?"good":r>=-115?"weak":"very weak")+" ("+r+" dBm)";
-  function drawStat(){const e=$("snStat");if(!e)return;
-    if(!st){e.innerHTML='<p class="note">'+(ready()?"Waiting for the bench box's status…":"Not connected.")+'</p>';return;}
-    const s=st,t=s.t,W=[],B=[],T=[];
-    // bench box
-    B.push(["Battery",volts(num(s.bat))]);if(num(s.bat)!=null&&s.bat<3700)W.push("The bench box's battery is low. Charge it.");
-    B.push(["GPS",s.gps?"Fix, "+(s.sat||0)+" satellites":"No fix yet ("+(s.sat||0)+" satellites)"]);
+  /* Sean's layout (Dec 18, snapr docs/img/mock_status.png): what's wrong or Ready to shoot, the two boxes side by side, what
+     they share, the frame, and the rest folded under More details */
+  function drawStat(){const e=$("snStat"),m=$("snStatMore");if(!e||!m)return;
+    m.hidden=!st;if(!st){setH(e,'<p class="note">'+(ready()?"Waiting for the bench box's status…":"Not connected.")+'</p>');return;}
+    const s=st,t=s.t,W=[],bad=x=>'<span class="warn">'+x+'</span>',rows=a=>a.map(r=>'<tr><td>'+r[0]+'</td>'+r.slice(1).map(x=>'<td>'+x+'</td>').join("")+'</tr>').join(""),
+      two=a=>'<table class="sn-two"><thead><tr><th></th><th>Bench box</th><th>Target box</th></tr></thead><tbody>'+rows(a)+'</tbody></table>',kv=a=>'<table class="sn-two kv"><tbody>'+rows(a)+'</tbody></table>',
+      bat=mv=>mv==null?"?":mv<3700?bad(volts(mv)):volts(mv),sat=x=>(x.gps?"":"No fix, ")+(x.sat||0)+" satellites",no="–";
+    // a bullet too slow to crack: SNAPR can't hear it, and with its speed the target can't work out any other load's hits
+    const calc=SET.bulOwn?null:bulNow(),own=SET.bulOwn?num($("sn_spd")&&$("sn_spd").value):null,v=calc?calc.v:own,slow=v!=null&&!cracks(v);
+    if(slow)W.push("Too slow for SNAPR: "+Math.round(v)+" fps. This load won't make a crack. "+(calc?"Pick a supersonic Shooting profile":"Type a supersonic speed")+" in Settings.");
+    if(num(s.bat)!=null&&s.bat<3700)W.push("The bench box's battery is low. Charge it.");
     if(!s.gps)W.push("The bench box has no GPS fix yet, so there's no time of flight. Give it a clear view of the sky.");
     if(s.low)W.push("The bench mic's level is too close to rest. Turn its pot up a little.");
-    B.push(["Bench mic",s.low?'<span class="warn">Level too low</span>':"OK"]);
-    B.push(["Pair number",s.pair!=null?s.pair:"?"]);B.push(["Shots heard",s.shots!=null?s.shots:"?"]);B.push(["Hits from the target",s.hits!=null?s.hits:"?"]);
-    B.push(["Firmware",esc(s.fw||"?")+(s.b?" · boot "+esc(s.b):"")]);
-    // target box
-    if(!t){W.push("No report from the target box yet. It sends one when it's switched on, then every 30 s for 5 minutes, then every 2 minutes. Check it's switched on and on pair "+(s.pair!=null?s.pair:"?")+".");}
+    let mics=no,tilt="",h="",age=null;
+    if(!t)W.push("No report from the target box yet. It sends one when it's switched on, then every 30 s for 5 minutes, then every 2 minutes. Check it's switched on and on pair "+(s.pair!=null?s.pair:"?")+".");
     else{
-      const age=Math.round((num(t.age)||0)+(Date.now()-stAt)/1000);
-      T.push(["Last report",age+" s ago"]);if(age>260)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
-      T.push(["Firmware",esc(t.fw||"older than 0.5.0")]);
-      T.push(["Battery",volts(num(t.bat))]);if(num(t.bat)!=null&&t.bat<3700)W.push("The target box's battery is low. Charge it.");
-      T.push(["Radio signal",signal(num(t.rssi))]);if(num(t.rssi)!=null&&t.rssi<-115)W.push("The radio signal from the target is very weak.");
-      const tilt=num(t.tilt)||0,ln=num(t.ln),rl=num(t.rl),sw=num(t.sw);
-      if(!(tilt&1)){T.push(["Tilt","No tilt sensor found"]);W.push("The target box can't find its tilt sensor.");}
-      else{T.push(["Lean",f1(ln)+"°"]);T.push(["Roll",f1(rl)+"°"]);T.push(["Sway",f1(sw)+"°"]);T.push(["Tilt zeroed",tilt&2?"Yes":'<span class="warn">No</span>']);
-        if(!(tilt&2))W.push("Tilt isn't zeroed yet. Settings › Calibrate tilt sensor sets it up.");
-        // the target corrects each hit for its lean, so only a big one matters (Sean, Dec 18)
-        else if(Math.abs(ln||0)>5||Math.abs(rl||0)>5)W.push("The frame is leaning a lot (lean "+f1(ln)+"°, roll "+f1(rl)+"°). Did it get bumped? Settings › Calibrate tilt sensor shows it live.");
-        if(Math.abs(sw||0)>2)W.push("The frame is swaying "+f1(sw)+"°. Put more weight on the legs.");}
-      T.push(["GPS",t.gps?"Fix, "+(t.sat||0)+" satellites":"No fix yet ("+(t.sat||0)+" satellites)"]);
+      age=Math.round((num(t.age)||0)+(Date.now()-stAt)/1000);
+      if(age>260)W.push("Nothing from the target box for "+age+" s. Is it on, in range and on the same pair number?");
+      if(num(t.bat)!=null&&t.bat<3700)W.push("The target box's battery is low. Charge it.");
+      if(num(t.rssi)!=null&&t.rssi<-115)W.push("The radio signal from the target is very weak.");
       if(!t.gps)W.push("The target box has no GPS fix yet, so there's no time of flight.");
+      const tb_=num(t.tilt)||0,ln=num(t.ln)||0,rl=num(t.rl)||0,sw=num(t.sw)||0;
+      if(!(tb_&1)){tilt=bad("No tilt sensor found");W.push("The target box can't find its tilt sensor.");}
+      else if(!(tb_&2)){tilt=bad("Not calibrated");W.push("The tilt isn't calibrated yet. Settings › Calibrate tilt sensor.");}
+      else{const a=[[ln,"back","forward"],[rl,"right","left"]].filter(q=>Math.abs(q[0])>=.05).map(q=>f1(Math.abs(q[0]))+"° "+(q[0]>0?q[1]:q[2])).join(", ");tilt=a||"Plumb";
+        // the target corrects each hit for its lean, so only a big one matters (Sean, Dec 18)
+        if(Math.abs(ln)>5||Math.abs(rl)>5){tilt=bad(tilt);W.push("The frame is leaning a lot ("+a+"). Did it get bumped? Settings › Calibrate tilt sensor shows it live.");}}
+      if((tb_&1)&&Math.abs(sw)>2)W.push("The frame is swaying "+f1(sw)+"°. Put more weight on the legs.");
       const dead=micList(num(t.dead)||0),low=micList(num(t.low)||0);
-      T.push(["Mics",dead.length||low.length?'<span class="warn">'+[dead.length?"Not hearing: "+dead.join(", "):"",low.length?"Level low: "+low.join(", "):""].filter(Boolean).join(" · ")+'</span>':"All 4 OK"]);
+      mics=dead.length||low.length?bad([dead.length?"Not hearing: "+dead.join(", "):"",low.length?"Level low: "+low.join(", "):""].filter(Boolean).join(" · ")):"All 4 OK";
       if(dead.length)W.push("Mic"+(dead.length>1?"s ":" ")+andList(dead)+" missed the last 3 shots. Check "+(dead.length>1?"their cables and pods":"its cable and pod")+".");
       if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
-      if(t.mics)T.push(["Mic positions","From a photo"]);else T.push(["Frame",t.w&&t.h?f1(inch(t.w))+" × "+f1(inch(t.h))+" in (mic to mic)":"?"]);
-      T.push(["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]);T.push(["Bullet speed at target",t.spd!=null?t.spd+" fps":"?"]);{const b=bulNow();if(b)T.push(["Shooting profile",esc(b.name)]);}
-      if(t.up!=null)T.push(["On for",t.up<3600?Math.round(t.up/60)+" min":(t.up/3600).toFixed(1)+" h"]);
+      if(!slow&&t.spd!=null&&!cracks(t.spd))W.push("The target box still has "+t.spd+" fps, too slow to work out hits."+(calc?" The right speed is on its way.":" Tap Send settings in Settings."));
       // the boxes are empty and nobody's typed in them: start from what the target already has
-      if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=Math.round(inch(t.w)*10)/10;if(t.h)$("sn_h").value=Math.round(inch(t.h)*10)/10;if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}}
-    const kv=a=>'<dl class="sn-kv">'+a.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+v+'</dd>').join("")+'</dl>';
-    e.innerHTML=(W.length?'<ul class="sn-warn">'+W.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>':'<p class="sn-ok"><b>All good.</b></p>')+
-      '<div class="sn-grid"><div><h3>Bench box</h3>'+kv(B)+'</div><div><h3>Target box</h3>'+(t?kv(T):'<p class="note">No report yet.</p>')+'</div></div>';
-  }
+      if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=Math.round(inch(t.w)*10)/10;if(t.h)$("sn_h").value=Math.round(inch(t.h)*10)/10;if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}
+      const sg=signal(num(t.rssi)).replace(/ \(.*/,""),both=[["Radio signal",sg[0].toUpperCase()+sg.slice(1)+' <small>('+(age<120?age+" s":Math.round(age/60)+" min")+' ago)</small>'],["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]];
+      if(calc)both.push(["Shooting profile",esc(calc.name)]);
+      both.push(["Speed at target",slow?bad(Math.round(v)+" fps"):t.spd==null?"?":cracks(t.spd)?t.spd+" fps":bad(t.spd+" fps")]);
+      h='<h3>Both boxes</h3>'+kv(both)+'<h3>Frame</h3>'+kv([t.mics?["Mic positions","From a photo"]:["Size",t.w&&t.h?Math.round(inch(t.w)*10)/10+" × "+Math.round(inch(t.h)*10)/10+" in":"?"],["Tilt",tilt]]);
+      setH($("snStat2"),two([["Firmware",esc(s.fw||"?"),esc(t.fw||"older than 0.5.0")],["Counted",(s.shots!=null?s.shots:"?")+" shots heard",(s.hits!=null?s.hits:"?")+" hits sent"]])+
+        kv([["Pair number",s.pair!=null?esc(s.pair):"?"],["Signal number",t.rssi!=null?t.rssi+" dBm":"?"],["Tilt sensor",!(tb_&1)?bad("Not found"):tb_&2?"Calibrated":bad("Not calibrated")],["Frame sway",f1(sw)+"°"],
+          ["Target box on for",t.up==null?"?":t.up<3600?Math.round(t.up/60)+" min":(t.up/3600).toFixed(1)+" h"]]));}
+    if(!t)setH($("snStat2"),two([["Firmware",esc(s.fw||"?"),no],["Counted",(s.shots!=null?s.shots:"?")+" shots heard",(s.hits!=null?s.hits:"?")+" hits sent"]])+kv([["Pair number",s.pair!=null?esc(s.pair):"?"]]));
+    setH(e,(W.length?'<div class="sn-say bad">'+(W.length>1?'<ul>'+W.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>':esc(W[0]))+'</div>':'<div class="sn-say">✓ Ready to shoot</div>')+
+      two([["Battery",bat(num(s.bat)),t?bat(num(t.bat)):no],["GPS",s.gps?sat(s):bad(sat(s)),t?(t.gps?sat(t):bad(sat(t))):no],["Mics",s.low?bad("Level too low"):"OK",mics]])+h);}
   /* ----- distance to the target from GPS (bench fw 0.4.0, Dec 13): both boxes average their GPS position minute by minute and
      the bench box compares the same minutes (status "gd": n minutes, m meters, pm +/- meters, dz target higher by, age s).
      With a Shooting profile picked: how far to dial up from its zero, from its dope card. ----- */
