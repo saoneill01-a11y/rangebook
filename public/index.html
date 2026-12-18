@@ -455,7 +455,7 @@ table.sn-two{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 6
 .sn-plot .frm{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:6 4}
 .sn-k.a{color:var(--accent)}.sn-k.g{color:var(--muted);opacity:.6}.sn-k.m{color:var(--fg)}tr.sn-bad td{color:var(--muted)}
 .snfold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.snfold>summary::-webkit-details-marker{display:none}.snfold>summary h2{margin:0}.snfold>summary::after{content:"▾";font-size:calc(18px*var(--fs));color:var(--muted)}.snfold[open]>summary::after{content:"▴"}.snfold[open]>summary{margin-bottom:8px}
-.sn-ol{margin:4px 0 8px;padding-left:22px;font-size:calc(14px*var(--fs))}.sn-ol li{margin:8px 0}.sn-lv{display:flex;align-items:center;gap:16px;margin:4px 0}.sn-lv svg{width:124px;flex:none}.sn-lv .o{fill:var(--sunk);stroke:var(--muted);stroke-width:1.5}.sn-lv .i{fill:none;stroke:var(--accent);stroke-width:1.5}.sn-lv .x{stroke:var(--line);stroke-width:1}.sn-lv .b{fill:var(--warn)}.sn-lv.ok .b{fill:var(--accent)}.sn-lv.old{opacity:.5}.sn-lv .n{margin:6px 0;line-height:1.15}.sn-lv .n b{display:block;font-size:calc(30px*var(--fs));font-variant-numeric:tabular-nums}.sn-lv .n span{font-size:calc(14px*var(--fs));color:var(--muted)}.snfold h3{margin:18px 0 4px}.sn-wh{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.sn-wh .field{flex:1 1 72px;min-width:0;max-width:150px;margin:0}.sn-wh .btn{flex:0 0 auto}.snfold .row,.sndlg .row{margin-top:10px}.snfold .lvmic{margin:12px 0}.snfold .grid{align-items:end}#snBulSel select{min-height:0;height:auto;width:100%}#snBulSel{align-items:end}#snRoot #snConn+.row,#snRoot #snStat+.row{margin-top:10px}
+.sn-ol{margin:4px 0 8px;padding-left:22px;font-size:calc(14px*var(--fs))}.sn-ol li{margin:8px 0}.sn-lv{display:flex;align-items:center;gap:16px;margin:4px 0}.sn-lv svg{width:124px;flex:none}.sn-lv .o{fill:var(--sunk);stroke:var(--muted);stroke-width:1.5}.sn-lv .i{fill:none;stroke:var(--accent);stroke-width:1.5}.sn-lv .x{stroke:var(--line);stroke-width:1}.sn-lv .b{fill:var(--warn)}.sn-lv.ok .b{fill:var(--accent)}.sn-lv.old{opacity:.5}.sn-lv .n{margin:6px 0;line-height:1.15}.sn-lv .n b{display:block;font-size:calc(30px*var(--fs));font-variant-numeric:tabular-nums}.sn-lv .n span{font-size:calc(14px*var(--fs));color:var(--muted)}.snfold h3{margin:18px 0 4px}.sn-wh{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.sn-wh .field{flex:1 1 72px;min-width:0;max-width:150px;margin:0}.sn-wh .btn{flex:0 0 auto}.snfold .row,.sndlg .row{margin-top:10px}.snfold .lvmic{margin:12px 0}.snfold .grid{align-items:end}#snBulSel select{min-height:0;height:auto;width:100%}#snBulSel{align-items:end}#snRoot .lvmic{color:var(--fg)}#snRoot #snConn+.row,#snRoot #snStat+.row{margin-top:10px}
 dialog.sndlg{border:0;padding:0;background:transparent;color:var(--fg);width:min(460px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;overflow:auto}dialog.sndlg::backdrop{background:rgba(0,0,0,.5)}dialog.sndlg .snc{max-width:none;box-shadow:none;border:1px solid var(--line)}dialog.sndlg .snc-head{position:sticky;top:0;background:var(--surface);border-radius:12px 12px 0 0;z-index:1}
 .snc-back{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}
 .snc{background:var(--surface);color:var(--fg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);width:100%;max-width:460px}
@@ -5426,7 +5426,7 @@ function estBC(L){const d=bcDia(L),w=num(L.w);if(!(d>0&&w>0))return .3;return Ma
 const bcUse=L=>num(L.bc)>0?{bc:num(L.bc),bcm:L.bcm==="G7"?"G7":"G1",est:false}:{bc:estBC(L),bcm:"G1",est:true};
 function simulate(L){
   const BCU=bcUse(L);
-  const MR=L.lr?2000:1000;
+  const MR=L.simMR>0?L.simMR:L.lr?2000:1000;   // how far to follow the bullet: the chart's range, or as far as the caller asks (SNAPR)
   const T=L.temp==null?59:L.temp, alt=L.alt==null?0:L.alt;
   const rho=Math.pow(1-6.8756e-6*alt,5.2559)*518.67/(T+459.67);
   const sos=49.0223*Math.sqrt(T+459.67);
@@ -18174,9 +18174,9 @@ window.RB_SNAPR=(function(){
      when they change. SET.bulOwn: typed by hand instead. */
   let bulSent=null;
   function bulCalc(){const P=distProf();if(!P.id)return {err:"Add a Shooting profile (with its velocity and BC) and the speed and angle come from it."};
-    const g=gdNow(),gps=g&&num(g.n)>=3,yd=gps?num(g.m)/0.9144:dist(),B=RB_TRAJ.solve(P.id);
+    const g=gdNow(),gps=g&&num(g.n)>=3,yd=gps?num(g.m)/0.9144:dist(),B=RB_TRAJ.solve(P.id,{simMR:FAR});
     if(!B||B.err)return {err:B&&B.err||"That Shooting profile isn't complete.",P};
-    if(yd+2>B.last)return {err:"Too far for this profile.",P,yd,gps};
+    if(yd+2>B.last)return {err:"This bullet can't be followed past "+Math.round(B.last)+" yd.",P,yd,gps};
     const x=Math.max(2,yd),a=B.at(x),m=(B.at(x+1).path-B.at(x-1).path)/72;
     return {P,yd,gps,v:a.v,desc:Math.round(-Math.atan(m)*18000/Math.PI)/100,name:B.name};}
   const bulNow=()=>{if(SET.bulOwn)return null;const b=bulCalc();return b&&!b.err&&b.v>0?b:null;};
@@ -18194,7 +18194,7 @@ window.RB_SNAPR=(function(){
     const v=Math.round(b.v),has=t&&t.spd!=null&&Math.abs(t.spd-v)<15,slow=!cracks(b.v);
     setH(e,'<p><b>'+v+' fps</b>, '+(b.desc>=.1?'coming down at <b>'+b.desc.toFixed(1)+'°</b>':b.desc<=-.1?'still climbing <b>'+(-b.desc).toFixed(1)+'°</b>':'flying about <b>level</b>')+' <span class="sn-t">at '+Math.round(b.yd)+' yd'+(b.gps?' (GPS)':'')+'</span></p>'+
       (slow?'<p class="warn">That\'s too slow to make a crack, so SNAPR won\'t hear it. It needs a supersonic bullet.</p>':'')+
-      (L.picked?'':'<p class="warn">No profile picked yet, so this is the first one in your list. Pick the one you\'re shooting.</p>')+'<p class="note">Worked out from your Shooting profile. '+(t&&ready()?(slow?'It isn\'t sent to the target box.':has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
+      (L.picked?'':'<p class="warn">No profile picked yet, so this is the first one in your list. Pick the one you\'re shooting.</p>')+'<p class="note">Worked out from your Shooting profile. '+(slow?'It isn\'t sent to the target box.':t&&ready()?(has?'The target box has it.':'It\'s sent to the target box by itself.'):'It\'s sent to the target box by itself once you\'re connected.')+'</p>');}
   // send a changed speed or angle to the target by itself: not within 15 s of a shot, and at most once a minute
   function autoBul(){const b=bulNow(),t=st&&st.t,now=Date.now();if(!b||!t||!ready()||fw.busy||lv.on||!cracks(b.v))return;
     if(bulSent&&!bulSent.ok&&t.spd!=null&&Math.abs(t.spd-bulSent.spd)<=2&&stAt-(num(t.age)||0)*1000>bulSent.at){bulSent.ok=1;SET.descSent=bulSent.desc;saveSet();}
@@ -18527,6 +18527,7 @@ window.RB_SNAPR=(function(){
      the bench box compares the same minutes (status "gd": n minutes, m meters, pm +/- meters, dz target higher by, age s).
      With a Shooting profile picked: how far to dial up from its zero, from its dope card. ----- */
   let distMsg=null;
+  const FAR=3000;   // yards: follow the bullet this far whatever range the profile's chart shows (Sean, Dec 18)
   const GD_GOOD=10;   // minutes for "settled"
   function gdNow(){const g=st&&st.gd;return g&&num(g.n)>0&&num(g.m)>0?g:null;}
   function distProf(){const T=(window.RB_TRAJ&&RB_TRAJ.all())||[];const ok=T.filter(t=>!t.sg);
@@ -18558,9 +18559,9 @@ window.RB_SNAPR=(function(){
     const P=distProf();sel.hidden=!P.list.length;
     if(!P.list.length)h+='<p class="note">Add a Shooting profile to see how far to dial.</p>';
     else{setH(sel,'<div class="field zafield" style="max-width:420px;margin:10px 0 0"><label for="snDistProf">Shooting profile</label><select id="snDistProf">'+P.list.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===P.id?' selected':'')+'>'+esc(t.name)+'</option>').join("")+'</select></div>');
-      const B=RB_TRAJ.solve(P.id);
+      const B=RB_TRAJ.solve(P.id,{simMR:FAR});
       if(!B||B.err)h+='<p class="warn">'+esc(B?B.err:"")+'</p>';
-      else if(yd+pmYd>B.last)h+='<p class="warn">Too far for this profile.</p>';
+      else if(yd+pmYd>B.last)h+='<p class="warn">This bullet can\'t be followed past '+U.s("yd",Math.round(B.last),0)+'.</p>';
       else{const MIL=B.unit==="mil",UF=MIL?3.6:1.0472,UN=MIL?"MIL":"MOA",up=d=>-B.at(d).path/(d*UF/100),f=v=>{const s=v.toFixed(1);return s==="-0.0"?"0.0":s;};
         const u=up(yd),lo=up(Math.max(1,yd-pmYd)),hi=up(yd+pmYd),ck=B.click,wa=B.at(yd),w=wa.drift/(yd*UF/100);
         h+='<div class="sn-dial"><div class="note" style="margin:0">From your '+U.s("yd",B.z,0)+' zero, dial '+(u<0?'down':'up')+'</div>'+
