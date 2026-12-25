@@ -6748,8 +6748,8 @@ function shotByShotHtml(g){
 function pressHtml(g,canEdit){
   const p=g.press||{},any=pressList(g).length;
   if(!canEdit&&!any)return "";
-  return '<details class="pressd"'+(any?'':'')+'><summary>Pressure signs'+(any?': <b>'+esc(pressList(g).join(", "))+'</b>':' <span class="note">none noted</span>')+'</summary><div class="press" data-press="'+g.id+'">'+PRESS.map(([k,n])=>'<button type="button" class="pchip'+(p[k]?' on':'')+'" data-pk="'+k+'" aria-pressed="'+(p[k]?'true':'false')+'"'+(canEdit?'':' disabled')+'>'+n+'</button>').join("")+
-    '<label class="pexp">Case head expansion ('+U.u("dim")+')<input type="number" inputmode="decimal" step="any" id="ghx_'+g.id+'" placeholder="optional"'+(canEdit?'':' disabled')+'></label></div></details>';
+  return '<details class="pressd"'+(any?'':'')+'><summary>Pressure signs'+(any?': <b>'+esc(pressList(g).join(", "))+'</b>':' <span class="note">none noted</span>')+'</summary><div class="press" data-press="'+esc(g.id)+'">'+PRESS.map(([k,n])=>'<button type="button" class="pchip'+(p[k]?' on':'')+'" data-pk="'+k+'" aria-pressed="'+(p[k]?'true':'false')+'"'+(canEdit?'':' disabled')+'>'+n+'</button>').join("")+
+    '<label class="pexp">Case head expansion ('+U.u("dim")+')<input type="number" inputmode="decimal" step="any" id="ghx_'+esc(g.id)+'" placeholder="optional"'+(canEdit?'':' disabled')+'></label></div></details>';
 }
 
 /* ---------- + Shot / − Shot, shared by load-development groups and range-trip strings ---------- */
@@ -6918,7 +6918,7 @@ function cmpFacts(id){
   const L=loads.get(id);if(!L)return null;
   const ch=loadCharge(L),opt=ch>0?chargeOptions(L).find(o=>sameCharge(o.c,ch)):null;
   let best=null,bestSd=null;(L.groups||[]).forEach(g=>{const m=groupMoa(g);if(m!=null&&(!best||m<best.v))best={v:m,c:num(g.charge)};const st=stats(g,L);if(st&&st.n>=3&&(!bestSd||st.sd<bestSd.v))bestSd={v:st.sd,c:num(g.charge)};});
-  const rc=roundCost(L,ch,L.brassLotId||null),loaded=(L.batches||[]).reduce((a,b)=>a+(b.n||0),0);
+  const rc=roundCost(L,ch,L.brassLotId||null),loaded=(L.batches||[]).reduce((a,b)=>a+(num(b.n)||0),0);
   return {id,L,ch,work:num(L.workCharge)>0,s:opt&&opt.s,moa:opt?opt.moa:null,best,bestSd,cost:rc.total,costPartial:rc.total!=null&&rc.missing.length>0,loaded};
 }
 // Compare loads (2.55.58): a pop-up with two loads of the same cartridge
@@ -9852,14 +9852,14 @@ function lotsFor(L){const all=[...(comps.brass||[])].sort((a,b)=>CK.brass.label(
 function ladderLogHtml(L,lad){
   const g=lad.logged;
   if(g){const used=new Set((g.ded||[]).map(d=>d[1])),low=lowStock().filter(x=>used.has(x.c.id)).map(x=>x.label+" ("+x.left+" left)"),lot=g.lotId&&(comps.brass||[]).find(c=>c.id===g.lotId);
-    return '<div class="ladlog done"><span>'+(g.took&&g.took.length?'Took <b>'+esc(g.took.join(", "))+'</b> out of inventory':'Logged <b>'+g.n+' rounds</b>')+' on '+esc(fmtDate(g.at))+(lot?' · '+esc(CK.brass.label(lot)):'')+'.'+
+    return '<div class="ladlog done"><span>'+(g.took&&g.took.length?'Took <b>'+esc(g.took.join(", "))+'</b> out of inventory':'Logged <b>'+esc(g.n)+' rounds</b>')+' on '+esc(fmtDate(g.at))+(lot?' · '+esc(CK.brass.label(lot)):'')+'.'+
       (g.skipped&&g.skipped.length?' Not tracked: '+esc(g.skipped.join(", "))+'.':'')+(low.length?' Running low: '+esc(low.join(", "))+'.':'')+'</span>'+
-      '<button class="btn small edit-only" type="button" data-ladunlog="'+lad.id+'">Put them back</button></div>';}
+      '<button class="btn small edit-only" type="button" data-ladunlog="'+esc(lad.id)+'">Put them back</button></div>';}
   const {n,lb}=ladderRounds(L,lad);if(!(n>0))return '';
   const lots=lotsFor(L);
   return '<div class="ladlog edit-only"><span class="note">Loaded them? <b>'+n+' rounds</b>: '+n+' bullets, '+n+' primers, '+U.s("lb",lb,3)+' ('+Math.round(lb*7000*10)/10+' gr) of powder.</span>'+
-    (lots.length?'<label class="lotpick">Brass lot <select class="fieldselect" data-ladlot="'+lad.id+'"><option value="">None</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></label>':'')+
-    '<button class="btn" type="button" data-ladlog="'+lad.id+'">Take components out of inventory</button></div>';
+    (lots.length?'<label class="lotpick">Brass lot <select class="fieldselect" data-ladlot="'+esc(lad.id)+'"><option value="">None</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></label>':'')+
+    '<button class="btn" type="button" data-ladlog="'+esc(lad.id)+'">Take components out of inventory</button></div>';
 }
 /* ---------- loaded-round batches on a load: take components out of inventory ---------- */
 function bindBatches(L){
@@ -9883,7 +9883,7 @@ function bindBatches(L){
     const B=L.batches||[],box=$("batchList");if(!box)return;
     const hs=$("batchHistSum"),hd=$("batchHist");
     if(!B.length){box.innerHTML="";if(hd)hd.hidden=true;return;}
-    const tot=B.reduce((a,b)=>a+(b.n||0),0);if(hd)hd.hidden=false;if(hs)hs.textContent="Batch history ("+B.length+" batch"+(B.length===1?"":"es")+", "+tot.toLocaleString()+" rounds)";
+    const tot=B.reduce((a,b)=>a+(num(b.n)||0),0);if(hd)hd.hidden=false;if(hs)hs.textContent="Batch history ("+B.length+" batch"+(B.length===1?"":"es")+", "+tot.toLocaleString()+" rounds)";
     box.innerHTML='<p class="note">'+tot.toLocaleString()+' round'+(tot===1?'':'s')+' loaded in '+B.length+' batch'+(B.length===1?'':'es')+'.</p><div class="tstrings">'+
       [...B].reverse().map(b=>{const lot=b.lotId&&(comps.brass||[]).find(c=>c.id===b.lotId);
         return '<div class="tstr"><div class="tstrhead"><b>'+esc(b.n)+' rounds</b><span class="note">'+esc(fmtDate(b.date))+(b.charge!=null?' · '+esc(b.charge)+' gr':'')+(lot?' · '+esc(CK.brass.label(lot)):'')+(b.cpr!=null?' · '+money(b.cpr*b.n)+(b.cprPartial?'+':'')+' ('+money(b.cpr)+'/round)':'')+'</span><button class="btn small" type="button" data-blabel="'+esc(b.id)+'">Label</button><button class="btn small danger" type="button" data-bdel="'+esc(b.id)+'">Remove</button></div><div class="lblrow" id="lbl_'+esc(b.id)+'" hidden></div></div>';}).join("")+'</div>';
@@ -12857,7 +12857,7 @@ function recipeCartNote(L){const box=$("ld_cartNote");if(!box||!window.RB_CARTS)
   const g=(typeof rifles!=="undefined"?rifles:[]).find(r=>r.id===L.rifleId);if(g&&g.cartridge&&L.cartridge){const f=RB_CARTS.fits(g.cartridge,L.cartridge);if(!f.ok)out.push('<span class="err">'+f.msg.replace("this load is","this recipe is")+'</span>');else if(f.caution&&f.note)out.push('<span><b>Check first:</b> '+esc(f.note)+'</span>');}
   box.innerHTML=out.map(x=>'<div>'+x+'</div>').join("");}
 function field(id,label,val,type,extra){
-  type=type||"text";
+  type=type||"text";id=esc(id); // ids from a load or ladder are part of it
   const cls=type==="text"?' class="text"':"";
   const im=type==="number"?' inputmode="decimal" step="any"':"";
   return '<div class="field'+(extra||"")+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'"'+cls+im+' value="'+esc(val==null?"":val)+'" autocomplete="off"></div>';
@@ -12977,41 +12977,41 @@ function renderDetail(){
   LADS.forEach(lad=>{
     const lg=ladderGroups(L,lad);
     const lf=!!LADFOLD[lad.id];
-    h+='<div class="ladcard'+(lf?' folded':'')+'" id="lad_'+lad.id+'"><div class="ladhead"><button class="ladtog" type="button" data-ladtog="'+lad.id+'" aria-expanded="'+(lf?'false':'true')+'" aria-controls="lb_'+lad.id+'"><h3>'+esc(ladderName(L,lad))+'</h3><span class="ls" id="ls_'+lad.id+'">'+esc(ladderSum(L,lad))+'</span><span class="chev" aria-hidden="true"></span></button>'+
-      '</div><div class="ladbody" id="lb_'+lad.id+'"'+(lf?' hidden':'')+'>';
+    h+='<div class="ladcard'+(lf?' folded':'')+'" id="lad_'+esc(lad.id)+'"><div class="ladhead"><button class="ladtog" type="button" data-ladtog="'+esc(lad.id)+'" aria-expanded="'+(lf?'false':'true')+'" aria-controls="lb_'+esc(lad.id)+'"><h3>'+esc(ladderName(L,lad))+'</h3><span class="ls" id="ls_'+esc(lad.id)+'">'+esc(ladderSum(L,lad))+'</span><span class="chev" aria-hidden="true"></span></button>'+
+      '</div><div class="ladbody" id="lb_'+esc(lad.id)+'"'+(lf?' hidden':'')+'>';
     h+='<div class="grid ladtop">'+field("lt_"+lad.id+"_loaded","Loaded date",lad.loaded,"date")+field("lt_"+lad.id+"_tested","Tested date",lad.tested,"date")+field("lt_"+lad.id+"_temp","Temperature ("+U.u("F")+")",lad.temp,"number")+field("lt_"+lad.id+"_dist","Distance ("+U.u("yd")+")",lad.dist,"number")+
       (()=>{const ps=partsOf(L.rifleId),cur=("partId" in lad)?lad.partId:(L.partId||"");if(!ps.length&&!cur)return '';
-        return '<div class="field wide"><label for="lt_'+lad.id+'_part">Barrel</label><select id="lt_'+lad.id+'_part" class="fieldselect" data-ladpart="'+lad.id+'"><option value="">The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(cur===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+
+        return '<div class="field wide"><label for="lt_'+esc(lad.id)+'_part">Barrel</label><select id="lt_'+esc(lad.id)+'_part" class="fieldselect" data-ladpart="'+esc(lad.id)+'"><option value="">The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(cur===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+
           (cur&&!ps.some(p=>p.id===cur)?'<option value="'+esc(cur)+'" selected>'+esc((parts.find(p=>p.id===cur)&&partName(parts.find(p=>p.id===cur)))||"Another barrel")+'</option>':'')+'</select></div>';})()+'</div>';
     // the Athlon on a ladder (2.46.3): its shots fill the first group still waiting for shots, then the next, in ladder order
     // (2.55.46) like a range trip's bar: Connect BLIPR, Connect Athlon and Live target at the top of the ladder
     if(lg.length&&canEdit)h+='<div class="tripsess ladsess" role="group" aria-label="Shoot this ladder">'+
-      (window.RB_BLIPR?'<button class="sbtn" type="button" data-ladch="blipr" data-lad="'+lad.id+'" data-bliprbtn><b>Connect BLIPR</b><span>tap to connect</span></button>':'')+
-      '<button class="sbtn" type="button" data-ladch="athlon" data-lad="'+lad.id+'" data-athbtn><b>Connect Athlon</b><span>tap to connect</span></button>'+
-      '<button class="sbtn" type="button" data-ladlive="'+lad.id+'"><b>Live target</b><span>'+esc(ladderShotsNote(L,lad))+'</span></button></div>'+
-      '<div class="chadvn" data-chadv="lad:'+esc(openId)+'" data-chgids="'+esc(lg.map(g=>g.id).join(","))+'" role="status" hidden></div><p class="note ladmsg" id="lam_'+lad.id+'" aria-live="polite"></p>';
-    h+='<div id="llog_'+lad.id+'">'+ladderLogHtml(L,lad)+'</div>';
+      (window.RB_BLIPR?'<button class="sbtn" type="button" data-ladch="blipr" data-lad="'+esc(lad.id)+'" data-bliprbtn><b>Connect BLIPR</b><span>tap to connect</span></button>':'')+
+      '<button class="sbtn" type="button" data-ladch="athlon" data-lad="'+esc(lad.id)+'" data-athbtn><b>Connect Athlon</b><span>tap to connect</span></button>'+
+      '<button class="sbtn" type="button" data-ladlive="'+esc(lad.id)+'"><b>Live target</b><span>'+esc(ladderShotsNote(L,lad))+'</span></button></div>'+
+      '<div class="chadvn" data-chadv="lad:'+esc(openId)+'" data-chgids="'+esc(lg.map(g=>g.id).join(","))+'" role="status" hidden></div><p class="note ladmsg" id="lam_'+esc(lad.id)+'" aria-live="polite"></p>';
+    h+='<div id="llog_'+esc(lad.id)+'">'+ladderLogHtml(L,lad)+'</div>';
     if(!lg.length)h+='<p class="ladempty">No groups in this ladder yet.</p>';
     lg.forEach(g=>{
       const i=L.groups.indexOf(g),col=COLORS[i%COLORS.length];
-      h+='<div class="gcard" style="--gc:'+col+'" data-btlive="lad:'+esc(openId)+':'+g.id+'"><div class="ghead"><span class="t" id="gt_'+g.id+'" style="color:'+col+'">'+esc(gName(g,i))+'</span><span class="chip maxchip" id="gmax_'+g.id+'" hidden></span>'+
+      h+='<div class="gcard" style="--gc:'+col+'" data-btlive="lad:'+esc(openId)+':'+esc(g.id)+'"><div class="ghead"><span class="t" id="gt_'+esc(g.id)+'" style="color:'+col+'">'+esc(gName(g,i))+'</span><span class="chip maxchip" id="gmax_'+esc(g.id)+'" hidden></span>'+
         '</div>';
       h+='<div class="grid">'+
         field("g_"+g.id+"_charge","Charge (gr)",g.charge,"number")+
         field("g_"+g.id+"_groupSize","Group size ("+U.u("in")+")",g.groupSize,"number")+
         field("g_"+g.id+"_label","Label (optional)",g.label,"text")+'</div>';
-      h+='<div class="shots" data-shotset="'+g.id+'">';
+      h+='<div class="shots" data-shotset="'+esc(g.id)+'">';
       (g.shots||[]).forEach((v,j)=>{
-        h+='<div class="shot" data-k="'+j+'"><label for="s_'+g.id+'_'+j+'">'+(j+1)+'</label><input id="s_'+g.id+'_'+j+'" data-g="'+g.id+'" data-s="'+j+'" type="number" inputmode="numeric" step="1" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",v,0)))+'"></div>';
+        h+='<div class="shot" data-k="'+j+'"><label for="s_'+esc(g.id)+'_'+j+'">'+(j+1)+'</label><input id="s_'+esc(g.id)+'_'+j+'" data-g="'+esc(g.id)+'" data-s="'+j+'" type="number" inputmode="numeric" step="1" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",v,0)))+'"></div>';
       });
       // 2.46: + Shot and the numbers stay out; the rest of a group's buttons are under More, the pressure signs behind one line
-      h+='</div>'+shotPickBar(g.id)+'<div class="row"><button class="btn edit-only" type="button" data-addshot="'+g.id+'">+ Shot</button><div class="stats" id="st_'+g.id+'"></div></div><div class="sbs" id="sb_'+g.id+'"></div>'+pressHtml(g,canEdit)+
-        '<details class="moredet edit-only gmore"><summary>More</summary><div class="row"><button class="btn" type="button" data-pickshot="'+g.id+'"'+((g.shots||[]).length?'':' hidden')+'>− Shot</button><button class="btn" type="button" data-import="'+g.id+'">Import chronograph file</button><button class="btn" type="button" data-btg="'+g.id+'" data-btkey="lad:'+esc(openId)+':'+g.id+'" data-bt0="Connect chronograph" data-bt1="Send chronograph shots here" data-bt2="Stop chronograph">Connect chronograph</button><button class="btn danger" type="button" data-gdel="'+g.id+'">Delete group</button></div></details></div>';
+      h+='</div>'+shotPickBar(g.id)+'<div class="row"><button class="btn edit-only" type="button" data-addshot="'+esc(g.id)+'">+ Shot</button><div class="stats" id="st_'+esc(g.id)+'"></div></div><div class="sbs" id="sb_'+esc(g.id)+'"></div>'+pressHtml(g,canEdit)+
+        '<details class="moredet edit-only gmore"><summary>More</summary><div class="row"><button class="btn" type="button" data-pickshot="'+esc(g.id)+'"'+((g.shots||[]).length?'':' hidden')+'>− Shot</button><button class="btn" type="button" data-import="'+esc(g.id)+'">Import chronograph file</button><button class="btn" type="button" data-btg="'+esc(g.id)+'" data-btkey="lad:'+esc(openId)+':'+esc(g.id)+'" data-bt0="Connect chronograph" data-bt1="Send chronograph shots here" data-bt2="Stop chronograph">Connect chronograph</button><button class="btn danger" type="button" data-gdel="'+esc(g.id)+'">Delete group</button></div></details></div>';
     });
-    h+='<div class="ladphotos" id="lp_'+lad.id+'"></div>';
-    h+='<div class="row edit-only"><button class="btn primary" type="button" data-ladd="'+lad.id+'">+ Add group</button><button class="btn" type="button" data-limport="'+lad.id+'">Import chronograph file as new group</button><button class="btn" type="button" data-llbl="'+lad.id+'"'+(lg.some(g=>num(g.charge)>0)?'':' hidden')+'>Ladder label</button></div><div class="lblrow" id="llr_'+lad.id+'" hidden></div>'+
+    h+='<div class="ladphotos" id="lp_'+esc(lad.id)+'"></div>';
+    h+='<div class="row edit-only"><button class="btn primary" type="button" data-ladd="'+esc(lad.id)+'">+ Add group</button><button class="btn" type="button" data-limport="'+esc(lad.id)+'">Import chronograph file as new group</button><button class="btn" type="button" data-llbl="'+esc(lad.id)+'"'+(lg.some(g=>num(g.charge)>0)?'':' hidden')+'>Ladder label</button></div><div class="lblrow" id="llr_'+esc(lad.id)+'" hidden></div>'+
       // at the bottom, away from the fold arrow (2.47.1)
-      '<div class="row ladend edit-only"><button class="btn danger dangerfill" type="button" data-ladel="'+lad.id+'">Delete ladder</button></div></div></div>';
+      '<div class="row ladend edit-only"><button class="btn danger dangerfill" type="button" data-ladel="'+esc(lad.id)+'">Delete ladder</button></div></div></div>';
   });
   h+='<div class="row edit-only"><button class="btn primary" id="ladderBtn" type="button">Plan a new ladder</button><button class="btn" id="ladBlank" type="button">+ Empty ladder</button><input id="chronoIn" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden multiple></div>'+
     '<p class="note edit-only'+(importMsg&&importMsg.bad?' err':'')+'" id="importState">'+(importMsg?esc(importMsg.text):'Import reads your chronograph file into the next empty groups.')+'</p></section>';
@@ -13097,7 +13097,7 @@ function renderDetail(){
   // a ladder's rounds: take the components out of inventory, or put them back
   function bindLadLog(root){
     root.querySelectorAll("[data-ladlog]").forEach(b=>b.addEventListener("click",()=>{
-      const lad=LADS.find(l=>l.id===b.dataset.ladlog);if(!lad||lad.logged)return;const sel=$("relRoot").querySelector('[data-ladlot="'+lad.id+'"]');
+      const lad=LADS.find(l=>l.id===b.dataset.ladlog);if(!lad||lad.logged)return;const sel=$("relRoot").querySelector('[data-ladlot="'+CSS.escape(lad.id)+'"]');
       if(logLadder(L,lad,sel?sel.value:null))touched(true);}));
     root.querySelectorAll("[data-ladunlog]").forEach(b=>b.addEventListener("click",()=>arm(b,"lu"+b.dataset.ladunlog,"Tap again to put them back",()=>{
       const lad=LADS.find(l=>l.id===b.dataset.ladunlog);if(!lad)return;unlogLadder(lad);touched(true);})));
@@ -13116,9 +13116,9 @@ function renderDetail(){
   });
   (L.groups||[]).forEach((g,i)=>{
     bindTop("g_"+g.id+"_charge",v=>{g.charge=num(v);const lad=LADS.find(l=>l.id===g.ladderId);const ls=lad&&$("ls_"+lad.id);if(ls)ls.textContent=ladderSum(L,lad);
-      const lb=lad&&$("relRoot").querySelector('[data-llbl="'+lad.id+'"]');if(lb)lb.hidden=!ladderGroups(L,lad).some(x=>num(x.charge)>0);if(lad)refreshLadLog(lad);});
+      const lb=lad&&$("relRoot").querySelector('[data-llbl="'+CSS.escape(lad.id)+'"]');if(lb)lb.hidden=!ladderGroups(L,lad).some(x=>num(x.charge)>0);if(lad)refreshLadLog(lad);});
     bindTop("g_"+g.id+"_label",v=>g.label=v);
-    {const box=$("relRoot").querySelector('[data-press="'+g.id+'"]');
+    {const box=$("relRoot").querySelector('[data-press="'+CSS.escape(g.id)+'"]');
      if(box){box.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;g.press=g.press||{};const k=b.dataset.pk;if(g.press[k])delete g.press[k];else g.press[k]=true;if(!Object.keys(g.press).length)delete g.press;
          b.classList.toggle("on",!!(g.press&&g.press[k]));b.setAttribute("aria-pressed",String(!!(g.press&&g.press[k])));queueSave(openId);drawChargeChart();}));
        const hx=$("ghx_"+g.id);if(hx){if(num(g.headExp)>0)U.fill(hx,"dim",g.headExp,3,4);
@@ -13551,8 +13551,8 @@ function refreshComputed(){
     if(show&&g.ladderId!==show.id)return;
     const ltag=many&&!show?' <span class="note">· '+esc(ladderName(L,(L.ladders||[]).find(l=>l.id===g.ladderId)||{}))+'</span>':'';
     h+='<tr style="--gc:'+COLORS[i%COLORS.length]+'"><td class="gname" style="color:'+COLORS[i%COLORS.length]+';font-weight:600">'+esc(gName(g,i))+ltag+flag+'</td><td data-l="Date">'+esc(fmtDate(g.date))+'</td><td data-l="Shots">'+(s?s.n:0)+'</td><td data-l="Avg fps">'+(s?vS(s.avgT):"–")+'</td><td data-l="SD">'+(s?sdS(s.sd):"–")+'</td><td data-l="ES">'+(s?esS(s.es):"–")+'</td><td data-l="Group MOA">'+(moa!=null?moa.toFixed(2):"–")+'</td>'+(MRC?'<td data-l="Mean radius">'+(groupMr(g)!=null?groupMr(g).toFixed(2):"–")+'</td>':'')+'<td data-l="Energy">'+(s&&s.me!=null?eS(s.me):"–")+'</td><td class="act">'+
-      (s&&s.w?'<button class="linkbtn" type="button" data-calc="'+g.id+'">+ Profile</button>':'')+
-      (g.charge!=null?(sameCharge(num(g.charge),num(L.workCharge))?' <span class="chip workchip">Working charge</span>':(isMine(openId)&&!L.locked?' <button class="linkbtn" type="button" data-work="'+g.charge+'">Lock and Load</button>':'')):'')+'</td></tr>';
+      (s&&s.w?'<button class="linkbtn" type="button" data-calc="'+esc(g.id)+'">+ Profile</button>':'')+
+      (g.charge!=null?(sameCharge(num(g.charge),num(L.workCharge))?' <span class="chip workchip">Working charge</span>':(isMine(openId)&&!L.locked?' <button class="linkbtn" type="button" data-work="'+esc(g.charge)+'">Lock and Load</button>':'')):'')+'</td></tr>';
   });
   const CG=relComb[openId]&&many?combinedGroups(L):[];
   CG.forEach((g,i)=>{
@@ -13561,8 +13561,8 @@ function refreshComputed(){
     const tag=' <span class="note">· '+g._groups+' group'+(g._groups===1?'':'s')+(g._ladders>1?' in '+g._ladders+' ladders':'')+'</span>';
     const dts=g._dates.length?g._dates.map(fmtDate).join(", "):"";
     h+='<tr style="--gc:'+col+'"><td class="gname" style="color:'+col+';font-weight:600">'+esc(g.charge+" gr")+tag+flag+'</td><td data-l="Date">'+esc(dts)+'</td><td data-l="Shots">'+(s?s.n:0)+'</td><td data-l="Avg fps">'+(s?vS(s.avgT):"–")+'</td><td data-l="SD">'+(s?sdS(s.sd):"–")+'</td><td data-l="ES">'+(s?esS(s.es):"–")+'</td><td data-l="Group MOA">'+(moa!=null?moa.toFixed(2)+(g._moaN>1?' <span class="note">avg of '+g._moaN+'</span>':''):"–")+'</td>'+(MRC?'<td data-l="Mean radius">'+(g._mr!=null?g._mr.toFixed(2)+(g._mrN>1?' <span class="note">avg of '+g._mrN+'</span>':''):"–")+'</td>':'')+'<td data-l="Energy">'+(s&&s.me!=null?eS(s.me):"–")+'</td><td class="act">'+
-      (s&&s.w?'<button class="linkbtn" type="button" data-calc="'+g.id+'">+ Profile</button>':'')+
-      (sameCharge(num(g.charge),num(L.workCharge))?' <span class="chip workchip">Working charge</span>':(isMine(openId)&&!L.locked?' <button class="linkbtn" type="button" data-work="'+g.charge+'">Lock and Load</button>':''))+'</td></tr>';
+      (s&&s.w?'<button class="linkbtn" type="button" data-calc="'+esc(g.id)+'">+ Profile</button>':'')+
+      (sameCharge(num(g.charge),num(L.workCharge))?' <span class="chip workchip">Working charge</span>':(isMine(openId)&&!L.locked?' <button class="linkbtn" type="button" data-work="'+esc(g.charge)+'">Lock and Load</button>':''))+'</td></tr>';
   });
   $("sumTbl").innerHTML=h+'</tbody>';
   {const n=$("sumNote");if(n)n.innerHTML=CG.length?'Combined: each charge pools every shot at that charge from all your ladders. Group (MOA) and Mean radius are averages of the groups you measured at that charge. Your ladders aren\'t changed.':'';}
@@ -13634,7 +13634,7 @@ function drawChargeChart(){
   if(stepsBox){
     let t='';
     if(moaPts.length){const b=moaPts.reduce((a,q)=>q.v<a.v?q:a);t+='<span>Tightest group <b>'+esc(gName(b.o.g,b.o.i))+' · '+b.v.toFixed(2)+' MOA</b></span>';}
-    for(let k=1;k<byC.length;k++){const d=(byC[k].avg-byC[k-1].avg)/(byC[k].c-byC[k-1].c);t+='<span>'+byC[k-1].c+'→'+byC[k].c+' gr <b>'+(d>=0?'+':'')+Math.round(U.to("fps",d))+' '+U.u("fps")+'/gr</b></span>';}
+    for(let k=1;k<byC.length;k++){const d=(byC[k].avg-byC[k-1].avg)/(byC[k].c-byC[k-1].c);t+='<span>'+esc(byC[k-1].c)+'→'+esc(byC[k].c)+' gr <b>'+(d>=0?'+':'')+Math.round(U.to("fps",d))+' '+U.u("fps")+'/gr</b></span>';}
     stepsBox.innerHTML=t;
   }
 }
@@ -15251,7 +15251,7 @@ function renderHome(){
   const TU=trainUse(),sumU=f=>TU.filter(u=>f(u.date)).reduce((a,u)=>a+u.rounds,0);
   const mon=sumR(t=>String(t.date||"").startsWith(ym))+sumU(d=>d.startsWith(ym)),year=sumR(t=>String(t.date||"").startsWith(yr))+sumU(d=>d.startsWith(yr));
   const tripsYear=live.filter(t=>String(t.date||"").startsWith(yr)).length;
-  let loaded=0;loads.forEach((L,id)=>{if(!isMine(id))return;(L.batches||[]).forEach(b=>{if(String(b.date||"").startsWith(yr))loaded+=b.n||0;});});
+  let loaded=0;loads.forEach((L,id)=>{if(!isMine(id))return;(L.batches||[]).forEach(b=>{if(String(b.date||"").startsWith(yr))loaded+=num(b.n)||0;});});
   $("homeTitle").textContent=ME&&ME.name&&ME.username!=="guest"?"Hi, "+(ME.nickname||(n=>n.charAt(0).toUpperCase()+n.slice(1))(ME.name.split(" ")[0])):"Range Book";
   let h='<section class="card" aria-label="Quick start" data-hsec="quick"><div class="row homeacts"><button class="btn primary" id="hNewTrip" type="button">Start a range trip</button><button class="btn" id="hNewLoad" type="button">+ New load</button></div>'+(homePick?'':newsTile());
   if(homePick){
@@ -15323,7 +15323,7 @@ function renderHome(){
   // reloading loads worked on lately
   const last=L=>[...(L.groups||[]).map(g=>g.date),...(L.batches||[]).map(b=>b.date)].filter(Boolean).sort().pop()||"";
   const rl=[...loads.entries()].filter(([id])=>isMine(id)).map(([id,L])=>({id,L,d:last(L)})).filter(x=>x.d).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
-  if(rl.length)h+='<section class="card" aria-label="Recent reloading" data-hsec="reload"><h2>Recent reloading</h2><div class="cartgroup">'+rl.map(x=>'<button class="loaditem" type="button" data-hload="'+esc(x.id)+'"><span class="t">'+esc(x.L.title||"Untitled load")+'</span><span class="d">'+esc([x.L.cartridge,(()=>{const n=(x.L.ladders||[]).length;return n>1?n+" ladders · ":"";})()+(x.L.groups||[]).length+" groups",(x.L.batches||[]).length?(x.L.batches||[]).reduce((a,b)=>a+(b.n||0),0)+" loaded":""].filter(Boolean).join(" · "))+'</span><span class="m">Last worked on '+esc(fmtDate(x.d))+'</span></button>').join("")+'</div></section>';
+  if(rl.length)h+='<section class="card" aria-label="Recent reloading" data-hsec="reload"><h2>Recent reloading</h2><div class="cartgroup">'+rl.map(x=>'<button class="loaditem" type="button" data-hload="'+esc(x.id)+'"><span class="t">'+esc(x.L.title||"Untitled load")+'</span><span class="d">'+esc([x.L.cartridge,(()=>{const n=(x.L.ladders||[]).length;return n>1?n+" ladders · ":"";})()+(x.L.groups||[]).length+" groups",(x.L.batches||[]).length?(x.L.batches||[]).reduce((a,b)=>a+(num(b.n)||0),0)+" loaded":""].filter(Boolean).join(" · "))+'</span><span class="m">Last worked on '+esc(fmtDate(x.d))+'</span></button>').join("")+'</div></section>';
   // most used guns: favorites (starred on Gear & Ranges) first, then by rounds fired; one tile per gun (a gun with several
   // uppers is one tile). fitHomeGuns() shows 3 rows on a computer and 6 guns on a phone. (2.18.5)
   if(rifles.length){const seen=new Set(),G=[];
@@ -15409,6 +15409,7 @@ function applyLoads(list){
     seen.add(x.id);
     if(ver[x.id])return;
     if(x.id===openId&&editingHere())return;
+    if(window.RB_LOAD_SHOWN)RB_LOAD_SHOWN(x); // this copy is what's on screen from here on
     loads.set(x.id,x.data);
     meta.set(x.id,{mine:x.mine,owner:x.owner||null,sharedWith:x.sharedWith||[],photoId:x.photoId||null,photoUrl:x.photoUrl||null,photoCount:x.photoCount||0});
   });
@@ -15417,31 +15418,32 @@ function applyLoads(list){
 async function refresh(first){
   const rv0=riflesVer;
   try{
-    const [L,B,U,R,CP,TR,AM,NT,TN]=await Promise.all([API.get("/api/loads"),API.get("/api/doc/brass"),API.get("/api/users"),API.get("/api/doc/rifles"),API.get("/api/doc/components").catch(()=>null),API.get("/api/doc/trips").catch(()=>null),API.get("/api/doc/ammo").catch(()=>null),window.GUEST?Promise.resolve(null):API.get("/api/doc/notes").catch(()=>null),API.get("/api/doc/training").catch(()=>null)]);
-    // each list: say it's on screen (SHOWN) before anything in it changes; one that didn't come (null) is left as it was
-    const SHOWN=(k,j)=>{if(window.RB_DOC_SHOWN)RB_DOC_SHOWN("/api/doc/"+k,j);};
-    if(TN&&window.RB_TRAIN){SHOWN("training",TN);RB_TRAIN.setData(TN.data);} // training sessions count toward round counts (2.43.9)
-    if(NT&&!notesDirty&&!notesEditing()){SHOWN("notes",NT);notes=NT.data&&Array.isArray(NT.data.rows)?NT.data.rows:[];renderNotes();}
-    applyLoads(L.loads||[]);
-    if(TR&&!tripsDirty&&!tripsEditing()){SHOWN("trips",TR);
+    let [L,B,U,R,CP,TR,AM,NT,TN]=await Promise.all([API.get("/api/loads"),API.get("/api/doc/brass"),API.get("/api/users"),API.get("/api/doc/rifles"),API.get("/api/doc/components").catch(()=>null),API.get("/api/doc/trips").catch(()=>null),API.get("/api/doc/ammo").catch(()=>null),window.GUEST?Promise.resolve(null):API.get("/api/doc/notes").catch(()=>null),API.get("/api/doc/training").catch(()=>null)]);
+    // each list: say it's on screen (SHOWN) before anything in it changes; one that didn't come (null) is left as it was.
+    // SHOWN gives back what to show: the answer, or what was changed here after it was asked for (NEWEST).
+    const NEWEST=(u,j)=>window.RB_NEWEST?RB_NEWEST(u,j):j,SHOWN=(k,j)=>{j=NEWEST("/api/doc/"+k,j);if(window.RB_DOC_SHOWN)RB_DOC_SHOWN("/api/doc/"+k,j);return j;};
+    if(TN&&window.RB_TRAIN)RB_TRAIN.setData(()=>SHOWN("training",TN).data); // training sessions count toward round counts (2.43.9)
+    if(NT&&!notesDirty&&!notesEditing()){NT=SHOWN("notes",NT);notes=NT.data&&Array.isArray(NT.data.rows)?NT.data.rows:[];renderNotes();}
+    L=NEWEST("/api/loads",L);applyLoads(L.loads||[]);
+    if(TR&&!tripsDirty&&!tripsEditing()){TR=SHOWN("trips",TR);
       const own=tripsLoaded?[]:trips.slice();setTrips(TR.data);tripsLoaded=true;
       const add=own.filter(t=>!trips.some(x=>x.id===t.id));if(add.length){trips=trips.concat(add);queueTrips();} // logged here before the list could load
       renderTrips();if(window.RB_TRAJ)RB_TRAJ.listChanged();canPing();}
-    if(CP&&!compsDirty&&!compsEditing()){SHOWN("components",CP);setComps(CP.data);try{buildDatalists();}catch(e){}
+    if(CP&&!compsDirty&&!compsEditing()){CP=SHOWN("components",CP);setComps(CP.data);try{buildDatalists();}catch(e){}
       // older saved bullets with no diameter: fill it in from a load that uses them
       let fixed=false;comps.bullets.forEach(c=>{if(num(c.caliber)!=null)return;for(const [id,L] of loads)if(L.bulletId===c.id){const d=num(L.bulletDia)!=null?num(L.bulletDia):guessDiaStrict(L);if(d){c.caliber=d;c.caliberUnit="in";fixed=true;}break;}});
       if(fixed)queueComps();
       renderComps();}
-    if(AM&&!ammoDirty&&!ammoEditing()){SHOWN("ammo",AM);ammo=AM.data&&Array.isArray(AM.data.rows)?AM.data.rows:[];
+    if(AM&&!ammoDirty&&!ammoEditing()){AM=SHOWN("ammo",AM);ammo=AM.data&&Array.isArray(AM.data.rows)?AM.data.rows:[];
       if(window.RB_CARTS&&!window.GUEST){let ch=false;ammo.forEach(a=>{if(!a.cartridge)return;const c=RB_CARTS.canon(a.cartridge);if(c!==a.cartridge){a.cartridge=c;ch=true;}});if(fillFromCat())ch=true;if(ch)queueAmmo();}if(window.TRAJ_AMMO)TRAJ_AMMO(ammo);}
     await loadBoxes();
-    if(!riflesDirty&&!riflesEditing()&&riflesVer===rv0&&!retUp&&!document.querySelector(".calwin")){SHOWN("rifles",R);rifles=R.data&&Array.isArray(R.data.rows)?R.data.rows:[];
+    if(!riflesDirty&&!riflesEditing()&&riflesVer===rv0&&!retUp&&!document.querySelector(".calwin")){R=SHOWN("rifles",R);rifles=R.data&&Array.isArray(R.data.rows)?R.data.rows:[];
       if(!window.GUEST){let ch=false;rifles.forEach(r=>{if(r.mfr==null&&r.model==null){const sp=splitGunName(r.name);r.mfr=sp.mfr;r.model=sp.model;ch=true;}if(!r.type&&!r.typeChecked){const g=gunTypeGuess(r.cartridge);if(g){r.type=g;r.typeGuessed=true;}r.typeChecked=true;ch=true;}});if(ch)queueRifles();}scopes=R.data&&Array.isArray(R.data.scopes)?R.data.scopes:[];parts=R.data&&Array.isArray(R.data.parts)?R.data.parts:[];cans=R.data&&Array.isArray(R.data.cans)?R.data.cans:[];inv=R.data&&Array.isArray(R.data.inventory)?R.data.inventory:[];mags=R.data&&Array.isArray(R.data.mags)?R.data.mags:[];gnotes=R.data&&Array.isArray(R.data.gnotes)?R.data.gnotes:[];SER.on=!!(R.data&&R.data.serialLock);riflesLoaded=true;if(VLT.key)serAfterVault();if(window.TRAJ_PARTS)TRAJ_PARTS(parts);if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);renderRifles();}
     {let ch=false;rifles.forEach(r=>{if(r.canId&&!(r.canIds||[]).includes(r.canId)){r.canIds=(r.canIds||[]).concat(r.canId);ch=true;}
       // 2.43.13: a gun that already lists suppressors has a threaded barrel (its upper's, on a built gun)
       if((r.canIds||[]).length){const up=r.build&&parts.find(p=>p.id===r.build.upperId);if(r.build){if(up&&up.threaded===undefined){up.threaded=true;ch=true;}}else if(r.threaded===undefined){r.threaded=true;ch=true;}}});
       if(ch&&!window.GUEST&&!riflesDirty)queueRifles();} // 2.43.8: a gun lists its suppressors
-    if(!brassDirty&&!brassEditing()){SHOWN("brass",B);brass=B.data&&Array.isArray(B.data.rows)?B.data.rows:[];renderBrass();}
+    if(!brassDirty&&!brassEditing()){B=SHOWN("brass",B);brass=B.data&&Array.isArray(B.data.rows)?B.data.rows:[];renderBrass();}
     people=U.users||[];
     RB_SHARES.load();
     if(!$("panel-home").hidden)renderHome();
@@ -15460,7 +15462,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
    no signal (the Offline badge says so). The tap waits for the answer, at most 3 seconds, then opens it. Shooting profiles
    come from their own document. */
 window.RB_FRESH=(()=>{let last=0,busy=null;
-  async function calc(){if(window.GUEST||!window.RB_TRAJ||!RB_TRAJ.setState)return;try{const c=await API.get("/api/doc/calc");if(c)RB_TRAJ.setState(c.data,()=>{if(window.RB_DOC_SHOWN)RB_DOC_SHOWN("/api/doc/calc",c);});}catch(e){}}
+  async function calc(){if(window.GUEST||!window.RB_TRAJ||!RB_TRAJ.setState)return;try{let c=await API.get("/api/doc/calc");if(c&&window.RB_NEWEST)c=RB_NEWEST("/api/doc/calc",c);if(c)RB_TRAJ.setState(c.data,()=>{if(window.RB_DOC_SHOWN)RB_DOC_SHOWN("/api/doc/calc",c);});}catch(e){}}
   function all(force){if(busy)return busy;if(!force&&Date.now()-last<4000)return Promise.resolve();
     busy=Promise.all([refresh(),calc()]).catch(()=>{}).finally(()=>{last=Date.now();busy=null;});return busy;}
   const OPEN='[data-open],[data-aopen],[data-copen],[data-nopen],[data-topen],[data-ropen],[data-sopen],[data-canopen],[data-invopen],[data-ptopen],[data-gpartopen],[data-ptgunopen],[data-rgopen],[data-gno],[data-mago],[data-gmag],[data-trip],[data-log],[data-trp],[data-tss],[data-trd]';
@@ -15528,6 +15530,8 @@ const OFF=(()=>{
   return {
     get:k=>tx("cache","readonly",s=>s.get(k)).catch(()=>undefined),
     put:(k,v)=>tx("cache","readwrite",s=>s.put(v,k)).catch(()=>{}),
+    // change a saved copy in one step, so nothing else can write it in between (fn returns the new one, or undefined to leave it)
+    edit:(k,fn)=>tx("cache","readwrite",s=>{const r=s.get(k);r.onsuccess=()=>{const v=fn(r.result);if(v!==undefined)s.put(v,k);};}).catch(()=>{}),
     // changes waiting to go, oldest first; ones the server refused (bad) are set aside until you decide (2.55.81)
     queue:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>!e.bad)).catch(()=>[]),
     refused:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>e.bad&&(e.who==null||window.RB_UID==null||e.who===window.RB_UID))).catch(()=>[]),
@@ -15539,8 +15543,9 @@ const OFF=(()=>{
 })();
 const NOQUEUE=/^\/api\/(login|logout|me|admin|public|export|vault)/;
 /* ---------- merging saves from several devices (the server side is merge.js) ----------
-   Every save of a document or recipe also sends the version this device started from: "sent" (what it last
-   saved) and "seen" (what it last loaded). The server keeps other devices' edits to anything this device didn't
+   Every save of a document or recipe also sends the version what's on screen was made from: what this device last
+   saved ("sent") or last put on screen ("seen"), whichever came later. Only one is kept (2.55.82): sending both made
+   a value changed back to an earlier one look unchanged. The server keeps other devices' edits to anything this device didn't
    change, and the newest edit where both changed the same thing. Changes queued offline carry the time each
    piece was changed, so an older offline edit doesn't beat a newer one made elsewhere. */
 const MERGE_RE=/^\/api\/(doc\/[a-z]+|loads\/[A-Za-z0-9_-]+)$/,RB_SEP="\u001f";
@@ -15555,9 +15560,18 @@ function docShown(url,j){if(!j||window.GUEST)return;
   const src=DOC_SRC.get(j),snap=src&&"data" in src?JSON.stringify(src.data===undefined?null:src.data):null;
   DOC_GOT.add(url);DOC_IDS.set(url,docIds(j.data));
   REF_LIVE.delete(url);
-  if(snap!==null)verOf(url).then(v=>{v.seen=JSON.parse(snap);versKeep();});
+  if(snap!==null)verOf(url).then(v=>{v.seen=JSON.parse(snap);delete v.sent;versKeep();});
   if(window.RB_LOADCHECK)RB_LOADCHECK();}
 window.RB_DOC_SHOWN=docShown;
+/* The same for one recipe (x: an entry of the /api/loads answer). A recipe you're typing in isn't replaced by what arrives,
+   so what arrived isn't what it was made from: counting it made an old max charge still on screen look like a change made
+   here, and saved it over the new one. LOAD_WAIT: entries showing a change that's still waiting to be saved. */
+const LOAD_WAIT=new WeakSet();
+window.RB_LOAD_SHOWN=x=>{if(window.GUEST||!x||x.mine===false||!x.id||LOAD_WAIT.has(x))return;const url="/api/loads/"+x.id,snap=JSON.stringify(x.data);
+  REF_LIVE.delete(url);verOf(url).then(v=>{v.seen=JSON.parse(snap);delete v.sent;versKeep();});};
+const markWait=(q,j)=>{if(j&&Array.isArray(j.loads))for(const l of j.loads)if(l&&waits(q,"/api/loads/"+l.id))LOAD_WAIT.add(l);};
+// the version a save starts from (both are there only in what an older page left behind; "seen" is the later one)
+const baseOf=v=>v.seen!==undefined?v.seen:v.sent;
 // the ids in each list of a document: {rows:Set, scopes:Set...}
 function docIds(d){const o={};if(rbPlain(d))for(const k of Object.keys(d))if(rbIdList(d[k]))o[k]=new Set(d[k].map(x=>String(x.id)));return o;}
 /* What you deleted, by list, sent with each save ("gone"). The server puts back a big part of a list that goes missing
@@ -15583,24 +15597,45 @@ function rbDiffPaths(a,b,p="",out=[]){if(rbEq(a,b))return out;
 let VERS=null,versT=null;
 async function versAll(){if(!VERS){const v=await OFF.get("rb-vers");if(!VERS)VERS=rbPlain(v)?v:{};}return VERS;}
 async function verOf(url){const all=await versAll();return all[url]||(all[url]={});}
-// a successful save makes "sent" newer than anything loaded before it, so the older "seen" is dropped: otherwise the server
-// read "this device didn't change it" for something added and then removed before the next load, and brought it back (2.30.4)
-async function setVer(url,k,data){const v=await verOf(url);v[k]=data===undefined?null:JSON.parse(JSON.stringify(data));if(k==="sent")delete v.seen;
-  versKeep();}
+// a successful save makes what was saved the starting version, in place of anything loaded before it (2.30.4)
+async function setSent(url,data){const v=await verOf(url);v.sent=data===undefined?null:JSON.parse(JSON.stringify(data));delete v.seen;versKeep();}
+/* The copy this device opens without a signal follows each save too, not only each load (2.55.82): a max charge changed and
+   saved, then no signal, showed the old one. When the server merged in another device's changes it sends the result back
+   (data), and that's what is kept. SAVED: address -> {n, data}, so an answer asked for before a save can't put the old copy
+   back; data undefined = deleted; wait = not sent yet, it's in the line. */
+const SAVED=new Map(),ASKED=new WeakMap();let saveNo=0; // ASKED: an answer -> saveNo when it was asked for
+const withSaved=(c,id,data)=>{if(!c||!Array.isArray(c.loads))return undefined;const i=c.loads.findIndex(l=>l&&l.id===id),loads=c.loads.slice();
+  if(data===undefined){if(i<0)return undefined;loads.splice(i,1);}else if(i>=0)loads[i]=Object.assign({},loads[i],{data});else loads.push({id,mine:true,data,sharedWith:[],photoId:null,photoUrl:null,photoCount:0});
+  return Object.assign({},c,{loads});};
+async function keepSaved(method,url,body,j){
+  if(window.GUEST||!MERGE_RE.test(url))return;const del=method==="DELETE",m=/^\/api\/loads\/([^/]+)$/.exec(url);
+  if(!(del?m:method==="PUT"&&body&&("data" in body)))return;
+  const data=del?undefined:JSON.parse(JSON.stringify(j&&j.merged&&j.data!==undefined?j.data:body.data));
+  SAVED.set(url,{n:++saveNo,data});
+  if(m)await OFF.edit("/api/loads",c=>withSaved(c,m[1],data));else await OFF.put(url,{data});}
+// what a load brought, plus anything saved here after it was asked for
+function keepLoaded(url,j,n0){
+  if(DOC_RE.test(url)){const s=SAVED.get(url);if(s&&s.n>n0&&!s.wait)return;}
+  if(url==="/api/loads")for(const [u,s] of SAVED){const m=s.n>n0&&!s.wait&&/^\/api\/loads\/([^/]+)$/.exec(u);if(m)j=withSaved(j,m[1],s.data)||j;}
+  OFF.put(url,j);}
+/* The same when an answer is about to go on screen (2.55.82). A refresh asks for everything and waits for the slowest, so
+   what it brings can be older than something changed here meanwhile: that would put the old value back on screen. */
+function newest(url,j){if(!j||window.GUEST||!ASKED.has(j))return j;const n0=ASKED.get(j),copy=d=>JSON.parse(JSON.stringify(d));
+  if(url==="/api/loads"){for(const [u,s] of SAVED){const m=s.n>n0&&/^\/api\/loads\/([^/]+)$/.exec(u);if(!m)continue;
+      j=withSaved(j,m[1],s.data===undefined?undefined:copy(s.data))||j;if(s.wait&&s.data!==undefined)LOAD_WAIT.add(j.loads.find(l=>l&&l.id===m[1]));}
+    return j;}
+  const s=SAVED.get(url);if(!s||s.n<=n0)return j;
+  const o={data:copy(s.data)};ASKED.set(o,s.n);DOC_SRC.set(o,s.wait?{}:{data:s.data});return o;}
+window.RB_NEWEST=newest;
 function versKeep(){clearTimeout(versT);versT=setTimeout(()=>{OFF.put("rb-vers",VERS);},400);}
 // a save as it goes to the server: the data plus the versions it started from
 async function wireBody(url,body,extra){
   if(!MERGE_RE.test(url)||!body||!("data" in body))return body;
   // a save that brings its own starting version (the spreadsheet import, which works from its own copy)
-  const own="base" in body,v=own?{}:await verOf(url),base=own?body.base:v.sent!==undefined?v.sent:v.seen;if(base===undefined)return body;
-  const w={data:body.data,base};if(own&&"seen" in body)w.seen=body.seen;if(body.gone)w.gone=body.gone;if(Array.isArray(body.clear)&&body.clear.length)w.clear=body.clear;if(v.sent!==undefined&&v.seen!==undefined&&!rbEq(v.sent,v.seen))w.seen=v.seen;
+  const own="base" in body,v=own?{}:await verOf(url),base=own?("seen" in body?body.seen:body.base):baseOf(v);if(base===undefined)return body;
+  const w={data:body.data,base};if(body.gone)w.gone=body.gone;if(Array.isArray(body.clear)&&body.clear.length)w.clear=body.clear;
   if(extra){if(extra.t)w.t=extra.t;if(extra.times)w.times=extra.times;}
   return w;}
-// (a document's is noted when it's put on screen: docShown)
-async function noteSeen(url,j,q){if(!j)return;
-  // (nor a load's while a change to it is waiting: what's on screen is that change, not this answer)
-  if(url==="/api/loads"&&Array.isArray(j.loads)){const wait=new Set((q||[]).filter(e=>e.method==="PUT").map(e=>e.url));
-    for(const l of j.loads)if(l&&l.mine!==false&&l.id&&!wait.has("/api/loads/"+l.id))REF_LIVE.delete("/api/loads/"+l.id),await setVer("/api/loads/"+l.id,"seen",l.data);}}
 function syncBadge(n,state){
   const el=document.getElementById("syncState");if(!el)return;
   if(state==="offline"){el.hidden=false;el.className="syncstate off";el.textContent="Offline"+(n?" · "+n+" change"+(n===1?"":"s")+" waiting":"");}
@@ -15626,8 +15661,9 @@ const refMsg=(r,j)=>(j&&j.error)||(r.status===413?"That's too big to save.":"The
    save of the same thing includes it: that updates the entry, or drops it once saved. */
 const REF_LIVE=new Map();
 async function setAside(e,r,j,wire){
-  if(MERGE_RE.test(e.url)&&e.method==="PUT"&&e.body&&("data" in e.body)&&!("base" in e.body)){const w=wire||{};e.body=Object.assign({},e.body,{base:w.base===undefined?null:w.base},"seen" in w?{seen:w.seen}:{});}
+  if(MERGE_RE.test(e.url)&&e.method==="PUT"&&e.body&&("data" in e.body)&&!("base" in e.body))e.body=Object.assign({},e.body,{base:wire&&wire.base!==undefined?wire.base:null});
   e.bad={status:r.status,msg:refMsg(r,j),at:Date.now()};
+  {const s=SAVED.get(e.url);if(s&&s.wait)SAVED.delete(e.url);}
   if(e.k===undefined){const live=REF_LIVE.get(e.url),was=live!==undefined&&(await OFF.refused()).find(x=>x.k===live);
     if(was){was.body=Object.assign({},e.body,{base:was.body.base},"seen" in was.body?{seen:was.body.seen}:{});if(!("seen" in was.body))delete was.body.seen;was.t=e.t;was.times=Object.assign({},was.times||{},e.times||{});was.bad=e.bad;await OFF.set(was);if(window.RB_REFUSED)RB_REFUSED();return;}
     e.k=await OFF.add(e);}
@@ -15664,11 +15700,12 @@ async function flushQueue(force){
       const gone=r.status===404&&(e.method==="DELETE"||e.method==="PATCH");
       if(v!=="ok"&&!gone){const now=(await OFF.queue()).find(x=>x.k===e.k);if(now&&(now.rev||0)!==(e.rev||0))continue; // changed since: send that one
         if(window.console)console.warn("The server refused a waiting change:",e.method,url,r.status);await setAside(e,r,j,wire);continue;}
-      if(v==="ok"&&e.method==="PUT"&&MERGE_RE.test(url)&&e.body&&("data" in e.body)&&!("base" in e.body))await setVer(url,"sent",e.body.data);
+      if(v==="ok"&&e.method==="PUT"&&MERGE_RE.test(url)&&e.body&&("data" in e.body)&&!("base" in e.body))await setSent(url,e.body.data);
       if(e.tmp&&j&&j.photo&&j.photo.id){idMap[e.tmp]=j.photo.id;
         // later queued calls for this photo need the real id
         const rest=await OFF.queue();for(const f of rest)if(f.k!==e.k&&f.url.includes(e.tmp)){f.url=f.url.split(e.tmp).join(j.photo.id);await OFF.set(f);}
         window.dispatchEvent(new CustomEvent("rb-photo-id",{detail:{tmp:e.tmp,id:j.photo.id}}));}
+      if(v==="ok")await keepSaved(e.method,url,e.body,j);
       // changed again while it was on its way: the newer one still has to go
       const now=(await OFF.queue()).find(x=>x.k===e.k);
       if(!now||(now.rev||0)===(e.rev||0))await OFF.del(e.k);
@@ -15682,10 +15719,11 @@ async function flushQueue(force){
 async function enqueue(method,url,body){
   const q=await OFF.queue();
   const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
+  if(MERGE_RE.test(url)&&(method==="DELETE"||(method==="PUT"&&body&&("data" in body)&&!("base" in body))))SAVED.set(url,{n:++saveNo,data:method==="DELETE"?undefined:JSON.parse(JSON.stringify(body.data)),wait:true});
   if(method==="POST"&&(/\/photos$/.test(url)||url==="/api/live")){e.tmp=tmpId();}
   if(method==="PUT"){const same=q.find(x=>x.method==="PUT"&&x.url===url&&!(x.body&&"base" in x.body));
     // when each piece was changed offline, so the newest edit wins when it syncs
-    if(MERGE_RE.test(url)&&body&&("data" in body)){let prev;if(same&&same.body)prev=same.body.data;else{const v=await verOf(url);prev=v.sent!==undefined?v.sent:v.seen;}
+    if(MERGE_RE.test(url)&&body&&("data" in body)){let prev;if(same&&same.body)prev=same.body.data;else prev=baseOf(await verOf(url));
       const times=Object.assign({},same&&same.times||{});if(prev!==undefined)rbDiffPaths(prev,body.data).forEach(p=>{times[p]=e.t;});e.times=times;}
     if(same&&same.body&&same.body.gone&&body&&("data" in body)){const now=docIds(body.data),g=Object.assign({},body.gone);
       for(const k of Object.keys(same.body.gone)){const ids=[...new Set((g[k]||[]).concat(same.body.gone[k]))].filter(id=>!(now[k]&&now[k].has(id)));if(ids.length)g[k]=ids;else delete g[k];}
@@ -15741,13 +15779,13 @@ const API={
       if(ref){if(method==="DELETE")await dropRefused(ref);else await OFF.add({method,url,body,t:Date.now(),rev:1,who:ref.who,bad:ref.bad,grp:ref.tmp});return {ok:true,queued:true};}}
     if(queueable&&(await OFF.queue()).length){await flushQueue();if((await OFF.queue()).length)return fakeReply(await enqueue(method,url,body));}
     if(method==="GET"&&!window.GUEST&&(await OFF.queue()).length)await flushQueue();
-    let r;const wire=method==="PUT"&&!window.GUEST?await wireBody(url,body):body;
+    let r;const n0=saveNo,wire=method==="PUT"&&!window.GUEST?await wireBody(url,body):body;
     try{
       r=await fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:wire===undefined?undefined:JSON.stringify(wire)});
     }catch(e){
       if(queueable){lastState="offline";return fakeReply(await enqueue(method,url,body));}
       if(method==="GET"&&!window.GUEST){const c=await OFF.get(url);if(c!==undefined){RB_NET.ok=false;const q=await OFF.queue();syncBadge(q.length,"offline");const o=await overlay(url,c);
-        if(o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:c.data});return o;}}
+        if(o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:c.data});markWait(q,o);if(o)ASKED.set(o,n0);return o;}}
       RB_NET.ok=false;
       const err=new Error("The server couldn't be reached. Check your connection and try again.");err.network=true;throw err;
     }
@@ -15760,14 +15798,16 @@ const API={
         await setAside(e,r,j,wire);}}
     if(!r.ok){const err=new Error((j&&j.error)||("The server answered with error "+r.status+"."));err.status=r.status;throw err;}
     RB_NET.ok=true;
-    if(method==="PUT"&&!window.GUEST&&MERGE_RE.test(url)&&body&&("data" in body)&&!("base" in body)){await setVer(url,"sent",body.data);
+    if(method==="PUT"||method==="DELETE")await keepSaved(method,url,body,j);
+    if(method==="PUT"&&!window.GUEST&&MERGE_RE.test(url)&&body&&("data" in body)&&!("base" in body)){await setSent(url,body.data);
       if(REF_LIVE.has(url)){await OFF.del(REF_LIVE.get(url));REF_LIVE.delete(url);if(window.RB_REFUSED)RB_REFUSED();}} // this save had it in
     // the server refused to let this save empty a list, or drop most of it (it kept its own copy): load what it has
     if(method==="PUT"&&j&&Array.isArray(j.kept)&&j.kept.length){if(window.console)console.warn("The server kept "+j.kept.join(", ")+" in "+url+"; reloading.");setTimeout(()=>{if(window.RB_FRESH)RB_FRESH.all(true);},0);}
     if(method==="GET"&&j&&DOC_RE.test(url))DOC_SRC.set(j,{data:j.data});
-    if(method==="GET"&&!window.GUEST&&!/^\/api\/export/.test(url)){OFF.put(url,j);const q=await OFF.queue();await noteSeen(url,j,q);syncBadge(q.length,q.length?lastState:null);
+    if(method==="GET"&&!window.GUEST&&!/^\/api\/export/.test(url)){keepLoaded(url,j,n0);const q=await OFF.queue();syncBadge(q.length,q.length?lastState:null);
       // changes still waiting: show them, not the server's older copy
-      if(q.length){const o=await overlay(url,j);if(o!==j&&o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:j.data});return o;}}
+      if(q.length){const o=await overlay(url,j);if(o!==j&&o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:j.data});markWait(q,o);if(o)ASKED.set(o,n0);return o;}
+      if(j&&typeof j==="object")ASKED.set(j,n0);}
     return j;
   },
   get(u){return this.req("GET",u);},post(u,b){return this.req("POST",u,b||{});},put(u,b){return this.req("PUT",u,b);},
@@ -16762,8 +16802,10 @@ async function startApp(user,api){
     draw();}
   // guest: the sample profile from guest mode's sample gear (2.47.53), or the built-in one
   if(GUEST)calc=calc&&Array.isArray(calc.loads)&&calc.loads.length?calc:{guestFresh:true};
-  let saveT=null,saveN=0; // RB_CALC_PENDING stays on until the newest save is done
-  window.startTraj(calc,state=>{clearTimeout(saveT);window.RB_CALC_PENDING=true;const my=++saveN;saveT=setTimeout(()=>{A.put("/api/doc/calc",{data:state}).catch(()=>{}).finally(()=>{if(my===saveN)window.RB_CALC_PENDING=false;});},800);});
+  // one save at a time, each a snapshot, like the other lists: with two on their way over a slow signal the older could land
+  // last, and what was typed meanwhile counted as saved (2.55.82). RB_CALC_PENDING stays on until the newest save is done.
+  let saveT=null,saveN=0,savingC=Promise.resolve();
+  window.startTraj(calc,state=>{clearTimeout(saveT);window.RB_CALC_PENDING=true;const my=++saveN;saveT=setTimeout(()=>{savingC=savingC.then(()=>A.put("/api/doc/calc",{data:JSON.parse(JSON.stringify(state))})).catch(()=>{}).finally(()=>{if(my===saveN)window.RB_CALC_PENDING=false;});},800);});
   REL=window.startReloading(A,user,showTab);
   // How to Use: every section folds (remembered on this device); the jump links and What's new open a folded one
   if(window.foldAll){foldAll($("panel-help"),"help");foldAll($("panel-account"),"acct");}
@@ -19560,7 +19602,7 @@ window.RB_CHTOOL=(function(){
     const v=ds[Math.floor(ds.length/2)];S.lat[S.spk]=Math.round(v*1000)/1000;keep();latTxt();out.textContent="Done: "+Math.round(v*1000)+" ms. Times now start when you actually hear the beep.";}
   function latTxt(){const e=$("tmLatNow");if(!e)return;const v=num(S.lat[S.spk]);e.textContent=v!=null?"Delay "+Math.round(v*1000)+" ms ("+(S.spk==="bt"?"Bluetooth":"phone speaker")+")":S.spk==="bt"?"Not measured yet: times use 0.2 s until you do.":"Not measured (usually tiny on the phone's own speaker).";}
   const seg=(attr,list,v,lab)=>'<div class="segtabs" role="radiogroup" aria-label="'+esc(lab)+'">'+list.map(([k,t])=>'<button type="button" role="radio" '+attr+'="'+k+'" aria-checked="'+(k===v)+'" aria-selected="'+(k===v)+'">'+esc(t)+'</button>').join("")+'</div>';
-  function drillOpts(){const v=curDrillId();return '<option value="">No drill (free run)</option>'+drills().map(d=>'<option value="'+esc(d.id)+'"'+(d.id===v?' selected':'')+'>'+esc(d.name)+' · '+d.shots+' shot'+(d.shots===1?'':'s')+(d.dist?' · '+esc(U.s("yd",d.dist,0)):'')+'</option>').join("");}
+  function drillOpts(){const v=curDrillId();return '<option value="">No drill (free run)</option>'+drills().map(d=>'<option value="'+esc(d.id)+'"'+(d.id===v?' selected':'')+'>'+esc(d.name)+' · '+esc(d.shots)+' shot'+(d.shots===1?'':'s')+(d.dist?' · '+esc(U.s("yd",d.dist,0)):'')+'</option>').join("");}
   function build(){const root=ROOT;if(!root)return;const d=curDrill();
     root.innerHTML='<div class="row tmdrill"><label for="tm_drill" class="note" style="margin:0">Drill</label><select id="tm_drill" class="fieldselect">'+drillOpts()+'</select></div>'+
       (d&&d.how?'<p class="note tmhow">'+esc(d.how)+'</p>':'')+
@@ -19573,7 +19615,7 @@ window.RB_CHTOOL=(function(){
         '<div class="field tmhits" id="tmHitsF"><label for="tm_hits">Hits</label><input id="tm_hits" type="number" inputmode="numeric" step="1" min="0"></div>'+
         '<details class="tmeach" id="tmEach"'+(S.each?' open':'')+'><summary>Each shot</summary><div id="tmEachBody"></div><p class="note">Tap <b>×</b> next to anything that wasn\'t a shot (an echo, the next bay).</p></details></div>'+
       '<div class="tmsess" id="tmSessBox" hidden></div>'+
-      '<div class="grid tmset"><div class="field"><label for="tm_par">Par time (s)</label><input id="tm_par" type="number" inputmode="decimal" step="0.01" min="0" placeholder="none" value="'+(d&&d.par?d.par:"")+'"></div>'+
+      '<div class="grid tmset"><div class="field"><label for="tm_par">Par time (s)</label><input id="tm_par" type="number" inputmode="decimal" step="0.01" min="0" placeholder="none" value="'+esc(d&&d.par||"")+'"></div>'+
         '<div class="field tmdelay"><label>Start delay</label>'+seg("data-tmdelay",[["now","Now"],["fixed","3 s"],["random","Random"],["solo","Solo"]],S.delay,"Start delay")+'</div>'+
         (CTX?'':'<div class="field"><label for="tm_prof">Training profile</label><select id="tm_prof" class="fieldselect"><option value="">None</option>'+T.profiles.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===S.prof?' selected':'')+'>'+esc(p.name||"Unnamed profile")+'</option>').join("")+'</select></div>')+'</div>'+
       '<p class="note">'+(S.delay==="solo"?'Solo gives you 10 seconds to set the phone down and get ready, then beeps after another random 2 to 5 seconds.':S.delay==="random"?'Random waits 2 to 5 seconds after Start, then beeps.':S.delay==="fixed"?'Beeps 3 seconds after Start.':'Beeps right away.')+' With a par time, a second, higher beep marks it.'+(CTX?' Each run saves to this session when it ends.':' Each run saves to today\'s session for the training profile you pick.')+'</p>'+
@@ -19641,7 +19683,7 @@ window.RB_CHTOOL=(function(){
       if(pts.length>1)g+='<path d="M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(" L")+'" fill="none" stroke="'+x.color+'" stroke-width="2.4"'+(x.dash?' stroke-dasharray="'+x.dash+'"':'')+'/>';
       x.runs.forEach((r,i)=>{const miss=r.hits!=null&&r.hits<(r.of||r.shots.length),[cx,cy]=pts[i];
         if(miss)g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="7" fill="none" stroke="var(--warn)" stroke-width="2"/>';
-        g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4.5" data-rid="'+esc(r.id)+'" fill="'+x.color+'"><title>'+esc(x.name)+', run '+(i+1)+': '+f2(runTime(r))+' s'+(r.hits!=null?', '+r.hits+'/'+(r.of||r.shots.length)+' hits':'')+'</title></circle>';});});
+        g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4.5" data-rid="'+esc(r.id)+'" fill="'+x.color+'"><title>'+esc(x.name)+', run '+(i+1)+': '+f2(runTime(r))+' s'+(r.hits!=null?', '+esc(r.hits)+'/'+esc(r.of||r.shots.length)+' hits':'')+'</title></circle>';});});
     return '<svg class="trchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Each run\'s time">'+g+'</svg>';}
   // sessions across, one line per drill (2.43.24): labels = the sessions' dates; series [{name,color,dash,pts:[{x,v,b,sid}]}]; kind "t" (s) or "p" (0..1)
   function seriesChart(series,labels,kind,par){const n=labels.length,S2=series.filter(x=>x.pts.some(p=>p.v!=null));if(!S2.length||n<1)return "";
@@ -19659,7 +19701,7 @@ window.RB_CHTOOL=(function(){
     return '<svg class="trchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Your drills over your sessions">'+g+'</svg>';}
   // a drill's numbers from a list of runs
   function stats(rs){const live=rs.filter(r=>!r.dry&&r.shots&&r.shots.length),tt=live.map(runTime),fs=live.map(r=>r.shots[0]),sp=live.flatMap(r=>r.shots.slice(1).map((v,i)=>v-r.shots[i]));
-    const hr=live.filter(r=>r.hits!=null&&(r.of||r.shots.length)),hits=hr.reduce((a,r)=>a+r.hits,0),of=hr.reduce((a,r)=>a+(r.of||r.shots.length),0);
+    const hr=live.filter(r=>r.hits!=null&&(r.of||r.shots.length)),hits=hr.reduce((a,r)=>a+(+r.hits||0),0),of=hr.reduce((a,r)=>a+(+r.of||r.shots.length),0);
     return {n:live.length,dry:rs.filter(r=>r.dry).length,best:tt.length?Math.min(...tt):null,avg:avg(tt),first:avg(fs),split:avg(sp),hits:of?hits/of:null};}
   const runsByDrill=rs=>{const m=new Map();rs.forEach(r=>{const k=r.drill||"";if(!m.has(k))m.set(k,[]);m.get(k).push(r);});return m;};
   const drillName=(k,rs)=>k?((drillOf(k)||{}).name||(rs&&rs[0]&&rs[0].name)||"Drill"):"Free runs";
@@ -19807,7 +19849,7 @@ window.RB_CHTOOL=(function(){
       (r.dry?'<p>Dry fire: beeps only, no shots timed.</p>':!a.length?'<p class="note">No shots in this run.</p>':
        '<div class="tmstats"><span>Time</span><span><b>'+f2(t)+'</b>'+(par?' <b class="tmpar '+(t<=par?'under':'over')+'">'+f2(Math.abs(t-par))+' '+(t<=par?'under':'over')+' par</b>':'')+'</span><span>First shot</span><b>'+f2(a[0])+'</b>'+
          (sp.length?'<span>Splits</span><span><b>'+f2(avg(sp))+'</b> average'+(sp.length>1&&f2(Math.min(...sp))!==f2(Math.max(...sp))?' <span class="note">('+f2(Math.min(...sp))+'–'+f2(Math.max(...sp))+')</span>':'')+'</span>':'')+
-         (r.hits!=null?'<span>Hits</span><b>'+r.hits+(r.of||a.length?' of '+(r.of||a.length):'')+'</b>':'')+'</div>'+strip+
+         (r.hits!=null?'<span>Hits</span><b>'+esc(r.hits)+(r.of||a.length?' of '+esc(r.of||a.length):'')+'</b>':'')+'</div>'+strip+
        '<table class="tmtbl"><thead><tr><th>Shot</th><th>Time</th><th>Split</th></tr></thead><tbody>'+a.map((v,i)=>'<tr'+(par&&v>par?' class="ovr"':'')+'><td>'+(i+1)+'</td><td>'+f2(v)+'</td><td>'+(i?f2(v-a[i-1]):'first')+'</td></tr>').join("")+'</tbody></table>'+
        (par&&a.some(v=>v>par)?'<p class="note">Shots after the par time are in a different color on the strip and gray in the list.</p>':''))+
       '<div class="row"><button class="btn primary" type="button" data-popx>Done</button></div></div>';
@@ -19822,14 +19864,14 @@ window.RB_CHTOOL=(function(){
       tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();runPop(s,tr.dataset.trshow);}});});
     el.querySelectorAll(".trchart [data-rid]").forEach(b=>b.addEventListener("click",()=>runPop(s,b.dataset.rid)));}
   function runRow(r){const a=r.shots||[],sp=a.slice(1).map((v,i)=>v-a[i]),t=a.length?a[a.length-1]:null;
-    return '<tr data-trshow="'+esc(r.id)+'"><td>'+(r.dry?'<span class="note">dry</span>':t!=null?'<b>'+f2(t)+'</b>'+(r.par?' <span class="tmpar '+(t<=r.par?'under':'over')+'">'+(t<=r.par?'−':'+')+f2(Math.abs(t-r.par))+'</span>':''):'–')+'</td><td>'+(a.length?f2(a[0]):"–")+'</td><td>'+(sp.length?f2(Math.min(...sp))+(sp.length>1?'–'+f2(Math.max(...sp)):''):'–')+'</td><td>'+(r.hits!=null?r.hits+(r.of?'/'+r.of:''):'')+'</td><td><button class="linkbtn" type="button" data-trx="'+esc(r.id)+'" aria-label="Delete this run">×</button></td></tr>';}
+    return '<tr data-trshow="'+esc(r.id)+'"><td>'+(r.dry?'<span class="note">dry</span>':t!=null?'<b>'+f2(t)+'</b>'+(r.par?' <span class="tmpar '+(t<=r.par?'under':'over')+'">'+(t<=r.par?'−':'+')+f2(Math.abs(t-r.par))+'</span>':''):'–')+'</td><td>'+(a.length?f2(a[0]):"–")+'</td><td>'+(sp.length?f2(Math.min(...sp))+(sp.length>1?'–'+f2(Math.max(...sp)):''):'–')+'</td><td>'+(r.hits!=null?esc(r.hits)+(r.of?'/'+esc(r.of):''):'')+'</td><td><button class="linkbtn" type="button" data-trx="'+esc(r.id)+'" aria-label="Delete this run">×</button></td></tr>';}
   const SEL=(()=>{try{return JSON.parse(localStorage.getItem("rb.trsel")||"{}")||{};}catch(e){return {};}})(); // drills hidden on session pages (this device)
   function renderSession(root){const s=sessOf(V.sid),p=profOf(s.profileId);setHead(fmtD(s.date),p?(p.name||"Unnamed profile"):"Without a profile");
     const r=sessRounds(s),timed=r-(num(s.extra)||0),m=runsByDrill(s.runs);
     let h='<section class="card" aria-label="Session"><h2>Session</h2><div class="grid"><div class="field"><label for="ts_date">Date</label><input id="ts_date" type="date" value="'+esc(s.date||"")+'"></div><div class="field"><label for="ts_place">Where</label><input id="ts_place" value="'+esc(s.place||"")+'" placeholder="Range or place"></div>'+
       (p?gearFields(s,"ts"):'')+'<div class="field"><label for="ts_extra">Other rounds fired</label><input id="ts_extra" type="number" inputmode="numeric" step="1" min="0" placeholder="0" value="'+(num(s.extra)!=null?s.extra:"")+'"></div></div>'+
       '<p class="note" id="tsRounds">'+(r?'<b>'+r.toLocaleString()+' rounds</b> this session: '+timed+' in timed runs'+((num(s.extra)||0)?' + '+num(s.extra)+' other':'')+(p?(s.gunId?', counted toward '+esc(gearTxt(s))+'.':'. Pick a gun to count them toward it.'):'.'):'Other rounds fired are shots you didn\'t time (warm-up, zeroing); they count toward the gun and ammo too.')+'</p></section>';
-    h+='<section class="card" aria-label="Run a drill"><h2>Run a drill</h2><div class="trgrid">'+drills().map(d=>'<button class="btn trrun" type="button" data-trrun="'+esc(d.id)+'"><b>'+esc(d.name)+'</b><span>'+d.shots+' shot'+(d.shots===1?'':'s')+(d.par?' · par '+f2(d.par):'')+'</span></button>').join("")+'<button class="btn trrun" type="button" data-trrun=""><b>Free run</b><span>no drill</span></button></div></section>';
+    h+='<section class="card" aria-label="Run a drill"><h2>Run a drill</h2><div class="trgrid">'+drills().map(d=>'<button class="btn trrun" type="button" data-trrun="'+esc(d.id)+'"><b>'+esc(d.name)+'</b><span>'+esc(d.shots)+' shot'+(d.shots===1?'':'s')+(d.par?' · par '+f2(d.par):'')+'</span></button>').join("")+'<button class="btn trrun" type="button" data-trrun=""><b>Free run</b><span>no drill</span></button></div></section>';
     // one graph for every drill, with a switch for each (a drill switched off is hidden below too)
     const keys=[...m.keys()],col=new Map(keys.map((k,i)=>[k,{color:SERC[i%SERC.length],dash:SERD[i%SERD.length]}])),on=k=>SEL[k]!==false;
     const withT=keys.filter(k=>stats(m.get(k)).n),shown=withT.filter(on),one=shown.length===1&&shown[0]?drillOf(shown[0]):null;
@@ -19867,9 +19909,9 @@ window.RB_CHTOOL=(function(){
     let h='<section class="card">'+(mine?'<div class="grid"><div class="field wide"><label for="trd_name">Name</label><input id="trd_name" value="'+esc(d.name)+'" placeholder="e.g. Plate rack"></div>'+
         '<div class="field"><label for="trd_shots">Shots</label><input id="trd_shots" type="number" inputmode="numeric" step="1" min="1" value="'+esc(d.shots||"")+'"></div>'+
         '<div class="field"><label for="trd_dist">Distance (<span data-unit="yd">'+U.u("yd")+'</span>)</label><input id="trd_dist" type="number" inputmode="decimal" step="any" value="'+(d.dist?esc(U.n("yd",d.dist,0)):"")+'"></div>'+
-        '<div class="field"><label for="trd_par">Par time (s)</label><input id="trd_par" type="number" inputmode="decimal" step="0.01" min="0" placeholder="none" value="'+(d.par?d.par:"")+'"></div>'+
+        '<div class="field"><label for="trd_par">Par time (s)</label><input id="trd_par" type="number" inputmode="decimal" step="0.01" min="0" placeholder="none" value="'+esc(d.par||"")+'"></div>'+
         '<div class="field wide"><label for="trd_how">How it\'s shot</label><textarea id="trd_how" placeholder="Targets, start position, reloads…">'+esc(d.how||"")+'</textarea></div></div>'
-      :'<p class="tline">'+esc(d.how)+'</p><p class="note">'+d.shots+' shot'+(d.shots===1?'':'s')+(d.dist?' · '+esc(U.s("yd",d.dist,0)):'')+'</p><div class="grid"><div class="field"><label for="trd_par">Your par time (s)</label><input id="trd_par" type="number" inputmode="decimal" step="0.01" min="0" placeholder="none" value="'+(d.par?d.par:"")+'"></div></div>')+
+      :'<p class="tline">'+esc(d.how)+'</p><p class="note">'+esc(d.shots)+' shot'+(d.shots===1?'':'s')+(d.dist?' · '+esc(U.s("yd",d.dist,0)):'')+'</p><div class="grid"><div class="field"><label for="trd_par">Your par time (s)</label><input id="trd_par" type="number" inputmode="decimal" step="0.01" min="0" placeholder="none" value="'+esc(d.par||"")+'"></div></div>')+
       '<p class="note">'+(st.n?'Your best: <b>'+f2(st.best)+' s</b> over '+st.n+' run'+(st.n===1?'':'s')+'. ':'')+'Run it from a session in one of your training profiles.</p>'+
       (mine?'<div class="row"><button class="btn danger" type="button" id="trDel">Delete drill</button></div>':'')+'</section>';
     root.innerHTML=h;
@@ -19896,7 +19938,7 @@ window.RB_CHTOOL=(function(){
   }
   /* ----- what sessions fired, for the round counts elsewhere (guns, barrels, suppressors, ammo, Home) ----- */
   function use(){return T.sessions.filter(s=>s.profileId&&(s.gunId||s.ammoId||s.canId)).map(s=>({id:s.id,date:s.date||"",gunId:s.gunId||null,partId:s.partId||null,canId:s.canId||null,ammoId:s.ammoId||null,rounds:sessRounds(s)})).filter(u=>u.rounds>0);}
-  window.RB_TRAIN={show(){render();},home(){if(V.view==="timer")unmount("train");V={view:"home"};render();},setData(d){if(dirty||editing())return;setData(d);changed();const P=$("panel-train");if(P&&!P.hidden&&V.view!=="timer")render();},use,
+  window.RB_TRAIN={show(){render();},home(){if(V.view==="timer")unmount("train");V={view:"home"};render();},setData(get){if(dirty||editing())return;setData(get());changed();const P=$("panel-train");if(P&&!P.hidden&&V.view!=="timer")render();},use,
     leave(){if(V.view==="timer"){unmount("train");V={view:"session",sid:V.sid};}},
     // the view on screen, and back to it (Help's ‹ Back, 2.43.19)
     view(){return Object.assign({},V);},reopen(v){if(v&&v.view==="timer"&&sessOf(v.sid)){V=Object.assign({},v);render();}},_title(){if(V.view==="timer"){const d=V.drill?drillOf(V.drill):null;$("trTitle").textContent=d?d.name:"Free run";}},_data(){return T;},_v(){return V;}};

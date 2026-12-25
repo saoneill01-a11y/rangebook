@@ -491,7 +491,9 @@ function readBody(req, limit) {
 async function readJson(req, limit = 1024 * 1024) {
   const buf = await readBody(req, limit);
   if (!buf.length) return {};
-  try { return JSON.parse(buf.toString("utf8")); } catch { throw new HttpError(400, "The request wasn't valid JSON."); }
+  let v = null; try { v = JSON.parse(buf.toString("utf8")); } catch {}
+  if (v === null || typeof v !== "object") throw new HttpError(400, "The request wasn't valid JSON.");
+  return v;
 }
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 /* A new photo's id. The app makes one up for each photo it sends (pid), so a photo sent again because the first answer never
@@ -614,6 +616,7 @@ function putTimes(uid, key, times) {
 // what to save for a PUT: this device's version merged with what the server has now
 function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   const mine = body.data ?? null, at = now();
+  if (MERGE.badIds(mine)) throw new HttpError(400, "That has an ID Range Book didn't make, so it wasn't saved.");
   const t0 = Number(body.t) > 0 ? Math.min(Number(body.t), at) : at; // when the change was made (a queued offline change sends its own time)
   const ct = body.times && typeof body.times === "object" ? body.times : null;
   if (ct && Object.keys(ct).length > 5000) throw new HttpError(400, "That save has too much edit history.");
@@ -1008,7 +1011,8 @@ async function api(req, res, url) {
       const body = await readJson(req, 8 * 1024 * 1024), row = getDocRow(user.id, m[1]);
       const r = mergeSave(user.id, "doc:" + m[1], body, row ? row.data : null, row ? row.at : 0);
       putDoc(user.id, m[1], r.data);
-      return send(res, 200, r.kept.length ? { ok: true, merged: r.merged, kept: r.kept } : { ok: true, merged: r.merged });
+      // merged with another device's changes: the result goes back, for this device's offline copy (2.55.82)
+      return send(res, 200, { ok: true, merged: r.merged, ...(r.merged ? { data: r.data } : {}), ...(r.kept.length ? { kept: r.kept } : {}) });
     }
   }
 
@@ -1047,7 +1051,7 @@ async function api(req, res, url) {
       const t = now();
       if (row) q("UPDATE loads SET data=?, updated_at=? WHERE id=?").run(JSON.stringify(r.data), t, id);
       else q("INSERT INTO loads(id,owner_id,data,created_at,updated_at) VALUES(?,?,?,?,?)").run(id, user.id, JSON.stringify(r.data), t, t);
-      return send(res, 200, { ok: true, updatedAt: t, merged: r.merged });
+      return send(res, 200, { ok: true, updatedAt: t, merged: r.merged, ...(r.merged ? { data: r.data } : {}) });
     }
     if (method === "DELETE") {
       if (!row) return send(res, 200, { ok: true });
@@ -1478,7 +1482,7 @@ async function api(req, res, url) {
       if (!fs.existsSync(fp)) throw new HttpError(404, "Photo file is missing.");
       const ext = path.extname(fp).slice(1);
       res.writeHead(200, { "Content-Type": ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg", "Cache-Control": "private, max-age=86400", ...SECURITY_HEADERS });
-      return fs.createReadStream(fp).pipe(res);
+      return sendFile(fp, res);
     }
     if (access !== "owner") throw new HttpError(403, "Only the owner can change this photo.");
     if (method === "PATCH") {
@@ -1801,8 +1805,11 @@ function packFile(fp, rel, st, cb) {
     cb(null, e);
   });
 }
+// a file that goes missing or can't be read partway ends that one answer, not the server
+function sendFile(fp, res) { const f = fs.createReadStream(fp); f.on("error", (e) => { console.error(e); res.destroy(); }); f.pipe(res); }
 function serveStatic(req, res, url) {
-  let rel = decodeURIComponent(url.pathname);
+  let rel; try { rel = decodeURIComponent(url.pathname); } catch { rel = "\0"; }
+  if (rel.includes("\0")) throw new HttpError(400, "That web address can't be read.");
   if (rel === "/" || !path.extname(rel)) rel = "/index.html";
   const fp = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!fp.startsWith(PUBLIC_DIR + path.sep)) return send(res, 404, "Not found");
@@ -1815,7 +1822,7 @@ function serveStatic(req, res, url) {
     // nothing changed since the browser's copy: say so instead of sending it again
     const ims = Date.parse(req.headers["if-modified-since"] || "");
     if (rel !== "/index.html" && !isNaN(ims) && Math.floor(st.mtimeMs / 1000) * 1000 <= ims) { res.writeHead(304, head); return res.end(); }
-    if (!PACK.has(path.extname(fp)) && rel !== "/index.html") { res.writeHead(200, head); return fs.createReadStream(fp).pipe(res); }
+    if (!PACK.has(path.extname(fp)) && rel !== "/index.html") { res.writeHead(200, head); return sendFile(fp, res); }
     packFile(fp, rel, st, (e2, e) => {
       if (e2) return send(res, 500, "Couldn't read the file");
       const ae = String(req.headers["accept-encoding"] || "");
@@ -1846,8 +1853,9 @@ if (process.env.RESET_ADMIN_PASSWORD) {
   }
 }
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost");
   try {
+    // an address that can't be read (just "//", say) gets an answer; outside the try it stopped the whole server (2.55.82)
+    let url; try { url = new URL(req.url, "http://localhost"); } catch { throw new HttpError(400, "That web address can't be read."); }
     if (url.pathname === "/healthz") return send(res, 200, "ok");
     if (url.pathname.startsWith("/api/")) {
       for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
@@ -1856,13 +1864,17 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "Method not allowed");
     return serveStatic(req, res, url);
   } catch (e) {
+    // the answer had already started, so another can't be sent: cut it off, and the browser sees it isn't complete
+    if (res.headersSent) { console.error(e); return res.destroy(); }
     if (e instanceof HttpError) return send(res, e.status, { error: e.message });
     // the payment service's own errors (hosted.js) carry a status and a message meant for people (2.54)
     if (e && e.public && e.status) return send(res, e.status, { error: e.message });
     console.error(e);
-    if (!res.headersSent) send(res, 500, { error: "Something went wrong on the server." });
+    send(res, 500, { error: "Something went wrong on the server." });
   }
 });
+// last resort: something that failed in the background is written to the log, and doesn't stop the server for everyone
+process.on("unhandledRejection", (e) => console.error("Something failed in the background:", e));
 /* ---------------- the whole site in one file (2.35) ----------------
    Download: a .tar.gz with site-backup.json, a consistent copy of the database (VACUUM INTO) and every file in the photos
    folder (photos, videos, vault and gear files), streamed so any size works. Restore (only on a fresh install: one account

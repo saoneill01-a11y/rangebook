@@ -2,8 +2,8 @@
 /* Merging saves from more than one phone or computer.
 
    Each kind of data (Shooting profiles, guns, ammo, a reloading recipe...) is saved as one whole document.
-   When a device saves, it also sends the version it started from ("base": what it last saved, and
-   "seen": what it last loaded). The server compares three versions, piece by piece:
+   When a device saves, it also sends the version it started from ("base"; pages older than 2.55.82 send what
+   they last saved as "base" and what they last loaded as "seen"). The server compares three versions, piece by piece:
      - pieces this device didn't change keep whatever the server has now (another device's edits stay);
      - pieces only this device changed take this device's value;
      - pieces both changed keep the newest edit (by the time each edit was made).
@@ -113,4 +113,19 @@ function merge3(opts) {
   return go(opts.base, opts.seen, opts.mine, opts.theirs, "");
 }
 
-module.exports = { SEP, eq, idList, diffPaths, timeAt, merge3 };
+/* The ids inside saved or imported data ("id", and links like "ladderId" or "gunIds") are made by the app: letters, digits,
+   dashes and underscores. One with anything else (quotes, angle brackets, spaces) didn't come from Range Book, and could be
+   an attempt to run code on the page of whoever opens it (2.55.82). Returns true if there is one. */
+const ID_OK = /^[A-Za-z0-9_.:-]{0,120}$/;
+function badIds(o) {
+  if (Array.isArray(o)) return o.some(badIds);
+  if (!plain(o)) return false;
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (k === "id" || /Ids?$/.test(k)) for (const x of Array.isArray(v) ? v : [v]) if (typeof x === "string" && !ID_OK.test(x)) return true;
+    if (v !== null && typeof v === "object" && badIds(v)) return true;
+  }
+  return false;
+}
+
+module.exports = { SEP, badIds, eq, idList, diffPaths, timeAt, merge3 };

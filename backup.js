@@ -16,6 +16,7 @@ const path = require("node:path");
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
 const os = require("node:os");
+const { badIds } = require("./merge.js");
 
 const DOC_KEYS = ["calc", "brass", "rifles", "components", "prefs", "trips", "ammo", "notes", "training", "testing"];
 const DATA_SHEET = "RangeBook data";
@@ -278,6 +279,7 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
 
   function importInto(uid, buf) {
     const { d, files, kind } = readFile(buf, uid);
+    if (badIds(d.loads) || badIds(d.docs)) throw new Error("That file has IDs in it that Range Book didn't make, so nothing was imported. Only import backups you trust.");
     const res = { kind, loads: { added: 0, skipped: 0 }, lists: {}, photos: { added: 0, skipped: 0 }, vault: null, from: d.account || null, made: d.exportedAt || null };
     const written = [], t = now();
     const newFile = (orig) => {
