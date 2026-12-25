@@ -120,6 +120,7 @@ module.exports = function trash({ db, q, MERGE, HttpError, getDoc, putDoc, getTi
   function revive(uid, kind, ref) { for (const e of q("SELECT * FROM trash WHERE owner_id=? AND ref=? AND kind=?").all(uid, String(ref), kind)) putBack(uid, e, true); }
   function reviveNew(uid, pre, before, after, refOf = (x) => x.id) { for (const [x] of missing(after, arr(before)) || []) revive(uid, pre, refOf(x)); }
   function saveDoc(uid, key, before, after) {
+    spare.length = 0;
     tx(() => {
       captureDoc(uid, key, before, after); putDoc(uid, key, after);
       if (!LISTS[key] || !plain(after) || !q("SELECT 1 AS x FROM trash WHERE owner_id=? LIMIT 1").get(uid)) return;
@@ -128,13 +129,16 @@ module.exports = function trash({ db, q, MERGE, HttpError, getDoc, putDoc, getTi
       if (key === "trips") each(after.trips, arr(was.trips), (x, y) => reviveNew(uid, "in:trips:strings", y.strings, x.strings));
       if (key === "calc") each(after.loads, arr(was.loads), (x, y) => reviveNew(uid, "in:calc:patterns", y.patterns, x.patterns, patRef));
     });
+    cleanUp();
   }
   function saveLoad(uid, id, before, after, write) {
+    spare.length = 0;
     tx(() => {
       captureLoad(uid, id, before, after); write();
       if (before == null) return revive(uid, "load", id);
       reviveNew(uid, "in:load:ladders", before.ladders, after.ladders); reviveNew(uid, "in:load:groups", before.groups, after.groups);
     });
+    cleanUp();
   }
   function dropLoad(uid, row) {
     tx(() => {
@@ -222,9 +226,13 @@ module.exports = function trash({ db, q, MERGE, HttpError, getDoc, putDoc, getTi
       try { putBack(uid, c, false); } catch (err) { if (!(err instanceof HttpError)) throw err; q("UPDATE trash SET parent=NULL WHERE id=?").run(c.id); }
     }
     q("DELETE FROM trash WHERE id=?").run(e.id);
+    if (e.file) spare.push(e.file);
   }
+  // a photo that was already back (from an imported backup, say) keeps the file it has, and the deleted one's file goes
+  const spare = [];
+  const cleanUp = () => { if (!depth) spare.splice(0).forEach(unlink); };
   const mine = (uid, id) => { const e = q("SELECT * FROM trash WHERE id=? AND owner_id=?").get(String(id), uid); if (!e) throw new HttpError(404, GONE); return e; };
-  const restore = (uid, id) => tx(() => putBack(uid, mine(uid, id), false));
+  const restore = (uid, id) => { spare.length = 0; tx(() => putBack(uid, mine(uid, id), false)); cleanUp(); };
 
   /* ---- for good ---- */
   function removeTree(ids) {

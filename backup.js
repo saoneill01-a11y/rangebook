@@ -227,6 +227,7 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
       const gd = (id, k) => { const r = bq("SELECT data FROM user_docs WHERE user_id=? AND key=?").get(id, k); return r ? parse(r.data) : null; };
       const d = payloadOf(safeQ, gd, them.id, true);
       d.format = "rangebook-backup"; d.nightly = true;
+      d.exportedAt = (/(\d{4}-\d{2}-\d{2})\/$/.exec(root) || [])[1] || null; // the night it was made, from the folder's name (not today)
       // the photo, vault and gear-note files all sit in the folder's photos/
       const files = new Map();
       if (list) for (const [n, f] of list) {
@@ -277,17 +278,20 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     return out;
   }
 
-  function importInto(uid, buf) {
+  /* room (optional): called with the bytes of photos and files about to be saved in all, before each is; it throws when
+     that's more than this person may keep, and then nothing is imported (2.55.90). */
+  function importInto(uid, buf, room) {
     const { d, files, kind } = readFile(buf, uid);
     if (badIds(d.loads) || badIds(d.docs)) throw new Error("That file has IDs in it that Range Book didn't make, so nothing was imported. Only import backups you trust.");
-    const res = { kind, loads: { added: 0, skipped: 0 }, lists: {}, photos: { added: 0, skipped: 0 }, vault: null, from: d.account || null, made: d.exportedAt || null };
-    const written = [], t = now();
+    const res = { kind, loads: { added: 0, skipped: 0 }, lists: {}, photos: { added: 0, skipped: 0, missing: 0 }, vault: null, from: d.account || null, made: d.exportedAt || null };
+    const written = [], t = now(); let bytes = 0;
+    const save = (f, data) => { bytes += data.length; if (room) room(bytes); written.push(f); fs.writeFileSync(path.join(PHOTO_DIR, f), data); };
     const newFile = (orig) => {
       const ext = (/\.(jpg|jpeg|png|webp)$/i.exec(orig || "") || [, "jpg"])[1].toLowerCase().replace("jpeg", "jpg");
       const data = files && files.has("photos/" + path.basename(orig || "")) ? files.get("photos/" + path.basename(orig))() : null;
-      if (!data) return null;
+      if (!data) { res.photos.missing++; return null; } // listed in the backup, but its file isn't in there
       const f = crypto.randomUUID() + "." + ext;
-      fs.writeFileSync(path.join(PHOTO_DIR, f), data); written.push(f); return f;
+      save(f, data); return f;
     };
     // the id to use for an imported load or photo: its own id when it's free; when it's someone else's (a backup from
     // another account on this server), an id made from this account and the original one, so importing the same file
@@ -324,7 +328,8 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
         if (JSON.stringify(merged) !== JSON.stringify(cur)) putDoc(uid, k, merged);
         if (k !== "prefs") res.lists[k] = tally;
       }
-      if (kind === "backup") {
+      // a nightly backup brings its photos, files and vault documents too (2.55.90); an Excel export has none
+      if (kind !== "excel") {
         const P = res.photos;
         for (const p of d.photos || []) {
           const lid = loadMap.get(p.load_id); if (!lid) continue;
@@ -356,16 +361,16 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
           if (cur && cur.data !== inc) { V.different = true; V.skipped = d.vault.docs.length; }
           else for (const v of d.vault.docs) {
             const { id, skip } = freeId("vault_docs", v.id); if (skip) { V.skipped++; continue; }
-            const data = files && files.has("vault/" + path.basename(v.file || "")) ? files.get("vault/" + path.basename(v.file))() : null; if (!data) continue;
-            const f = crypto.randomUUID() + ".rbv"; fs.writeFileSync(path.join(PHOTO_DIR, f), data); written.push(f);
+            const data = files && files.has("vault/" + path.basename(v.file || "")) ? files.get("vault/" + path.basename(v.file))() : null; if (!data) { P.missing++; continue; }
+            const f = crypto.randomUUID() + ".rbv"; save(f, data);
             q("INSERT INTO vault_docs(id,owner_id,item_id,meta,file,size,created_at) VALUES(?,?,?,?,?,?,?)").run(id, uid, String(v.item_id || ""), JSON.stringify(v.meta || {}), f, data.length, v.created_at || t);
             V.added++;
           }
         }
         for (const v of d.files || []) {
           const { id, skip } = freeId("gear_files", v.id); if (skip) { P.skipped++; continue; }
-          const data = files && files.has("files/" + path.basename(v.file || "")) ? files.get("files/" + path.basename(v.file))() : null; if (!data) continue;
-          const f = crypto.randomUUID() + ".rbf"; fs.writeFileSync(path.join(PHOTO_DIR, f), data); written.push(f);
+          const data = files && files.has("files/" + path.basename(v.file || "")) ? files.get("files/" + path.basename(v.file))() : null; if (!data) { P.missing++; continue; }
+          const f = crypto.randomUUID() + ".rbf"; save(f, data);
           q("INSERT INTO gear_files(id,owner_id,item_id,name,type,file,size,created_at) VALUES(?,?,?,?,?,?,?,?)").run(id, uid, String(v.item_id || ""), String(v.name || "file").slice(0, 160), String(v.type || "application/octet-stream").slice(0, 100), f, data.length, v.created_at || t);
           P.added++;
         }

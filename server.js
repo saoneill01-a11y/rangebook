@@ -281,11 +281,11 @@ function userLimit(uid) {
 }
 const fmtMB = (b) => (b >= 1024 * MB ? (b / 1024 / MB).toFixed(1).replace(/\.0$/, "") + " GB" : (b / MB).toFixed(b < 10 * MB ? 1 : 0) + " MB");
 // refuse an upload that would go over this person's limit
-function needRoom(user, add) {
+function needRoom(user, add, used = null) {
   if (!user || !user.id) return;
   const lim = userLimit(user.id);
   if (lim == null) return;
-  const used = userUsage(user.id);
+  if (used == null) used = userUsage(user.id);
   if (used + add > lim) {
     const t = TRASH.bytes(user.id);
     throw new HttpError(413, `There's no room for that. You've used ${fmtMB(used)} of your ${fmtMB(lim)} on this Range Book. ` + (t >= 0.05 * MB ? `${fmtMB(t)} of that is things you deleted: remove them for good in Account › Undelete, or ask the admin for more room.` : "Delete photos or files you don't need (then remove them for good in Account › Undelete), or ask the admin for more room."));
@@ -972,9 +972,10 @@ async function api(req, res, url) {
   if (p === "/api/import" && method === "POST") {
     const buf = await readBody(req, 200 * 1024 * 1024);
     if (!buf.length) throw new HttpError(400, "Pick a file to import.");
-    needRoom(user, buf.length); // a backup unpacks to about its own size or more
+    // only what's saved for this person counts: a nightly backup's folder has everyone's photos in it (2.55.90)
+    const lim = userLimit(user.id), had = userUsage(user.id);
     let r;
-    try { r = backups().importInto(user.id, buf); } catch (e) { throw new HttpError(400, e && e.message ? e.message : "That file couldn't be imported."); }
+    try { r = backups().importInto(user.id, buf, (n) => { if (lim != null) needRoom(user, n, had); }); } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(400, e && e.message ? e.message : "That file couldn't be imported."); }
     console.log(` Import into ${user.username}: ${r.kind}, ${r.loads.added} loads added, ${r.photos.added} photos added`);
     return send(res, 200, { ok: true, result: r });
   }
