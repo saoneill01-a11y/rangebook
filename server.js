@@ -424,6 +424,8 @@ function createSession(req, res, userId) {
   q("INSERT INTO sessions(token_hash,user_id,created_at,expires) VALUES(?,?,?,?)").run(sha(token), userId, now(), now() + ms);
   res.setHeader("Set-Cookie", cookieHeader(req, token, Math.floor(ms / 1000)));
 }
+// the page says who it's signed in as (X-RB-User); older pages don't
+const otherPerson = (req, user) => { const w = req.headers["x-rb-user"]; return !!(user && w && String(w) !== String(user.id)); };
 function getUser(req, res) {
   const token = parseCookies(req)[COOKIE];
   if (!token) return null;
@@ -782,6 +784,7 @@ async function api(req, res, url) {
   }
   if (p === "/api/logout" && method === "POST") {
     const token = parseCookies(req)[COOKIE];
+    if (token && otherPerson(req, getUser(req, res))) return send(res, 200, { ok: true }); // signing out on a page left open doesn't sign the next person out
     if (token) q("DELETE FROM sessions WHERE token_hash=?").run(sha(token));
     return send(res, 200, { ok: true }, { "Set-Cookie": cookieHeader(req, "", 0) });
   }
@@ -878,6 +881,8 @@ async function api(req, res, url) {
 
   const user = getUser(req, res);
   if (!user) throw new HttpError(401, "Please sign in.");
+  // the page is still someone else's: another person has signed in on this device since it opened (2.55.92)
+  if (otherPerson(req, user)) throw new HttpError(401, "Someone else has signed in on this device. Sign in again to carry on.");
   let m0;
 
   if (p === "/api/me" && method === "GET") return send(res, 200, { user: { ...publicUser(user), ...(proxyHint(req, user) ? { proxyHint: "cloudflare" } : {}) } });

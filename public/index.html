@@ -2078,7 +2078,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>For admins:</b> <a class=goto href=#go data-go=admin:settings>Admin › Settings › Undelete</a> sets how many days, from 1 to 90, for everyone. Fewer days removes anything older right away.</p>
       <p><b>For admins:</b> under <a class=goto href=#go data-go=admin:settings>Admin › Settings › Storage per person</a>, set how many MB each person can keep (blank is no limit), and tap <b>Save</b>. Under <b>Users</b>, each person's line shows what they're using; tap it, and <b>Storage limit</b> gives them the server's limit, <b>No limit</b>, or a limit of their own. The limit applies to admins too, so give yourself <b>No limit</b> if you need it.</p>
       <h3>No signal at the range</h3>
-      <p>Open Range Book once on your phone through its https:// address while you have a signal. After that it opens even with no signal, showing your loads and photos as of the last time it synced. Anything you change or add (shots, groups, photos, measurements) is kept on the phone, and a yellow <b>Offline</b> tag at the top shows how many changes are waiting. They upload by themselves when you get a signal again. If the server is restarting or busy, changes wait the same way. If it refuses one (there's no room for a photo, say), a bar at the top says so: tap <b>See what</b> to try again, download it or discard it. Don't sign out while changes are waiting, or they're lost.</p>
+      <p>Open Range Book once on your phone through its https:// address while you have a signal. After that it opens even with no signal, showing your loads and photos as of the last time it synced. Anything you change or add (shots, groups, photos, measurements) is kept on the phone, and a yellow <b>Offline</b> tag at the top shows how many changes are waiting. They upload by themselves when you get a signal again. If the server is restarting or busy, changes wait the same way. If it refuses one (there's no room for a photo, say), a bar at the top says so: tap <b>See what</b> to try again, download it or discard it. Don't sign out while changes are waiting, or they're lost. If your sign-in runs out instead, they stay on the device and save when you sign in there again, even if someone else has used it in between.</p>
       <h3>Using more than one phone or computer</h3>
       <p>You can change things on your phone at the range (even with no signal) and on your computer at home, and nothing gets lost when the phone syncs. Range Book combines the two piece by piece: if the phone changed a load's velocity and the computer changed its name, you get both; a gun, ammo, trip or load added on either one is kept; something deleted on one stays deleted unless the other changed it later. Only when both changed the very same thing (the same box on the same load, say) does one win, and it's the newer edit, by the time you made it. A device that's been open a while shows the other's changes after you pull to refresh or reopen the app.</p>
       <h3>Guest mode</h3>
@@ -8215,7 +8215,7 @@ async function vUnwrap(cfg,pass){const wk=await vDerive(pass,vb64d(cfg.salt),cfg
 const vImport=raw=>crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);
 async function vEnc(bytes){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv,ct:new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},VLT.key,bytes))};}
 async function vDec(iv,ct){return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},VLT.key,ct));}
-const vFetch=(url,o)=>fetch(url,Object.assign({credentials:"same-origin",cache:"no-store"},o||{},{headers:Object.assign({"X-Requested-With":"rangebook"},(o&&o.headers)||{})})).then(async r=>{if(!r.ok){let j=null;try{j=await r.json();}catch(e){}const e=new Error((j&&j.error)||"The server answered with error "+r.status+".");e.status=r.status;throw e;}return r;});
+const vFetch=(url,o)=>fetch(url,Object.assign({credentials:"same-origin",cache:"no-store"},o||{},{headers:Object.assign({"X-Requested-With":"rangebook"},window.RB_H?RB_H():{},(o&&o.headers)||{})})).then(async r=>{if(!r.ok){let j=null;try{j=await r.json();}catch(e){}const e=new Error((j&&j.error)||"The server answered with error "+r.status+".");e.status=r.status;throw e;}return r;});
 /* ----- an offline copy on this device (2.39), if you turn it on in Account › Document vault: the vault's wrapped key, its
    list and every document, all exactly as the server has them (still encrypted), in IndexedDB. With no signal the vault
    opens from it with your passphrase as usual. One switch per device and account; signing out removes the copy. ----- */
@@ -12179,7 +12179,7 @@ function openLive(o){
   $("lvMDone").addEventListener("click",manDone);
   /* ----- remote: another device signed in to this account watches this screen and sends taps back ----- */
   let rmId=null,rmBusy=false,rmTimer=null,rmWatch=false,rmFail=0;
-  const rfetch=(method,url,body)=>window.RB_PEER?RB_PEER.fetch(method,url,body):fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>{const e=new Error(j.error||"error "+r.status);e.status=r.status;throw e;}));
+  const rfetch=(method,url,body)=>window.RB_PEER?RB_PEER.fetch(method,url,body):fetch(url,{method,credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},window.RB_H?RB_H():{}),body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>{const e=new Error(j.error||"error "+r.status);e.status=r.status;throw e;}));
   const devName=()=>/iPhone/.test(navigator.userAgent)?"iPhone":/iPad|Macintosh.*Mobile/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))?"iPad":/Android/.test(navigator.userAgent)?"Android phone":"computer";
   function rmLabel(){const b=$("lvRemote");if(!b)return;b.setAttribute("aria-pressed",rmId?"true":"false");b.classList.toggle("on",!!rmId);b.textContent=rmId?(rmWatch?"Remote · watching":"Remote · waiting"):"Remote";}
   async function remoteStart(){if(window.RB_WX&&RB_WX.share)RB_WX.share();
@@ -12549,7 +12549,7 @@ window.RB_LIVE_KEEP={store:(data,w,h,M)=>liveStore(data,w,h,M,measureText(M,null
   drop:(id,spare)=>{liveSaved=liveSaved.filter(x=>x.id!==id);renderLiveSaved();return API.del("/api/photos/"+id,spare?{purge:true}:undefined);},when:liveWhen};
 window.RB_LIVE_LIST=()=>{renderLiveSaved();watchList();};
 /* ----- watching a phone's Live target from another device (an iPad, say) signed in to the same account ----- */
-const rfetch=(method,url,body)=>window.RB_PEER?RB_PEER.fetch(method,url,body):fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>{const e=new Error(j.error||"error "+r.status);e.status=r.status;throw e;}));
+const rfetch=(method,url,body)=>window.RB_PEER?RB_PEER.fetch(method,url,body):fetch(url,{method,credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},window.RB_H?RB_H():{}),body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>{const e=new Error(j.error||"error "+r.status);e.status=r.status;throw e;}));
 let watchTimer=null;
 function watchList(){
   const box=document.getElementById("lt_watch");clearTimeout(watchTimer);if(!box)return;
@@ -15873,7 +15873,11 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ---------- server calls, with an offline copy and a queue for changes made without signal ---------- */
+/* Each person's own (2.55.92): saved copies are kept under their account's number, and a waiting change carries it (who), so
+   on a device people share nobody gets, sees or loses someone else's. Until somebody is signed in there are none.
+   "/api/me" (who was here last, to open with no signal) and the public settings belong to the device. */
 const OFF=(()=>{
+  const DEV=/^\/api\/(me$|public\/)|^rb-own$/,me=()=>window.RB_UID,K=k=>DEV.test(k)?k:me()==null?null:me()+"|"+k,mineQ=e=>me()!=null&&e.who===me();
   let dbp=null;
   const open=()=>dbp||(dbp=new Promise((res,rej)=>{
     if(!window.indexedDB)return rej(new Error("no idb"));
@@ -15883,19 +15887,36 @@ const OFF=(()=>{
   }));
   const tx=async(store,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;const r=fn(s);if(r)r.onsuccess=()=>{out=r.result;};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});};
   return {
-    get:k=>tx("cache","readonly",s=>s.get(k)).catch(()=>undefined),
-    put:(k,v)=>tx("cache","readwrite",s=>s.put(v,k)).catch(()=>{}),
+    get:k=>{k=K(k);return k==null?Promise.resolve(undefined):tx("cache","readonly",s=>s.get(k)).catch(()=>undefined);},
+    put:(k,v)=>{k=K(k);return k==null?Promise.resolve():tx("cache","readwrite",s=>s.put(v,k)).catch(()=>{});},
     // change a saved copy in one step, so nothing else can write it in between (fn returns the new one, or undefined to leave it)
-    edit:(k,fn)=>tx("cache","readwrite",s=>{const r=s.get(k);r.onsuccess=()=>{const v=fn(r.result);if(v!==undefined)s.put(v,k);};}).catch(()=>{}),
+    edit:(k,fn)=>{k=K(k);return k==null?Promise.resolve():tx("cache","readwrite",s=>{const r=s.get(k);r.onsuccess=()=>{const v=fn(r.result);if(v!==undefined)s.put(v,k);};}).catch(()=>{});},
     // changes waiting to go, oldest first; ones the server refused (bad) are set aside until you decide (2.55.81)
-    queue:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>!e.bad)).catch(()=>[]),
-    refused:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>e.bad&&(e.who==null||window.RB_UID==null||e.who===window.RB_UID))).catch(()=>[]),
+    queue:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>!e.bad&&mineQ(e))).catch(()=>[]),
+    refused:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>e.bad&&(e.who==null||mineQ(e)))).catch(()=>[]),
+    // how many changes anyone has waiting on this device (for the sign-in page)
+    waiting:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>!e.bad).length).catch(()=>0),
     add:e=>tx("queue","readwrite",s=>s.add(e)).catch(()=>{}),
     del:k=>tx("queue","readwrite",s=>s.delete(k)).catch(()=>{}),
     set:e=>tx("queue","readwrite",s=>s.put(e)).catch(()=>{}),
-    clear:()=>Promise.all([tx("cache","readwrite",s=>s.clear()),tx("queue","readwrite",s=>s.clear())]).catch(()=>{})
+    // signing out: this person's things go; what someone else has waiting stays
+    async clear(){try{const pre=me()==null?null:me()+"|";
+      await tx("cache","readwrite",s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(k==="/api/me"||(pre&&String(k).startsWith(pre)))s.delete(k);});});
+      await tx("queue","readwrite",s=>{const r=s.getAll();r.onsuccess=()=>r.result.forEach(e=>{if(mineQ(e)||(e.who==null&&me()!=null))s.delete(e.k);});});}catch(e){}},
+    // someone signed in: other people's saved copies go, except what their waiting changes need to be merged properly
+    async only(){try{if(me()==null)return;const own=me()+"|",q=await tx("queue","readonly",s=>s.getAll()),need=new Set((q||[]).filter(e=>e.who!=null).map(e=>e.who+"|rb-vers"));
+      await tx("cache","readwrite",s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{k=String(k);if(!DEV.test(k)&&!k.startsWith(own)&&!need.has(k))s.delete(k);});});}catch(e){}},
+    /* once, the first time this version opens: what an older one kept belongs to whoever was signed in last. After that,
+       anything without a name on it is from an older page still open somewhere: a copy goes, a change is set aside to decide. */
+    async adopt(){try{const done=await tx("cache","readonly",s=>s.get("rb-own")),m=await tx("cache","readonly",s=>s.get("/api/me")),own=!done&&m&&m.user&&m.user.id!=null?m.user.id:null;
+      await tx("cache","readwrite",s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(DEV.test(k)||/^\d+\|/.test(k))return;
+        if(own==null){s.delete(k);return;}const g=s.get(k);g.onsuccess=()=>{s.put(g.result,own+"|"+k);s.delete(k);};});});
+      await tx("queue","readwrite",s=>{const r=s.getAll();r.onsuccess=()=>r.result.forEach(e=>{if(e.who!=null)return;if(own!=null)e.who=own;else if(!e.bad)e.bad={status:0,msg:"Range Book can't tell who made this change, so it wasn't saved. If it's yours, try again.",at:Date.now()};else return;s.put(e);});});
+      if(!done)await tx("cache","readwrite",s=>s.put(1,"rb-own"));}catch(e){}}
   };
 })();
+// who this page is signed in as: the server refuses it if someone else has signed in on this device since (in another tab, say)
+window.RB_H=()=>window.RB_UID!=null&&!window.GUEST?{"X-RB-User":String(window.RB_UID)}:{};
 const NOQUEUE=/^\/api\/(login|logout|me|admin|public|export|vault|trash)/;
 /* ---------- merging saves from several devices (the server side is merge.js) ----------
    Every save of a document or recipe also sends the version what's on screen was made from: what this device last
@@ -16043,7 +16064,7 @@ async function flushQueue(force){
       let url=e.url;Object.keys(idMap).forEach(t=>{url=url.split(t).join(idMap[t]);});
       let r;
       const wire=e.method==="PUT"?await wireBody(url,e.body,{t:e.t,times:e.times}):e.body;
-      try{r=await fetch(url,{method:e.method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:wire===undefined?undefined:JSON.stringify(wire)});}
+      try{if(e.who!==window.RB_UID)break;r=await fetch(url,{method:e.method,credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H()),body:wire===undefined?undefined:JSON.stringify(wire)});}
       catch(err){lastState="offline";break;}
       let j=null;try{j=await r.json();}catch(x){}
       const v=verdict(r,j);
@@ -16136,7 +16157,7 @@ const API={
     if(method==="GET"&&!window.GUEST&&(await OFF.queue()).length)await flushQueue();
     let r;const n0=saveNo,wire=method==="PUT"&&!window.GUEST?await wireBody(url,body):body;
     try{
-      r=await fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:wire===undefined?undefined:JSON.stringify(wire)});
+      r=await fetch(url,{method,credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H()),body:wire===undefined?undefined:JSON.stringify(wire)});
     }catch(e){
       if(queueable){lastState="offline";return fakeReply(await enqueue(method,url,body));}
       if(method==="GET"&&!window.GUEST){const c=await OFF.get(url);if(c!==undefined){RB_NET.ok=false;const q=await OFF.queue();syncBadge(q.length,"offline");const o=await overlay(url,c);
@@ -16149,6 +16170,8 @@ const API={
     let j=null;try{j=await r.json();}catch(e){}
     // a save the server couldn't take right now waits its turn, the same as one made without a signal (2.55.81)
     if(queueable){const v=verdict(r,j),keep=upload||(method==="PUT"&&MERGE_RE.test(url));
+      // signed out (or someone else signed in): it waits here until this person signs in again; the page then goes to sign-in (2.55.92)
+      if(v==="auth"&&window.RB_UID!=null)await enqueue(method,url,body);
       if(v==="wait"||(v==="maybe"&&keep)){waitABit();return fakeReply(await enqueue(method,url,body));}
       if(v==="refused"&&keep&&r.status!==402){const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
         if(upload)e.tmp=tmpId();else if(body&&("data" in body)&&wire&&wire.base!==undefined){e.times={};rbDiffPaths(wire.base,body.data).forEach(p=>{e.times[p]=e.t;});}
@@ -16300,6 +16323,7 @@ function loginScreen(msg){
     '<p class="note" id="li_noacct">No account? Ask the person who runs this server to make one for you.</p>'+
     '<div id="li_hosted" class="col" hidden><p class="note"><a href="#forgot" id="li_forgot">Forgot your password?</a></p><div class="ordiv"><span>New to Range Book?</span></div><button class="btn big" type="button" id="li_signup">Create an account</button><p class="note" id="li_trial"></p></div></form>');
   $("li_user").focus();
+  OFF.waiting().then(n=>{const f=$("loginForm");if(!n||!f)return;const w=document.createElement("p");w.className="note";w.id="li_wait";w.textContent=(n===1?"A change made on this device is":n+" changes made on this device are")+" still waiting to be saved. "+(n===1?"It saves":"They save")+" when the person who made "+(n===1?"it":"them")+" signs in here.";f.insertBefore(w,$("li_go"));});
   API.get("/api/public/config").then(c=>{if(c&&c.setup){setupScreen(c.suggestedUser||"");return;}if(c&&c.guestEnabled&&$("guestBox")){$("guestBox").hidden=false;$("li_guest").addEventListener("click",startGuest);}
     // a hosted Range Book (2.54): sign in with your email, make your own account, reset a forgotten password
     if(c&&c.hosted&&$("li_hosted")){HOSTED_CFG=c;$("li_hosted").hidden=false;$("li_noacct").hidden=true;$("li_user").previousElementSibling.textContent="Email";$("li_user").inputMode="email";/* not type=email: a free account the admin added signs in with a username here */
@@ -16428,7 +16452,7 @@ function resetScreen(token){
     if(password.length<8)return fail("The password needs at least 8 characters.");
     if(password!==$("rs_rep").value)return fail("The two passwords don't match.");
     btn.disabled=true;
-    try{await OFF.clear();const r=await API.post("/api/reset",{token,password});route(r.user);}
+    try{const r=await API.post("/api/reset",{token,password});route(r.user);}
     catch(x){btn.disabled=false;fail(x.message);}
   });
 }
@@ -17020,7 +17044,7 @@ function setupImport(){
     await new Promise(r=>setTimeout(r,1000));{const t0=Date.now();while(window.RB_BUSY&&RB_BUSY()&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,150));}
     st.textContent="Importing "+f.name+"…";
     let j=null,ok=false;
-    try{const r=await fetch("/api/import",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/octet-stream","X-Requested-With":"rangebook"},body:f});
+    try{const r=await fetch("/api/import",{method:"POST",credentials:"same-origin",headers:Object.assign({"Content-Type":"application/octet-stream","X-Requested-With":"rangebook"},RB_H()),body:f});
       try{j=await r.json();}catch(e){}ok=r.ok;}catch(e){j={error:"The server couldn't be reached. Check your connection and try again."};}
     pick.disabled=false;
     if(!ok||!j||!j.result){st.textContent="";out.innerHTML='<p class="err">'+esc((j&&j.error)||"That file couldn't be imported.")+'</p>';return;}
@@ -17051,7 +17075,7 @@ async function loadChangelog(){
 }
 async function startApp(user,api){
   const A=api||API;
-  ME=user;window.RB_UID=user&&user.id;if(window.RB_REFUSED)RB_REFUSED();window.RB_HOSTED=!!(user&&user.hosted&&!user.isAdmin);$("authView").hidden=true;$("appView").hidden=false;
+  ME=user;if(window.RB_UID!==(user&&user.id))VERS=null;window.RB_UID=user&&user.id;if(!api)OFF.only();if(window.RB_REFUSED)RB_REFUSED();window.RB_HOSTED=!!(user&&user.hosted&&!user.isAdmin);$("authView").hidden=true;$("appView").hidden=false;
   $("whoName").textContent=user.name;
   $("tab-admin").hidden=true;{const c=$("acctAdmin");if(c)c.hidden=!user.isAdmin;}
   if(started)return;started=true;
@@ -17205,7 +17229,7 @@ function prefsData(){return {theme:THEME,units:U.base?"metric":"imperial",unitsB
    null = nothing to say (no signal, or this device has changes of its own still waiting to go). */
 window.RB_PREFS_PEEK=async k=>{const url="/api/doc/prefs";if(GUEST||!DOC_GOT.has(url))return null;
   try{const wait=async()=>(await OFF.queue()).some(e=>e.url===url);if(await wait())return null;
-    const r=await fetch(url,{credentials:"same-origin",headers:{"X-Requested-With":"rangebook"}});if(!r.ok)return null;
+    const r=await fetch(url,{credentials:"same-origin",headers:Object.assign({"X-Requested-With":"rangebook"},RB_H())});if(!r.ok)return null;
     const j=await r.json(),v=await verOf(url);if(!j||!j.data||await wait())return null;
     for(const w of ["sent","seen"])if(rbPlain(v[w])){if(j.data[k]===undefined)delete v[w][k];else v[w][k]=JSON.parse(JSON.stringify(j.data[k]));}
     return {v:j.data[k]};}catch(e){return null;}};
@@ -17735,8 +17759,8 @@ async function loadAdmin(){
   if(vt||rt||bl)history.replaceState(null,"",location.pathname+location.hash);
   // back from Stripe in Safari, when it was opened from the iPhone app
   if(bl==="app"&&!window.RB_APP){const m=document.createElement("div");m.className="appback";m.innerHTML='<h2>All done</h2><p>Go back to the Range Book app. Your subscription shows there in a moment.</p>';document.body.innerHTML="";document.body.appendChild(m);}
-  else if(rt)resetScreen(rt);
-  else (vt?API.post("/api/verify",{token:vt}).then(()=>null,e=>e.message):Promise.resolve(null)).then(vmsg=>
+  else if(rt)OFF.adopt().then(()=>resetScreen(rt));
+  else OFF.adopt().then(()=>vt?API.post("/api/verify",{token:vt}).then(()=>null,e=>e.message):null).then(vmsg=>
     API.get("/api/me").then(r=>{route(r.user);if(vmsg&&r.user&&r.user.hosted&&!r.user.emailVerified)verifyScreen(r.user,vmsg);
       if(bl&&r.user&&r.user.hosted&&!r.user.mustChange&&r.user.emailVerified!==false){setTimeout(()=>{RB_GO("account");setTimeout(drawSubscription,bl==="done"?2500:300);},300);}},
       e=>{if(e.status===401||e.status===403)loginScreen(vt?(vmsg||"Your email is confirmed. Sign in to carry on."):undefined);else loginScreen(e.message);}));
