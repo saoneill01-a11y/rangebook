@@ -2210,7 +2210,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><a class=goto href=#go data-go=rnotes>Reloading › Notes</a> is for anything that isn't about one load: die and press settings, what to order, ideas to try, a powder that's back in stock. Tap <b>+ New note</b>, give it a title if you like (otherwise its first line is the title) and type. It saves as you go. Pin a note to keep it at the top, search them from the box above the list, and delete one from the bottom of the note (with an <b>Undo</b>). Notes are private and are included when you export your data.</p>
       <h3>Develop and Load</h3>
       <p>Each load has two views, switched at the top. <b>Develop</b> is for working it up: the recipe, ladder tests, ladder planner, summary, charts and target photos. <b>Load</b> is the finished load as a load sheet you can't edit: the charge and powder, bullet, primer, brass, trim length, COAL, bullet diameter, your manual's max and the gun, with the velocity and best group at that charge, <b>+ Profile</b>, and <b>Loaded rounds</b> for logging batches. To change anything on it, go back to Develop.</p>
-      <p>When your groups show what works, tap <b>Lock and Load</b> next to that charge in the Summary (it also locks the load), or use <b>Create the load</b> at the bottom of Develop. That charge becomes the <b>working charge</b>: the load opens on <b>Load</b> from then on, and the charge is filled in for you when you log a batch, add the load to your ammo, work out the cost per round or send it to the calculator. To pick another, use <b>Ready to load it?</b> on Develop again.</p>
+      <p>When your groups show what works, tap <b>Lock and Load</b> next to that charge in the Summary (it also locks the load), or use <b>Create the load</b> at the bottom of Develop. A charge over your max, or one where you noted pressure signs (or anything above it), is never picked for you, and using one takes a second tap. That charge becomes the <b>working charge</b>: the load opens on <b>Load</b> from then on, and the charge is filled in for you when you log a batch, add the load to your ammo, work out the cost per round or send it to the calculator. To pick another, use <b>Ready to load it?</b> on Develop again.</p>
       <p>Turn on <b>Locked</b> (on Develop) once a load is done. That locks the whole Develop page (recipe, groups, photos, sharing) except <b>Ready to load it?</b>, which moves to the top of the page so you can still pick a different working charge. A locked load can't be deleted, updating a component under Components leaves it alone, and you can still log batches on Load. Turn <b>Locked</b> off to make changes.</p>
       <p>In the recipe, the <b>bullet, primer, powder and brass</b> each have their own section with one box. Tap it to search or open a maker, with yours first; bullets are the ones that fit the cartridge. <b>Not listed? Type it yourself</b> is at the bottom of the list. A different powder or bullet clears the max charge, since it was for the old one. A saved bullet's weight, length, diameter and BC come from Components, so you change them in one place (then tap <b>Update</b> there).</p>
       <h3>Finding your way around a load</h3>
@@ -6901,7 +6901,7 @@ function renderList(){
       // best result: tightest group, and lowest SD among strings of 3+ shots
       let best=null,bestSd=null;
       gs.forEach((g,i)=>{const mo=groupMoa(g);if(mo!=null&&(!best||mo<best.v))best={v:mo,g,i};const st=stats(g,L);if(st&&st.n>=3&&(!bestSd||st.sd<bestSd.sd))bestSd={sd:st.sd,g,i};});
-      const bestTxt=[best?'<b>'+best.v.toFixed(2)+' MOA</b> at '+esc(gName(best.g,best.i)):'',bestSd?'<b>SD '+bestSd.sd.toFixed(1)+'</b> at '+esc(gName(bestSd.g,bestSd.i)):''].filter(Boolean).join(' · ');
+      const bestTxt=[best?'<b>'+best.v.toFixed(2)+' MOA</b> at '+esc(gName(best.g,best.i)+chargeTag(L,best.g.charge)):'',bestSd?'<b>SD '+bestSd.sd.toFixed(1)+'</b> at '+esc(gName(bestSd.g,bestSd.i)+chargeTag(L,bestSd.g.charge)):''].filter(Boolean).join(' · ');
       const thumb=(m.photoUrl||m.photoId)?'<img alt="" loading="lazy" src="'+esc(m.photoUrl||("/api/photos/"+m.photoId))+'">':'<img alt="" loading="lazy" class="gph gearph" src="/img/gear/ammo-reload.jpg">';
       return '<button class="loaditem withthumb" type="button" data-open="'+esc(id)+'"><span class="lthumb">'+thumb+'</span><span class="ltext"><span class="t">'+esc(L.title||"Untitled load")+(L.sample?' <span class="chip warnchip">Sample data</span>':'')+(L.subsonic?' <span class="chip subchip">Subsonic</span>':'')+(recipeMismatch(L)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+
         (comp?'<span class="d">'+esc(comp)+'</span>':'')+
@@ -6976,8 +6976,8 @@ function drawCompare(box){
       row("SD",F.map(f=>f&&f.s&&f.s.n>1?f.s.sd:null),v=>sdS(v),true)+
       row("ES",F.map(f=>f&&f.s&&f.s.n>1?f.s.es:null),v=>esS(v),true)+
       row("Group (this charge)",F.map(f=>f&&f.moa),v=>v.toFixed(2)+" MOA",true)+
-      row("Best group",F.map(f=>f&&f.best?f.best.v:null),(v,i)=>v.toFixed(2)+" MOA"+(F[i].best.c?" @ "+F[i].best.c+" gr":""),true)+
-      row("Lowest SD",F.map(f=>f&&f.bestSd?f.bestSd.v:null),(v,i)=>sdS(v)+(F[i].bestSd.c?" @ "+F[i].bestSd.c+" gr":""),true)+
+      row("Best group",F.map(f=>f&&f.best?f.best.v:null),(v,i)=>v.toFixed(2)+" MOA"+(F[i].best.c?" @ "+F[i].best.c+" gr"+chargeTag(F[i].L,F[i].best.c):""),true)+
+      row("Lowest SD",F.map(f=>f&&f.bestSd?f.bestSd.v:null),(v,i)=>sdS(v)+(F[i].bestSd.c?" @ "+F[i].bestSd.c+" gr"+chargeTag(F[i].L,F[i].bestSd.c):""),true)+
       row("Cost per round",F.map(f=>f&&f.cost),(v,i)=>money(v)+(F[i].costPartial?"+":""),true)+
       row("Rounds loaded",F.map(f=>f&&f.loaded),v=>v.toLocaleString())+
       txt("Status",f=>f.L.locked?"Locked":"Developing")+
@@ -7539,7 +7539,7 @@ function drawRelAdd(box,lid,done){
     let s='<div class="reladd"><div class="grid">';
     if(!lid)s+='<div class="field wide"><label for="ra_load">From which Reloading recipe?</label><select id="ra_load" class="fieldselect">'+my.map(([id,X])=>'<option value="'+esc(id)+'"'+(id===cur?' selected':'')+'>'+esc(X.title||"Untitled load")+'</option>').join("")+'<option value=""'+(cur?'':' selected')+'>None: I\'ll pick the parts myself</option></select></div>';
     if(L){
-      const opts=ch.map(c=>{const v=velAt(L,c);return '<option value="'+c+'"'+(sameCharge(c,num(L.workCharge))?' selected':'')+'>'+c+' gr'+(v?' · '+U.s("fps",v.avg,0,true)+' ('+v.n+' shot'+(v.n===1?'':'s')+')':'')+'</option>';}).join("");
+      const opts=ch.map(c=>{const v=velAt(L,c);return '<option value="'+c+'"'+(sameCharge(c,num(L.workCharge))?' selected':'')+'>'+c+' gr'+(v?' · '+U.s("fps",v.avg,0,true)+' ('+v.n+' shot'+(v.n===1?'':'s')+')':'')+chargeTag(L,c)+'</option>';}).join("");
       s+='<div class="field"><label for="ra_ch">Powder charge'+(L.powder&&L.powder.type?' ('+esc(compText(L.powder))+')':'')+'</label><select id="ra_ch" class="fieldselect">'+opts+'<option value="other">'+(ch.length?'Other…':'Enter it…')+'</option></select></div>'+
         '<div class="field" id="ra_otherF"'+(ch.length?' hidden':'')+'><label for="ra_other">Charge (gr)</label><input id="ra_other" type="number" inputmode="decimal" step="any"></div>';
       {const lots=lotsFor(L);if(lots.length)s+='<div class="field"><label for="ra_lot">Brass lot</label><select id="ra_lot" class="fieldselect"><option value="">'+esc(compText(L.case)||"Not tracked")+'</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></div>';}
@@ -9978,6 +9978,7 @@ function labelHtml(L,b){
     line("Bullet",bullet)+line("Powder",[compText(L.powder),ch>0?ch+" gr":""].filter(Boolean).join(" · "))+line("Primer",compText(L.primer))+
     line("Brass",lot?CK.brass.label(lot):compText(L.case))+line("COAL",num(L.coal)!=null?U.s("dim",num(L.coal),U.m("dim")?2:3):"")+
     line("Velocity",opt&&opt.s?U.s("fps",opt.s.avgT,0,true)+" (SD "+sdS(opt.s.sd)+")":"")+
+    (chargeFit(L,ch).over?'<div class="lbl-r"><span>Warning</span><b>OVER THE '+num(L.maxCharge)+' GR MAX</b></div>':'')+
     '<div class="lbl-f"><span>Loaded '+esc(fmtDate(b.date))+'</span><span>'+esc(b.n)+' rounds</span></div></div>';
 }
 function labelRow(box,L,b){
@@ -10061,15 +10062,15 @@ function bindBatches(L){
   $("bt_lot").innerHTML='<option value="">'+(lots.length?'None':'No brass lots yet')+'</option>'+lots.map(c=>'<option value="'+esc(c.id)+'">'+esc(CK.brass.label(c))+'</option>').join("");
   if(L.brassLotId&&lots.some(c=>c.id===L.brassLotId))$("bt_lot").value=L.brassLotId;
   if(last&&last.lotId&&lots.some(c=>c.id===last.lotId))$("bt_lot").value=last.lotId;
-  {const wc=num(L.workCharge);if(wc>0)$("bt_charge").value=wc;else if(last&&last.charge!=null)$("bt_charge").value=last.charge;}
+  {const wc=num(L.workCharge);if(wc>0)$("bt_charge").value=wc;else if(last&&last.charge!=null&&!chargeFit(L,last.charge).err)$("bt_charge").value=last.charge;}
   $("bt_date").value=today();
-  if(!$("bt_charge").value){const lc=loadCharge(L);if(lc)$("bt_charge").value=lc;}
+  if(!$("bt_charge").value){const lc=loadCharge(L);if(lc&&!chargeFit(L,lc).err)$("bt_charge").value=lc;}
   const drawInv=()=>{const box=$("invList");if(!box)return;const inv=ammo.filter(a=>isReload(a)&&a.loadId===id).sort((x,y)=>(num(x.charge)||0)-(num(y.charge)||0));
     box.innerHTML=inv.length?'<div class="invsum">'+inv.map(a=>{const u=ammoUse(a);return '<button type="button" data-invopen="'+esc(a.id)+'"><span><span class="big">'+(u.onHand!=null?u.onHand.toLocaleString():'–')+'</span> rounds on hand'+(num(a.charge)!=null?' at <b>'+num(a.charge)+' gr</b>':'')+(u.low?' <span class="lowtag">Low</span>':'')+'</span><span class="note">'+(u.ppr!=null?'$'+u.ppr.toFixed(2)+'/round · ':'')+'Open ›</span></button>';}).join("")+'</div>':'<p class="note">No loaded rounds yet. Log a batch below and they\'ll show up here and under <a class=goto href=#go data-go=rifles:ammo>Gear &amp; Ranges › Ammo</a>.</p>';
     box.querySelectorAll("[data-invopen]").forEach(b=>b.addEventListener("click",()=>{gunArea="ammo";ammoOpen=b.dataset.invopen;showTab("rifles");renderRifles();window.scrollTo(0,0);}));};
   drawInv();
   const showCost=()=>{const el=$("batchCost");if(!el)return;el.innerHTML=costText(roundCost(L,num($("bt_charge").value),$("bt_lot").value||null));};
-  showCost();$("bt_charge").addEventListener("input",showCost);$("bt_lot").addEventListener("change",showCost);
+  showCost();$("bt_charge").addEventListener("input",()=>{showCost();chargeWarn(L);});$("bt_lot").addEventListener("change",showCost);
   const kindName={bullets:"bullet",primers:"primer",powders:"powder"};
   const draw=()=>{
     const B=L.batches||[],box=$("batchList");if(!box)return;
@@ -10088,7 +10089,7 @@ function bindBatches(L){
       $("batchMsg").textContent="Removed that batch and put its components back.";})));
   };
   draw();
-  $("batchGo").addEventListener("click",()=>{
+  const logIt=()=>{
     const msg=$("batchMsg"),n=Math.round(num($("bt_n").value)||0),ch=num($("bt_charge").value);
     msg.classList.remove("err");
     if(!(n>0)){msg.classList.add("err");msg.textContent="Enter how many rounds you loaded.";return;}
@@ -10111,7 +10112,8 @@ function bindBatches(L){
     const low=lowStock().map(x=>x.label+" ("+x.left+" left)");
     {const hd=$("batchHist");if(hd)hd.open=true;const lr=$("lbl_"+b.id);if(lr)labelRow(lr,L,b);}
     msg.textContent="Logged "+n+" rounds."+(took.length?" Took "+took.join(", ")+" out of inventory.":"")+(skipped.length?" Not tracked: "+skipped.join(", ")+" — pick a saved one in the recipe and fill in On hand under Components.":"")+(low.length?" Running low: "+low.join(", ")+".":"")+invMsg;drawInv();
-  });
+  };
+  $("batchGo").addEventListener("click",()=>{if(Math.round(num($("bt_n").value)||0)>0)sureCharge($("batchGo"),L,num($("bt_charge").value),"log",logIt);else logIt();});
 }
 /* ---------- detail view ---------- */
 function renderShare(){
@@ -13058,6 +13060,27 @@ function recipeFit(L,partId){const g0=window.RB_CARTS&&L.cartridge&&rifles.find(
 // the same warning where you load: the Load sheet, Ready to load it?, Log batch, and over a folded recipe
 function recipeWarn(L){const e=recipeFit(L).err;document.querySelectorAll("#relRoot .cartwarn").forEach(x=>{x.innerHTML=e||"";x.hidden=!e||(x.id==="cartTop"&&$("recipeBody")&&!$("recipeBody").hidden);});}
 const CARTWARN='<p class="err cartwarn" role="alert" hidden></p>';
+/* Is this charge safe to load, going by the recipe? {over, press, err (HTML), tag (a few plain words)}. Pressure signs count
+   at the charge they were noted at and at anything above it; a case-head measurement alone isn't one. (2.55.87) */
+function chargeFit(L,c){c=num(c);const o={over:false,press:false,err:"",tag:""};if(!L||!(c>0))return o;const mx=num(L.maxCharge),out=[];
+  if(mx>0&&c>mx+1e-9){o.over=true;out.push('<b>Over the max:</b> '+c+' gr is more than the '+mx+' gr max charge on this recipe. Going over can wreck the gun and hurt you.');}
+  const P=(L.groups||[]).filter(g=>num(g.charge)>0&&num(g.charge)<=c+1e-9&&PRESS.some(([k])=>g.press&&g.press[k]));
+  if(P.length){o.press=true;const at=Math.min(...P.map(g=>num(g.charge))),w=[...new Set(P.filter(g=>sameCharge(num(g.charge),at)).flatMap(pressList))].join(", ");
+    out.push('<b>Pressure signs</b> were noted at '+at+' gr ('+esc(w.toLowerCase())+'). Pick a charge below that.');}
+  o.err=out.join(" ");o.tag=o.over?"over max":o.press?"pressure signs":"";return o;}
+const chargeTag=(L,c)=>{const t=chargeFit(L,c).tag;return t?" ("+t+")":"";};
+const NOMAX="No max charge is entered on this recipe, so Range Book can't tell if a charge is too high. Check your load manual.";
+const CHWARN=k=>'<p class="chwarn" data-chw="'+k+'" role="alert" hidden></p>';
+// the charge warnings on the Load sheet, at Ready to load it? and beside Log batch, redrawn as the max, groups or charge change
+function chargeWarn(L){if(!L)return;const wc=num(L.workCharge),mk=$("mkSel"),bt=$("bt_charge"),none=!(num(L.maxCharge)>0);
+  if(mk&&mk._fill)mk._fill();
+  document.querySelectorAll("#relRoot .chwarn").forEach(x=>{const k=x.dataset.chw,c=k==="batch"?num(bt&&bt.value):k==="make"&&mk?num(mk.value):wc,e=chargeFit(L,c).err,
+      n=!e&&none&&(k!=="batch"||!(wc>0))?NOMAX:!e&&k==="make"&&mk&&!(c>0)?"Every charge here is over the max or has pressure signs, so none is picked for you.":"";
+    const h=e||n;if(x.innerHTML!==h)x.innerHTML=h;x.hidden=!h;x.classList.toggle("err",!!e);x.classList.toggle("note",!e);});}
+// a charge that's over the max or has pressure signs takes a second tap on the same button
+function sureCharge(btn,L,c,verb,fn){const f=chargeFit(L,c),put=()=>{clearTimeout(btn._t);if(btn._was!=null)btn.textContent=btn._was;btn._was=btn._c=null;};
+  if(!f.err||btn._c===c){put();fn();return;}
+  put();btn._was=btn.textContent;btn._c=c;btn.textContent=(f.over?"Over max":"Pressure signs")+": tap again to "+verb+" "+c+" gr";btn._t=setTimeout(put,6000);}
 function recipeCartNote(L){recipeWarn(L);const box=$("ld_cartNote");if(!box||!window.RB_CARTS)return;const C=RB_CARTS.find(L.cartridge),dim=RB_CARTS.dimT,out=[];
   const inf=RB_CARTS.info(L.cartridge,dim);if(inf)out.push('<span>'+esc(inf)+'</span>');
   if(C){const bd=num(L.bulletDia);if(bd>0&&!RB_CARTS.diaOk(C.n,bd))out.push('<span class="err">The bullet\'s diameter ('+esc(DIA.label(bd,L.bulletDiaUnit))+') doesn\'t match '+esc(C.n)+', which takes '+RB_CARTS.dtxt(C.d)+'" bullets.</span>');
@@ -13146,9 +13169,13 @@ function renderDetail(){
   h+='</div></div></section>';
   const RIGHT=[],HIDE_DEV=DEV?'':' hidden',HIDE_LOAD=DEV?' hidden':'';
   const opts=chargeOptions(L),wc=num(L.workCharge),ws=workStats(L);
-  const pickDefault=()=>{if(wc>0)return wc;let b=null;opts.forEach(o=>{if(o.moa!=null&&(!b||o.moa<b.moa))b=o;});if(!b)opts.forEach(o=>{if(o.s&&o.s.n>=3&&(!b||!b.s||o.s.sd<b.s.sd))b=o;});return b?b.c:(opts[0]&&opts[0].c);};
-  const chargeSelect=id=>{const d=pickDefault();return '<select id="'+id+'" class="fieldselect" style="max-width:320px">'+opts.map(o=>'<option value="'+o.c+'"'+(sameCharge(o.c,d)?' selected':'')+'>'+esc(chargeLabel(o))+'</option>').join("")+'</select>';};
-  {let s='<section class="card o0" aria-label="Load" id="secLoad"'+HIDE_LOAD+'><h2>Load sheet</h2>'+CARTWARN;
+  // only a charge within the max and with no pressure signs is picked for you; the working charge stays as you set it
+  const mkOpts=sel=>{const O=chargeOptions(L),ok=O.filter(o=>!chargeFit(L,o.c).err);let d=sel;
+    if(!O.some(o=>sameCharge(o.c,d)))d=wc>0&&O.some(o=>sameCharge(o.c,wc))?wc:null;
+    if(d==null){let b=null;ok.forEach(o=>{if(o.moa!=null&&(!b||o.moa<b.moa))b=o;});if(!b)ok.forEach(o=>{if(o.s&&o.s.n>=3&&(!b||o.s.sd<b.s.sd))b=o;});b=b||ok[0];d=b?b.c:null;}
+    return (d==null?'<option value="" selected>Pick a charge…</option>':'')+O.map(o=>'<option value="'+o.c+'"'+(sameCharge(o.c,d)?' selected':'')+'>'+esc(chargeLabel(o)+chargeTag(L,o.c))+'</option>').join("");};
+  const chargeSelect=id=>'<select id="'+id+'" class="fieldselect" style="max-width:320px">'+mkOpts(null)+'</select>';
+  {let s='<section class="card o0" aria-label="Load" id="secLoad"'+HIDE_LOAD+'><h2>Load sheet</h2>'+CARTWARN+(wc>0?CHWARN("sheet"):'');
     if(wc>0){
       const st=ws&&ws.s,row=(lab,v,big)=>v?'<div class="specrow'+(big?' key':'')+'"><span>'+lab+'</span><b>'+esc(v)+'</b></div>':'';
       const rf=rifles.find(r=>r.id===L.rifleId),bs=linkedComp("bullets",L),lot=L.brassLotId&&(comps.brass||[]).find(c=>c.id===L.brassLotId);
@@ -13163,7 +13190,7 @@ function renderDetail(){
         row("Trim to",L.caseLength!=null?U.s("dim",L.caseLength,U.m("dim")?2:3):"")+
         row("COAL",L.coal!=null?U.s("dim",L.coal,U.m("dim")?2:3):"")+
         row("Bullet diameter",dia?(L.bulletDiaUnit==="mm"?dia*25.4:dia).toFixed(L.bulletDiaUnit==="mm"?2:3).replace(/^0\./,".")+(L.bulletDiaUnit==="mm"?" mm":" in"):"")+
-        row("Manual max",num(L.maxCharge)?num(L.maxCharge)+" gr":"")+
+        row("Manual max",num(L.maxCharge)?num(L.maxCharge)+" gr":"Not entered")+
         row("Gun",rf?rf.name:(L.rifleName||""))+'</div>'+
         (st?'<div class="stats"><span>Avg <b>'+U.s("fps",st.avgT,0,true)+'</b></span><span>SD <b>'+sdS(st.sd)+'</b></span><span>ES <b>'+esS(st.es)+'</b></span><span><b>'+st.n+'</b> shots</span>'+(ws.best?'<span>Best group <b>'+ws.best.moa.toFixed(2)+' MOA</b>'+(ws.best.dist?' at '+U.s("yd",ws.best.dist,0):'')+'</span>':'')+'</div>':'<p class="note">No velocities recorded at '+wc+' gr yet.</p>')+
         (st?'<div class="row"><button class="btn primary" type="button" id="wkCalc">+ Profile</button></div>':'')+
@@ -13229,14 +13256,14 @@ function renderDetail(){
     field("lad_shots","Shots per charge","","number")+field("lad_dist","Distance ("+U.u("yd")+")","","number")+field("lad_loaded","Loaded date","","date")+field("lad_date","Tested date (if you know it)","","date")+
     '</div><div class="ladprev" id="ladPrev"></div><div class="row"><button class="btn primary" id="ladGo" type="button">Create ladder</button><button class="btn" id="ladLabel" type="button">Print a label</button><button class="btn" id="ladCancel" type="button">Cancel</button></div><div class="lblrow" id="ladLblRow" hidden></div></div></section>';
   // Ready to load it? sits at the bottom of Develop, or at the top once the load is locked (it's the one thing you can still do there)
-  if(DEV&&(mine||wc>0)){const mk='<section class="card '+(locked?'o0':'o6')+'" aria-label="Create the load" id="secMake"><h2>Ready to load it?</h2>'+CARTWARN+
+  if(DEV&&(mine||wc>0)){const mk='<section class="card '+(locked?'o0':'o6')+'" aria-label="Create the load" id="secMake"><h2>Ready to load it?</h2>'+CARTWARN+(wc>0||opts.length?CHWARN("make"):'')+
     (wc>0?'<p class="note">The working charge is <b>'+wc+' gr</b>. '+(mine&&opts.length>1?'Pick another below to change it, or ':'')+'<button class="linkbtn" type="button" data-rview="load">go to Load</button>.</p>':'<p class="note">When your groups show what works, pick that charge. It becomes this load\'s working charge: <b>Load</b> opens with it, and it\'s the default when you log batches, add it to your ammo, work out the cost per round or use it in the calculator.</p>')+
     (mine&&opts.length&&!(wc>0&&opts.length<2)?'<div class="row">'+chargeSelect("mkSel")+'<button class="btn primary" type="button" id="mkGo">'+(wc>0?'Change the load':'Create the load')+'</button></div>':(mine&&!opts.length?'<p class="note">Enter some groups above first.</p>':''))+'</section>';
     if(locked)h=h.replace('<!--MAKE-->',mk);else h+=mk;}
   if(mine)h+='<section class="card o6" aria-label="Loaded rounds" id="secBatches"'+HIDE_LOAD+'><h2>Loaded rounds</h2><div id="invList"></div>'+
     '<div class="grid bt4">'+field("bt_n","Rounds","","number")+field("bt_charge","Charge (gr)","","number")+
     '<div class="field"><label for="bt_lot">Brass lot</label><select id="bt_lot" class="fieldselect"></select></div>'+field("bt_date","Date","","date")+'</div>'+
-    CARTWARN+'<div class="row"><button class="btn primary" id="batchGo" type="button">Log batch</button><span class="note" id="batchCost" aria-live="polite"></span></div>'+
+    CARTWARN+CHWARN("batch")+'<div class="row"><button class="btn primary" id="batchGo" type="button">Log batch</button><span class="note" id="batchCost" aria-live="polite"></span></div>'+
     '<p class="note" id="batchMsg">Logging a batch adds the rounds to your ammo inventory and takes the bullets, primers and powder out of your Components.</p>'+
     '<details class="bhist" id="batchHist"><summary id="batchHistSum">Batch history</summary><div id="batchList"></div></details></section>';
   if(mine)h+='<section class="card o7" aria-label="Sharing" id="shareSec"'+HIDE_DEV+'></section>';
@@ -13257,7 +13284,9 @@ function renderDetail(){
   $("relRoot").querySelectorAll("[data-rview]").forEach(b=>b.addEventListener("click",()=>{relView[openId]=b.dataset.rview;renderDetail();window.scrollTo(0,0);}));
   {const lk=$("ldLock");if(lk)lk.addEventListener("change",()=>{L.locked=lk.checked;queueSave(openId);renderDetail();});}
   const setWork=c=>{if(!(c>0))return;L.workCharge=c;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);};
-  {const b=$("mkGo");if(b)b.addEventListener("click",()=>setWork(num($("mkSel").value)));}
+  {const b=$("mkGo"),m=$("mkSel");if(m){let mine0=null,last=mkOpts(null);m._fill=()=>{const h=mkOpts(mine0);if(h!==last){last=h;m.innerHTML=h;}};
+    m.addEventListener("change",()=>{mine0=num(m.value);chargeWarn(L);});}
+    if(b)b.addEventListener("click",()=>{const c=num(m.value);if(!(c>0)){m.focus();return;}sureCharge(b,L,c,"use",()=>setWork(c));});}
   {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr");});}
   $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);recipeWarn(L);});
   {const tc=$("toComps");if(tc)tc.addEventListener("click",e=>{e.preventDefault();compReturn=openId;compReturnAmmo=null;compOpen=null;showTab("brass");renderComps();window.scrollTo(0,0);});}
@@ -13347,9 +13376,9 @@ function renderDetail(){
     bindTop("g_"+g.id+"_label",v=>g.label=v);
     {const box=$("relRoot").querySelector('[data-press="'+CSS.escape(g.id)+'"]');
      if(box){box.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;g.press=g.press||{};const k=b.dataset.pk;if(g.press[k])delete g.press[k];else g.press[k]=true;if(!Object.keys(g.press).length)delete g.press;
-         b.classList.toggle("on",!!(g.press&&g.press[k]));b.setAttribute("aria-pressed",String(!!(g.press&&g.press[k])));queueSave(openId);drawChargeChart();}));
+         b.classList.toggle("on",!!(g.press&&g.press[k]));b.setAttribute("aria-pressed",String(!!(g.press&&g.press[k])));queueSave(openId);chargeWarn(L);drawChargeChart();}));
        const hx=$("ghx_"+g.id);if(hx){if(num(g.headExp)>0)U.fill(hx,"dim",g.headExp,3,4);
-         hx.addEventListener("input",()=>{const v=U.read(hx,"dim",g.headExp);if(num(v)>0)g.headExp=+(+v).toFixed(5);else delete g.headExp;queueSave(openId);drawChargeChart();});}}}
+         hx.addEventListener("input",()=>{const v=U.read(hx,"dim",g.headExp);if(num(v)>0)g.headExp=+(+v).toFixed(5);else delete g.headExp;queueSave(openId);chargeWarn(L);drawChargeChart();});}}}
     bindTop("g_"+g.id+"_groupSize",v=>{const nv=U.read($("g_"+g.id+"_groupSize"),"in",g.groupSize);if(nv!==g.groupSize){delete g.meanRadius;delete g.poaX;delete g.poaY;}g.groupSize=nv;});
   });
   $("relRoot").querySelectorAll("[data-s]").forEach(inp=>{
@@ -13752,6 +13781,7 @@ function visibleGroups(L){
 function shownLadder(L){const lads=L.ladders||[];if(lads.length<2||relLad[openId]==="all")return null;return lads.find(l=>l.id===relLad[openId])||lads[lads.length-1];}
 function refreshComputed(){
   const L=loads.get(openId);if(!L)return;
+  chargeWarn(L);
   const show=shownLadder(L),many=(L.ladders||[]).length>1;
   ["ladPick","ladPick2"].forEach(id=>{const el=$(id);if(!el)return;el.hidden=!many;if(!many)return;
     const comb=!!relComb[openId];
@@ -13797,7 +13827,7 @@ function refreshComputed(){
     const g=L.groups.find(x=>x.id===b.dataset.calc)||CG.find(x=>x.id===b.dataset.calc),s=stats(g,L);
     if(s)sendToCalc(L,s,[g.charge!=null?g.charge+" gr":"",g.label||""].filter(Boolean).join(" · "));
   }));
-  $("sumTbl").querySelectorAll("[data-work]").forEach(b=>b.addEventListener("click",()=>{const c=num(b.dataset.work);if(!(c>0))return;L.workCharge=c;L.locked=true;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);}));
+  $("sumTbl").querySelectorAll("[data-work]").forEach(b=>b.addEventListener("click",()=>{const c=num(b.dataset.work);if(!(c>0))return;sureCharge(b,L,c,"use",()=>{L.workCharge=c;L.locked=true;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);});}));
   drawShotChart();
   drawChargeChart();
 }
