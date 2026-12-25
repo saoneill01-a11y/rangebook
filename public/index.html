@@ -6494,16 +6494,23 @@ document.querySelectorAll("#panel-traj .card input:not(#f_ammoQ):not([name=zsel]
   inp.addEventListener("input",()=>{readInputs();if(inp.id==="f_name")trajHead();if(inp.id==="f_mv")delete cur().mvSrc;if(inp.id==="f_cart"&&!cur().ammoId){clearTimeout(window.__fa);window.__fa=setTimeout(fillAmmo,400);}render();});
 });
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+/* A profile made from ammo, a load or a range trip (2.55.93). It starts blank, like + New profile: a copy of the last one opened
+   brought its shot angle, temperature sensitivity, locked zero and more along, and a copied lock could change the zero on the
+   gun's other ammo. From the last one it takes only the weather and how the tables are laid out; from the gun's own
+   profiles, what they share: the zeros, suppressor and dope card. */
 window.TRAJ_ADD=function(spec){
-  const src=cur();
-  const L=clone(src);L.id="u"+Date.now().toString(36);L.builtin=false;delete L.sample;delete L.away;if(spec.sample)L.sample=true;L.lr=false;
+  const src=cur()||{},gz=spec.rifleId?zeroAmmoOf(spec.rifleId):null,L=freshScratch();
+  Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,lr:false,temp:59,alt:0,z:[50,100,200,null],zpb:1,adj:2});if(spec.sample)L.sample=true;
+  ["temp","alt","wind","wclock","step","stepM","rng","wbr"].forEach(k=>{if(src[k]!=null)L[k]=clone(src[k]);});
+  if(gz){["canSel","canZero","dope","ret"].forEach(k=>{if(gz[k]!=null)L[k]=clone(gz[k]);});
+    if(!gz.ownZero&&Array.isArray(gz.z)){L.z=[gz.z[0]??null,gz.z[1]??null,gz.z[2]??null,null];if(num(gz.adj)>0)L.adj=gz.adj;}}
   L.name=spec.name;L.w=spec.w;L.mv=spec.mv;if(spec.bc>0)L.bc=spec.bc;if(spec.sh>0)L.sh=spec.sh;
   if(spec.rifleId){L.rifleId=spec.rifleId;L.rifleName=spec.rifleName||"";if(spec.sh>0)L._rifleSh=spec.sh;}else{delete L.rifleId;delete L.rifleName;delete L._rifleSh;}
   L.bcm=spec.bcm==="G7"?"G7":"G1";
   if(spec.twist>0){L.twist=spec.twist;L._rifleTw=spec.twist;}else if(!spec.rifleId){L.twist=null;delete L._rifleTw;}
   if(spec.blen>0)L.blen=spec.blen;else L.blen=null;
   L.cart=spec.cartridge||L.cart||"";
-  if(spec.ammoId)L.ammoId=spec.ammoId;else delete L.ammoId;
+  if(spec.ammoId){L.ammoId=spec.ammoId;if(spec.mv>0)L.mvSrc="ammo";}else delete L.ammoId; // its velocity is the ammo's, as when you pick ammo in a profile
   if(spec.sg)L.sg=true;else delete L.sg;   // shotgun shells other than slugs (2.48): a shotgun profile, without the ballistics
   if(spec.partId!==undefined&&spec.rifleId)L.partId=spec.partId;else delete L.partId;
   if(spec.cal>0){L.cal=spec.cal;L.calUnit=spec.calUnit==="mm"?"mm":"in";}
