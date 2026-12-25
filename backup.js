@@ -16,6 +16,7 @@ const path = require("node:path");
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
 const os = require("node:os");
+const deflate = require("node:util").promisify(zlib.deflateRaw);
 const { badIds } = require("./merge.js");
 
 const DOC_KEYS = ["calc", "brass", "rifles", "components", "prefs", "trips", "ammo", "notes", "training", "testing"];
@@ -166,7 +167,7 @@ function readSheets(buf) {
   return out;
 }
 
-module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, zip, tarEntries, hosted }) {
+module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, crcOf, tarEntries, hosted }) {
   /* On a hosted Range Book anyone can sign up, so an import there can't be a database file (reading one runs whatever its maker put
      in it), and the data in it can't be so big that everyone else waits (2.56.3). */
   const DATA_MAX = (hosted ? 48 : 256) * 1024 * 1024, FILE_MAX = (hosted ? 40 : 256) * 1024 * 1024, ROWS_MAX = hosted ? 20000 : Infinity;
@@ -197,26 +198,28 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     return out;
   }
 
-  // the backup file: the data as JSON plus every photo file under photos/
-  function backupZip(uid) {
+  // the backup file: the data as JSON plus every photo file under photos/. Gives the list of what goes in it, for zipStream
+  async function backupFiles(uid) {
     const d = payload(uid, true);
     d.format = "rangebook-backup";
-    const files = [{ name: "rangebook-backup.json", data: JSON.stringify(d) }];
-    const seen = new Set();
+    const pack = async (name, text) => { const raw = Buffer.from(text, "utf8"); return { name, packed: await deflate(raw), size: raw.length, crc: crcOf(raw) }; };
+    const files = [await pack("rangebook-backup.json", JSON.stringify(d))], seen = new Set();
+    // a missing file is skipped
+    const add = async (dir, f) => { const p = path.join(PHOTO_DIR, f); try { const st = await fs.promises.stat(p); if (st.isFile()) files.push({ name: dir + f, size: st.size, read: () => fs.promises.readFile(p) }); } catch {} };
     for (const p of [...d.photos, ...d.tripPhotos, ...d.gunPhotos, ...d.boxPhotos]) {
       const f = path.basename(p.file || ""); if (!f || seen.has(f)) continue; seen.add(f);
-      try { files.push({ name: "photos/" + f, data: fs.readFileSync(path.join(PHOTO_DIR, f)) }); } catch { /* a missing file is skipped */ }
+      await add("photos/", f);
     }
     for (const v of (d.vault && d.vault.docs) || []) {
       const f = path.basename(v.file || ""); if (!f) continue;
-      try { files.push({ name: "vault/" + f, data: fs.readFileSync(path.join(PHOTO_DIR, f)) }); } catch { /* a missing file is skipped */ }
+      await add("vault/", f);
     }
     for (const v of d.files || []) {
       const f = path.basename(v.file || ""); if (!f) continue;
-      try { files.push({ name: "files/" + f, data: fs.readFileSync(path.join(PHOTO_DIR, f)) }); } catch { /* a missing file is skipped */ }
+      await add("files/", f);
     }
-    files.push({ name: "README.txt", data: "Range Book backup made " + d.exportedAt + " (Range Book " + APP_VERSION + ").\r\nTo restore it, open Range Book, go to Account and use Import, then pick this file.\r\nrangebook-backup.json holds your data; the photos folder holds your photos.\r\n" });
-    return zip(files);
+    files.push(await pack("README.txt", "Range Book backup made " + d.exportedAt + " (Range Book " + APP_VERSION + ").\r\nTo restore it, open Range Book, go to Account and use Import, then pick this file.\r\nrangebook-backup.json holds your data; the photos folder holds your photos.\r\n"));
+    return files;
   }
 
   // the rows for the Excel export's hidden data sheet (cells hold at most 32,767 characters)
@@ -436,7 +439,7 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     return res;
   }
 
-  return { backupZip, dataSheetRows, importInto, DATA_SHEET };
+  return { backupFiles, dataSheetRows, importInto, DATA_SHEET };
 };
 module.exports.unzip = unzip;
 module.exports.readDataSheet = readDataSheet;

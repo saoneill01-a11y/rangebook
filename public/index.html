@@ -1667,7 +1667,9 @@ select.fieldselect.pick{background:var(--accent-soft);border-color:var(--accent-
 :root[data-palette="lavender"]{--bg:#e6e2f0;--surface:#ffffff;--sunk:#f7f6fb;--fg:#1f1d2b;--muted:#625e75;--line:#e1ddeb;--accent:#5b4b9a;--accent-soft:#e7e2f6;--accent-fg:#ffffff;--theme:#5b4b9a}
 @media (prefers-color-scheme: dark){:root[data-palette="lavender"]:not([data-theme="light"]){--bg:#121219;--surface:#1b1a25;--sunk:#16151e;--fg:#e6e4f0;--muted:#a19eb5;--line:#2f2d3e;--accent:#a99cf0;--accent-soft:#27234a;--accent-fg:#110d2b;--theme:#121219}}
 :root[data-palette="lavender"][data-theme="dark"]{--bg:#121219;--surface:#1b1a25;--sunk:#16151e;--fg:#e6e4f0;--muted:#a19eb5;--line:#2f2d3e;--accent:#a99cf0;--accent-soft:#27234a;--accent-fg:#110d2b;--theme:#121219}
-:root[data-palette="night"],:root[data-palette="night"][data-theme]{--bg:#070303;--surface:#110707;--sunk:#0c0505;--fg:#ff8a80;--muted:#b85a52;--line:#3a1512;--accent:#ff3b30;--accent-soft:#3a0e0b;--accent-fg:#160302;--input:#2a0d0a;--input-fg:#ffb3ab;--warn:#ffb020;--moa:#ff9e80;--zero:#ff8a80;color-scheme:dark}
+:root[data-palette="night"],:root[data-palette="night"][data-theme]{--bg:#070303;--surface:#110707;--sunk:#0c0505;--fg:#ff8a80;--muted:#b85a52;--line:#3a1512;--accent:#ff3b30;--accent-soft:#3a0e0b;--accent-fg:#160302;--input:#2a0d0a;--input-fg:#ffb3ab;--warn:#ffb020;--moa:#ff9e80;--zero:#ff8a80;--z1:#ff4a3d;--z2:#ffb020;--z3:#ffcfc9;--z4:#c9653f;--c5:#e0605a;--c6:#d98a1f;--c7:#ffc56b;--c8:#a84a42;color-scheme:dark}
+:root[data-palette="night"] .mark{background:#3a0e0b}:where(:root[data-palette="night"] input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color])),:where(:root[data-palette="night"] select,:root[data-palette="night"] textarea){background-color:#1c0907;color:#ffb3ab;border:1px solid #6a2a24;border-radius:4px}
+:root[data-palette="night"] .brand .mark::after{background-color:#3a0e0b;filter:sepia(1) saturate(4) hue-rotate(-40deg) brightness(.7)}
 @media (prefers-color-scheme: dark){:root[data-palette="night"]:not([data-theme="light"]){--bg:#070303;--surface:#110707;--sunk:#0c0505;--fg:#ff8a80;--muted:#b85a52;--line:#3a1512;--accent:#ff3b30;--accent-soft:#3a0e0b;--accent-fg:#160302}}
 :root[data-palette="night"] img,:root[data-palette="night"] .lthumb{filter:sepia(1) saturate(4) hue-rotate(-40deg) brightness(.7)}
 :root[data-theme="light"]{color-scheme:light}
@@ -6672,7 +6674,12 @@ $("awayBack").addEventListener("click",()=>{const L=cur();profAway(L,false);prof
 document.querySelectorAll("#panel-traj .card input:not(#f_ammoQ):not([name=zsel]):not([id^=tc_])").forEach(inp=>{
   inp.addEventListener("input",()=>{readInputs();if(inp.id==="f_name")trajHead();if(inp.id==="f_mv")delete cur().mvSrc;if(inp.id==="f_cart"&&!cur().ammoId){clearTimeout(window.__fa);window.__fa=setTimeout(fillAmmo,400);}render();});
 });
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+/* A phone's keyboard can make the page shorter. Drawing everything again then replaced the box being typed in and closed the keyboard
+   (Move your zero, on some Android phones), so a change in height alone waits until the box is left (2.56.4). */
+let rt,rtW=window.innerWidth,rtWait=false;
+const typingIn=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(a.type||"")&&a.isConnected;};
+window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=window.innerWidth;if(w===rtW&&typingIn()){rtWait=true;return;}rtW=w;rtWait=false;render();},120);});
+document.addEventListener("focusout",()=>{if(rtWait)setTimeout(()=>{if(rtWait&&!typingIn()){rtWait=false;render();}},200);});
 /* A profile made from ammo, a load or a range trip (2.55.93). It starts blank, like + New profile: a copy of the last one opened
    brought its shot angle, temperature sensitivity, locked zero and more along, and a copied lock could change the zero on the
    gun's other ammo. From the last one it takes only the weather and how the tables are laid out; from the gun's own
@@ -7057,6 +7064,8 @@ function bindShotPick(root,onDelete){
 }
 
 /* ---------- ladder tests: a load holds one or more ladders, each with its loaded date, tested date and temperature at the top ---------- */
+// the day something happened, by this device's clock (2.56.4: an evening in the US showed as the next day)
+const dayOf=ms=>{const t=new Date(ms);return isNaN(t)?"":t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");};
 const todayStr=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");};
 let ladSeq=0;
 function newLadder(o){return Object.assign({id:"l"+Date.now().toString(36)+(ladSeq++).toString(36)+Math.floor(Math.random()*1e4).toString(36),loaded:null,tested:"",temp:null,dist:null},o||{});}
@@ -9045,7 +9054,7 @@ async function gnUnlockFor(n){
   catch(e){if(n.locked){for(const p of pics)await vFetch("/api/gunphotos/"+p.id+"?purge=1",{method:"DELETE"}).catch(()=>{});for(const f of files)await gnDelFile(f.id+"?purge=1").catch(()=>{});gnSay(n.id,"The note is still locked, and nothing on it was changed. "+gnWhy(e),true);}else gnSay(n.id,gnWhy(e),true);}
   gnBusy="";renderRifles();}
 function gnFilesHtml(n){const fs=gnFiles(n.id);
-  return '<section class="card" aria-label="Files"><h2>Files</h2>'+(fs.length?'<div class="cartgroup">'+fs.map(f=>'<div class="vdoc"><span class="t">'+esc(f.name)+'</span><span class="note">'+esc([vSize(f.size),f.at?fmtDate(new Date(f.at).toISOString().slice(0,10)):""].filter(Boolean).join(" · "))+'</span>'+
+  return '<section class="card" aria-label="Files"><h2>Files</h2>'+(fs.length?'<div class="cartgroup">'+fs.map(f=>'<div class="vdoc"><span class="t">'+esc(f.name)+'</span><span class="note">'+esc([vSize(f.size),f.at?fmtDate(dayOf(f.at)):""].filter(Boolean).join(" · "))+'</span>'+
       '<span class="row"><a class="btn small" href="/api/files/'+esc(f.id)+'" target="_blank" rel="noopener">Open</a><a class="btn small" href="/api/files/'+esc(f.id)+'?dl=1" download>Download</a><button class="btn small danger" type="button" data-gfdel="'+esc(f.id)+'">Delete</button></span></div>').join("")+'</div>':'<p class="note">No files yet.</p>')+
     (window.GUEST?'<p class="note">Files need an account.</p>':'<div class="row"><label class="btn" style="cursor:pointer">+ Add file<input type="file" multiple hidden id="gfIn"></label>'+(gfUp?'<span class="savestate">Uploading…</span>':'')+'</div><p class="note">PDFs, manuals, receipts, spreadsheets: up to 20 MB each. Only you can see them, but they aren\'t encrypted; lock the note to keep them in the vault.</p>')+'</section>';}
 function renderGearNotes(root){
@@ -9064,7 +9073,7 @@ function renderGearNotes(root){
     else h+='<div class="cartgroup">'+list.map(x=>{const t=gnText(x),ph=x.locked?null:gunPhotosOf(x.id)[0],na=x.locked?VLT.docs.filter(d=>d.item===x.id).length:gunPhotosOf(x.id).length+gnFiles(x.id).length;
         const body=t?((t.title||"").trim()?(t.body||""):(t.body||"").split("\n").slice(1).join(" ")).replace(/\s+/g," ").trim():"";
         return '<button class="loaditem withthumb" type="button" data-gno="'+esc(x.id)+'"><span class="lthumb">'+(ph?'<img alt="" loading="lazy" src="'+esc(ph.url)+'">':(x.locked?GN_LOCK:GN_ICON))+'</span><span class="ltext grow"><span class="t">'+(x.pinned?'<span class="pintag">Pinned</span> ':'')+esc(gnTitle(x))+(x.locked?' <span class="chip">Locked</span>':'')+'</span>'+
-          (body?'<span class="d">'+esc(body.slice(0,140))+'</span>':'')+'<span class="m">'+esc([x.updated?"Changed "+fmtDate(new Date(x.updated).toISOString().slice(0,10)):"",na?na+" attachment"+(na===1?"":"s"):"",x.locked&&!t?"Unlock the vault to read it":""].filter(Boolean).join(" · "))+'</span></span></button>';}).join("")+'</div>';
+          (body?'<span class="d">'+esc(body.slice(0,140))+'</span>':'')+'<span class="m">'+esc([x.updated?"Changed "+fmtDate(dayOf(x.updated)):"",na?na+" attachment"+(na===1?"":"s"):"",x.locked&&!t?"Unlock the vault to read it":""].filter(Boolean).join(" · "))+'</span></span></button>';}).join("")+'</div>';
     root.innerHTML=h+'</section>';gearHead(null);
     $("gnAdd").addEventListener("click",()=>{const t=Date.now(),x={id:gearId("g"),title:"",body:"",created:t,updated:t};gnotes.push(x);freshAdd(x,{list:()=>gnotes,open:()=>gnoteOpen===x.id,save:queueRifles});queueRifles();gnoteOpen=x.id;renderRifles();window.scrollTo(0,0);const el=$("gn_title");if(el)el.focus();});
     const q=$("gnQ");if(q)q.addEventListener("input",()=>{gnoteQ=q.value;const pos=q.selectionStart;renderRifles();const q2=$("gnQ");if(q2){q2.focus();try{q2.setSelectionRange(pos,pos);}catch(e){}}});
@@ -9091,7 +9100,7 @@ function renderGearNotes(root){
       (window.GUEST?'':'<label class="toggle"><input type="checkbox" id="gn_lock"'+(n.locked?' checked':'')+(gnBusy||vNoCrypto()?' disabled':'')+'> Lock in the vault</label>')+'</div>'+(vNoCrypto()&&!window.GUEST?VNOSEC:'')+
       (gnConfirm?'<div class="banner twistbanner" role="alert"><b>Take this note out of the vault?</b> Its text, pictures and files will be stored without encryption, like your other notes. <div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="gnUnOk">Yes, take it out</button><button class="btn" type="button" id="gnUnNo">Keep it locked</button></div></div>':'')+
       '<p class="note">'+(n.locked?GN_LOCK.replace('<svg','<svg class="inlock"')+' Locked: the title, text, pictures and files are encrypted on this device with your vault passphrase before they\'re saved. The note list shows "Locked note" until the vault is unlocked.':'Tick <b>Lock in the vault</b> to encrypt this note, its pictures and its files with your vault passphrase.')+'</p>'+busy+
-      '<p class="note">'+(n.created?'Started '+esc(fmtDate(new Date(n.created).toISOString().slice(0,10))):'')+(n.updated&&n.updated!==n.created?' · last changed '+esc(fmtDate(new Date(n.updated).toISOString().slice(0,10))):'')+'</p></section>'+
+      '<p class="note">'+(n.created?'Started '+esc(fmtDate(dayOf(n.created))):'')+(n.updated&&n.updated!==n.created?' · last changed '+esc(fmtDate(dayOf(n.updated))):'')+'</p></section>'+
       (n.locked?vaultCardHtml(n.id).replace('<h2>Documents <span class="note">locked in your vault</span></h2>','<h2>Pictures and files <span class="note">locked in your vault</span></h2>').replace('<div data-vault=','<div data-vany="1" data-vault='):gearPhotosHtml(n.id,gnTitle(n)).replace('<h2>Photos</h2>','<h2>Pictures</h2>').replace('+ Add photos','+ Add pictures')+gnFilesHtml(n))+
       '<div class="row endrow"><button class="btn danger" type="button" id="gnDel">Delete note</button></div>';
     gearHead(gnTitle(n),"‹ Notes");
@@ -20635,7 +20644,7 @@ window.RB_CHTOOL=(function(){
     o.profiles=Array.isArray(d.profiles)?d.profiles:[];o.sessions=Array.isArray(d.sessions)?d.sessions:[];
     o.sessions.forEach(s=>{if(!Array.isArray(s.runs))s.runs=[];});
     // version 1: a flat list of runs → one session per day, without a profile
-    if(Array.isArray(d.runs)&&d.runs.length){const by={};d.runs.forEach(r=>{const day=r.date||(r.at?new Date(r.at).toISOString().slice(0,10):todayISO());(by[day]=by[day]||[]).push(r);});
+    if(Array.isArray(d.runs)&&d.runs.length){const by={};d.runs.forEach(r=>{const day=r.date||(r.at?(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date(r.at)):todayISO());(by[day]=by[day]||[]).push(r);});
       Object.keys(by).sort().forEach(day=>{const rs=by[day];o.sessions.push({id:newId("ts"),profileId:null,date:day,at:rs[0].at||Date.now(),place:"",notes:"",extra:null,
         runs:rs.map(r=>({id:r.id||newId(),drill:r.drill||null,name:r.name||"Free run",at:r.at||Date.now(),shots:Array.isArray(r.shots)?r.shots:[],par:r.par||null,hits:r.hits!=null?r.hits:null,of:r.of||null,dry:r.dry||undefined}))});});
       o.migrated=true;}
@@ -21691,10 +21700,11 @@ function build(){
   }
   out.fileScopes=fileScopes;
   // already in Range Book, or twice in this file
-  const seen=new Map();
+  const seen=new Map(),named=new Set();
   out.rows.forEach(row=>{if(row.missing)return;const K=row.kind;
-    const ex=findExisting(K.key,row.item);row.dupOf=ex||null;
-    const k=K.key+"|"+dupKey(K.key,row.item);
+    const k=K.key+"|"+dupKey(K.key,row.item),nm=(K.key==="guns"||K.key==="lowers")&&!row.item.serial?bySerialless(K.key,row.item,named):null;
+    const ex=findExisting(K.key,row.item)||nm;row.dupOf=ex||null;
+    if(nm&&ex===nm){named.add(nm.id);if(!seen.has(k))seen.set(k,row);}
     if(!ex&&k.split("|")[1]){if(seen.has(k))row.twinOf=seen.get(k);else seen.set(k,row);}
     if(ex){row.diff=diffs(K,ex,row.item);row.same=!row.diff.length;}});
   return out;
@@ -21726,6 +21736,12 @@ function dupKey(k,x){const K=(...a)=>a.map(keyOf).join("/");
   if(k==="mags")return x.num?K(x.mfr,x.model,String(x.num).replace(/^#/,"")):"";
   return K(x.mfr,x.name);}
 function listFor(k){const E=S.existing;if(k==="mags")return E.mags||[];if(kindBy(k).part)return E.parts.filter(p=>p.kind===kindBy(k).part);return k==="guns"?E.rifles:k==="scopes"?E.scopes:k==="ammo"?E.ammo.filter(a=>a.kind!=="reload"):(E.comps[kindBy(k).comp]||[]);}
+/* A gun (or a lower) on the spreadsheet with no serial number, and a saved one of that name that has one (2.56.4): probably the same,
+   so it's asked about like any other that's already here, instead of being added again. Two of one name: each is matched once. */
+function bySerialless(k,x,named){
+  if(k==="lowers"){const m=dupKey(k,x);return m.replace(/\//g,"")?listFor(k).find(e=>(e.serial||e.serialEnc)&&!named.has(e.id)&&dupKey(k,{mfr:e.mfr,model:e.model})===m)||null:null;}
+  const n=keyOf(x.name);if(!n)return null;
+  return listFor(k).find(e=>(e.serial||e.serialEnc)&&!named.has(e.id)&&(keyOf(e.name)===n||(e.nick&&keyOf(e.nick)===n)||keyOf(pLabel(e))===n)&&(!x.cartridge||!e.cartridge||!window.RB_CARTS||keyOf(RB_CARTS.canon(x.cartridge))===keyOf(RB_CARTS.canon(e.cartridge))))||null;}
 function findExisting(k,x){const L=listFor(k);
   if(x._id){const h=L.find(e=>e.id===x._id);if(h)return h;}
   const dk=dupKey(k,x);if(!dk.replace(/\//g,""))return null;

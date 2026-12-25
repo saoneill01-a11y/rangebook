@@ -42,6 +42,32 @@ function sortLoads(loads) {
 /* ======================= ZIP (for .xlsx) ======================= */
 const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(buf) { let c = 0xffffffff; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+const crcOf = typeof zlib.crc32 === "function" ? (b) => zlib.crc32(b) >>> 0 : crc32;
+/* A zip that's sent as it's read (2.56.4), one file at a time, for backups with a lot of photos: building it in memory first took
+   that much memory, and nobody else got an answer meanwhile. files: [{name, size, data} or {name, size, read()}]. Nothing is
+   compressed here (photos can't get smaller; data comes packed: {packed, size, crc}), so the whole length is known up front. */
+const zipSize = (files) => files.reduce((a, f) => a + 30 + 46 + 2 * Buffer.byteLength(f.name) + (f.packed ? f.packed.length : f.size), 22);
+async function* zipStream(files) {
+  const d = new Date(), dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const central = []; let offset = 0;
+  for (const f of files) {
+    const name = Buffer.from(f.name, "utf8"), body = f.packed || await f.read(), size = f.size, crc = f.packed ? f.crc : crcOf(body), how = f.packed ? 8 : 0;
+    if (!f.packed && body.length !== size) throw new Error(f.name + " changed while it was being sent");
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6); lh.writeUInt16LE(how, 8);
+    lh.writeUInt16LE(dosTime, 10); lh.writeUInt16LE(dosDate, 12); lh.writeUInt32LE(crc, 14);
+    lh.writeUInt32LE(body.length, 18); lh.writeUInt32LE(size, 22); lh.writeUInt16LE(name.length, 26);
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8); ch.writeUInt16LE(how, 10);
+    ch.writeUInt16LE(dosTime, 12); ch.writeUInt16LE(dosDate, 14); ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(body.length, 20);
+    ch.writeUInt32LE(size, 24); ch.writeUInt16LE(name.length, 28); ch.writeUInt32LE(offset, 42);
+    central.push(ch, name); offset += 30 + name.length + body.length;
+    yield lh; yield name; yield body;
+  }
+  const cd = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
+  yield cd; yield end;
+}
 function zip(files) {
   const parts = [], central = [];
   let offset = 0;
@@ -1132,4 +1158,4 @@ function gunsPdf(d, readPhoto) {
 // the suppressors on a gun, as one line
 const gunCans = (r, d) => { const ids = Array.isArray(r.canIds) && r.canIds.length ? r.canIds : r.canId ? [r.canId] : []; return ids.map((id) => canList(d).find((c) => c.id === id)).filter(Boolean).map((c) => [c.mfr, c.model].filter(Boolean).join(" ")).join(", "); };
 
-module.exports = { exportXlsx, exportPdf, targetPdf, tripReportPdf, gunsXlsx, gunsPdf, zip, buildXlsx };
+module.exports = { exportXlsx, exportPdf, targetPdf, tripReportPdf, gunsXlsx, gunsPdf, zip, buildXlsx, zipStream, zipSize, crcOf };

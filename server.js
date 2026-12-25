@@ -13,7 +13,8 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const zlib = require("node:zlib");
 const { DatabaseSync } = require("node:sqlite");
-const { exportXlsx, exportPdf, targetPdf, tripReportPdf, gunsXlsx, gunsPdf, zip, buildXlsx } = require("./export.js");
+const { Readable } = require("node:stream"), { pipeline } = require("node:stream/promises");
+const { exportXlsx, exportPdf, targetPdf, tripReportPdf, gunsXlsx, gunsPdf, buildXlsx, zipStream, zipSize, crcOf } = require("./export.js");
 const backupKit = require("./backup.js");
 const shareKit = require("./shares.js");
 const MERGE = require("./merge.js");
@@ -756,18 +757,25 @@ function sendGunExport(res, uid, kind, serials) {
   res.end(buf);
 }
 let BK = null; // backups and imports (backup.js), set up once the database helpers exist
-function backups() { return BK || (BK = backupKit({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, zip, tarEntries, hosted: HOSTED })); }
-function sendExport(res, uid, kind, serials) {
-  const d = collectUser(uid);
-  if (kind !== "zip") applySerials(d, serials);
-  if (!d.user) throw new HttpError(404, "User not found.");
+function backups() { return BK || (BK = backupKit({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, crcOf, tarEntries, hosted: HOSTED })); }
+async function sendExport(res, uid, kind, serials) {
   if (kind === "zip") {
-    const buf = backups().backupZip(uid);
-    const safe = (d.user.username || "user").replace(/[^A-Za-z0-9._-]/g, "_");
+    const u = q("SELECT username FROM users WHERE id=?").get(uid);
+    if (!u) throw new HttpError(404, "User not found.");
+    const files = await backups().backupFiles(uid), size = zipSize(files);
+    if (size >= 4294967295 || files.length > 65000) throw new HttpError(413, "Your backup is over 4 GB, too big for one file. Ask the admin for a copy of the site backup.");
+    const safe = (u.username || "user").replace(/[^A-Za-z0-9._-]/g, "_");
     const n = new Date(), day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-    res.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="RangeBook-backup-${safe}-${day}.zip"`, "Content-Length": buf.length, "Cache-Control": "no-store", ...SECURITY_HEADERS });
-    return res.end(buf);
+    res.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="RangeBook-backup-${safe}-${day}.zip"`, "Content-Length": size, "Cache-Control": "no-store", ...SECURITY_HEADERS });
+    // sent as it's read, no faster than the other end takes it. If something goes wrong halfway the line is cut, so the download fails
+    // instead of looking whole
+    try { await pipeline(Readable.from(zipStream(files), { objectMode: true, highWaterMark: 2 }), res); }
+    catch (e) { if (e && e.code !== "ERR_STREAM_PREMATURE_CLOSE") console.error(`Backup of account ${uid}: ${e.message}`); res.destroy(); }
+    return;
   }
+  const d = collectUser(uid);
+  if (!d.user) throw new HttpError(404, "User not found.");
+  applySerials(d, serials);
   if (kind === "xlsx") d.dataRows = backups().dataSheetRows(uid);
   const safe = (d.user.username || "user").replace(/[^A-Za-z0-9._-]/g, "_");
   const n = new Date(), day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
