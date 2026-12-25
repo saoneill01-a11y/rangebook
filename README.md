@@ -232,7 +232,7 @@ Another admin can reset it from the Admin page (unless it's the super admin's ac
 
 ## Offline chronograph import
 
-Reading RangeCraft and Garmin spreadsheet files uses a free library (SheetJS) that the browser downloads from cdnjs the first time. To avoid that, see [`public/vendor/README.txt`](public/vendor/README.txt).
+Chronograph files (.csv, .txt and .xlsx) are read by Range Book itself, also with no internet. Only an old .xls file needs a free library (SheetJS) that the browser downloads from cdnjs the first time. To avoid that, see [`public/vendor/README.txt`](public/vendor/README.txt).
 
 ## Contributing
 
@@ -256,4 +256,4 @@ It's licensed under the **GNU Affero General Public License, version 3 or later*
 
 If you host a changed version, set `SOURCE_URL` so the app links people to your source code.
 
-Range Book loads the SheetJS spreadsheet reader (Apache-2.0) from cdnjs for chronograph imports, and its fonts from Google Fonts (SIL Open Font License). Neither is bundled with this code.
+Range Book loads the SheetJS spreadsheet reader (Apache-2.0) from cdnjs for chronograph files in the old .xls format, and its fonts from Google Fonts (SIL Open Font License). Neither is bundled with this code.

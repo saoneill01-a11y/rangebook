@@ -774,7 +774,8 @@ table.dope tbody tr:nth-child(even){background:rgba(127,127,127,.08)}
 .ammolabel .lbl-t{font-weight:800;font-size:12pt;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ammolabel .lbl-c{font-size:8.5pt;color:#555;margin-bottom:2px}
 .ammolabel .lbl-r{display:flex;gap:6px}.ammolabel .lbl-r span{width:4.6em;flex:none;color:#555}.ammolabel .lbl-r b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ladlabel .lbl-c{font-size:7.5pt;line-height:1.2;max-height:2.4em;overflow:hidden}
+.ammolabel .lbl-r em{font-style:normal;font-weight:600;flex:none;white-space:nowrap}.ammolabel .lbl-r em.lbl-ch{font-weight:800;font-size:11pt;line-height:1.02}.ammolabel .lbl-r em+em,.ammolabel .lbl-r em.lbl-x{margin-left:auto;padding-left:8px}
+.ladlabel .lbl-c{font-size:7.5pt;line-height:1.2}.ladlabel .lbl-c div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ladlabel .lbl-f{font-size:8pt;white-space:nowrap;gap:6px}.ladlabel .lbl-f span{overflow:hidden;text-overflow:ellipsis}
 .ladlabel .lbl-d{display:flex;justify-content:space-between;gap:8px;font-size:8pt;white-space:nowrap;padding-top:1px}.ladlabel .lbl-d b{font-weight:700}
 .ladlabel .lbl-d .blank{display:inline-block;width:.75in;border-bottom:1px solid #333;height:.8em;vertical-align:baseline;margin-left:3px}
@@ -3375,33 +3376,39 @@ window.RB_BTCHRONO=(function(){
       if(t===0x80)note="The Athlon sent a message Range Book can't read yet (code "+hx(code)+"). It's in the message log: note what the Athlon's screen shows.";}
     rawLog("in",b||new Uint8Array([t,1+d.length,code].concat(Array.from(d.slice(0,40)))),what);
     emit();}
-  async function athLink(srv,svc){
+  async function athLink(srv,svc,live){
     kind="athlon";st={arm:1};cfg=null;env=null;athBuf=null;
-    C={atx:await svc.getCharacteristic(athU(3)),arx:await svc.getCharacteristic(athU(2))};
-    try{const bs=await srv.getPrimaryService("battery_service");C.abat=await bs.getCharacteristic("battery_level");}catch(e){}
+    const nc={atx:await svc.getCharacteristic(athU(3)),arx:await svc.getCharacteristic(athU(2))};
+    try{const bs=await srv.getPrimaryService("battery_service");nc.abat=await bs.getCharacteristic("battery_level");}catch(e){}
+    live();C=nc;
     H.atx=H.atx||athRx;C.atx.removeEventListener("characteristicvaluechanged",H.atx);C.atx.addEventListener("characteristicvaluechanged",H.atx);
-    await C.atx.startNotifications();
+    await C.atx.startNotifications();live();
     if(C.abat){H.abat=H.abat||(ev=>{lastRx=Date.now();if(st)st.bat=ev.target.value.getUint8(0);emit();});
       C.abat.removeEventListener("characteristicvaluechanged",H.abat);C.abat.addEventListener("characteristicvaluechanged",H.abat);
       try{await C.abat.startNotifications();}catch(e){}
-      try{st.bat=(await C.abat.readValue()).getUint8(0);}catch(e){}}
-    lastRx=Date.now();retry=0;setState("on");
+      try{const bv=(await C.abat.readValue()).getUint8(0);if(st)st.bat=bv;}catch(e){}}
+    live();if(srv.connected===false)throw new Error("dropped");lastRx=Date.now();retry=0;setState("on");
     // what the Athlon app does on connect: set the clock, ask for the firmware, the session going now (and its shots), the session list
     const n=new Date();athSend(0x66,[n.getFullYear()%100,n.getMonth()+1,n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds()].map(toBcd));
     athSend(0x65);athSend(0x81);athSend(0x77);
     applySink();
   }
 
+  /* Disconnect while a connection is still being made (2.56.2): the connection used to finish anyway and take shots. Each try has a
+     number; Disconnect moves it on, so an older try that gets through is dropped at its next step. STOP: it was called off, not failed. */
+  let linkNo=0,relNo=0,linkNo2=0,relNo2=0;const STOP=new Error("");
+  const cut=d=>{try{if(d)d.gatt.disconnect();}catch(e){}}; // also calls off a connection being made
   async function link(){
+    const my=++linkNo,d=dev,live=()=>{if(my===linkNo&&wantOn)return;if(!wantOn)cut(d);throw STOP;};
     setState("connecting");
     const prevBoot=boot;
-    const srv=await dev.gatt.connect();
-    let svc=null;try{svc=await srv.getPrimaryService(SVC);}catch(e){}
-    if(!svc){await athLink(srv,await srv.getPrimaryService(ATH));return;}
+    let srv;try{srv=await d.gatt.connect();}catch(e){live();throw e;}live();
+    let svc=null;try{svc=await srv.getPrimaryService(SVC);}catch(e){}live();
+    if(!svc){const as=await srv.getPrimaryService(ATH);live();await athLink(srv,as,live);return;}
     kind="blipr";C={};
-    for(const [k,n] of KEYS){try{C[k]=await svc.getCharacteristic(uuid(n));}catch(e){if(k!=="env"&&k!=="ota")throw e;}}
-    for(const k of ["shot","status","cfg","env"])if(C[k])await bind(k);
-    await readOne("status");await readOne("cfg");await readOne("env");
+    for(const [k,n] of KEYS){let c=null;try{c=await svc.getCharacteristic(uuid(n));}catch(e){live();if(k!=="env"&&k!=="ota")throw e;}live();if(c)C[k]=c;}
+    for(const k of ["shot","status","cfg","env"])if(C[k]){await bind(k);live();}
+    await readOne("status");await readOne("cfg");await readOne("env");live();if(d.gatt.connected===false)throw new Error("dropped"); // it went away meanwhile
     const resume=prevBoot!=null&&!!boot;
     lastRx=Date.now();retry=0;setState("on");
     send("TIME "+Math.floor(Date.now()/1000));
@@ -3419,23 +3426,24 @@ window.RB_BTCHRONO=(function(){
     if(state==="picking")throw new Error("");
     // already reconnecting by itself: wait for it rather than starting a second connection
     if(state==="lost"||state==="connecting"){retry=0;if(!relinking&&state==="lost")relink();
-      for(let i=0;i<60&&state!=="on";i++)await sleep(250);
-      if(state==="on")return;throw new Error("Still trying to reach the chronograph. Check it's switched on and within about 30 ft; it keeps trying by itself.");}
+      for(let i=0;i<60&&state!=="on"&&wantOn;i++)await sleep(250);
+      if(state==="on")return;if(!wantOn)throw STOP;throw new Error("Still trying to reach the chronograph. Check it's switched on and within about 30 ft; it keeps trying by itself.");}
     if(!dev){setState("picking");
       const fB=[{services:[SVC]},{namePrefix:"RB BLIPR"},{namePrefix:"RB Blip"},{namePrefix:"RB Chrono"}],fA=[{namePrefix:"AthlonVPR"},{services:[ATH]}];
       try{dev=await navigator.bluetooth.requestDevice({filters:which==="athlon"?fA:which==="blipr"?fB:fB.concat(fA),optionalServices:[SVC,ATH,"battery_service"]});}
       catch(e){wantOn=false;setState("off");if(e&&e.name==="NotFoundError")throw new Error("");throw new Error("Couldn't open Bluetooth: "+(e&&e.message||e));}
       dev.addEventListener("gattserverdisconnected",gone);}
-    try{await link();if(!isAth())askRange();}catch(e){if(dev&&dev.gatt.connected)dev.gatt.disconnect();setState(wantOn?"lost":"off");
+    try{await link();if(!isAth())askRange();}catch(e){if(e===STOP)throw e;if(dev&&dev.gatt.connected)dev.gatt.disconnect();setState(wantOn?"lost":"off");
       if(wantOn)relink();throw new Error("Found the chronograph but couldn't connect. Is it switched on and within about 30 ft? It keeps trying by itself.");}
   }
-  function lost(){C={};if(!wantOn){setState("off");return;}setState("lost");relink();}
+  function lost(){if(wantOn&&state==="connecting")return; // that try fails by itself, and is followed up from there
+    C={};if(!wantOn){setState("off");return;}setState("lost");relink();}
   async function relink(){
-    if(relinking)return;relinking=true;
-    while(wantOn&&state!=="on"&&dev){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!wantOn||state==="on")break;
-      try{await link();}catch(e){setState("lost");}}
-    relinking=false;}
-  function disconnect(forget){if(state2!=="off")disconnect2(false);wantOn=false;sink=null;try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}C={};if(forget)dev=null;setState("off");}
+    if(relinking)return;relinking=true;const my=++relNo,on=()=>my===relNo&&wantOn&&state!=="on"&&dev;
+    while(on()){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!on())break;
+      try{await link();}catch(e){if(e===STOP)break;setState("lost");}}
+    if(my===relNo)relinking=false;}
+  function disconnect(forget){if(want2||state2!=="off")disconnect2(false);wantOn=false;linkNo++;relNo++;relinking=false;sink=null;cut(dev);C={};if(forget)dev=null;setState("off");}
   // the page came back on screen: try again now rather than waiting out the back-off
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wantOn&&state==="lost"){retry=0;if(!relinking)relink();}});
   // no word for a while (the status comes every 2 s): show it as out of touch
@@ -3463,8 +3471,9 @@ window.RB_BTCHRONO=(function(){
     shotL.forEach(f=>{try{f(s);}catch(e){console.error("chrono listener",e);}});
     flash();try{bigShot(s);}catch(e){}emit();}
   async function link2(){
-    set2("connecting");unbind2();const srv=await dev2.gatt.connect();
-    let svc=null;try{svc=await srv.getPrimaryService(SVC);}catch(e){}
+    const my=++linkNo2,d2=dev2,live=()=>{if(my===linkNo2&&want2)return;if(!want2){unbind2();cut(d2);}throw STOP;};
+    set2("connecting");unbind2();let srv;try{srv=await d2.gatt.connect();}catch(e){live();throw e;}live();
+    let svc=null;try{svc=await srv.getPrimaryService(SVC);}catch(e){}live();
     C2={};
     if(svc){kind2="blipr";cfg2=null;C2.shot=await svc.getCharacteristic(uuid(2));try{C2.status=await svc.getCharacteristic(uuid(3));}catch(e){}
       const rd=ev=>{try{return JSON.parse(td.decode(ev.target.value));}catch(e){return null;}};
@@ -3484,7 +3493,7 @@ window.RB_BTCHRONO=(function(){
       // set its clock, as the Athlon app does
       try{const n=new Date(),b=new Uint8Array([0x80,7,0x66].concat([n.getFullYear()%100,n.getMonth()+1,n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds()].map(toBcd)));
         if(C2.arx.writeValueWithoutResponse)await C2.arx.writeValueWithoutResponse(b);else await C2.arx.writeValue(b);}catch(e){}}
-    retry2=0;note2="";set2("on");}
+    live();if(srv.connected===false)throw new Error("dropped");retry2=0;note2="";set2("on");}
   async function connect2(){
     const w=support();if(w)throw new Error(supportMsg(w));
     if(state!=="on")throw new Error("Connect the main chronograph first.");
@@ -3494,21 +3503,22 @@ window.RB_BTCHRONO=(function(){
       catch(e){want2=false;set2("off");if(e&&e.name==="NotFoundError")throw new Error("");throw new Error("Couldn't open Bluetooth: "+(e&&e.message||e));}
       if(dev&&dev2.id===dev.id){dev2=null;want2=false;set2("off");throw new Error("That one is already connected as the main chronograph. Pick the other one.");}
       dev2.addEventListener("gattserverdisconnected",gone);}
-    try{await link2();if(kind2==="blipr")askRange();}catch(e){try{if(dev2&&dev2.gatt.connected)dev2.gatt.disconnect();}catch(x){}set2(want2?"lost":"off");if(want2)relink2();
+    try{await link2();if(kind2==="blipr")askRange();}catch(e){if(e===STOP)throw e;try{if(dev2&&dev2.gatt.connected)dev2.gatt.disconnect();}catch(x){}set2(want2?"lost":"off");if(want2)relink2();
       throw new Error("Found the second chronograph but couldn't connect. Is it switched on and close by? It keeps trying by itself.");}}
-  function lost2(){C2={};if(!want2){set2("off");return;}set2("lost");relink2();}
-  async function relink2(){if(relinking2)return;relinking2=true;
-    while(want2&&state2!=="on"&&dev2){retry2++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry2,9))));if(!want2||state2==="on")break;try{await link2();}catch(e){set2("lost");}}
-    relinking2=false;}
-  function disconnect2(forget){want2=false;unbind2();try{if(dev2&&dev2.gatt.connected)dev2.gatt.disconnect();}catch(e){}C2={};pend2.length=0;if(forget!==false)dev2=null;set2("off");}
+  function lost2(){if(want2&&state2==="connecting")return;C2={};if(!want2){set2("off");return;}set2("lost");relink2();}
+  async function relink2(){if(relinking2)return;relinking2=true;const my=++relNo2,on=()=>my===relNo2&&want2&&state2!=="on"&&dev2;
+    while(on()){retry2++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry2,9))));if(!on())break;try{await link2();}catch(e){if(e===STOP)break;set2("lost");}}
+    if(my===relNo2)relinking2=false;}
+  function disconnect2(forget){want2=false;linkNo2++;relNo2++;relinking2=false;unbind2();cut(dev2);C2={};pend2.length=0;if(forget!==false)dev2=null;set2("off");}
   // Make main: the second one becomes the main one and the other way round (both reconnect; where shots go stays)
   async function swap(){
     if(state!=="on"||state2!=="on"||!dev||!dev2)return;const sk=sink;
     wantOn=false;want2=false;unbindMain();unbind2();try{dev.gatt.disconnect();}catch(e){}try{dev2.gatt.disconnect();}catch(e){}
     const a=dev;dev=dev2;dev2=a;C={};C2={};boot=null;lastN=0;st=null;cfg=null;env=null;seen.clear();seen2.clear();pend2.length=0;st2={};last2=null;
-    await sleep(400);wantOn=true;want2=true;sink=sk;
-    try{await link();}catch(e){setState("lost");relink();}
-    try{await link2();}catch(e){set2("lost");relink2();}
+    const sn=linkNo;await sleep(400);if(sn!==linkNo){emit();return;} // disconnected meanwhile
+    wantOn=true;want2=true;sink=sk;
+    try{await link();}catch(e){if(e!==STOP){setState("lost");relink();}}
+    if(want2)try{await link2();}catch(e){if(e!==STOP){set2("lost");relink2();}}
     note="";emit();}
 
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-c2btn]");if(!b)return;e.preventDefault();
@@ -10381,15 +10391,20 @@ function costText(rc){
     ' · '+money(rc.total*20)+' per 20, '+money(rc.total*100)+' per 100.'+(rc.missing.length?' Not counted: '+esc(rc.missing.join(", "))+'.':'');
 }
 /* ---------- ammo box labels for a batch of loaded rounds: printed 3.5 × 2 in (business-card size), as many as you need ---------- */
+// (2.56.2) the weights come first or on a line of their own, so a long name is what gets cut short, never the charge or the bullet weight
+function bulletLbl(L){const g=num(L.bulletGrains),t=compText(L.bullet);if(!(g>0))return ["",t];
+  return [g+" gr",t.replace(new RegExp("(^|[\\s,(·-])"+String(g).replace(".","\\.")+"\\s*gr(ains?|s|\\.)?(?![a-z])\\)?","i"),"$1").replace(/\s{2,}/g," ").replace(/[\s,·(-]+$/,"").trim()];}
 function labelHtml(L,b){
   if(b.made)L=Object.assign({},L,{bullet:b.made.bullet,bulletGrains:b.made.bulletGrains,powder:b.made.powder,primer:b.made.primer,cartridge:b.made.cartridge}); // what these rounds were made with
   const lot=b.lotId&&(comps.brass||[]).find(c=>c.id===b.lotId);
-  const bt=compText(L.bullet),g=L.bulletGrains,bullet=g&&!new RegExp("\\b"+g+"\\s*gr","i").test(bt)?(bt+" "+g+" gr").trim():bt;
+  const [bw,bn]=bulletLbl(L);
   const ch=num(b.charge),opt=ch>0?chargeOptions(L).find(o=>sameCharge(o.c,ch)):null;
+  const coal=num(L.coal)!=null?U.s("dim",num(L.coal),U.m("dim")?2:3):"";
   const line=(k,v)=>v?'<div class="lbl-r"><span>'+k+'</span><b>'+esc(v)+'</b></div>':'';
   return '<div class="ammolabel"><div class="lbl-t">'+esc(L.title||"Reloads")+'</div>'+(L.cartridge?'<div class="lbl-c">'+esc(L.cartridge)+'</div>':'')+
-    line("Bullet",bullet)+line("Powder",[compText(L.powder),ch>0?ch+" gr":""].filter(Boolean).join(" · "))+line("Primer",compText(L.primer))+
-    line("Brass",lot?CK.brass.label(lot):compText(L.case))+line("COAL",num(L.coal)!=null?U.s("dim",num(L.coal),U.m("dim")?2:3):"")+
+    (bw||bn?'<div class="lbl-r"><span>Bullet</span>'+(bw?'<em>'+esc(bw)+'</em>':'')+'<b>'+esc(bn)+'</b></div>':'')+line("Powder",compText(L.powder))+
+    (ch>0?'<div class="lbl-r"><span>Charge</span><em class="lbl-ch">'+esc(ch)+' gr</em>'+(coal?'<em>COAL '+esc(coal)+'</em>':'')+'</div>':line("COAL",coal))+line("Primer",compText(L.primer))+
+    line("Brass",lot?CK.brass.label(lot):compText(L.case))+
     line("Velocity",opt&&opt.s?U.s("fps",opt.s.avgT,0,true)+" (SD "+sdS(opt.s.sd)+")":"")+
     (chargeFit(L,ch).over?'<div class="lbl-r"><span>Warning</span><b>OVER THE '+num(L.maxCharge)+' GR MAX</b></div>':'')+
     '<div class="lbl-f"><span>Loaded '+esc(fmtDate(b.date))+'</span><span>'+esc(b.n)+' rounds</span></div></div>';
@@ -10408,13 +10423,13 @@ function labelRow(box,L,b){
 window.addEventListener("afterprint",()=>document.body.classList.remove("printlabels"));
 // ladder test label: the recipe and every charge on one label, with a box to tick as you load each one
 function ladderLabelHtml(L,o){
-  const bt=compText(L.bullet),g=L.bulletGrains,bullet=g&&!new RegExp("\\b"+g+"\\s*gr","i").test(bt)?(bt+" "+g+" gr").trim():bt;
+  const [bw,bn]=bulletLbl(L);
   const lot=L.brassLotId&&(comps.brass||[]).find(c=>c.id===L.brassLotId);
-  const parts=[bullet,compText(L.powder),compText(L.primer),lot?CK.brass.label(lot):compText(L.case),num(L.coal)!=null?"COAL "+U.s("dim",num(L.coal),U.m("dim")?2:3):""].filter(Boolean);
+  const parts=[compText(L.powder),compText(L.primer),lot?CK.brass.label(lot):compText(L.case),num(L.coal)!=null?"COAL "+U.s("dim",num(L.coal),U.m("dim")?2:3):""].filter(Boolean);
   const cs=o.charges||[],n=cs.length,dec=cs.some(c=>Math.round(c*10)!==c*10)?2:1;
   const size=n<=10?"l":n<=20?"m":n<=32?"s":"xs";
   return '<div class="ammolabel ladlabel"><div class="lbl-t">Ladder · '+esc(L.title||"Load")+'</div>'+
-    '<div class="lbl-c">'+esc([L.cartridge,...parts].filter(Boolean).join(" · "))+'</div>'+
+    '<div class="lbl-c"><div>'+esc([L.cartridge,[bw,bn].filter(Boolean).join(" ")].filter(Boolean).join(" · "))+'</div><div>'+esc(parts.join(" · "))+'</div></div>'+
     '<div class="ladgrid lg-'+size+'">'+cs.map((c,i)=>'<span><i></i>'+(i+1)+'. <b>'+c.toFixed(dec)+'</b></span>').join("")+'</div>'+
     '<div class="lbl-f"><span>'+esc([n+" charges",o.shots?o.shots+" shots each":"",o.dist?U.s("yd",o.dist,0):""].filter(Boolean).join(" · "))+'</span></div>'+
     '<div class="lbl-d"><span>Loaded '+(o.loaded?'<b>'+esc(fmtDate(o.loaded))+'</b>':'<i class="blank"></i>')+'</span><span>Tested '+(o.date?'<b>'+esc(fmtDate(o.date))+'</b>':'<i class="blank"></i>')+'</span></div></div>';
@@ -13956,9 +13971,9 @@ function renderDetail(){
         });
       }
       syncLadder(L,lad);
-      importMsg={text:"Imported "+total+" shot"+(total===1?"":"s")+" from "+f.name+(strings.length>1?" ("+strings.length+" strings)":"")+" into "+ladderName(L,lad)+"."+(byCharge?" "+(byCharge===strings.length?"Each string":byCharge+" of them")+" went to the charge weight in its name.":"")+" Check that each string landed on the right charge weight.",bad:false};
+      importMsg={text:"Imported "+total+" shot"+(total===1?"":"s")+" from "+f.name+(strings.length>1?" ("+strings.length+" strings)":"")+" into "+ladderName(L,lad)+"."+(byCharge?" "+(byCharge===strings.length?"Each string":byCharge+" of them")+" went to the charge weight in its name.":"")+chronoLeft(strings)+" Check that each string landed on the right charge weight.",bad:false};
       touched(true);
-    }catch(err){say(err&&err.message==="load"?"The spreadsheet reader couldn't load. Check your internet connection and try again.":"That file couldn't be read. Make sure it's the export from RangeCraft, Garmin ShotView, MagnetoSpeed or LabRadar.",true);}
+    }catch(err){say(err&&err.message==="load"?LOAD_ERR:"That file couldn't be read. Make sure it's the export from RangeCraft, Garmin ShotView, MagnetoSpeed or LabRadar.",true);}
   });
   {
     const lb=$("ladderBox"),mx=num(L.maxCharge);
@@ -14035,6 +14050,9 @@ function ladChronoSink(lid,gid){
 }
 function alertNote(near,txt){const p=document.createElement("p");p.className="note err";p.textContent=txt;const r=near.closest(".row")||near;r.after(p);setTimeout(()=>p.remove(),9000);}
 /* ---------- chronograph import ---------- */
+/* Reading the files (2.56.2): .csv, .txt and .xlsx are read here, so an import works at a range with no signal. Before, a reader was
+   downloaded the first time. Only an old .xls file still needs it. Both give [{name, rows}], a row being its cells: numbers, text, dates
+   (as a Date) or null. */
 let xlsxLib=null;
 function loadXLSX(){
   if(window.XLSX)return Promise.resolve(window.XLSX);
@@ -14044,20 +14062,99 @@ function loadXLSX(){
   xlsxLib=add("/vendor/xlsx.full.min.js").catch(()=>add("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==")).catch(e=>{xlsxLib=null;throw e;});
   return xlsxLib;
 }
+// the files inside a zip (an .xlsx is one)
+async function unzipFiles(buf,want){
+  const d=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("zip");
+  const out={};let p=d.getUint32(e+16,true),room=8e7;
+  for(let i=0,n=d.getUint16(e+10,true);i<n;i++){
+    if(d.getUint32(p,true)!==0x02014b50)throw new Error("zip");
+    const how=d.getUint16(p+10,true),len=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),at=d.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl)).replace(/^\//,"");
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+    if(!want(name))continue;
+    const s=at+30+d.getUint16(at+26,true)+d.getUint16(at+28,true),raw=u.subarray(s,s+len);
+    if(how===0){out[name]=td.decode(raw);room-=raw.length;}
+    else if(how===8){ // stop at 80 MB unpacked, whatever the file says about itself
+      const r=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),t2=new TextDecoder();let txt="";
+      for(;;){const x=await r.read();if(x.done)break;room-=x.value.length;if(room<0){r.cancel();throw new Error("too big");}txt+=t2.decode(x.value,{stream:true});}
+      out[name]=txt+t2.decode();}
+    else throw new Error("zip");
+    if(room<0)throw new Error("too big");}
+  return out;
+}
+async function readXlsx(buf){
+  const F=await unzipFiles(buf,n=>/^xl\/(workbook|sharedStrings|styles)\.xml$|^xl\/_rels\/workbook\.xml\.rels$|^xl\/worksheets\/[^/]+\.xml$/i.test(n));
+  const X=t=>{const x=new DOMParser().parseFromString(t,"application/xml");if(x.getElementsByTagName("parsererror").length)throw new Error("xml");return x;},all=(x,n)=>[...x.getElementsByTagNameNS("*",n)];
+  const words=x=>all(x,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join(""); // rPh: how to pronounce it
+  const wb=X(F["xl/workbook.xml"]),sst=F["xl/sharedStrings.xml"]?all(X(F["xl/sharedStrings.xml"]),"si").map(words):[],rel={};
+  if(F["xl/_rels/workbook.xml.rels"])all(X(F["xl/_rels/workbook.xml.rels"]),"Relationship").forEach(r=>{const t=r.getAttribute("Target")||"";rel[r.getAttribute("Id")]=t[0]==="/"?t.slice(1):"xl/"+t;});
+  const by1904=all(wb,"workbookPr").some(x=>/^(1|true)$/.test(x.getAttribute("date1904")||""));
+  // which cell styles are dates
+  const day=new Set();if(F["xl/styles.xml"]){const sx=X(F["xl/styles.xml"]),own={};all(sx,"numFmt").forEach(x=>{own[x.getAttribute("numFmtId")]=x.getAttribute("formatCode")||"";});
+    const cx=all(sx,"cellXfs")[0];if(cx)all(cx,"xf").forEach((x,i)=>{const id=x.getAttribute("numFmtId"),c=own[id];if(c!=null?/[dy]/i.test(c.replace(/"[^"]*"|\\.|\[[^\]]*\]/g,"")):(+id>=14&&+id<=17)||+id===22)day.add(i);});}
+  const colN=r=>{let n=0;for(const ch of r)n=n*26+ch.charCodeAt(0)-64;return n-1;};
+  const names=Object.keys(F).filter(n=>/^xl\/worksheets\//i.test(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  return all(wb,"sheet").map((s,k)=>{
+    const id=[...s.attributes].find(a=>a.localName==="id"&&a.name!=="id"),xml=F[id&&rel[id.value]]||(id&&rel[id.value]?null:F[names[k]]);if(!xml)return {name:s.getAttribute("name")||"",rows:[]};
+    const cells=[];let r0=1e9,c0=1e9,rn=0;
+    all(X(xml),"row").forEach(row=>{const ra=+row.getAttribute("r");rn=ra>0?ra:rn+1;let cn=-1;
+      for(const c of row.children){if(c.localName!=="c")continue;const m=/^([A-Z]+)/.exec(c.getAttribute("r")||"");cn=m?colN(m[1]):cn+1;
+        const t=c.getAttribute("t"),ve=[...c.children].find(x=>x.localName==="v"),v=ve?ve.textContent:null;let x=null;
+        if(t==="s")x=v==null?null:sst[+v];else if(t==="inlineStr")x=words(c);else if(t==="str"||t==="e")x=v;else if(t==="b")x=v==="1";
+        else if(t==="d")x=v?new Date(v):null;
+        else if(v!=null&&v!==""){x=+v;if(day.has(+c.getAttribute("s"))){const n=x+(by1904?1462:0);if(n>20000&&n<80000){const g=new Date(Math.round((n-25569)*86400000));x=new Date(g.getUTCFullYear(),g.getUTCMonth(),g.getUTCDate(),g.getUTCHours(),g.getUTCMinutes(),g.getUTCSeconds());}}}
+        if(x==null||x==="")continue;if(rn>200000||cn>2000)continue;cells.push([rn,cn,x]);r0=Math.min(r0,rn);c0=Math.min(c0,cn);}});
+    const rows=[];cells.forEach(([r,c,x])=>{const i=r-r0;while(rows.length<=i)rows.push([]);const R=rows[i];while(R.length<c-c0)R.push(null);R[c-c0]=x;});
+    return {name:s.getAttribute("name")||"",rows};});
+}
+const fileText=buf=>{const u=new Uint8Array(buf);return new TextDecoder(u[0]===0xff&&u[1]===0xfe?"utf-16le":u[0]===0xfe&&u[1]===0xff?"utf-16be":"utf-8").decode(buf);};
+function readCsv(text){
+  text=text.replace(/^\ufeff/,"");let d=null;const sl=/^\s*"?sep=(.)"?\s*\r?\n/i.exec(text);if(sl){d=sl[1];text=text.slice(sl[0].length);}
+  if(!d){const ls=text.split(/\r?\n/).slice(0,60),n=(l,x)=>l.replace(/"[^"]*"/g,"").split(x).length-1,h=ls.find(l=>/speed|velocity|fps|m\/s/i.test(l)&&[",",";","\t"].some(x=>n(l,x)))||ls.reduce((a,b)=>n(b,",")+n(b,";")+n(b,"\t")>n(a,",")+n(a,";")+n(a,"\t")?b:a,"");
+    d=[",",";","\t"].reduce((a,b)=>n(h,b)>n(h,a)?b:a);}
+  const rows=[];let row=[],c="",q=false,was=false;
+  const cell=()=>{const t=c.trim();c="";let v=t===""?null:t;
+    if(v!=null&&!was){if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t))v=+t;else if(d!==","&&/^[+-]?\d+,\d+$/.test(t))v=+t.replace(",",".");}
+    else if(v!=null&&/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t))v=+t;was=false;row.push(v);};
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}
+    else if(ch==='"'&&c.trim()===""){q=true;was=true;c="";}
+    else if(ch===d)cell();
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;cell();rows.push(row);row=[];}
+    else c+=ch;}
+  if(c!==""||row.length){cell();rows.push(row);}
+  return rows.map(r=>r.every(x=>x==null)?[]:r);
+}
+async function sheetsOf(file){
+  const buf=await file.arrayBuffer(),u=new Uint8Array(buf);
+  if(u[0]===0x50&&u[1]===0x4b){try{return await readXlsx(buf);}catch(e){console.warn("xlsx",e);if(e&&e.message==="too big")throw e; // an old browser, or a file this reader can't take: try the other one
+    if(window.DecompressionStream)await loadXLSX().catch(()=>{throw e;});}}
+  else if(!(u[0]===0xd0&&u[1]===0xcf))return [{name:"Sheet1",rows:readCsv(fileText(buf))}];
+  const X=await loadXLSX(),wb=X.read(buf,{type:"array",cellDates:true});
+  return wb.SheetNames.map(name=>({name,rows:X.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,blankrows:true,defval:null})}));
+}
+/* 12/25/2025 or 25/12/2025 (2.56.2): a number over 12 says which one is the day, in this date or in any other date in the same files.
+   With nothing to go by, it's the way this device writes dates, unless that would be in the future. */
+let CH_DMY=null; // "D", "M", or null when the files don't say
+const DMY_RE=/(?:^|[^\d.\/-])(\d{1,2})([-.\/])(\d{1,2})\2(\d{4}|\d{2})(?![\d.\/-]*\d)/;
+function dmyOf(texts){let D=false,M=false;texts.forEach(t=>{for(const m of String(t).matchAll(new RegExp(DMY_RE.source,"g"))){const a=+m[1],b=+m[3];if(m[4].length===2&&m[2]===".")continue;if(a>12&&a<=31&&b>0&&b<=12)D=true;if(b>12&&b<=31&&a>0&&a<=12)M=true;}});return D===M?null:D?"D":"M";}
+const dmyHere=()=>{try{const p=new Intl.DateTimeFormat(undefined,{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(new Date()).map(x=>x.type);return p.indexOf("day")<p.indexOf("month")?"D":"M";}catch(e){return "M";}};
 function toISO(v){
   if(v==null||v==="")return null;
   if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");
   if(typeof v==="number"&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*86400000));return d.toISOString().slice(0,10);}
   const str=String(v).trim();
-  const pad=n=>String(n).padStart(2,"0");
-  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(str);if(m)return m[1]+"-"+pad(m[2])+"-"+pad(m[3]);
+  const pad=n=>String(n).padStart(2,"0"),mk=(y,m,d)=>{y=+y;m=+m;d=+d;if(y<100)y+=2000;const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d?y+"-"+pad(m)+"-"+pad(d):null;};
+  let m=/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})(?!\d)/.exec(str);if(m)return mk(m[1],m[2],m[3]);
   const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
   m=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i.exec(str);
-  if(m)return m[3]+"-"+pad(MON.indexOf(m[1].toLowerCase())+1)+"-"+pad(m[2]);
-  m=/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(\d{4})/i.exec(str);
-  if(m)return m[3]+"-"+pad(MON.indexOf(m[2].toLowerCase())+1)+"-"+pad(m[1]);
-  m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(str);
-  if(m){const y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+pad(m[1])+"-"+pad(m[2]);}
+  if(m)return mk(m[3],MON.indexOf(m[1].toLowerCase())+1,m[2]);
+  m=/\b(\d{1,2})[\s-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?[\s-]+(\d{4})/i.exec(str);
+  if(m)return mk(m[3],MON.indexOf(m[2].toLowerCase())+1,m[1]);
+  m=/^(\d{1,2})([-.\/])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/.exec(str);
+  if(m){const D=mk(m[4],m[3],m[1]),M=mk(m[4],m[1],m[3]);if(!D||!M||D===M)return D||M;
+    if(CH_DMY)return CH_DMY==="D"?D:M;
+    const a=m[2]==="."||dmyHere()==="D"?[D,M]:[M,D],lim=toISO(new Date(Date.now()+864e5));return a[0]>lim&&a[1]<=lim?a[1]:a[0];}
   const t=Date.parse(str.replace(/\s+at\s+/i," "));if(!isNaN(t))return toISO(new Date(t));
   return null;
 }
@@ -14084,11 +14181,13 @@ function readMagnetoSpeed(rows){
     }
     if(first==="Notes"){if(c[1])cur.name=c[1];return;}
     if(/^\d+$/.test(String(first))){
-      let v=null,u="";
+      for(let k=1;k<c.length;k++)if(/^\d+,\d{1,2}$/.test(c[k]))c[k]=c[k].replace(",",".");
+      let v=null,u="";const n0=cur.shots.length;
       if(unit.test(c[3]||"")){v=parseFloat(c[2]);u=c[3];}
       else if(unit.test(c[2]||"")){v=parseFloat(c[1]);u=c[2];}
       else{v=parseFloat(c[2]);if(!(v>50))v=parseFloat(c[1]);}
       if(isFinite(v)&&v>0){if(/m\/s|mps/i.test(u))v=v*3.28084;if(v>50&&v<6000)cur.shots.push(Math.round(v));}
+      if(cur.shots.length===n0)cur.skip=(cur.skip||0)+1;
     }
   });
   flush();
@@ -14103,7 +14202,7 @@ function readLabRadarText(text){
   if(sl)d=sl[1];else{const hl=lines.find(l=>/^\s*"?shot id/i.test(l));d=[";",",","\t"].sort((a,b)=>hl.split(b).length-hl.split(a).length)[0];}
   const cells=l=>l.split(d).map(x=>x.replace(/^\s*"|"\s*$/g,"").trim());
   const num=x=>{if(x==null)return NaN;x=String(x).trim();if(d!==","&&/^\d+,\d+$/.test(x))x=x.replace(",",".");return x===""?NaN:+x;};
-  let metric=false,series="",date=null,shots=[],vcol=-1,dcol=-1,inTable=false;
+  let metric=false,series="",date=null,shots=[],skip=0,vcol=-1,dcol=-1,inTable=false;
   for(const l of lines){
     const c=cells(l);if(!c.length||c.every(x=>x===""))continue;
     const k=c[0].toLowerCase();
@@ -14113,31 +14212,32 @@ function readLabRadarText(text){
       if(k==="shot id"){inTable=true;vcol=c.findIndex(x=>/^v0$/i.test(x));if(vcol<0)vcol=c.findIndex(x=>/^v\d+$/i.test(x)||/veloc|speed/i.test(x));if(vcol<0)vcol=1;dcol=c.findIndex(x=>/^date$/i.test(x));continue;}
     }else{
       if(!/^\d+$/.test(c[0]))continue;
-      let v=num(c[vcol]);if(!isFinite(v)||v<=0)continue;
+      let v=num(c[vcol]);if(!isFinite(v)||v<=0){skip++;continue;}
       if(metric)v*=3.28084;
-      if(v>50&&v<6000)shots.push(Math.round(v));
-      if(!date&&dcol>=0&&c[dcol]){const m=/^(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{2,4})$/.exec(c[dcol]);
-        if(m){const y=m[3].length===2?"20"+m[3]:m[3];date=y+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0");}else date=toISO(c[dcol]);}
+      if(v>50&&v<6000)shots.push(Math.round(v));else skip++;
+      if(!date&&dcol>=0&&c[dcol])date=toISO(c[dcol]);
     }
   }
-  return shots.length?[{name:series?"Series "+series:"",date,shots}]:[];
+  return shots.length?[{name:series?"Series "+series:"",date,shots,skip}]:[];
 }
 // several files at once (LabRadar writes one file per series): read them in name order, SR0001 first
 async function readChronoFiles(list){
-  const files=[...list].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const out=[];
-  for(const f of files){const s=await readChronoFile(f);s.forEach(x=>{if(!x.name&&files.length>1)x.name=f.name.replace(/\.[^.]+$/,"").replace(/\s*report$/i,"");});out.push(...s);}
+  const files=[...list].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),got=[],out=[],texts=[];
+  for(const f of files){let text=null;
+    if(/\.(csv|txt)$/i.test(f.name||"")||/text|csv/i.test(f.type||""))try{text=fileText(await f.arrayBuffer());}catch(e){}
+    if(text!=null&&/shot id/i.test(text)&&readLabRadarText(text)){texts.push(text);got.push([f,()=>readLabRadarText(text)]);continue;}
+    const W=await sheetsOf(f);W.forEach(w=>w.rows.forEach(r=>r.forEach(v=>{if(typeof v==="string")texts.push(v);})));got.push([f,()=>readChronoSheets(W)]);}
+  CH_DMY=dmyOf(texts);
+  for(const [f,read] of got){const s=read();s.forEach(x=>{if(!x.name&&files.length>1)x.name=f.name.replace(/\.[^.]+$/,"").replace(/\s*report$/i,"");});out.push(...s);}
   return out;
 }
-async function readChronoFile(file){
-  if(/\.(csv|txt)$/i.test(file.name||"")||/text|csv/i.test(file.type||"")){
-    try{const lr=readLabRadarText(await file.text());if(lr)return lr;}catch(e){}
-  }
-  const X=await loadXLSX();
-  const buf=await file.arrayBuffer();
-  const wb=X.read(buf,{type:"array",cellDates:true});
+// what an import left out, in words ("" when nothing)
+function chronoLeft(S){const k=S.reduce((a,x)=>a+(x.skip||0),0),l=S.reduce((a,x)=>a+(x.left||0),0);
+  return (k?" "+(k===1?"1 row had":k+" rows had")+" no speed (blank or an error) and "+(k===1?"was":"were")+" skipped.":"")+(l?" "+(l===1?"1 more number":l+" more numbers")+" below an empty row "+(l===1?"wasn't":"weren't")+" read as shots. Check the file if you expected more.":"");}
+const LOAD_ERR="That file needs a reader that can't load without the internet. Save it as .csv or .xlsx, or try again with a signal.";
+function readChronoSheets(sheets){
   const out=[];
-  wb.SheetNames.forEach(name=>{
-    const rows=X.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,blankrows:true,defval:null});
+  sheets.forEach(({name,rows})=>{
     if(isMagnetoSpeed(rows)){out.push(...readMagnetoSpeed(rows));return;}
     let date=null,time="",at=null,label=String(name).trim();
     const sm=/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\d{2,}$/.exec(String(name).trim());
@@ -14149,7 +14249,7 @@ async function readChronoFile(file){
         const t0=rows[0]&&rows[0][0];if(typeof t0==="string"&&t0.trim()&&!/speed|fps|^#$/i.test(t0)&&t0.replace(/\s+/g,"").toLowerCase().startsWith(label.replace(/\s+/g,"").toLowerCase().slice(0,6)))label=t0.trim();}}
     for(let r=0;r<rows.length&&!date;r++){const row=rows[r]||[];for(let c=0;c<row.length;c++){
       const v=row[c];
-      if(v instanceof Date){date=toISO(v);break;}
+      if(v instanceof Date||typeof v==="string"&&/^\s*(\d{1,2}([-.\/])\d{1,2}\2(\d{4}|\d{2})|\d{4}-\d{1,2}-\d{1,2})([ T,]+\d{1,2}:\d\d.*)?\s*$/.test(v)){date=toISO(v);if(date)break;}
       if(typeof v==="string"&&/^\s*(date|session date|date\/time)\b/i.test(v)){
         const right=row[c+1],below=(rows[r+1]||[])[c];
         date=toISO(right)||toISO(below)||toISO(v.replace(/^\s*(date|session date|date\/time)\s*:?\s*/i,""));
@@ -14167,25 +14267,39 @@ async function readChronoFile(file){
       const shots=[];let started=false;
       const hrow=rows[h.r]||[];
       const noCol=hrow.findIndex((x,c)=>c!==h.c&&typeof x==="string"&&/^\s*(#|no\.?|shot\s*(#|no\.?|number)?)\s*$/i.test(x));
-      const numeric=x=>{if(typeof x==="number")return x;if(typeof x==="string"&&x.trim()!==""&&isFinite(+x.replace(/,/g,"")))return +x.replace(/,/g,"");return null;};
+      // "2,650" is 2650, but "820,5" (m/s) has a decimal comma
+      const numeric=x=>{if(typeof x==="number")return x;if(typeof x!=="string"||x.trim()==="")return null;const t=x.trim();if(/^\d+,\d{1,2}$/.test(t))return +t.replace(",",".");const n=+t.replace(/,/g,"");return isFinite(n)?n:null;};
+      const none=x=>x==null||String(x).trim()==="",speed=row=>{let v=numeric(row[h.c]);if(v!=null&&h.metric)v*=3.28084;return v!=null&&v>50&&v<6000?v:null;};
+      // the figures under the shots (average, SD and so on), by the words beside them
+      const sums=row=>row.slice(0,h.c).some((x,c)=>c!==noCol&&typeof x==="string"&&/\b(avg|average|mean|max|min|high|low|sd|std|dev|deviation|spread|es|extreme|energy|factor|total|count|weight|note|date)\b/i.test(x));
+      const bad=x=>typeof x==="number"||/^(err(or)?\b.*|e\d*|[-–—.?]+|n\/?a|#.*|nan|null|miss(ed)?|no read(ing)?|fail(ed)?)$/i.test(String(x).trim());
+      let skip=0,gap=0,left=0,last=0; // gap: blank rows, which only count once another shot follows
       for(let r=h.r+1;r<rows.length;r++){
-        const row=rows[r]||[];
-        if(noCol>=0&&row[noCol]!=null&&String(row[noCol]).trim()!==""&&numeric(row[noCol])==null){if(started)break;else continue;}
-        let v=numeric(row[h.c]);
-        if(v!=null&&h.metric)v=v*3.28084;
-        if(v!=null&&v>50&&v<6000){shots.push(Math.round(v));started=true;continue;}
-        v=row[h.c];
-        if(v==null||v===""){if(started)break;else continue;}
-        if(started)break;
+        const row=rows[r]||[],no=noCol>=0?numeric(row[noCol]):null;
+        if(noCol>=0&&!none(row[noCol])&&no==null){if(started)break;else continue;}
+        if(started&&sums(row))break;
+        const v=speed(row);
+        if(v!=null){shots.push(Math.round(v));started=true;skip+=gap;gap=0;if(no!=null)last=no;continue;}
+        // no speed on this row: a numbered shot is skipped, and so is an error or a blank with more shots right after it. (One of these
+        // used to end the string, and the shots after it were lost without a word: 2.56.2.)
+        if(no!=null&&(none(row[h.c])||bad(row[h.c]))){if(none(row[h.c]))gap++;else skip++;last=no;continue;}
+        if(!started)continue;
+        if(!none(row[h.c])&&!bad(row[h.c]))break;
+        const empty=row.every(none);let k=r+1;while(k<rows.length&&(rows[k]||[]).every(none))k++;const nx=rows[k]||[],nn=noCol>=0?numeric(nx[noCol]):null;
+        if(noCol>=0){if(nn!=null&&nn>last){if(!empty)skip++;continue;}break;}
+        if(!empty){let j=r+1;while(j<rows.length&&j<r+4&&speed(rows[j]||[])==null&&!(rows[j]||[]).every(none)&&!sums(rows[j]||[]))j++;
+          if(j<rows.length&&speed(rows[j]||[])!=null&&!sums(rows[j]||[])){skip++;continue;}break;}
+        for(;k<rows.length&&!isHead((rows[k]||[])[h.c]);k++)if(speed(rows[k]||[])!=null&&!sums(rows[k]||[]))left++;
+        break;
       }
-      if(shots.length){usedCols.add(h.c);out.push({name:time?("String at "+time):(wb.SheetNames.length>1?label:""),date,shots,at});}
+      if(shots.length){usedCols.add(h.c);out.push({name:time?("String at "+time):(sheets.length>1?label:""),date,shots,at,skip,left});}
     });
   });
   // some chronographs (Garmin) list the newest string first: put them in the order they were shot
   if(out.length>1&&out.every(x=>x.at!=null)){out.forEach((x,i)=>x._i=i);out.sort((a,b)=>a.at-b.at||a._i-b._i);out.forEach(x=>delete x._i);}
   return out;
 }
-window.RB_CHRONO={read:list=>readChronoFiles(list),charge:n=>chargeFromName(n)};
+window.RB_CHRONO={read:list=>readChronoFiles(list),left:S=>chronoLeft(S),loadErr:LOAD_ERR,charge:n=>chargeFromName(n)};
 // the numbers in a string's name that could be its charge weight ("25.9grn N140 69gr" → 25.9, 69; "N140" isn't one)
 function chargeNums(n){n=String(n||"");if(/^\s*(series|string at|sr\d)/i.test(n))return [];return [...n.replace(/\d{1,2}:\d{2}/g,"").matchAll(/(^|[^A-Za-z\d.])(\d{1,3}(?:\.\d+)?)(?![\d])/g)].map(m=>parseFloat(m[2])).filter(v=>v>0&&v<200);}
 // its likely charge on its own: the first number with a decimal point ("23.2 N140 69 gr" → 23.2), or else the first marked gr
@@ -15556,8 +15670,8 @@ function renderTrips(){
       strings.forEach((x,k)=>t.strings.push({id:newId(),name:x.name||(strings.length>1?"String "+(t.strings.length+1):f.name.replace(/\.[^.]+$/,"")),date:x.date||null,shots:x.shots.slice()}));
       const total=strings.reduce((a,x)=>a+x.shots.length,0);
       chronoTotals();queueTrips();renderChrono();
-      msg.textContent="Imported "+total+" shot"+(total===1?"":"s")+(strings.length>1?" in "+strings.length+" strings":"")+".";
-    }catch(err){console.error("chrono",err);msg.classList.add("err");msg.textContent="That file couldn't be read.";}
+      msg.textContent="Imported "+total+" shot"+(total===1?"":"s")+(strings.length>1?" in "+strings.length+" strings":"")+"."+chronoLeft(strings);
+    }catch(err){console.error("chrono",err);msg.classList.add("err");msg.textContent=err&&err.message==="load"?LOAD_ERR:"That file couldn't be read.";}
   });
   root.querySelectorAll("[data-tf]").forEach(inp=>inp.addEventListener("input",()=>{
     const k=inp.dataset.tf,isNum=inp.type==="number";t[k]=isNum?readU(inp,k,FIELD_U,t[k]):inp.value;if(k==="windMph")t.wind=tripWindTxt(t);t.updated=Date.now();queueTrips();
@@ -19122,18 +19236,21 @@ window.RB_SNAPR=(function(){
   }
   function setState(s){state=s;draw();if(s==="on"&&!distAsked){distAsked=true;setTimeout(()=>{if(state==="on"&&visible())askDist();},500);}if(s==="off")distAsked=false;}
   // after the connection: listen, read the status (it gives the boot id), then ask for any hits missed
-  async function start(){
-    for(const k of ["hit","status","shot"])await bind(k);
-    await readOne("status");
+  async function start(live){
+    for(const k of ["hit","status","shot"]){await bind(k);if(live)live();}
+    await readOne("status");if(live){live();if(dev.gatt.connected===false)throw new Error("dropped");}
     lastRx=Date.now();retry=0;err="";setState("on");
     send("SYNC "+(L.lastN||0));
   }
+  // Disconnect while it's still connecting calls that try off (2.56.2), as for the chronographs
+  let linkNo=0,relNo=0;const STOP=new Error(""),cut=d=>{try{if(d)d.gatt.disconnect();}catch(e){}};
   async function link(){
+    const my=++linkNo,d=dev,live=()=>{if(my===linkNo&&wantOn&&!sim)return;if(!wantOn||sim)cut(d);throw STOP;};
     setState("connecting");
-    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(SVC);C={};
-    for(const [k,n] of KEYS)C[k]=await svc.getCharacteristic(uuid(n));
-    try{C.ota=await svc.getCharacteristic(uuid(7));}catch(e){}   // firmware updates: bench box 0.5.0 and newer
-    await start();
+    let srv;try{srv=await d.gatt.connect();}catch(e){live();throw e;}live();const svc=await srv.getPrimaryService(SVC);live();const nc={};
+    for(const [k,n] of KEYS)nc[k]=await svc.getCharacteristic(uuid(n));
+    try{nc.ota=await svc.getCharacteristic(uuid(7));}catch(e){}   // firmware updates: bench box 0.5.0 and newer
+    live();C=nc;await start(live);
   }
   async function connect(){
     const B=window.RB_BTCHRONO;
@@ -19145,17 +19262,17 @@ window.RB_SNAPR=(function(){
       try{dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:"RB SNAPR"}],optionalServices:[SVC]});}
       catch(e){wantOn=false;setState("off");if(!(e&&e.name==="NotFoundError"))err="Couldn't open Bluetooth: "+(e&&e.message||e);draw();return;}
       dev.addEventListener("gattserverdisconnected",gone);}
-    try{await link();}catch(e){console.warn("snapr link",e);try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(x){}
+    try{await link();}catch(e){if(e===STOP)return;console.warn("snapr link",e);try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(x){}
       if(wantOn){err="Found the bench box but couldn't connect. Is it switched on and close by? Range Book keeps trying.";setState("lost");relink();}}
   }
-  function gone(){if(sim)return;C={};if(!wantOn){setState("off");return;}setState("lost");relink();}
+  function gone(){if(sim)return;if(wantOn&&state==="connecting")return;C={};if(!wantOn){setState("off");return;}setState("lost");relink();}
   async function relink(){
-    if(relinking)return;relinking=true;
-    while(wantOn&&state!=="on"&&dev){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!wantOn||state==="on")break;
+    if(relinking)return;relinking=true;const my=++relNo,on=()=>my===relNo&&wantOn&&state!=="on"&&dev;
+    while(on()){retry++;await sleep(Math.min(20000,800*Math.pow(1.5,Math.min(retry,9))));if(!on())break;
       if(fw.busy)continue;   // the phone is busy updating the target box
-      try{await link();}catch(e){setState("lost");}}
-    relinking=false;}
-  function disconnect(){wantOn=false;missReset();stopSim();try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(e){}C={};st=null;cfgMsg=null;setState("off");}
+      try{await link();}catch(e){if(e===STOP)break;setState("lost");}}
+    if(my===relNo)relinking=false;}
+  function disconnect(){wantOn=false;linkNo++;relNo++;relinking=false;missReset();stopSim();cut(dev);C={};st=null;cfgMsg=null;setState("off");}
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wantOn&&state==="lost"){retry=0;if(!relinking)relink();}});
 
   /* ----- Simulate: a pretend bench box and target, speaking PROTOCOL.md exactly ----- */
@@ -19759,7 +19876,7 @@ window.RB_SNAPR=(function(){
     if(sim)h+='<p><b>Simulating</b> <span class="chip">No boxes</span> A pretend bench box and target: a shot every 5 s, with a few misses, a poor fit, and a mic that misses a shot now and then (mic 3 misses three in a row after about a minute). Try Send settings, Frame is plumb now, Test hit, and a different pair number (99 = the pretend target doesn\'t answer).</p><div class="row"><button class="btn" type="button" id="snOff">Stop simulating</button></div>';
     else if(state==="on")h+='<p><b>'+esc(st&&st.pair&&verCmp(st.fw,"0.5.1")>=0?"RB SNAPR "+st.pair:dev&&dev.name||"RB SNAPR")+'</b> <span class="chip">Connected</span></p><div class="row"><button class="btn" type="button" id="snOff">Disconnect</button></div>';
     else{h+='<p class="note">'+(state==="lost"?'<b>Out of reach.</b> Range Book keeps trying to reconnect by itself.':state==="connecting"||state==="picking"?'Connecting…':'Switch the bench box on, then connect. No boxes yet? Simulate makes pretend ones.')+'</p>'+
-      '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
+      '<div class="row"><button class="btn primary" type="button" id="snGo"'+(state==="connecting"||state==="picking"?" disabled":"")+'>Connect SNAPR</button><button class="btn" type="button" id="snSim">Simulate (no boxes)</button>'+(state==="lost"||state==="connecting"?'<button class="btn" type="button" id="snOff">Stop trying</button>':'')+'</div>';}
     if(err)h+='<p class="warn">'+esc(err)+'</p>';
     e.innerHTML=h;$("snScreen").classList.toggle("primary",state==="on"||!!sim);}
   const volts=mv=>{if(mv==null)return "?";const K=[[3300,0],[3500,3],[3600,8],[3700,20],[3800,42],[3900,62],[4000,79],[4100,90],[4200,100]];
@@ -20454,12 +20571,12 @@ window.RB_CHTOOL=(function(){
   async function read(files){
     const out=$("chOut"),name=files.length>1?files.length+" files":files[0].name;out.innerHTML='<p class="note">Reading '+esc(name)+'…</p>';$("chClear").hidden=false;
     let S;try{S=await RB_CHRONO.read(files);}
-    catch(e){out.innerHTML='<p class="err">'+(e&&e.message==="load"?"The spreadsheet reader couldn't load. Check your internet connection and try again.":"That file couldn't be read. Range Book reads the exports from RangeCraft (.xlsx), Garmin ShotView (.csv or .xlsx), MagnetoSpeed (.csv) and LabRadar (Report.csv).")+'</p>';return;}
+    catch(e){out.innerHTML='<p class="err">'+(e&&e.message==="load"?RB_CHRONO.loadErr:"That file couldn't be read. Range Book reads the exports from RangeCraft (.xlsx), Garmin ShotView (.csv or .xlsx), MagnetoSpeed (.csv) and LabRadar (Report.csv).")+'</p>';return;}
     if(!S.length){out.innerHTML='<p class="err">Range Book couldn\'t find any velocities in '+esc(name)+'. If it\'s a chronograph export it should read, please report it on the project\'s GitHub page (<a class=goto href=#go data-go=help:#hFine>Help › Fine print</a> has the link) with the file attached.</p>';return;}
     const all=S.flatMap(x=>x.shots),f1=v=>U.n("fps",v,U.m("fps")?1:0),uu=U.u("fps");
     const ordered=S.length>1&&S.every(x=>x.at!=null),dates=[...new Set(S.map(x=>x.date).filter(Boolean))];
     let h='<div class="banner" role="status"><b>'+S.length+' string'+(S.length===1?'':'s')+', '+all.length+' shot'+(all.length===1?'':'s')+'</b> from '+esc(name)+(dates.length?' · shot '+dates.map(d=>esc(fmtD(d))).join(", "):' · no date in the file')+'.'+
-      (ordered?' Listed in the order they were shot (the file had its own order; Range Book uses the times).':S.length>1?' Listed in the order they are in the file.':'')+'</div>';
+      (ordered?' Listed in the order they were shot (the file had its own order; Range Book uses the times).':S.length>1?' Listed in the order they are in the file.':'')+esc(RB_CHRONO.left(S))+'</div>';
     S.forEach((x,i)=>{const st=stats(x.shots),c=S.length>1&&RB_CHRONO.charge(x.name);
       h+='<div class="chstr"><h4>'+(i+1)+'. '+esc(x.name||("String "+(i+1)))+'</h4>'+
         '<div class="chstats"><span>Shots <b>'+st.n+'</b></span><span>Average <b>'+f1(st.av).toLocaleString()+' '+uu+'</b></span>'+(st.sd!=null?'<span>SD <b>'+U.n("fps",st.sd,1)+'</b></span>':'')+'<span>ES <b>'+f1(st.es)+'</b></span><span>Low–high <b>'+f1(st.lo).toLocaleString()+'–'+f1(st.hi).toLocaleString()+'</b></span>'+(x.at!=null?'<span>At <b>'+esc(new Date(x.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",timeZone:"UTC"}))+'</b></span>':'')+'</div>'+
