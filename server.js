@@ -606,16 +606,23 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   let data = mine;
   if (body.base !== undefined && theirs != null && mine != null)
     data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: "seen" in body, mine, theirs, tMine, tTheirs: (p) => MERGE.timeAt(st, p, theirsAt || 0) });
-  /* never let one save empty a list that had several things in it (2.43.26): a device whose lists didn't load (or a stale
-     copy) would otherwise delete everything the server compares against. The app sends clear: [key] when you really do
-     empty one (deleting a training profile with all its sessions); otherwise the server keeps its own copy of that list,
-     says so (kept), and the app reloads. */
-  const kept = [], clear = new Set(Array.isArray(body.clear) ? body.clear.map(String) : []);
+  /* never let one save drop most of a list (2.43.26, widened 2.55.80): a device whose lists didn't load (or a stale copy)
+     would otherwise delete everything the server compares against. The app says what somebody really deleted (gone: {list:
+     [ids]}), or that a list is meant to lose a lot (clear: [list], like deleting a profile with all its range trips). When
+     three or more entries, and over half the list, go missing without that, the server puts them back, says so (kept), and
+     the app reloads. */
+  const kept = [], clear = new Set(Array.isArray(body.clear) ? body.clear.map(String) : []), gone = plainObj(body.gone) ? body.gone : {};
   if (timesKey.startsWith("doc:") && plainObj(data) && plainObj(theirs)) for (const k of Object.keys(theirs)) {
     const tv = theirs[k], dv = data[k];
-    if (Array.isArray(tv) && tv.length >= 3 && MERGE.idList(tv) && Array.isArray(dv) && dv.length === 0 && !clear.has(k)) { data = { ...data, [k]: tv }; kept.push(k); }
+    if (clear.has(k) || !Array.isArray(tv) || tv.length < 3 || !MERGE.idList(tv) || !Array.isArray(dv) || !MERGE.idList(dv)) continue;
+    const have = new Map(dv.map((x) => [String(x.id), x])), said = new Set(Array.isArray(gone[k]) ? gone[k].map(String) : []);
+    const lost = new Set(tv.map((x) => String(x.id)).filter((id) => !have.has(id) && !said.has(id)));
+    if (lost.size < 3 || lost.size * 2 <= tv.length) continue;
+    const had = new Set(tv.map((x) => String(x.id)));
+    data = { ...data, [k]: tv.filter((x) => have.has(String(x.id)) || lost.has(String(x.id))).map((x) => have.get(String(x.id)) || x).concat(dv.filter((x) => !had.has(String(x.id)))) };
+    kept.push(k);
   }
-  if (kept.length) console.warn(` Kept ${kept.join(", ")} in ${timesKey} for user ${uid}: a save would have emptied ${kept.length === 1 ? "it" : "them"}.`);
+  if (kept.length) console.warn(` Kept ${kept.join(", ")} in ${timesKey} for user ${uid}: a save would have dropped most of ${kept.length === 1 ? "it" : "them"}.`);
   const changed = MERGE.diffPaths(theirs, data);
   if (changed.length) { for (const p of changed) st[p] = tMine(p); putTimes(uid, timesKey, st); }
   return { data, merged: !MERGE.eq(data, mine), kept };
