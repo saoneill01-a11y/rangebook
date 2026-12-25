@@ -11,17 +11,27 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => ![SHELL, PHOTOS, EXT].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
-const networkFirst = async (req, cacheName, key) => {
-  const c = await caches.open(cacheName);
-  try {
-    const r = await fetch(req);
-    if (r && r.ok) c.put(key || req, r.clone());
+/* From the network, or this device's copy when there's no signal. With a copy here the network gets SLOW ms to bring the whole
+   file (not just start): a weak signal doesn't fail, it crawls, and the page used to wait for all of it (2.56.0). What arrives
+   later is kept for next time; the page itself says when a newer version is ready. */
+const SLOW = 1000;
+const networkFirst = async (e, cacheName, key) => {
+  const req = e.request, c = await caches.open(cacheName);
+  // the page asks for the new version itself, however long that takes, before it says it's ready
+  if (req.headers.get("X-RB-Fresh")) { const r = await fetch(req); if (r && r.ok) await c.put(new URL(req.url).pathname, r.clone()); return r; }
+  const hit = await c.match(key || req, { ignoreSearch: true });
+  if (!hit) { const r = await fetch(req); if (r && r.ok) c.put(key || req, r.clone()); return r; }
+  const net = fetch(req).then(async (r) => {
+    if (!r || !r.ok) return r;
+    // the whole file has to be here before it's used: put() waits for its end
+    try { await c.put(key || req, r.clone()); } catch (x) { await r.clone().arrayBuffer(); } // no room to keep it: still use it, if it all came
     return r;
-  } catch (e) {
-    const hit = await c.match(key || req, { ignoreSearch: true });
-    if (hit) return hit;
-    throw e;
-  }
+  });
+  e.waitUntil(net.then(() => {}, () => {}));
+  let t;
+  const first = await Promise.race([net.catch(() => null), new Promise((ok) => { t = setTimeout(() => ok(null), SLOW); })]);
+  clearTimeout(t);
+  return first || hit;
 };
 self.addEventListener("fetch", (e) => {
   const req = e.request;
@@ -40,8 +50,8 @@ self.addEventListener("fetch", (e) => {
       return;
     }
     if (url.pathname.startsWith("/api/") || url.pathname === "/healthz") return; // the page handles data itself
-    if (req.mode === "navigate") { e.respondWith(networkFirst(req, SHELL, "/")); return; }
-    e.respondWith(networkFirst(req, SHELL));
+    if (req.mode === "navigate") { e.respondWith(networkFirst(e, SHELL, "/")); return; }
+    e.respondWith(networkFirst(e, SHELL));
     return;
   }
   // fonts and the spreadsheet library from their CDNs

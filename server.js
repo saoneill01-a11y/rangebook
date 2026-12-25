@@ -481,7 +481,16 @@ function noteFail(key) {
 /* ---------------- http helpers ---------------- */
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 function send(res, status, body, headers = {}) {
-  const data = typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  let data = typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  /* account data (2.56.0): sent compressed, about a tenth of the size, and with a tag for exactly this answer. A device that still
+     has it sends the tag back, and gets "nothing changed" (304) in place of all of it: a weak signal is slow at this, not the server. */
+  const req = res.req;
+  if (status === 200 && req && req.method === "GET" && data !== body && data.length > 200) {
+    const tag = crypto.createHash("sha1").update(data).digest("base64url").slice(0, 22), had = String(req.headers["if-none-match"] || "");
+    headers = { ETag: `W/"${tag}"`, Vary: "Accept-Encoding", ...headers };
+    if (had.includes(`"${tag}"`)) { res.writeHead(304, { "Cache-Control": "no-store", ...headers }); return res.end(); }
+    if (data.length > 1400 && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) { data = zlib.gzipSync(data, { level: 5 }); headers["Content-Encoding"] = "gzip"; }
+  }
   res.writeHead(status, { "Content-Type": typeof body === "object" && !Buffer.isBuffer(body) ? "application/json; charset=utf-8" : "text/plain; charset=utf-8", "Cache-Control": "no-store", ...headers });
   res.end(data);
 }
@@ -1828,7 +1837,7 @@ function packFile(fp, rel, st, cb) {
     if (err) return cb(err);
     // stamp the running version into the page so an open app can tell when the server has a newer one
     if (rel === "/index.html") buf = Buffer.from(buf.toString("utf8").replace("__RB_VERSION__", APP_VERSION));
-    const e = { mtime: st.mtimeMs, size: st.size, raw: buf, gz: null, br: null };
+    const e = { mtime: st.mtimeMs, size: st.size, raw: buf, gz: null, br: null, tag: crypto.createHash("sha1").update(buf).digest("base64url").slice(0, 22) };
     if (PACK.has(path.extname(fp)) && buf.length > 1024) {
       e.gz = zlib.gzipSync(buf, { level: 9 });
       zlib.brotliCompress(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }, (e2, br) => { if (!e2) e.br = br; });
@@ -1857,6 +1866,9 @@ function serveStatic(req, res, url) {
     if (!PACK.has(path.extname(fp)) && rel !== "/index.html") { res.writeHead(200, head); return sendFile(fp, res); }
     packFile(fp, rel, st, (e2, e) => {
       if (e2) return send(res, 500, "Couldn't read the file");
+      // the same page as the browser has: say so (2.56.0). Its file time isn't enough, since the version is stamped into it
+      head.ETag = `W/"${e.tag}"`;
+      if (String(req.headers["if-none-match"] || "").includes(`"${e.tag}"`)) { if (e.gz) head.Vary = "Accept-Encoding"; res.writeHead(304, head); return res.end(); }
       const ae = String(req.headers["accept-encoding"] || "");
       let body = e.raw;
       if (e.br && /\bbr\b/.test(ae)) { body = e.br; head["Content-Encoding"] = "br"; }
