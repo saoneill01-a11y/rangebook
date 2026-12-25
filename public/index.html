@@ -13046,13 +13046,24 @@ function sonicBtn(id,on,dis,title){return '<button type="button" class="btn soni
 const withSonic=(html,btn)=>html.replace('<input','<div class="cartrow"><input').replace(/<\/div>$/,btn+'</div></div>');
 function bindSonic(id,get,set){const b=$(id);if(!b||b.disabled)return;b.addEventListener("click",()=>{const on=!get();set(on);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Subsonic":"Supersonic";});}
 // under a recipe's cartridge: its bullet and SAAMI maximums, and anything that doesn't fit (bullet, case length, COAL, gun)
-function recipeMismatch(L){if(!window.RB_CARTS||!L.cartridge)return false;const g=recipeGun(L);return !!(g&&g.cartridge&&!RB_CARTS.fits(g.cartridge,L.cartridge).ok);}
-function recipeCartNote(L){const box=$("ld_cartNote");if(!box||!window.RB_CARTS)return;const C=RB_CARTS.find(L.cartridge),dim=RB_CARTS.dimT,out=[];
+function recipeMismatch(L){return !!recipeFit(L).err;}
+/* Does this recipe fit the gun as it will be fired: with the barrel picked (partId, or the recipe's own), or a built gun's
+   upper? Gives {err} or {note} as HTML, or neither. (2.55.86: the recipe page looked only at the gun's own cartridge.) */
+function recipeFit(L,partId){const g0=window.RB_CARTS&&L.cartridge&&rifles.find(r=>r.id===L.rifleId);if(!g0)return {};
+  const id=partId===undefined?L.partId:partId,p=id&&parts.find(x=>x.id===id&&x.kind==="barrel"&&x.gunId===g0.id),up=!p&&g0.build&&partById(g0.build.upperId),g=effGun(g0,p);if(!g||!g.cartridge)return {};
+  const f=RB_CARTS.fits(g.cartridge,L.cartridge),x=p||up,nm=x?[x.mfr,x.model].map(v=>String(v||"").trim()).filter(Boolean).join(" "):"",w=p?"barrel":"upper",
+    on=x?' That\'s with the '+(nm?'<b>'+esc(nm)+'</b>'+(new RegExp(w+"$","i").test(nm)?'':' '+w):p?'barrel you picked':'upper on it')+'.':'';
+  if(!f.ok)return {err:f.msg.replace("this load is","this recipe is")+on};
+  return f.caution&&f.note?{note:'<b>Check first:</b> '+esc(f.note)+on}:{};}
+// the same warning where you load: the Load sheet, Ready to load it?, Log batch, and over a folded recipe
+function recipeWarn(L){const e=recipeFit(L).err;document.querySelectorAll("#relRoot .cartwarn").forEach(x=>{x.innerHTML=e||"";x.hidden=!e||(x.id==="cartTop"&&$("recipeBody")&&!$("recipeBody").hidden);});}
+const CARTWARN='<p class="err cartwarn" role="alert" hidden></p>';
+function recipeCartNote(L){recipeWarn(L);const box=$("ld_cartNote");if(!box||!window.RB_CARTS)return;const C=RB_CARTS.find(L.cartridge),dim=RB_CARTS.dimT,out=[];
   const inf=RB_CARTS.info(L.cartridge,dim);if(inf)out.push('<span>'+esc(inf)+'</span>');
   if(C){const bd=num(L.bulletDia);if(bd>0&&!RB_CARTS.diaOk(C.n,bd))out.push('<span class="err">The bullet\'s diameter ('+esc(DIA.label(bd,L.bulletDiaUnit))+') doesn\'t match '+esc(C.n)+', which takes '+RB_CARTS.dtxt(C.d)+'" bullets.</span>');
     const cl=num(L.caseLength);if(cl>0&&C.cl&&cl>C.cl+.0005)out.push('<span class="err">Case length '+dim(cl)+' is over the maximum of '+dim(C.cl)+'. Trim the brass.</span>');
     const oa=num(L.coal);if(oa>0&&C.oal&&oa>C.oal+.0005)out.push('<span class="err">COAL '+dim(oa)+' is longer than the SAAMI maximum of '+dim(C.oal)+'. That\'s common when seating close to the lands, but make sure it fits your magazine and chamber.</span>');}
-  const g=(typeof rifles!=="undefined"?rifles:[]).find(r=>r.id===L.rifleId);if(g&&g.cartridge&&L.cartridge){const f=RB_CARTS.fits(g.cartridge,L.cartridge);if(!f.ok)out.push('<span class="err">'+f.msg.replace("this load is","this recipe is")+'</span>');else if(f.caution&&f.note)out.push('<span><b>Check first:</b> '+esc(f.note)+'</span>');}
+  {const f=recipeFit(L);if(f.err)out.push('<span class="err">'+f.err+'</span>');else if(f.note)out.push('<span>'+f.note+'</span>');}
   box.innerHTML=out.map(x=>'<div>'+x+'</div>').join("");}
 function field(id,label,val,type,extra){
   type=type||"text";id=esc(id); // ids from a load or ladder are part of it
@@ -13105,6 +13116,7 @@ function renderDetail(){
   if(L.sample)h+='<div class="banner samplebanner" role="note"><b>Sample data.</b> This load is a made-up example to show how Range Book works. The charges, velocities and groups are not real load data. Don\'t load or shoot anything from it without checking it against a current published load manual for your exact components, and work up safely on your own. Delete it whenever you like.</div>';
   if(mine&&locked&&DEV)h+='<div class="banner lockbanner">This load is locked, so nothing on this page can be changed except <b>Ready to load it?</b> below. Turn off <b>Locked</b> to make changes.</div>';
   h+='<div class="cols relcols"><div class="col colL"><!--MAKE-->';
+  if(DEV)h+='<p class="err cartwarn o0" id="cartTop" role="alert" hidden></p>';
   h+='<section class="card collapsible o1" aria-label="Recipe" id="secRecipe"'+(DEV?'':' hidden')+'><button class="sechead" type="button" id="recipeToggle" aria-expanded="'+(ropen?"true":"false")+'" aria-controls="recipeBody"><h2>Recipe</h2><span class="secsum" id="recipeSum">'+esc(recipeSummary(L))+'</span><span class="chev" aria-hidden="true"></span></button><div class="secbody" id="recipeBody"'+(ropen?'':' hidden')+'><div class="grid">';
   h+=field("ld_title","Load name",L.title,"text"," wide");
   h+=withSonic(field("ld_cartridge","Cartridge",L.cartridge,"text"," wide"),sonicBtn("ld_sonic",!!L.subsonic,!canEdit))+'<div class="field wide cartinfo" id="ld_cartNote" aria-live="polite"></div>';
@@ -13136,7 +13148,7 @@ function renderDetail(){
   const opts=chargeOptions(L),wc=num(L.workCharge),ws=workStats(L);
   const pickDefault=()=>{if(wc>0)return wc;let b=null;opts.forEach(o=>{if(o.moa!=null&&(!b||o.moa<b.moa))b=o;});if(!b)opts.forEach(o=>{if(o.s&&o.s.n>=3&&(!b||!b.s||o.s.sd<b.s.sd))b=o;});return b?b.c:(opts[0]&&opts[0].c);};
   const chargeSelect=id=>{const d=pickDefault();return '<select id="'+id+'" class="fieldselect" style="max-width:320px">'+opts.map(o=>'<option value="'+o.c+'"'+(sameCharge(o.c,d)?' selected':'')+'>'+esc(chargeLabel(o))+'</option>').join("")+'</select>';};
-  {let s='<section class="card o0" aria-label="Load" id="secLoad"'+HIDE_LOAD+'><h2>Load sheet</h2>';
+  {let s='<section class="card o0" aria-label="Load" id="secLoad"'+HIDE_LOAD+'><h2>Load sheet</h2>'+CARTWARN;
     if(wc>0){
       const st=ws&&ws.s,row=(lab,v,big)=>v?'<div class="specrow'+(big?' key':'')+'"><span>'+lab+'</span><b>'+esc(v)+'</b></div>':'';
       const rf=rifles.find(r=>r.id===L.rifleId),bs=linkedComp("bullets",L),lot=L.brassLotId&&(comps.brass||[]).find(c=>c.id===L.brassLotId);
@@ -13179,7 +13191,7 @@ function renderDetail(){
     h+='<div class="grid ladtop">'+field("lt_"+lad.id+"_loaded","Loaded date",lad.loaded,"date")+field("lt_"+lad.id+"_tested","Tested date",lad.tested,"date")+field("lt_"+lad.id+"_temp","Temperature ("+U.u("F")+")",lad.temp,"number")+field("lt_"+lad.id+"_dist","Distance ("+U.u("yd")+")",lad.dist,"number")+
       (()=>{const ps=partsOf(L.rifleId),cur=("partId" in lad)?lad.partId:(L.partId||"");if(!ps.length&&!cur)return '';
         return '<div class="field wide"><label for="lt_'+esc(lad.id)+'_part">Barrel</label><select id="lt_'+esc(lad.id)+'_part" class="fieldselect" data-ladpart="'+esc(lad.id)+'"><option value="">The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(cur===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+
-          (cur&&!ps.some(p=>p.id===cur)?'<option value="'+esc(cur)+'" selected>'+esc((parts.find(p=>p.id===cur)&&partName(parts.find(p=>p.id===cur)))||"Another barrel")+'</option>':'')+'</select></div>';})()+'</div>';
+          (cur&&!ps.some(p=>p.id===cur)?'<option value="'+esc(cur)+'" selected>'+esc((parts.find(p=>p.id===cur)&&partName(parts.find(p=>p.id===cur)))||"Another barrel")+'</option>':'')+'</select>'+(()=>{const e=recipeFit(L,cur).err;return e?'<p class="err" role="alert">'+e+'</p>':'';})()+'</div>';})()+'</div>';
     // the Athlon on a ladder (2.46.3): its shots fill the first group still waiting for shots, then the next, in ladder order
     // (2.55.46) like a range trip's bar: Connect BLIPR, Connect Athlon and Live target at the top of the ladder
     if(lg.length&&canEdit)h+='<div class="tripsess ladsess" role="group" aria-label="Shoot this ladder">'+
@@ -13217,14 +13229,14 @@ function renderDetail(){
     field("lad_shots","Shots per charge","","number")+field("lad_dist","Distance ("+U.u("yd")+")","","number")+field("lad_loaded","Loaded date","","date")+field("lad_date","Tested date (if you know it)","","date")+
     '</div><div class="ladprev" id="ladPrev"></div><div class="row"><button class="btn primary" id="ladGo" type="button">Create ladder</button><button class="btn" id="ladLabel" type="button">Print a label</button><button class="btn" id="ladCancel" type="button">Cancel</button></div><div class="lblrow" id="ladLblRow" hidden></div></div></section>';
   // Ready to load it? sits at the bottom of Develop, or at the top once the load is locked (it's the one thing you can still do there)
-  if(DEV&&(mine||wc>0)){const mk='<section class="card '+(locked?'o0':'o6')+'" aria-label="Create the load" id="secMake"><h2>Ready to load it?</h2>'+
+  if(DEV&&(mine||wc>0)){const mk='<section class="card '+(locked?'o0':'o6')+'" aria-label="Create the load" id="secMake"><h2>Ready to load it?</h2>'+CARTWARN+
     (wc>0?'<p class="note">The working charge is <b>'+wc+' gr</b>. '+(mine&&opts.length>1?'Pick another below to change it, or ':'')+'<button class="linkbtn" type="button" data-rview="load">go to Load</button>.</p>':'<p class="note">When your groups show what works, pick that charge. It becomes this load\'s working charge: <b>Load</b> opens with it, and it\'s the default when you log batches, add it to your ammo, work out the cost per round or use it in the calculator.</p>')+
     (mine&&opts.length&&!(wc>0&&opts.length<2)?'<div class="row">'+chargeSelect("mkSel")+'<button class="btn primary" type="button" id="mkGo">'+(wc>0?'Change the load':'Create the load')+'</button></div>':(mine&&!opts.length?'<p class="note">Enter some groups above first.</p>':''))+'</section>';
     if(locked)h=h.replace('<!--MAKE-->',mk);else h+=mk;}
   if(mine)h+='<section class="card o6" aria-label="Loaded rounds" id="secBatches"'+HIDE_LOAD+'><h2>Loaded rounds</h2><div id="invList"></div>'+
     '<div class="grid bt4">'+field("bt_n","Rounds","","number")+field("bt_charge","Charge (gr)","","number")+
     '<div class="field"><label for="bt_lot">Brass lot</label><select id="bt_lot" class="fieldselect"></select></div>'+field("bt_date","Date","","date")+'</div>'+
-    '<div class="row"><button class="btn primary" id="batchGo" type="button">Log batch</button><span class="note" id="batchCost" aria-live="polite"></span></div>'+
+    CARTWARN+'<div class="row"><button class="btn primary" id="batchGo" type="button">Log batch</button><span class="note" id="batchCost" aria-live="polite"></span></div>'+
     '<p class="note" id="batchMsg">Logging a batch adds the rounds to your ammo inventory and takes the bullets, primers and powder out of your Components.</p>'+
     '<details class="bhist" id="batchHist"><summary id="batchHistSum">Batch history</summary><div id="batchList"></div></details></section>';
   if(mine)h+='<section class="card o7" aria-label="Sharing" id="shareSec"'+HIDE_DEV+'></section>';
@@ -13247,7 +13259,7 @@ function renderDetail(){
   const setWork=c=>{if(!(c>0))return;L.workCharge=c;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);};
   {const b=$("mkGo");if(b)b.addEventListener("click",()=>setWork(num($("mkSel").value)));}
   {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr");});}
-  $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);});
+  $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);recipeWarn(L);});
   {const tc=$("toComps");if(tc)tc.addEventListener("click",e=>{e.preventDefault();compReturn=openId;compReturnAmmo=null;compOpen=null;showTab("brass");renderComps();window.scrollTo(0,0);});}
   $("relJumpSlot").querySelectorAll(".jump a:not(.jumpout)").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const id=a.getAttribute("href").slice(1);
     if(id==="secRecipe"&&!recipeOpen[openId])$("recipeToggle").click();const t=$(id);const fb=t&&t.querySelector(":scope>.sechead[aria-expanded='false']");if(fb&&fb.id!=="recipeToggle")fb.click();if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));
