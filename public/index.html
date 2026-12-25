@@ -526,7 +526,8 @@ dialog.sndlg{border:0;padding:0;background:transparent;color:var(--fg);width:min
 .updbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:65;width:min(560px,calc(100% - 24px));margin:0;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
 .updbanner[hidden],.loadbanner[hidden]{display:none}
 .loadbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.loadbanner #loadText{flex:1 1 220px}
+.loadbanner>span{flex:1 1 220px}
+.refrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.refrow .grow{flex:1 1 220px;overflow-wrap:anywhere}.refbox{overflow-y:auto;max-height:86vh}
 .chk{display:flex;gap:9px;align-items:flex-start;font-size:calc(14px*var(--fs));line-height:1.4}.chk input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
 .pill{display:inline-block;font-size:calc(12px*var(--fs));font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}.pill.bad{background:var(--sunk);color:var(--warn)}
 #acctSub .acrow{min-height:0}
@@ -1796,6 +1797,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
   </div>
   <div class="banner subbanner" id="subBanner" hidden></div>
   <div class="banner loadbanner" id="loadBanner" role="status" hidden><span id="loadText"></span><button class="btn small primary" type="button" id="loadRetry">Try again</button></div>
+  <div class="banner loadbanner bad" id="refBanner" role="status" hidden><span id="refText"></span><button class="btn small" type="button" id="refOpen">See what</button></div>
   <div class="banner updbanner" id="updBanner" hidden><span id="updText"></span><span class="sp"></span><button class="btn small primary" type="button" id="updReload" hidden>Reload now</button><button class="btn small" type="button" id="updSee">See what's new</button><button class="btn small" type="button" id="updX" aria-label="Dismiss">✕</button></div>
   <div class="banner guestbanner" id="guestBanner" hidden><b>Guest mode.</b> Try anything you like. Nothing is saved: it's all gone when you close or reload this page.</div>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -2057,7 +2059,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>Storage.</b> <a class=goto href=#go data-go=account:storage>More › Account › Storage</a> shows how much you've saved on the server: photos, documents, files and everything else. The admin can set a limit for each person. When yours is full, new pictures, files and imports are turned away with a note (delete some you don't need, or ask the admin for more room); everything else you change still saves.</p>
       <p><b>For admins:</b> under <a class=goto href=#go data-go=admin:settings>Admin › Settings › Storage per person</a>, set how many MB each person can keep (blank is no limit), and tap <b>Save</b>. Under <b>Users</b>, each person's line shows what they're using; tap it, and <b>Storage limit</b> gives them the server's limit, <b>No limit</b>, or a limit of their own. The limit applies to admins too, so give yourself <b>No limit</b> if you need it.</p>
       <h3>No signal at the range</h3>
-      <p>Open Range Book once on your phone through its https:// address while you have a signal. After that it opens even with no signal, showing your loads and photos as of the last time it synced. Anything you change or add (shots, groups, photos, measurements) is kept on the phone, and a yellow <b>Offline</b> tag at the top shows how many changes are waiting. They upload by themselves when you get a signal again. Don't sign out while changes are waiting, or they're lost.</p>
+      <p>Open Range Book once on your phone through its https:// address while you have a signal. After that it opens even with no signal, showing your loads and photos as of the last time it synced. Anything you change or add (shots, groups, photos, measurements) is kept on the phone, and a yellow <b>Offline</b> tag at the top shows how many changes are waiting. They upload by themselves when you get a signal again. If the server is restarting or busy, changes wait the same way. If it refuses one (there's no room for a photo, say), a bar at the top says so: tap <b>See what</b> to try again, download it or discard it. Don't sign out while changes are waiting, or they're lost.</p>
       <h3>Using more than one phone or computer</h3>
       <p>You can change things on your phone at the range (even with no signal) and on your computer at home, and nothing gets lost when the phone syncs. Range Book combines the two piece by piece: if the phone changed a load's velocity and the computer changed its name, you get both; a gun, ammo, trip or load added on either one is kept; something deleted on one stays deleted unless the other changed it later. Only when both changed the very same thing (the same box on the same load, say) does one win, and it's the newer edit, by the time you made it. A device that's been open a while shows the other's changes after you pull to refresh or reopen the app.</p>
       <h3>Guest mode</h3>
@@ -15526,7 +15528,9 @@ const OFF=(()=>{
   return {
     get:k=>tx("cache","readonly",s=>s.get(k)).catch(()=>undefined),
     put:(k,v)=>tx("cache","readwrite",s=>s.put(v,k)).catch(()=>{}),
-    queue:()=>tx("queue","readonly",s=>s.getAll()).then(a=>a||[]).catch(()=>[]),
+    // changes waiting to go, oldest first; ones the server refused (bad) are set aside until you decide (2.55.81)
+    queue:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>!e.bad)).catch(()=>[]),
+    refused:()=>tx("queue","readonly",s=>s.getAll()).then(a=>(a||[]).filter(e=>e.bad&&(e.who==null||window.RB_UID==null||e.who===window.RB_UID))).catch(()=>[]),
     add:e=>tx("queue","readwrite",s=>s.add(e)).catch(()=>{}),
     del:k=>tx("queue","readwrite",s=>s.delete(k)).catch(()=>{}),
     set:e=>tx("queue","readwrite",s=>s.put(e)).catch(()=>{}),
@@ -15550,6 +15554,7 @@ const DOC_RE=/^\/api\/doc\/[a-z]+$/,DOC_SRC=new WeakMap(),DOC_IDS=new Map(),DOC_
 function docShown(url,j){if(!j||window.GUEST)return;
   const src=DOC_SRC.get(j),snap=src&&"data" in src?JSON.stringify(src.data===undefined?null:src.data):null;
   DOC_GOT.add(url);DOC_IDS.set(url,docIds(j.data));
+  REF_LIVE.delete(url);
   if(snap!==null)verOf(url).then(v=>{v.seen=JSON.parse(snap);versKeep();});
   if(window.RB_LOADCHECK)RB_LOADCHECK();}
 window.RB_DOC_SHOWN=docShown;
@@ -15588,40 +15593,87 @@ async function wireBody(url,body,extra){
   if(!MERGE_RE.test(url)||!body||!("data" in body))return body;
   // a save that brings its own starting version (the spreadsheet import, which works from its own copy)
   const own="base" in body,v=own?{}:await verOf(url),base=own?body.base:v.sent!==undefined?v.sent:v.seen;if(base===undefined)return body;
-  const w={data:body.data,base};if(body.gone)w.gone=body.gone;if(Array.isArray(body.clear)&&body.clear.length)w.clear=body.clear;if(v.sent!==undefined&&v.seen!==undefined&&!rbEq(v.sent,v.seen))w.seen=v.seen;
+  const w={data:body.data,base};if(own&&"seen" in body)w.seen=body.seen;if(body.gone)w.gone=body.gone;if(Array.isArray(body.clear)&&body.clear.length)w.clear=body.clear;if(v.sent!==undefined&&v.seen!==undefined&&!rbEq(v.sent,v.seen))w.seen=v.seen;
   if(extra){if(extra.t)w.t=extra.t;if(extra.times)w.times=extra.times;}
   return w;}
 // (a document's is noted when it's put on screen: docShown)
-async function noteSeen(url,j){if(!j)return;
-  if(url==="/api/loads"&&Array.isArray(j.loads)){for(const l of j.loads)if(l&&l.mine!==false&&l.id)await setVer("/api/loads/"+l.id,"seen",l.data);}}
+async function noteSeen(url,j,q){if(!j)return;
+  // (nor a load's while a change to it is waiting: what's on screen is that change, not this answer)
+  if(url==="/api/loads"&&Array.isArray(j.loads)){const wait=new Set((q||[]).filter(e=>e.method==="PUT").map(e=>e.url));
+    for(const l of j.loads)if(l&&l.mine!==false&&l.id&&!wait.has("/api/loads/"+l.id))REF_LIVE.delete("/api/loads/"+l.id),await setVer("/api/loads/"+l.id,"seen",l.data);}}
 function syncBadge(n,state){
   const el=document.getElementById("syncState");if(!el)return;
   if(state==="offline"){el.hidden=false;el.className="syncstate off";el.textContent="Offline"+(n?" · "+n+" change"+(n===1?"":"s")+" waiting":"");}
+  else if(state==="wait"&&n){el.hidden=false;el.className="syncstate off";el.textContent=n+" change"+(n===1?"":"s")+" waiting";}
   else if(n){el.hidden=false;el.className="syncstate busy";el.textContent="Syncing "+n+" change"+(n===1?"":"s")+"…";}
   else{el.hidden=true;}
 }
-let flushing=null,lastOffline=false;
-async function flushQueue(){
+/* What an answer to a save means (2.55.81):
+     ok       saved (Range Book always answers with JSON; a page of HTML is something in between, so wait)
+     auth     signed out: keep it for when you're back
+     wait     the server, or the proxy or tunnel in front of it, isn't up to it right now (restarting, busy): keep it, try again
+     maybe    an error that could pass: a few tries, then it's set aside so it doesn't hold up the rest
+     refused  Range Book itself said no (no room, too big, not allowed): set aside, and you decide */
+const WAIT_ST=new Set([408,425,429,502,503,504]),MAYBE_TRIES=4;
+function verdict(r,j){const obj=j!==null&&typeof j==="object";
+  if(r.ok)return obj?"ok":"wait";if(r.status===401)return "auth";
+  if(WAIT_ST.has(r.status)||(r.status>=520&&r.status<=530))return "wait";
+  if(r.status===413||(r.status<500&&obj&&j.error))return "refused";
+  return "maybe";}
+const refMsg=(r,j)=>(j&&j.error)||(r.status===413?"That's too big to save.":"The server answered with error "+r.status+".");
+/* Set a change aside. A document or recipe keeps the version it started from, so trying it again later only brings back
+   what you changed, and newer edits stay. REF_LIVE: address -> entry whose change is still on this screen, so the next
+   save of the same thing includes it: that updates the entry, or drops it once saved. */
+const REF_LIVE=new Map();
+async function setAside(e,r,j,wire){
+  if(MERGE_RE.test(e.url)&&e.method==="PUT"&&e.body&&("data" in e.body)&&!("base" in e.body)){const w=wire||{};e.body=Object.assign({},e.body,{base:w.base===undefined?null:w.base},"seen" in w?{seen:w.seen}:{});}
+  e.bad={status:r.status,msg:refMsg(r,j),at:Date.now()};
+  if(e.k===undefined){const live=REF_LIVE.get(e.url),was=live!==undefined&&(await OFF.refused()).find(x=>x.k===live);
+    if(was){was.body=Object.assign({},e.body,{base:was.body.base},"seen" in was.body?{seen:was.body.seen}:{});if(!("seen" in was.body))delete was.body.seen;was.t=e.t;was.times=Object.assign({},was.times||{},e.times||{});was.bad=e.bad;await OFF.set(was);if(window.RB_REFUSED)RB_REFUSED();return;}
+    e.k=await OFF.add(e);}
+  else await OFF.set(e);
+  if(e.method==="PUT"&&e.k!==undefined)REF_LIVE.set(e.url,e.k);
+  // what was done to a photo that couldn't be uploaded goes with it
+  if(e.tmp)for(const f of await OFF.queue())if(f.url.includes(e.tmp)){f.bad=e.bad;f.grp=e.tmp;await OFF.set(f);}
+  if(window.RB_REFUSED)RB_REFUSED();
+}
+let flushing=null,lastState=null,nextTry=0,retryT=null;
+// not up to it right now: leave it alone for a few seconds, then try again
+function waitABit(){lastState="wait";nextTry=Date.now()+4000;clearTimeout(retryT);retryT=setTimeout(()=>flushQueue(),5000);}
+async function flushQueue(force){
   if(flushing)return flushing;
+  if(!force&&Date.now()<nextTry){const n=(await OFF.queue()).length;syncBadge(n,n?lastState:null);return n;}
   flushing=(async()=>{
-    let q=await OFF.queue();const idMap={};
-    for(const e of q){
+    const idMap={},done=new Set();
+    // one at a time from the front, reading the line again each time (it can change while one is on its way)
+    for(;;){
+      const e=(await OFF.queue())[0];if(!e)break;
+      const mark=e.k+":"+(e.rev||0);if(done.has(mark))break;done.add(mark); // this device's storage isn't letting go of it
       let url=e.url;Object.keys(idMap).forEach(t=>{url=url.split(t).join(idMap[t]);});
       let r;
       const wire=e.method==="PUT"?await wireBody(url,e.body,{t:e.t,times:e.times}):e.body;
       try{r=await fetch(url,{method:e.method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:wire===undefined?undefined:JSON.stringify(wire)});}
-      catch(err){lastOffline=true;break;}
-      if(r.ok&&e.method==="PUT"&&MERGE_RE.test(url)&&e.body&&("data" in e.body)&&!("base" in e.body))await setVer(url,"sent",e.body.data);
-      if(r.status===401){lastOffline=false;break;}
+      catch(err){lastState="offline";break;}
       let j=null;try{j=await r.json();}catch(x){}
+      const v=verdict(r,j);
+      if(v==="auth"){lastState=null;break;}
+      if(v==="wait"){waitABit();break;}
+      if(v==="maybe"&&(e.tries||0)+1<MAYBE_TRIES){const now=(await OFF.queue()).find(x=>x.k===e.k);if(now){now.tries=(now.tries||0)+1;await OFF.set(now);}waitABit();break;}
+      lastState=null;
+      // deleting something, or labeling a photo, that's already gone: nothing left to do
+      const gone=r.status===404&&(e.method==="DELETE"||e.method==="PATCH");
+      if(v!=="ok"&&!gone){const now=(await OFF.queue()).find(x=>x.k===e.k);if(now&&(now.rev||0)!==(e.rev||0))continue; // changed since: send that one
+        if(window.console)console.warn("The server refused a waiting change:",e.method,url,r.status);await setAside(e,r,j,wire);continue;}
+      if(v==="ok"&&e.method==="PUT"&&MERGE_RE.test(url)&&e.body&&("data" in e.body)&&!("base" in e.body))await setVer(url,"sent",e.body.data);
       if(e.tmp&&j&&j.photo&&j.photo.id){idMap[e.tmp]=j.photo.id;
         // later queued calls for this photo need the real id
         const rest=await OFF.queue();for(const f of rest)if(f.k!==e.k&&f.url.includes(e.tmp)){f.url=f.url.split(e.tmp).join(j.photo.id);await OFF.set(f);}
         window.dispatchEvent(new CustomEvent("rb-photo-id",{detail:{tmp:e.tmp,id:j.photo.id}}));}
-      if(!r.ok&&window.console)console.warn("Dropped a queued change the server refused:",e.method,url,r.status);
-      await OFF.del(e.k);lastOffline=false;
+      // changed again while it was on its way: the newer one still has to go
+      const now=(await OFF.queue()).find(x=>x.k===e.k);
+      if(!now||(now.rev||0)===(e.rev||0))await OFF.del(e.k);
     }
-    const left=(await OFF.queue()).length;syncBadge(left,left&&lastOffline?"offline":null);
+    const left=(await OFF.queue()).length;syncBadge(left,left?lastState:null);
     if(!left)window.dispatchEvent(new Event("rb-synced"));
     return left;
   })().finally(()=>{flushing=null;});
@@ -15629,18 +15681,18 @@ async function flushQueue(){
 }
 async function enqueue(method,url,body){
   const q=await OFF.queue();
-  const e={method,url,body,t:Date.now()};
-  if(method==="POST"&&(/\/photos$/.test(url)||url==="/api/live")){e.tmp="tmp-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-  if(method==="PUT"){const same=q.find(x=>x.method==="PUT"&&x.url===url);
+  const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
+  if(method==="POST"&&(/\/photos$/.test(url)||url==="/api/live")){e.tmp=tmpId();}
+  if(method==="PUT"){const same=q.find(x=>x.method==="PUT"&&x.url===url&&!(x.body&&"base" in x.body));
     // when each piece was changed offline, so the newest edit wins when it syncs
     if(MERGE_RE.test(url)&&body&&("data" in body)){let prev;if(same&&same.body)prev=same.body.data;else{const v=await verOf(url);prev=v.sent!==undefined?v.sent:v.seen;}
       const times=Object.assign({},same&&same.times||{});if(prev!==undefined)rbDiffPaths(prev,body.data).forEach(p=>{times[p]=e.t;});e.times=times;}
     if(same&&same.body&&same.body.gone&&body&&("data" in body)){const now=docIds(body.data),g=Object.assign({},body.gone);
       for(const k of Object.keys(same.body.gone)){const ids=[...new Set((g[k]||[]).concat(same.body.gone[k]))].filter(id=>!(now[k]&&now[k].has(id)));if(ids.length)g[k]=ids;else delete g[k];}
       if(Object.keys(g).length)body=Object.assign({},body,{gone:g});}
-    if(same){same.body=body;same.t=e.t;if(e.times)same.times=e.times;await OFF.set(same);syncBadge(q.length,"offline");return e;}}
+    if(same){same.body=body;same.t=e.t;same.rev=(same.rev||0)+1;if(e.times)same.times=e.times;await OFF.set(same);syncBadge(q.length,lastState||"offline");return e;}}
   if(method==="DELETE"&&/^\/api\/loads\/[^/]+$/.test(url)){for(const x of q)if(x.url===url&&x.method==="PUT")await OFF.del(x.k);}
-  await OFF.add(e);syncBadge(q.length+1,"offline");return e;
+  await OFF.add(e);syncBadge(q.length+1,lastState||"offline");return e;
 }
 function fakeReply(e){
   if(e.tmp){const b=e.body||{};return {photo:{id:e.tmp,caption:b.caption||"",w:b.w||null,h:b.h||null,measure:b.measure||null,created:b.created||Date.now(),url:b.data}};}
@@ -15653,11 +15705,11 @@ async function overlay(url,j){
   if(url==="/api/loads"){
     for(const e of q){const m=/^\/api\/loads\/([^/]+)$/.exec(e.url);if(!m)continue;
       const i=j.loads.findIndex(x=>x.id===m[1]);
-      if(e.method==="PUT"){const item={id:m[1],mine:true,data:e.body.data,sharedWith:i>=0?j.loads[i].sharedWith:[],photoId:i>=0?j.loads[i].photoId:null,photoCount:i>=0?j.loads[i].photoCount:0};if(i>=0)j.loads[i]=item;else j.loads.push(item);}
+      if(e.method==="PUT"&&!("base" in e.body)){const item={id:m[1],mine:true,data:e.body.data,sharedWith:i>=0?j.loads[i].sharedWith:[],photoId:i>=0?j.loads[i].photoId:null,photoCount:i>=0?j.loads[i].photoCount:0};if(i>=0)j.loads[i]=item;else j.loads.push(item);}
       if(e.method==="DELETE"&&i>=0)j.loads.splice(i,1);}
   }
   let m=/^\/api\/doc\/([a-z]+)$/.exec(url);
-  if(m){for(const e of q)if(e.method==="PUT"&&e.url===url)j={data:e.body.data};}
+  if(m){for(const e of q)if(e.method==="PUT"&&e.url===url&&!("base" in e.body))j={data:e.body.data};}
   m=/^\/api\/(?:loads|trips)\/([^/]+)\/photos$/.exec(url);
   if(m){for(const e of q){
     if(e.method==="DELETE"&&e.url===url){j.photos=[];continue;}
@@ -15667,6 +15719,13 @@ async function overlay(url,j){
     if(e.method==="DELETE")j.photos=j.photos.filter(x=>x!==p);}}
   return j;
 }
+const UPLOAD_RE=/^\/api\/((loads|trips)\/[^/]+\/photos|live|gunphotos|boxphotos)$/;
+const tmpId=()=>"tmp-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const waits=(q,url)=>q.some(e=>e.method==="PUT"&&e.url===url&&!("base" in e.body));
+// crypto.randomUUID needs https; a Range Book on the home network may not have it
+function newUuid(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
+async function dropRefused(e){await OFF.del(e.k);if(e.tmp)for(const f of await OFF.refused())if(f.grp===e.tmp)await OFF.del(f.k);
+  if(REF_LIVE.get(e.url)===e.k)REF_LIVE.delete(e.url);if(window.RB_REFUSED)RB_REFUSED();}
 let RB_INFLIGHT=0;window.RB_BUSY=()=>RB_INFLIGHT>0||!!flushing;
 const API={
   async req(method,url,body){RB_INFLIGHT++;try{return await this.req0(method,url,body);}finally{RB_INFLIGHT--;}},
@@ -15675,27 +15734,40 @@ const API={
     const docPut=method==="PUT"&&!window.GUEST&&DOC_RE.test(url)&&!(body&&"base" in body);
     if(docPut&&!DOC_GOT.has(url)){if(window.console)console.warn("Not saving "+url+": it hasn't loaded yet.");const e=new Error("That hasn't finished loading, so it wasn't saved. Reload Range Book and try again.");e.notLoaded=true;throw e;}
     if(docPut&&body&&("data" in body))body=docGone(url,body);
-    const queueable=!window.GUEST&&method!=="GET"&&!NOQUEUE.test(url);
+    const queueable=!window.GUEST&&method!=="GET"&&!NOQUEUE.test(url),upload=method==="POST"&&UPLOAD_RE.test(url);
+    if(upload&&body&&body.data&&!body.pid&&!window.GUEST)body=Object.assign({},body,{pid:newUuid()}); // the photo's own id, so sending it twice keeps one
+    // a photo that was set aside: deleting it drops it, anything else goes with it
+    if(queueable&&/tmp-/.test(url)){const ref=(await OFF.refused()).find(x=>x.tmp&&url.includes(x.tmp));
+      if(ref){if(method==="DELETE")await dropRefused(ref);else await OFF.add({method,url,body,t:Date.now(),rev:1,who:ref.who,bad:ref.bad,grp:ref.tmp});return {ok:true,queued:true};}}
     if(queueable&&(await OFF.queue()).length){await flushQueue();if((await OFF.queue()).length)return fakeReply(await enqueue(method,url,body));}
     if(method==="GET"&&!window.GUEST&&(await OFF.queue()).length)await flushQueue();
     let r;const wire=method==="PUT"&&!window.GUEST?await wireBody(url,body):body;
     try{
       r=await fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"rangebook"},body:wire===undefined?undefined:JSON.stringify(wire)});
     }catch(e){
-      if(queueable)return fakeReply(await enqueue(method,url,body));
+      if(queueable){lastState="offline";return fakeReply(await enqueue(method,url,body));}
       if(method==="GET"&&!window.GUEST){const c=await OFF.get(url);if(c!==undefined){RB_NET.ok=false;const q=await OFF.queue();syncBadge(q.length,"offline");const o=await overlay(url,c);
-        if(o&&DOC_RE.test(url))DOC_SRC.set(o,q.some(e=>e.url===url)?{}:{data:c.data});return o;}}
+        if(o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:c.data});return o;}}
       RB_NET.ok=false;
       const err=new Error("The server couldn't be reached. Check your connection and try again.");err.network=true;throw err;
     }
     let j=null;try{j=await r.json();}catch(e){}
+    // a save the server couldn't take right now waits its turn, the same as one made without a signal (2.55.81)
+    if(queueable){const v=verdict(r,j),keep=upload||(method==="PUT"&&MERGE_RE.test(url));
+      if(v==="wait"||(v==="maybe"&&keep)){waitABit();return fakeReply(await enqueue(method,url,body));}
+      if(v==="refused"&&keep&&r.status!==402){const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
+        if(upload)e.tmp=tmpId();else if(body&&("data" in body)&&wire&&wire.base!==undefined){e.times={};rbDiffPaths(wire.base,body.data).forEach(p=>{e.times[p]=e.t;});}
+        await setAside(e,r,j,wire);}}
     if(!r.ok){const err=new Error((j&&j.error)||("The server answered with error "+r.status+"."));err.status=r.status;throw err;}
     RB_NET.ok=true;
-    if(method==="PUT"&&!window.GUEST&&MERGE_RE.test(url)&&body&&("data" in body)&&!("base" in body))await setVer(url,"sent",body.data);
+    if(method==="PUT"&&!window.GUEST&&MERGE_RE.test(url)&&body&&("data" in body)&&!("base" in body)){await setVer(url,"sent",body.data);
+      if(REF_LIVE.has(url)){await OFF.del(REF_LIVE.get(url));REF_LIVE.delete(url);if(window.RB_REFUSED)RB_REFUSED();}} // this save had it in
     // the server refused to let this save empty a list, or drop most of it (it kept its own copy): load what it has
     if(method==="PUT"&&j&&Array.isArray(j.kept)&&j.kept.length){if(window.console)console.warn("The server kept "+j.kept.join(", ")+" in "+url+"; reloading.");setTimeout(()=>{if(window.RB_FRESH)RB_FRESH.all(true);},0);}
     if(method==="GET"&&j&&DOC_RE.test(url))DOC_SRC.set(j,{data:j.data});
-    if(method==="GET"&&!window.GUEST&&!/^\/api\/export/.test(url)){OFF.put(url,j);await noteSeen(url,j);const n=(await OFF.queue()).length;syncBadge(n,null);}
+    if(method==="GET"&&!window.GUEST&&!/^\/api\/export/.test(url)){OFF.put(url,j);const q=await OFF.queue();await noteSeen(url,j,q);syncBadge(q.length,q.length?lastState:null);
+      // changes still waiting: show them, not the server's older copy
+      if(q.length){const o=await overlay(url,j);if(o!==j&&o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:j.data});return o;}}
     return j;
   },
   get(u){return this.req("GET",u);},post(u,b){return this.req("POST",u,b||{});},put(u,b){return this.req("PUT",u,b);},
@@ -15716,7 +15788,39 @@ window.API=API;
   window.RB_LOADCHECK=first=>{if(window.GUEST)return;if(first){on=true;if(miss().length)t=setTimeout(go,1500);}if(on)draw();};
   window.RB_LOADRETRY=go;
   el("loadRetry").addEventListener("click",go);}
-window.addEventListener("online",()=>flushQueue());
+/* Changes the server refused: a bar at the top, and a sheet to try them again, download one, or discard it (2.55.81) */
+{const el=id=>document.getElementById(id),esc1=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const DOCN={calc:"Shooting profiles",trips:"Range trips",rifles:"Guns and gear",ammo:"Ammo",components:"Components",brass:"Brass",notes:"Notes",training:"Training",testing:"Testing",prefs:"Settings"};
+  const isPhoto=e=>e.method==="POST"&&UPLOAD_RE.test(e.url);
+  const nameOf=e=>{if(isPhoto(e))return /trips/.test(e.url)?"A photo on a range trip":/loads/.test(e.url)?"A photo on a load":/gun/.test(e.url)?"A gun or gear photo":/box/.test(e.url)?"An ammo box photo":"A Live target picture";
+    const m=/^\/api\/doc\/([a-z]+)$/.exec(e.url);if(m)return DOCN[m[1]]||"A change";
+    if(/^\/api\/loads\/[^/]+$/.test(e.url))return e.method==="DELETE"?"Deleting a load":"Load: "+((e.body&&e.body.data&&e.body.data.title)||"Untitled load");
+    return e.method==="DELETE"?"Deleting something":"A change";};
+  const list=async()=>(await OFF.refused()).filter(e=>!e.grp);
+  let w=null,arm=null;
+  window.RB_REFUSED=async()=>{const L=window.GUEST?[]:await list(),b=el("refBanner");if(!b)return;b.hidden=!L.length;
+    el("refText").textContent=L.length+" change"+(L.length===1?"":"s")+" couldn't be saved.";if(w)draw(L);};
+  const close=()=>{if(!w)return;const x=w;w=null;arm=null;x.classList.remove("on");setTimeout(()=>x.remove(),180);const o=el("refOpen");if(o)o.focus();};
+  const save=e=>{const a=document.createElement("a"),d=e.body||{},img=isPhoto(e)&&/^data:image\/(\w+)/.exec(d.data||"");
+    a.href=img?d.data:URL.createObjectURL(new Blob([JSON.stringify(d.data===undefined?d:d.data,null,2)],{type:"application/json"}));
+    a.download="RangeBook-unsaved-"+nameOf(e).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)+"."+(img?img[1].replace("jpeg","jpg"):"json");document.body.appendChild(a);a.click();a.remove();if(!img)setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
+  const draw=L=>{const box=w.querySelector(".refbox");if(!L.length){close();return;}
+    box.innerHTML='<h2 id="refT">Couldn\'t be saved</h2><p class="note">These are kept on this device. Fix the reason, then try again.</p>'+
+      L.map(e=>'<div class="refrow"><div class="grow"><b>'+esc1(nameOf(e))+'</b><div class="note">'+esc1(e.bad.msg)+'</div><div class="note">'+esc1(new Date(e.t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))+'</div></div>'+
+        '<div class="row">'+(e.body&&e.body.data?'<button class="btn small" type="button" data-refdl="'+e.k+'">Download</button>':'')+'<button class="btn small danger" type="button" data-refx="'+e.k+'">'+(arm===e.k?'Tap again to discard':'Discard')+'</button></div></div>').join("")+
+      '<div class="row betabtns"><button class="btn" type="button" id="refClose">Close</button><span class="grow"></span><button class="btn primary" type="button" id="refTry">Try again</button></div>';
+    el("refClose").onclick=close;
+    el("refTry").onclick=async()=>{const b=el("refTry");b.disabled=true;b.textContent="Trying…";
+      for(const e of await OFF.refused()){delete e.bad;delete e.grp;e.tries=0;e.rev=(e.rev||0)+1;await OFF.set(e);}
+      REF_LIVE.clear();await flushQueue(true);RB_REFUSED();};
+    box.querySelectorAll("[data-refdl]").forEach(b=>b.onclick=()=>{const e=L.find(x=>String(x.k)===b.dataset.refdl);if(e)save(e);});
+    box.querySelectorAll("[data-refx]").forEach(b=>b.onclick=async()=>{const e=L.find(x=>String(x.k)===b.dataset.refx);if(!e)return;if(arm!==e.k){arm=e.k;draw(L);const n=box.querySelector('[data-refx="'+e.k+'"]');if(n)n.focus();return;}arm=null;await dropRefused(e);if(window.RB_FRESH)RB_FRESH.all(true);});}; // and show what the server has
+  el("refOpen").addEventListener("click",async()=>{const L=await list();if(!L.length||w)return;w=document.createElement("div");w.className="infowrap";
+    w.innerHTML='<div class="infoback"></div><div class="infosheet refbox" role="dialog" aria-modal="true" aria-labelledby="refT"></div>';document.body.appendChild(w);
+    w.querySelector(".infoback").onclick=close;w.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close();}
+      if(e.key==="Tab"){const f=[...w.querySelectorAll("button")].filter(b=>!b.disabled),i=f.indexOf(document.activeElement);if(!f.length)return;e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus();}});
+    draw(L);requestAnimationFrame(()=>{if(w){w.classList.add("on");el("refClose").focus();}});});}
+window.addEventListener("online",()=>flushQueue(true));
 setInterval(()=>{if(!window.GUEST)OFF.queue().then(q=>{if(q.length)flushQueue();});},20000);
 if("serviceWorker" in navigator&&window.isSecureContext){
   window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
@@ -16029,7 +16133,7 @@ function changePasswordScreen(user){
   $("cpForm").addEventListener("submit",async e=>{e.preventDefault();if(await submitPassword("cp")){const r=await API.get("/api/me");route(r.user);}});
 }
 async function signOut(){
-  const left=(await OFF.queue()).length;
+  const left=(await OFF.queue()).length+(await OFF.refused()).filter(e=>!e.grp).length;
   if(left&&!confirmSignOut){confirmSignOut=true;const b=document.getElementById("moreSignOutLbl");if(b)b.textContent="Tap again: "+left+" unsynced change"+(left===1?"":"s")+" will be lost";const s2=document.getElementById("signOut");if(s2)s2.textContent="Tap again to lose "+left+" unsynced";return;}
   try{await API.post("/api/logout");}catch(e){}await OFF.clear();VERS={};
   try{localStorage.removeItem("rb.vaultOffline");indexedDB.deleteDatabase("rangebook-vault");}catch(e){}
@@ -16548,7 +16652,7 @@ async function loadChangelog(){
 }
 async function startApp(user,api){
   const A=api||API;
-  ME=user;window.RB_UID=user&&user.id;window.RB_HOSTED=!!(user&&user.hosted&&!user.isAdmin);$("authView").hidden=true;$("appView").hidden=false;
+  ME=user;window.RB_UID=user&&user.id;if(window.RB_REFUSED)RB_REFUSED();window.RB_HOSTED=!!(user&&user.hosted&&!user.isAdmin);$("authView").hidden=true;$("appView").hidden=false;
   $("whoName").textContent=user.name;
   $("tab-admin").hidden=true;{const c=$("acctAdmin");if(c)c.hidden=!user.isAdmin;}
   if(started)return;started=true;

@@ -480,9 +480,11 @@ function send(res, status, body, headers = {}) {
 }
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
-    let size = 0; const chunks = [];
-    req.on("data", (c) => { size += c.length; if (size > limit) { reject(new HttpError(413, "That upload is too large.")); req.destroy(); } else chunks.push(c); });
-    req.on("end", () => resolve(Buffer.concat(chunks)));
+    let size = 0; const chunks = [], big = () => new HttpError(413, "That upload is too large.");
+    /* too big: let the rest arrive (thrown away, not kept) so the answer gets through. Cutting the line looked like no signal
+       to the app, which kept sending the same thing and held up everything behind it (2.55.81). Far too big is still cut off. */
+    req.on("data", (c) => { size += c.length; if (size <= limit) chunks.push(c); else { chunks.length = 0; if (size > limit * 4) { reject(big()); req.destroy(); } } });
+    req.on("end", () => (size > limit ? reject(big()) : resolve(Buffer.concat(chunks))));
     req.on("error", reject);
   });
 }
@@ -492,6 +494,20 @@ async function readJson(req, limit = 1024 * 1024) {
   try { return JSON.parse(buf.toString("utf8")); } catch { throw new HttpError(400, "The request wasn't valid JSON."); }
 }
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+/* A new photo's id. The app makes one up for each photo it sends (pid), so a photo sent again because the first answer never
+   arrived is the same photo, not a second one: have() is the one already here, as the app expects it back (2.55.81). */
+const PID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+function photoId(user, want) {
+  if (typeof want !== "string" || !PID_RE.test(want)) return { pid: crypto.randomUUID(), have: null };
+  for (const t of ["photos", "trip_photos", "gun_photos", "box_photos"]) {
+    const r = q(`SELECT * FROM ${t} WHERE id=?`).get(want);
+    if (!r) continue;
+    if (r.owner_id !== user.id) return { pid: crypto.randomUUID(), have: null };
+    return { pid: r.id, have: { photo: { id: r.id, caption: r.caption || "", w: r.w, h: r.h, measure: parseMeasure(r.measure), ladderId: r.ladder_id || null, rifle: r.rifle_id, item: r.cat_item, ammo: r.ammo_id,
+      at: r.created_at, created: r.created_at, by: pubName(user), mine: true, url: `/api/photos/${r.id}` } } };
+  }
+  return { pid: want, have: null };
+}
 // the name other people see: the nickname if there is one, else the display name, else the username
 const pubName = (r) => (r && ((r.nickname || "").trim() || r.display_name || r.username)) || "";
 const cleanNick = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
@@ -1074,9 +1090,10 @@ async function api(req, res, url) {
       const body = await readJson(req, 15 * 1024 * 1024);
       const mm = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.data || "");
       if (!mm) throw new HttpError(400, "That isn't a JPEG, PNG or WebP image.");
+      const { pid, have } = photoId(user, body.pid); if (have) return send(res, 200, have);
       const buf = Buffer.from(mm[2], "base64");
       needRoom(user, buf.length);
-      const pid = crypto.randomUUID(), file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
+      const file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
       fs.writeFileSync(path.join(PHOTO_DIR, file), buf);
       const lad = ladderIdOf(body.ladderId);
       q("INSERT INTO photos(id,load_id,owner_id,caption,file,w,h,created_at,ladder_id) VALUES(?,?,?,?,?,?,?,?,?)")
@@ -1151,9 +1168,10 @@ async function api(req, res, url) {
     if (!item && !ammoId) throw new HttpError(400, "Which ammo is this a photo of?");
     const mm = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.data || "");
     if (!mm) throw new HttpError(400, "That isn't a JPEG, PNG or WebP image.");
+    const { pid, have } = photoId(user, body.pid); if (have) return send(res, 200, have);
     const buf = Buffer.from(mm[2], "base64");
     needRoom(user, buf.length);
-    const pid = crypto.randomUUID(), file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
+    const file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
     fs.writeFileSync(path.join(PHOTO_DIR, file), buf);
     // with sharing off, a catalog box photo is kept as a private photo of your own ammo entry
     const catItem = shareBoxPhotos() ? item : null, ownAmmo = catItem ? null : (ammoId || null);
@@ -1181,9 +1199,10 @@ async function api(req, res, url) {
     if (!rid) throw new HttpError(400, "Which gun is this a photo of?");
     const mm = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.data || "");
     if (!mm) throw new HttpError(400, "That isn't a JPEG, PNG or WebP image.");
+    const { pid, have } = photoId(user, body.pid); if (have) return send(res, 200, have);
     const buf = Buffer.from(mm[2], "base64");
     needRoom(user, buf.length);
-    const pid = crypto.randomUUID(), file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
+    const file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
     fs.writeFileSync(path.join(PHOTO_DIR, file), buf);
     q("INSERT INTO gun_photos(id,rifle_id,owner_id,file,w,h,created_at) VALUES(?,?,?,?,?,?,?)").run(pid, rid, user.id, file, body.w | 0 || null, body.h | 0 || null, now());
     return send(res, 200, { photo: { id: pid, rifle: rid, w: body.w | 0 || null, h: body.h | 0 || null, at: now(), url: `/api/photos/${pid}` } });
@@ -1313,9 +1332,10 @@ async function api(req, res, url) {
       const body = await readJson(req, 15 * 1024 * 1024);
       const mm = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.data || "");
       if (!mm) throw new HttpError(400, "That isn't a JPEG, PNG or WebP image.");
+      const { pid, have } = photoId(user, body.pid); if (have) return send(res, 200, have);
       const buf = Buffer.from(mm[2], "base64");
       needRoom(user, buf.length);
-      const pid = crypto.randomUUID(), file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
+      const file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
       fs.writeFileSync(path.join(PHOTO_DIR, file), buf);
       q("INSERT INTO trip_photos(id,trip_id,owner_id,caption,file,w,h,created_at) VALUES(?,?,?,?,?,?,?,?)")
         .run(pid, tid, user.id, String(body.caption || "").slice(0, 500), file, body.w | 0 || null, body.h | 0 || null, now());
@@ -1411,8 +1431,9 @@ async function api(req, res, url) {
       mtext = JSON.stringify(body.measure);
       if (mtext.length > 50000) throw new HttpError(400, "That measurement has too many marks.");
     }
+    const { pid, have } = photoId(user, body.pid); if (have) return send(res, 200, have);
     needRoom(user, Math.floor(mm[2].length * 3 / 4));
-    const pid = crypto.randomUUID(), file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
+    const file = `${pid}.${mm[1] === "jpeg" ? "jpg" : mm[1]}`;
     fs.writeFileSync(path.join(PHOTO_DIR, file), Buffer.from(mm[2], "base64"));
     const at = Number(body.created) > 0 && Number(body.created) <= now() ? Math.round(Number(body.created)) : now();
     q("INSERT INTO trip_photos(id,trip_id,owner_id,caption,file,w,h,measure,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
@@ -1422,8 +1443,11 @@ async function api(req, res, url) {
   m = /^\/api\/live\/([^/]+)\/move$/.exec(p);
   if (m && method === "POST") {
     const ph = q("SELECT * FROM trip_photos WHERE id=? AND owner_id=? AND trip_id=''").get(m[1], user.id);
-    if (!ph) throw new HttpError(404, "That saved Live target wasn't found. It may have been moved already.");
     const b = await readJson(req);
+    // asked again because the first answer never arrived: it's already there (2.55.81)
+    if (!ph) { const dn = b.tripId ? q("SELECT * FROM trip_photos WHERE id=? AND owner_id=? AND trip_id=?").get(m[1], user.id, String(b.tripId)) : b.loadId ? q("SELECT * FROM photos WHERE id=? AND owner_id=? AND load_id=?").get(m[1], user.id, String(b.loadId)) : null;
+      if (dn) return send(res, 200, { photo: { id: dn.id, caption: dn.caption, w: dn.w, h: dn.h, measure: parseMeasure(dn.measure), ladderId: dn.ladder_id || null, url: `/api/photos/${dn.id}` } }); }
+    if (!ph) throw new HttpError(404, "That saved Live target wasn't found. It may have been moved already.");
     if (b.tripId && ID_RE.test(String(b.tripId))) {
       q("UPDATE trip_photos SET trip_id=? WHERE id=?").run(String(b.tripId), ph.id);
       return send(res, 200, { photo: { id: ph.id, caption: ph.caption, w: ph.w, h: ph.h, measure: parseMeasure(ph.measure), url: `/api/photos/${ph.id}` } });
