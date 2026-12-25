@@ -27,6 +27,7 @@ function config(env = process.env) {
     // deleting lapsed accounts is off until it's turned on, so a billing mix-up can never delete anyone by itself
     autoDelete: on(env.AUTO_DELETE_LAPSED),
     quotaMB: num(env.HOSTED_QUOTA_MB, 2048),
+    support: String(env.SUPPORT_EMAIL || "hello@rangebook.org").trim(), // where people can write, for the emails that need it
     // the prices as shown in Range Book (the real prices are the Stripe prices below)
     priceMonthLabel: env.PRICE_MONTH_LABEL || "$3 a month",
     priceYearLabel: env.PRICE_YEAR_LABEL || "$24 a year",
@@ -69,7 +70,7 @@ function mailer(cfg, dataDir) {
       headers = { Authorization: `Bearer ${e.key}` };
       body = { from: e.from, to: [to], subject, text };
     } else throw new Error(`EMAIL_PROVIDER "${e.provider}" isn't one Range Book knows (postmark or resend).`);
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", ...headers }, body: JSON.stringify(body) });
+    const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "Content-Type": "application/json", Accept: "application/json", ...headers }, body: JSON.stringify(body) });
     if (!r.ok) { const t = await r.text().catch(() => ""); console.error(`Email to ${to} failed: ${r.status} ${t.slice(0, 300)}`); return false; }
     return true;
   };
@@ -89,7 +90,7 @@ function stripe(cfg) {
   const call = async (method, p, fields) => {
     if (!cfg.stripe.key) { const e = new Error("Payments aren't set up on this Range Book yet."); e.status = 503; e.public = true; throw e; }
     const r = await fetch("https://api.stripe.com/v1/" + p, {
-      method, headers: { Authorization: `Bearer ${cfg.stripe.key}`, ...(fields ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
+      signal: AbortSignal.timeout(20000), method, headers: { Authorization: `Bearer ${cfg.stripe.key}`, ...(fields ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
       body: fields ? form(fields).toString() : undefined,
     });
     const j = await r.json().catch(() => ({}));
@@ -115,6 +116,7 @@ function stripe(cfg) {
     }),
     portal: (u, base, app) => call("POST", "billing_portal/sessions", { customer: u.stripe_customer, return_url: `${base}/?billing=${app ? "app" : "back"}` }),
     cancelNow: (subId) => call("DELETE", "subscriptions/" + encodeURIComponent(subId)),
+    listSubs: (cust) => call("GET", "subscriptions?status=all&limit=100&customer=" + encodeURIComponent(cust)),
     getSub: (subId) => call("GET", "subscriptions/" + encodeURIComponent(subId)),
   };
 }
@@ -161,8 +163,10 @@ function accountState(u, cfg, t = Date.now()) {
   const trialEnd = u.trial_ends || 0;
   if (t < trialEnd) return { state: "trial", until: trialEnd, daysLeft: Math.ceil((trialEnd - t) / DAY) };
   // when it ended: the day Stripe said the subscription stopped, or else the end of the trial or the paid time
-  const since = u.lapsed_at || Math.min(t, Math.max(trialEnd, u.paid_until || 0)) || t;
-  return { state: "lapsed", since, deleteAt: since + cfg.deleteDays * DAY, ...(u.stripe_sub ? {} : { trialOnly: true }) };
+  // (a subscription canceled during the trial: the trial's end)
+  const since = (u.lapsed_at ? Math.min(t, Math.max(u.lapsed_at, trialEnd)) : 0) || Math.min(t, Math.max(trialEnd, u.paid_until || 0)) || t;
+  // never sooner than a week after the warning email went out (lapse_warned: when that was)
+  return { state: "lapsed", since, deleteAt: Math.max(since + cfg.deleteDays * DAY, u.lapse_warned > 1 ? u.lapse_warned + 7 * DAY : 0), ...(u.stripe_sub ? {} : { trialOnly: true }) };
 }
 const readOnly = (st) => st.state === "lapsed";
 /* While lapsed, these still work: looking (GET), signing out, your own account settings, paying, and the exports and

@@ -12,6 +12,7 @@ With `HOSTED=true`, Range Book adds:
 - **More › Account › Delete my account** (with the password), which also stops the subscription. **Change email** re-confirms the new address.
 - Reminder emails: 3 days before a trial ends, and a week before a lapsed account would be deleted.
 - **Unconfirmed sign-ups are deleted after 7 days** (when the confirm link runs out), so nobody can hold on to someone else's email address. They could never be used, so nothing is lost. The real owner can also take the address back sooner with **Forgot password**.
+- **Limits, since anyone can sign up:** emails (3 in 15 minutes to one address, 5 for one account), imports (one at a time, no database files), and 200 MB of the disk is always kept free. If you see "The disk is nearly full" in the log, make the volume bigger.
 - Hosted defaults: guest mode off, community ammo sharing off, a 2 GB storage limit per person, and no sharing between accounts (no list of who else is on the server). Accounts with admin rights (you) are never limited.
 
 ## Settings
@@ -22,12 +23,13 @@ With `HOSTED=true`, Range Book adds:
 | `PUBLIC_URL` | *(required)* | The site's address for links in emails and the way back from Stripe, e.g. `https://app.rangebook.org`. Hosted mode won't start without it, so a reset link can never point at another site |
 | `TRIAL_DAYS` | `30` | Length of the free trial |
 | `DELETE_DAYS` | `90` | Days after a trial or subscription ends before the account is deleted |
-| `AUTO_DELETE_LAPSED` | `false` | Deleting lapsed accounts only happens when this is `true` (and the warning email has gone out). Until then, accounts past their date are listed in the log and kept |
+| `AUTO_DELETE_LAPSED` | `false` | Deleting lapsed accounts only happens when this is `true` and a warning email really went out at least 7 days before. Someone whose email isn't confirmed can't be warned, so they're kept, and Stripe is asked first. While it's `false`, accounts past their date are listed in the log and kept |
 | `HOSTED_QUOTA_MB` | `2048` | Storage per person on a new hosted Range Book (change it later on the Admin page) |
 | `PRICE_MONTH_LABEL` / `PRICE_YEAR_LABEL` | `$3 a month` / `$24 a year` | How the prices are shown in Range Book. The real prices are the Stripe prices below |
 | `EMAIL_PROVIDER` | *(blank)* | `postmark` or `resend`. Blank: emails are written to `outbox/` in the data folder instead of sent (for testing) |
 | `EMAIL_KEY` | | The email service's API key (Postmark server token, or Resend API key) |
 | `EMAIL_FROM` | `Range Book <no-reply@rangebook.org>` | The sender. The domain has to be verified with the email service |
+| `SUPPORT_EMAIL` | `hello@rangebook.org` | Where people can write, in the "your email address was changed" email |
 | `STRIPE_SECRET_KEY` | | Stripe secret key (`sk_test_…` while testing, `sk_live_…` for real) |
 | `STRIPE_WEBHOOK_SECRET` | | The signing secret of the webhook below (`whsec_…`) |
 | `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY` | | The Stripe price ids (`price_…`) for the two plans |
@@ -57,7 +59,7 @@ The address `app.rangebook.org`: `fly certs add app.rangebook.org -a rangebook-h
 ## Stripe, step by step
 
 1. In Stripe, make a product "Range Book" with two recurring prices (monthly and yearly). Put their ids in `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_YEARLY`.
-2. **Developers › Webhooks › Add endpoint**: `https://<your address>/api/stripe/webhook`, with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+2. **Developers › Webhooks › Add endpoint**: `https://<your address>/api/stripe/webhook`, with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`. A message from Stripe only makes Range Book ask Stripe how the subscription stands now, so late or repeated messages do no harm; the secret key needs to be able to read subscriptions. Everyone who has subscribed is also checked once a day.
 3. **Settings › Billing › Customer portal**: turn on updating the payment method, switching between the two prices, cancelling (at the end of the period), and invoice history.
 4. **Settings › Billing › Subscriptions and emails › Manage failed payments**: retry for about two weeks, then **cancel the subscription**. While Stripe retries, the account keeps working with a "payment didn't go through" notice; when Stripe cancels it, the account turns read-only.
 5. **Sales tax** (if you collect it): in Stripe, turn on **Stripe Tax**, add your registration (for example Washington), and set both prices' tax behavior to **exclusive** (tax is added on top). Then set `STRIPE_TAX=true`.

@@ -17146,15 +17146,15 @@ function signupScreen(){
     if(password!==$("sn_rep").value)return fail("The two passwords don't match.");
     if(!$("sn_agree").checked)return fail("Tick the box to agree to the Terms and Privacy policy.");
     btn.disabled=true;btn.textContent="Creating your account…";
-    try{const r=await API.post("/api/signup",{name,email,password,agree:true});route(r.user);}
+    try{const r=await API.post("/api/signup",{name,email,password,agree:true});if(r.mailed===false)verifyScreen(r.user,"The email couldn't be sent just now. Tap Send it again in a few minutes.",true);else route(r.user);}
     catch(x){btn.disabled=false;btn.textContent="Create account";fail(x.message);}
   });
 }
-function verifyScreen(user,msg){
+function verifyScreen(user,msg,bad){
   showAuth('<div class="authcard card">'+authHead+
     '<h1>Check your email</h1><p class="sub">We sent a link to <b>'+esc(user.email||"your email")+'</b>. Open it to confirm your address, then come back here.</p>'+
     '<p class="note">It can take a minute. Not there? Check your spam or junk folder.</p>'+
-    '<p class="err'+(msg?' ok':'')+'" id="vf_msg" '+(msg?'':'hidden')+'>'+esc(msg||"")+'</p>'+
+    '<p class="err'+(msg&&!bad?' ok':'')+'" id="vf_msg" '+(msg?'':'hidden')+'>'+esc(msg||"")+'</p>'+
     '<button class="btn primary big" type="button" id="vf_done">I\'ve confirmed it</button>'+
     '<div class="row"><button class="btn" type="button" id="vf_again">Send it again</button><button class="btn" type="button" id="vf_out">Sign out</button></div>'+
     '<p class="note"><a href="#email" id="vf_wrong">Wrong address?</a></p>'+

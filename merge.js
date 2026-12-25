@@ -73,6 +73,22 @@ function timeAt(times, p, dflt) {
   return m < 0 ? dflt : m;
 }
 
+/* The same answers as timeAt, for asking about many places: timeAt looks through every recorded time for each one, which froze
+   the server for seconds on a long list (2.56.3). Here each time is filed once under every place that contains it. */
+function timeIndex(times) {
+  const at = new Map(), inside = new Map();
+  if (times) for (const k in times) {
+    const v = Number(times[k]); if (!(v >= 0)) continue;
+    at.set(k, v);
+    for (let p = k; ; p = p.slice(0, p.lastIndexOf(SEP))) { if (!(inside.get(p) >= v)) inside.set(p, v); if (p.lastIndexOf(SEP) < 0) break; }
+  }
+  return (p, dflt) => {
+    let m = inside.has(p) ? inside.get(p) : -1;
+    for (let i = p.lastIndexOf(SEP); i >= 0; i = i ? p.lastIndexOf(SEP, i - 1) : -1) { const v = at.get(p.slice(0, i)); if (v > m) m = v; }
+    return m < 0 ? dflt : m;
+  };
+}
+
 /* opts: base, seen (optional; pass hasSeen), mine, theirs, tMine(path), tTheirs(path) */
 function merge3(opts) {
   const { hasSeen, tMine, tTheirs } = opts;
@@ -97,15 +113,13 @@ function merge3(opts) {
         if (v !== undefined) res.set(k, v);
       }
       // keep this device's order, and put items only the server has after the one they followed there
-      const order = [...M.keys()].filter((k) => res.has(k));
-      const tk = [...T.keys()];
-      tk.forEach((k, i) => {
-        if (!res.has(k) || order.includes(k)) return;
-        let at = 0;
-        for (let j = i - 1; j >= 0; j--) { const q = order.indexOf(tk[j]); if (q >= 0) { at = q + 1; break; } }
-        order.splice(at, 0, k);
-      });
-      return order.map((k) => res.get(k));
+      // (one pass over each list: looking every item up in the other list took seconds on a long one, 2.56.3)
+      const after = new Map(), out = [], put = (k) => { for (; k !== undefined; k = after.get(k)) out.push(res.get(k)); };
+      let prev = null;
+      for (const k of T.keys()) { if (!res.has(k)) continue; if (!M.has(k)) after.set(prev, k); prev = k; }
+      put(after.get(null));
+      for (const k of M.keys()) if (res.has(k)) put(k);
+      return out;
     }
     // the same value changed on both: the newest edit wins (this device on a tie)
     return tMine(p) >= tTheirs(p) ? m : t;
@@ -128,4 +142,4 @@ function badIds(o) {
   return false;
 }
 
-module.exports = { SEP, badIds, eq, idList, diffPaths, timeAt, merge3 };
+module.exports = { SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };

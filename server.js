@@ -220,6 +220,8 @@ if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "nickname")) db.
       kind TEXT NOT NULL,
       expires INTEGER NOT NULL
     );`);
+  // the address each link was sent to (2.56.3): it only works while that's still the account's address
+  if (!q("PRAGMA table_info(email_tokens)").all().some((c) => c.name === "email")) db.exec("ALTER TABLE email_tokens ADD COLUMN email TEXT");
 }
 const ladderIdOf = (v) => (typeof v === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(v) ? v : null);
 const parseMeasure = (t) => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
@@ -280,9 +282,42 @@ function userLimit(uid) {
   return g > 0 ? g * MB : null;
 }
 const fmtMB = (b) => (b >= 1024 * MB ? (b / 1024 / MB).toFixed(1).replace(/\.0$/, "") + " GB" : (b / MB).toFixed(b < 10 * MB ? 1 : 0) + " MB");
+/* On a hosted Range Book, keep some of the disk free whatever each person's limit adds up to: a full disk stops saving for
+   everyone (2.56.3). */
+function diskRoom(add) {
+  if (!HOSTED) return;
+  let free; try { const s = fs.statfsSync(DATA_DIR); free = s.bavail * s.bsize; } catch { return; }
+  if (free - add < 200 * MB) { console.error(`The disk is nearly full (${fmtMB(free)} left): an upload was refused.`); throw new HttpError(507, "Range Book's server is nearly full, so that can't be added right now. Your data is safe. Please try again later."); }
+}
+// words are never refused for going over a limit, but on a hosted Range Book not without end: 200 MB past it, saving stops (2.56.3)
+const TEXT_IN = new Map();
+function textRoom(req, user) {
+  if (!HOSTED || user.is_admin) return;
+  const n = (TEXT_IN.get(user.id) || 0) + (Number(req.headers["content-length"]) || 0);
+  if (n < 20 * MB) { TEXT_IN.set(user.id, n); return; } // adding it all up reads everything: every 20 MB is enough
+  TEXT_IN.set(user.id, 20 * MB); diskRoom(0);
+  const lim = userLimit(user.id);
+  if (lim != null && userUsage(user.id) > lim + 200 * MB) throw new HttpError(413, `You're well past your ${fmtMB(lim)} on this Range Book, so nothing more can be saved. Delete photos or files you don't need, then remove them for good in Account › Undelete.`);
+  TEXT_IN.set(user.id, 0);
+}
+/* A file to import. On a hosted Range Book each person sends one at a time, 20 in 15 minutes, and what's being received for
+   everybody together stays within what the server's memory can hold (2.56.3). */
+const UPLOADS = new Map();
+async function bigUpload(req, user, max) {
+  if (!HOSTED) return readBody(req, max);
+  const k = "im:" + user.id, len = Number(req.headers["content-length"]);
+  if (!(len >= 0)) throw new HttpError(411, "That upload didn't say how big it is.");
+  if (len > max) throw new HttpError(413, "That upload is too large.");
+  if (throttled(k, 20)) throw new HttpError(429, "That's a lot of imports. Wait 15 minutes and try again.");
+  let busy = 0; for (const n of UPLOADS.values()) busy += n;
+  if (UPLOADS.has(user.id) || (UPLOADS.size && busy + len > 250 * MB)) throw new HttpError(503, UPLOADS.has(user.id) ? "Your last import is still going. Wait for it to finish." : "Range Book is busy with other imports. Try again in a minute.");
+  noteFail(k); UPLOADS.set(user.id, len);
+  try { return await readBody(req, max); } finally { UPLOADS.delete(user.id); }
+}
 // refuse an upload that would go over this person's limit
 function needRoom(user, add, used = null) {
   if (!user || !user.id) return;
+  diskRoom(add);
   const lim = userLimit(user.id);
   if (lim == null) return;
   if (used == null) used = userUsage(user.id);
@@ -478,6 +513,14 @@ function noteFail(key) {
   if (!f || now() - f.first > 15 * 60000) fails.set(key, { n: 1, first: now() }); else f.n++;
 }
 
+// a signed-in person's password again, before a change to the account: 10 wrong ones and it waits, as at sign-in
+function checkPassword(user, pw, msg) {
+  const k = "pw:" + user.id;
+  if (throttled(k)) throw new HttpError(429, "Too many wrong passwords. Wait 15 minutes and try again.");
+  if (!verifyPassword(String(pw || ""), user.pass)) { noteFail(k); throw new HttpError(400, msg); }
+  fails.delete(k);
+}
+
 /* ---------------- http helpers ---------------- */
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 function send(res, status, body, headers = {}) {
@@ -639,11 +682,11 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   const t0 = Number(body.t) > 0 ? Math.min(Number(body.t), at) : at; // when the change was made (a queued offline change sends its own time)
   const ct = body.times && typeof body.times === "object" ? body.times : null;
   if (ct && Object.keys(ct).length > 5000) throw new HttpError(400, "That save has too much edit history.");
-  const tMine = (p) => Math.min(MERGE.timeAt(ct, p, t0), at);
+  const ctAt = MERGE.timeIndex(ct), tMine = (p) => Math.min(ctAt(p, t0), at);
   const st = getTimes(uid, timesKey);
   let data = mine;
   if (body.base !== undefined && theirs != null && mine != null)
-    data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: "seen" in body, mine, theirs, tMine, tTheirs: (p) => MERGE.timeAt(st, p, theirsAt || 0) });
+    { const stAt = MERGE.timeIndex(st); data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: "seen" in body, mine, theirs, tMine, tTheirs: (p) => stAt(p, theirsAt || 0) }); }
   /* never let one save drop most of a list (2.43.26, widened 2.55.80): a device whose lists didn't load (or a stale copy)
      would otherwise delete everything the server compares against. The app says what somebody really deleted (gone: {list:
      [ids]}), or that a list is meant to lose a lot (clear: [list], like deleting a profile with all its range trips). When
@@ -713,7 +756,7 @@ function sendGunExport(res, uid, kind, serials) {
   res.end(buf);
 }
 let BK = null; // backups and imports (backup.js), set up once the database helpers exist
-function backups() { return BK || (BK = backupKit({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, zip, tarEntries })); }
+function backups() { return BK || (BK = backupKit({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, zip, tarEntries, hosted: HOSTED })); }
 function sendExport(res, uid, kind, serials) {
   const d = collectUser(uid);
   if (kind !== "zip") applySerials(d, serials);
@@ -820,14 +863,16 @@ async function api(req, res, url) {
       VALUES(?,?,?,0,0,?,?,0,?,?,1)`).run(username, name, hashPassword(pw), now(), email, now(), now() + HCFG.trialDays * HOSTED_KIT.DAY).lastInsertRowid);
     console.log(`Hosted sign-up: account ${uid} (${email}).`);
     maybeImportSeed(uid, username);
-    await sendVerifyEmail(req, { id: uid, email, display_name: name });
+    // the account is made either way: if the email can't go out now, the next page says so and has Send it again
+    const mailed = mailRoom(uid, email) && await sendVerifyEmail(req, { id: uid, email }).catch((e) => { console.error("Confirm email:", e.message); return false; });
     createSession(req, res, uid);
-    return send(res, 200, { user: publicUser(q("SELECT * FROM users WHERE id=?").get(uid)) });
+    return send(res, 200, { user: publicUser(q("SELECT * FROM users WHERE id=?").get(uid)), mailed: !!mailed });
   }
   if (HOSTED && p === "/api/verify" && method === "POST") {
     const u = useToken((await readJson(req)).token, "verify");
     if (!u) throw new HttpError(400, "That link has expired or was already used. Sign in and tap Send it again.");
     q("UPDATE users SET email_verified=1, unconfirmed_signup=NULL WHERE id=?").run(u.id);
+    nameIsEmail(u);
     return send(res, 200, { ok: true });
   }
   if (HOSTED && p === "/api/forgot" && method === "POST") {
@@ -838,10 +883,10 @@ async function api(req, res, url) {
     if (!email) throw new HttpError(400, "Enter your email address.");
     const u = q("SELECT * FROM users WHERE email=? COLLATE NOCASE AND disabled=0").get(email);
     // the same answer whether or not there's an account, so this can't be used to find out who has one
-    if (u) {
-      const tok = makeToken(u.id, "reset", 3600000);
+    if (u && mailRoom(u.id, u.email)) {
+      const tok = makeToken(u.id, "reset", 3600000, u.email);
       // not waited for, so the answer takes as long whether or not there's an account
-      sendEmail(u.email, "Reset your Range Book password", `Hi ${u.display_name || ""},\n\nSomeone (hopefully you) asked to reset the password for your Range Book account. To choose a new one, open this link within an hour:\n\n${siteUrl(req)}/?reset=${tok}\n\nIf you didn't ask, you can ignore this email; your password stays the same.\n\nRange Book`).catch((e) => console.error("Reset email:", e.message));
+      sendEmail(u.email, "Reset your Range Book password", `${hello(u)}\n\nSomeone (hopefully you) asked to reset the password for your Range Book account. To choose a new one, open this link within an hour:\n\n${siteUrl(req)}/?reset=${tok}\n\nIf you didn't ask, you can ignore this email; your password stays the same.\n\nRange Book`).catch((e) => console.error("Reset email:", e.message));
     }
     return send(res, 200, { ok: true });
   }
@@ -852,7 +897,7 @@ async function api(req, res, url) {
     if (!u) throw new HttpError(400, "That link has expired or was already used. Ask for a new one with Forgot password.");
     q("UPDATE users SET pass=?, must_change=0, email_verified=1, unconfirmed_signup=NULL WHERE id=?").run(hashPassword(String(b.password)), u.id);
     q("DELETE FROM sessions WHERE user_id=?").run(u.id);
-    q("DELETE FROM email_tokens WHERE user_id=? AND kind='reset'").run(u.id);
+    dropTokens(u.id); nameIsEmail(u);
     createSession(req, res, u.id);
     return send(res, 200, { user: publicUser(q("SELECT * FROM users WHERE id=?").get(u.id)) });
   }
@@ -917,30 +962,39 @@ async function api(req, res, url) {
   }
   if (p === "/api/me/password" && method === "POST") {
     const { current, next } = await readJson(req);
-    if (!verifyPassword(String(current || ""), user.pass)) throw new HttpError(400, "Your current password isn't right.");
+    checkPassword(user, current, "Your current password isn't right.");
     const prob = passwordProblem(next); if (prob) throw new HttpError(400, prob);
     if (next === current) throw new HttpError(400, "Choose a password different from the current one.");
     q("UPDATE users SET pass=?, must_change=0 WHERE id=?").run(hashPassword(next), user.id);
+    dropTokens(user.id);
     q("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").run(user.id, user.token_hash);
     return send(res, 200, { ok: true });
   }
   /* ---- hosted (2.54): your subscription, and deleting your own account ---- */
   if (HOSTED && p === "/api/me/verify/resend" && method === "POST") {
     if (user.email_verified) return send(res, 200, { ok: true, already: true });
-    const fk = "vr:" + user.id;
-    if (throttled(fk)) throw new HttpError(429, "That's a lot of emails. Wait 15 minutes, and check your spam folder.");
-    noteFail(fk);
-    await sendVerifyEmail(req, user);
+    if (!user.email) throw new HttpError(400, "This account has no email address.");
+    if (!mailRoom(user.id, user.email)) throw new HttpError(429, MAIL_LATER);
+    if (!await sendVerifyEmail(req, user).catch((e) => { console.error("Confirm email:", e.message); return false; })) throw new HttpError(502, "The email couldn't be sent just now. Try again in a few minutes.");
     return send(res, 200, { ok: true });
   }
   if (HOSTED && p === "/api/me/email" && method === "PUT") {
     const b = await readJson(req);
-    if (!verifyPassword(String(b.password || ""), user.pass)) throw new HttpError(400, "Your password isn't right.");
-    const email = cleanEmail(b.email);
+    checkPassword(user, b.password, "Your password isn't right.");
+    const email = cleanEmail(b.email), was = String(user.email || "").toLowerCase();
     if (!email) throw new HttpError(400, "That doesn't look like an email address.");
+    if (email === was && (user.email_verified || user.is_admin)) return send(res, 200, { user: publicUser(user) });
+    // every try counts, also one that's refused: it would show who has an account here
+    if (!mailRoom(user.id, email)) throw new HttpError(429, MAIL_LATER);
     if (q("SELECT 1 AS x FROM users WHERE id<>? AND (email=? COLLATE NOCASE OR username=?)").get(user.id, email, email)) throw new HttpError(409, "Another account already uses that email.");
     q("UPDATE users SET email=?, email_verified=? WHERE id=?").run(email, user.is_admin ? 1 : 0, user.id);
-    if (!user.is_admin) await sendVerifyEmail(req, { ...user, email });
+    dropTokens(user.id);
+    if (!user.is_admin && !await sendVerifyEmail(req, { ...user, email }).catch((e) => { console.error("Confirm email:", e.message); return false; })) {
+      q("UPDATE users SET email=?, email_verified=? WHERE id=?").run(user.email, user.email_verified, user.id); dropTokens(user.id);
+      throw new HttpError(502, "The email couldn't be sent, so your address wasn't changed. Check it and try again in a few minutes.");
+    }
+    // tell the old address, in case it wasn't its owner who did this
+    if (was && user.email_verified) sendEmail(user.email, "Your Range Book email address was changed", `${hello(user)}\n\nThe email address of your Range Book account was just changed to a different one.\n\nIf that was you, there's nothing to do. If it wasn't, somebody else may have your password: write to ${HCFG.support} from this address.\n\nRange Book`).catch((e) => console.error("Address changed email:", e.message));
     return send(res, 200, { user: publicUser(q("SELECT * FROM users WHERE id=?").get(user.id)) });
   }
   if (HOSTED && p === "/api/billing" && method === "GET") {
@@ -948,7 +1002,9 @@ async function api(req, res, url) {
   }
   if (HOSTED && p === "/api/billing/checkout" && method === "POST") {
     const bb = await readJson(req), plan = bb.plan === "month" ? "month" : "year";
-    const st = HOSTED_KIT.accountState(user, HCFG);
+    // already paid, but Stripe's message hasn't arrived: look first, so nobody pays twice
+    const nowU = user.stripe_customer ? await refreshBilling(user.id).catch(() => user) : user;
+    const st = HOSTED_KIT.accountState(nowU, HCFG);
     if (st.state === "free") throw new HttpError(409, "Yours is a free account: there's nothing to pay.");
     if (st.state === "active" || st.state === "grace") throw new HttpError(409, "You're already subscribed. Use Change card or plan instead.");
     const r = await STRIPE.checkout(user, plan, siteUrl(req), !!bb.app);
@@ -962,7 +1018,7 @@ async function api(req, res, url) {
   if (p === "/api/me" && method === "DELETE") {
     if (!HOSTED) throw new HttpError(404, "Not found.");
     const b = await readJson(req);
-    if (!verifyPassword(String(b.password || ""), user.pass)) throw new HttpError(400, "That password isn't right.");
+    checkPassword(user, b.password, "That password isn't right.");
     if (isSuper(user)) throw new HttpError(400, "You're the super admin, so this account can't be deleted.");
     if (user.is_admin && !q("SELECT COUNT(*) AS n FROM users WHERE is_admin=1 AND disabled=0 AND id<>?").get(user.id).n) throw new HttpError(400, "There has to be at least one admin.");
     await stopSubscription(user);
@@ -988,19 +1044,19 @@ async function api(req, res, url) {
   if (p === "/api/backup.zip" && method === "GET") return sendExport(res, user.id, "zip");
   /* ---- import a backup or an Excel export into your own account (adds; skips what's already here) ---- */
   if (p === "/api/import" && method === "POST") {
-    const buf = await readBody(req, 200 * 1024 * 1024);
+    const buf = await bigUpload(req, user, 200 * MB);
     if (!buf.length) throw new HttpError(400, "Pick a file to import.");
     // only what's saved for this person counts: a nightly backup's folder has everyone's photos in it (2.55.90)
     const lim = userLimit(user.id), had = userUsage(user.id);
     let r;
-    try { r = backups().importInto(user.id, buf, (n) => { if (lim != null) needRoom(user, n, had); }); } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(400, e && e.message ? e.message : "That file couldn't be imported."); }
+    try { r = backups().importInto(user.id, buf, (n) => { diskRoom(n); if (lim != null) needRoom(user, n, had); }); } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(400, e && e.message ? e.message : "That file couldn't be imported."); }
     console.log(` Import into ${user.username}: ${r.kind}, ${r.loads.added} loads added, ${r.photos.added} photos added`);
     return send(res, 200, { ok: true, result: r });
   }
 
   /* ---- Import from a spreadsheet: read any .xlsx into rows (the app matches and adds them itself) ---- */
   if (p === "/api/sheet/read" && method === "POST") {
-    const buf = await readBody(req, 25 * 1024 * 1024);
+    const buf = await bigUpload(req, user, 25 * MB);
     if (!buf.length) throw new HttpError(400, "Pick a file to import.");
     let sheets;
     try { sheets = backupKit.readSheets(buf); } catch (e) { throw new HttpError(400, e && e.message ? e.message : "That file couldn't be read."); }
@@ -1040,6 +1096,7 @@ async function api(req, res, url) {
     if (method === "GET") return send(res, 200, { data: getDoc(user.id, m[1]) });
     if (method === "PUT") {
       const body = await readJson(req, 8 * 1024 * 1024), row = getDocRow(user.id, m[1]);
+      textRoom(req, user);
       const r = mergeSave(user.id, "doc:" + m[1], body, row ? row.data : null, row ? row.at : 0);
       TRASH.saveDoc(user.id, m[1], row ? row.data : null, r.data);
       // merged with another device's changes: the result goes back, for this device's offline copy (2.55.82)
@@ -1077,6 +1134,7 @@ async function api(req, res, url) {
       const body = await readJson(req, 8 * 1024 * 1024);
       if (!body.data || typeof body.data !== "object") throw new HttpError(400, "Missing load data.");
       if (row && row.owner_id !== user.id) throw new HttpError(403, "Only the owner can change this load.");
+      textRoom(req, user);
       let theirs = null;if (row) { try { theirs = JSON.parse(row.data); } catch {} }
       const r = mergeSave(user.id, "load:" + id, body, theirs, row ? row.updated_at : 0);
       const t = now();
@@ -1658,6 +1716,7 @@ async function api(req, res, url) {
         const pw = b.password ? String(b.password) : tempPassword();
         const prob = passwordProblem(pw); if (prob) throw new HttpError(400, prob);
         q("UPDATE users SET pass=?, must_change=1 WHERE id=?").run(hashPassword(pw), id);
+        dropTokens(id);
         q("DELETE FROM sessions WHERE user_id=?").run(id);
         return send(res, 200, { tempPassword: pw });
       }
@@ -1697,15 +1756,19 @@ async function api(req, res, url) {
 /* Before an account is deleted (by its owner or an admin): stop its Stripe subscription, so nobody is charged for an
    account that's gone. */
 async function stopSubscription(u) {
-  if (HOSTED && u.stripe_sub && ["active", "trialing", "past_due"].includes(u.sub_status || "")) {
-    try { await STRIPE.cancelNow(u.stripe_sub); }
+  if (!HOSTED) return;
+  // the one on file, and any other this customer has going (2.56.3: a second one kept charging)
+  const ids = new Set(u.stripe_sub && LIVE_SUB.includes(u.sub_status || "") ? [u.stripe_sub] : []);
+  if (u.stripe_customer && HCFG.stripe.key) for (const s of await customerSubs(u.stripe_customer)) if (LIVE_SUB.includes(s.status)) ids.add(s.id);
+  for (const id of ids) {
+    try { await STRIPE.cancelNow(id); }
     catch (e) {
       // Stripe refuses one that's already gone or already canceled on its side: that's fine, there's nothing to stop
       if (!(e.stripeStatus >= 400 && e.stripeStatus < 500)) throw e;
-      const gone = await STRIPE.getSub(u.stripe_sub).then((s) => s.status === "canceled", (e2) => e2.stripeStatus === 404);
+      const gone = await STRIPE.getSub(id).then((s) => s.status === "canceled", (e2) => e2.stripeStatus === 404);
       if (!gone) throw e;
     }
-    console.log(`Canceled the Stripe subscription of account ${u.id} before deleting it.`);
+    console.log(`Canceled a Stripe subscription of account ${u.id} before deleting it.`);
   }
 }
 
@@ -1738,82 +1801,159 @@ function siteUrl(req) {
   return (viaHttps(req) ? "https://" : "http://") + host;
 }
 // a one-time link for an email (confirm your address, reset your password): only its hash is kept
-function makeToken(uid, kind, ms) {
+function makeToken(uid, kind, ms, email) {
   const tok = crypto.randomBytes(24).toString("base64url");
   q("DELETE FROM email_tokens WHERE expires<?").run(now());
-  q("INSERT INTO email_tokens(token_hash,user_id,kind,expires) VALUES(?,?,?,?)").run(sha(tok), uid, kind, now() + ms);
+  q("INSERT INTO email_tokens(token_hash,user_id,kind,expires,email) VALUES(?,?,?,?,?)").run(sha(tok), uid, kind, now() + ms, String(email || "").toLowerCase());
   return tok;
 }
 function useToken(tok, kind) {
   if (typeof tok !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(tok)) return null;
-  const h = sha(tok), r = q("SELECT user_id, expires FROM email_tokens WHERE token_hash=? AND kind=?").get(h, kind);
+  const h = sha(tok), r = q("SELECT user_id, expires, email FROM email_tokens WHERE token_hash=? AND kind=?").get(h, kind);
   if (!r) return null;
   q("DELETE FROM email_tokens WHERE token_hash=?").run(h);
   if (r.expires < now()) return null;
-  return q("SELECT * FROM users WHERE id=? AND disabled=0").get(r.user_id) || null;
+  const u = q("SELECT * FROM users WHERE id=? AND disabled=0").get(r.user_id);
+  // sent to an address the account no longer has: whoever reads that mailbox may not be its owner any more (2.56.3)
+  return u && r.email && r.email === String(u.email || "").toLowerCase() ? u : null;
 }
+/* Someone who signed up here has their email as their username, and either one signs in. Once a new address is confirmed the
+   username follows it (2.56.3): the old address kept signing in, and nobody else could ever sign up with it. */
+function nameIsEmail(u) {
+  const e = String(u.email || "").toLowerCase();
+  if (!e || u.is_admin || !String(u.username).includes("@") || u.username.toLowerCase() === e || !/^[A-Za-z0-9._@-]{2,40}$/.test(e)) return;
+  if (!q("SELECT 1 AS x FROM users WHERE id<>? AND (username=? COLLATE NOCASE OR email=? COLLATE NOCASE)").get(u.id, e, e)) q("UPDATE users SET username=? WHERE id=?").run(e, u.id);
+}
+// links already sent stop working: after the email or the password changes
+const dropTokens = (uid) => q("DELETE FROM email_tokens WHERE user_id=?").run(uid);
+// how an email starts. A name is whatever somebody typed, so one with a link or a sentence in it is left out
+const hello = (u) => { const n = String(u.display_name || "").trim(); return n.length <= 40 && n.split(/\s+/).length <= 4 && /^[\p{L}\p{M}][\p{L}\p{M}' ’-]*\.?$/u.test(n) ? `Hi ${n},` : "Hi,"; };
+/* How often emails go out (2.56.3), so Range Book can't be used to pester somebody: at most 3 in 15 minutes and 8 a day to one
+   address, and 5 in 15 minutes and 15 a day for one account. False: too many, nothing sent. */
+const MAILS = new Map();
+setInterval(() => { const t = now(); for (const [k, a] of MAILS) if (t - a[a.length - 1] > HOSTED_KIT.DAY) MAILS.delete(k); }, 3600000).unref();
+function mailRoom(uid, to) {
+  const t = now(), L = [["a:" + uid, 5, 15], ["t:" + String(to).toLowerCase(), 3, 8]];
+  const seen = L.map(([k, few, many]) => { const a = (MAILS.get(k) || []).filter((x) => t - x < HOSTED_KIT.DAY); return [k, a, a.length < many && a.filter((x) => t - x < 15 * 60000).length < few]; });
+  if (seen.some((x) => !x[2])) return false;
+  for (const [k, a] of seen) { a.push(t); MAILS.set(k, a); }
+  return true;
+}
+const MAIL_LATER = "That's a lot of emails. Wait 15 minutes, and check your spam folder.";
+// true when it was handed to the email service (no name in it: the address may be a stranger's)
 async function sendVerifyEmail(req, u) {
-  const tok = makeToken(u.id, "verify", 7 * HOSTED_KIT.DAY);
-  return sendEmail(u.email, "Confirm your email for Range Book", `Hi ${u.display_name || ""},\n\nWelcome to Range Book. To confirm this is your email address, open this link:\n\n${siteUrl(req)}/?verify=${tok}\n\nThe link works for 7 days. If you didn't sign up for Range Book, you can ignore this email.\n\nRange Book`);
+  const tok = makeToken(u.id, "verify", 7 * HOSTED_KIT.DAY, u.email);
+  return sendEmail(u.email, "Confirm your email for Range Book", `Hi,\n\nWelcome to Range Book. To confirm this is your email address, open this link:\n\n${siteUrl(req)}/?verify=${tok}\n\nThe link works for 7 days. If you didn't sign up for Range Book, you can ignore this email.\n\nRange Book`);
 }
-/* Stripe tells us about subscriptions here. Each call is checked against STRIPE_WEBHOOK_SECRET; an older event never
-   overwrites a newer one. The account is found by the Range Book id put on the subscription at checkout, or by the
-   Stripe customer. */
+/* What an account has paid for (2.56.3). Stripe's messages can arrive late, twice or in the wrong order, and one about an old
+   subscription can come after a new one starts. So a message only says "look again": what's saved is what Stripe answers when
+   asked. One look at a time per account, so an older answer never lands on a newer one. */
+const LIVE_SUB = ["active", "trialing", "past_due"];
+const billLine = new Map();
+function inLine(uid, fn) {
+  const p = (billLine.get(uid) || Promise.resolve()).catch(() => {}).then(fn);
+  billLine.set(uid, p); const done = () => { if (billLine.get(uid) === p) billLine.delete(uid); }; p.then(done, done);
+  return p;
+}
+// all of a customer's subscriptions, ended ones too; none if Stripe doesn't know the customer (keys changed from test to live, say)
+async function customerSubs(cust) {
+  try { const r = await STRIPE.listSubs(cust); return Array.isArray(r.data) ? r.data : []; }
+  catch (e) { if (e.stripeStatus === 404 || e.stripeStatus === 400) return []; throw e; }
+}
+// the one that counts: paid up first, then one Stripe is retrying, then the newest that ended. One never paid for doesn't count.
+function bestSub(list) {
+  const rank = (s) => (s.status === "active" || s.status === "trialing" ? 2 : s.status === "past_due" ? 1 : 0);
+  return list.filter((s) => s && s.id && !/^incomplete/.test(s.status || "")).sort((a, b) => rank(b) - rank(a) || (b.created || 0) - (a.created || 0))[0] || null;
+}
+function saveSub(u, o, status, at) {
+  const live = LIVE_SUB.includes(status), end = HOSTED_KIT.periodEnd(o);
+  q(`UPDATE users SET sub_status=?, plan=COALESCE(?, plan), paid_until=COALESCE(?, paid_until), cancel_at=?, stripe_customer=COALESCE(?, stripe_customer),
+      stripe_sub=?, sub_event_at=?, lapsed_at=?, lapse_warned=? WHERE id=?`)
+    .run(status, HOSTED_KIT.planOf(o, HCFG), end, o.cancel_at_period_end ? end : (o.cancel_at ? o.cancel_at * 1000 : null), o.customer ? String(o.customer.id || o.customer) : null,
+      o.id ? String(o.id) : u.stripe_sub, at, live ? null : (u.lapsed_at || (o.ended_at ? o.ended_at * 1000 : at)), live ? null : u.lapse_warned, u.id);
+  if (status !== u.sub_status) console.log(`Stripe: account ${u.id} subscription is now ${status}.`);
+}
+// ask Stripe and save the answer; gives back the account. Throws if Stripe can't be reached.
+function refreshBilling(uid) {
+  return inLine(uid, async () => {
+    const u = q("SELECT * FROM users WHERE id=?").get(uid);
+    if (!u || !u.stripe_customer || !HCFG.stripe.key) return u;
+    const list = await customerSubs(u.stripe_customer), best = bestSub(list), n = list.filter((s) => LIVE_SUB.includes(s.status)).length;
+    if (n > 1) console.warn(`Account ${uid} has ${n} subscriptions going at Stripe (${u.stripe_customer}). Cancel the extra one there.`);
+    if (best) saveSub(u, best, String(best.status), now());
+    return q("SELECT * FROM users WHERE id=?").get(uid);
+  });
+}
+/* Stripe's messages. Each is checked against STRIPE_WEBHOOK_SECRET. The account is found by the Range Book id put on the
+   subscription at checkout, or by the Stripe customer. If Stripe can't be asked just then, it's told to send the message again. */
 async function stripeWebhook(req, res) {
   const raw = await readBody(req, 1024 * 1024);
   if (!HOSTED_KIT.verifyWebhook(raw, req.headers["stripe-signature"], HCFG.stripe.webhookSecret)) throw new HttpError(400, "Bad signature.");
   let ev; try { ev = JSON.parse(raw.toString("utf8")); } catch { throw new HttpError(400, "Bad JSON."); }
-  const o = (ev.data && ev.data.object) || {};
+  const o = (ev.data && ev.data.object) || {}, checkout = ev.type === "checkout.session.completed";
+  if (!checkout && !/^customer\.subscription\.(created|updated|deleted|paused|resumed)$/.test(ev.type)) return send(res, 200, { ok: true });
   const byId = (v) => (/^\d+$/.test(String(v || "")) ? q("SELECT * FROM users WHERE id=?").get(+v) : null);
-  const byCust = (c) => (c ? q("SELECT * FROM users WHERE stripe_customer=?").get(String(c)) : null);
-  if (ev.type === "checkout.session.completed") {
-    const u = byId(o.client_reference_id) || byId(o.metadata && o.metadata.rangebook_user);
-    if (u && o.customer) q("UPDATE users SET stripe_customer=?, stripe_sub=COALESCE(?, stripe_sub) WHERE id=?").run(String(o.customer), o.subscription ? String(o.subscription) : null, u.id);
-  } else if (/^customer\.subscription\.(created|updated|deleted|paused|resumed)$/.test(ev.type)) {
-    const u = byId(o.metadata && o.metadata.rangebook_user) || byCust(o.customer);
-    if (!u) { console.warn(`Stripe ${ev.type} for a customer Range Book doesn't know (${o.customer}).`); return send(res, 200, { ok: true }); }
-    const at = (ev.created || 0) * 1000;
-    // a different subscription than the one on file only counts if it's live (an old canceled one mustn't undo a new one)
-    const other = u.stripe_sub && o.id && u.stripe_sub !== o.id && !["active", "trialing", "past_due"].includes(o.status);
-    if (!other && !(u.sub_event_at && at && at < u.sub_event_at)) {
-      const status = ev.type === "customer.subscription.deleted" ? "canceled" : String(o.status || "");
-      const live = ["active", "trialing", "past_due"].includes(status);
-      const end = HOSTED_KIT.periodEnd(o);
-      q(`UPDATE users SET sub_status=?, plan=COALESCE(?, plan), paid_until=COALESCE(?, paid_until), cancel_at=?, stripe_customer=COALESCE(?, stripe_customer),
-          stripe_sub=?, sub_event_at=?, lapsed_at=?, lapse_warned=? WHERE id=?`)
-        .run(status, HOSTED_KIT.planOf(o, HCFG), end, o.cancel_at_period_end ? end : (o.cancel_at ? o.cancel_at * 1000 : null), o.customer ? String(o.customer) : null,
-          o.id ? String(o.id) : u.stripe_sub, at || now(), live ? null : (u.lapsed_at || now()), live ? null : u.lapse_warned, u.id);
-      console.log(`Stripe: account ${u.id} subscription is now ${status}.`);
-    }
+  const u = byId(checkout && o.client_reference_id) || byId(o.metadata && o.metadata.rangebook_user) || (o.customer ? q("SELECT * FROM users WHERE stripe_customer=?").get(String(o.customer)) : null);
+  if (!u) { console.warn(`Stripe ${ev.type} for a customer Range Book doesn't know (${o.customer}).`); return send(res, 200, { ok: true }); }
+  if (o.customer) {
+    // a second Stripe customer for the same account: keep the one that's paying
+    if (u.stripe_customer && u.stripe_customer !== String(o.customer) && LIVE_SUB.includes(u.sub_status || "") && !LIVE_SUB.includes(String(o.status || "")) && !checkout) return send(res, 200, { ok: true });
+    q("UPDATE users SET stripe_customer=? WHERE id=?").run(String(o.customer), u.id);
   }
+  let asked = false;
+  if (HCFG.stripe.key) {
+    try { await refreshBilling(u.id); asked = true; }
+    catch (e) { console.error(`Stripe ${ev.type}, account ${u.id}: ${e.message}`); if (e.stripeStatus !== 401 && e.stripeStatus !== 403) throw new HttpError(503, "Couldn't check with Stripe. Please send this again."); }
+  }
+  // no key that may ask (testing, or a limited key): go by the message itself, newest wins
+  if (!asked && !checkout && !/^incomplete/.test(o.status || "")) await inLine(u.id, async () => {
+    const w = q("SELECT * FROM users WHERE id=?").get(u.id), at = (ev.created || 0) * 1000, status = ev.type === "customer.subscription.deleted" ? "canceled" : String(o.status || "");
+    if (w && !(w.sub_event_at && at && at < w.sub_event_at) && !(w.stripe_sub && o.id && w.stripe_sub !== o.id && !LIVE_SUB.includes(status))) saveSub(w, o, status, at || now());
+  });
   return send(res, 200, { ok: true });
 }
-/* Once a day on a hosted Range Book: remind people 3 days before their free trial ends, warn a week before a lapsed
-   account is deleted, and (only with AUTO_DELETE_LAPSED=true) delete accounts that lapsed more than DELETE_DAYS ago.
+/* Several times a day on a hosted Range Book: remind people 3 days before their free trial ends, warn a week before a lapsed
+   account is deleted, and (only with AUTO_DELETE_LAPSED=true) delete accounts that lapsed more than DELETE_DAYS ago. Nobody
+   is deleted without a warning that really went out at least 7 days before (2.56.3), or without asking Stripe first. Once a
+   day everyone who has subscribed is checked with Stripe, in case a message from it never arrived.
    Sign-ups whose email was never confirmed are deleted once the 7-day link has run out, so nobody can hold on to someone
    else's email address. They could never be used, so nothing is lost; one that ever reached Stripe is kept. */
+let billedAt = 0;
 async function hostedDaily() {
   if (!HOSTED) return;
-  const t = now(), DAY = HOSTED_KIT.DAY;
+  const t = now(), DAY = HOSTED_KIT.DAY, day = (ms) => new Date(ms).toDateString();
   for (const u of q("SELECT id, email FROM users WHERE unconfirmed_signup=1 AND email_verified=0 AND is_admin=0 AND stripe_customer IS NULL AND created_at<?").all(t - 7 * DAY)) {
     try { deleteAccount(u.id); console.log(`Deleted account ${u.id}: signed up more than 7 days ago and never confirmed its email.`); }
     catch (e) { console.error(`Unconfirmed sign-up cleanup, account ${u.id}: ${e.message}`); }
   }
-  for (const u of q("SELECT * FROM users WHERE is_admin=0").all()) {
+  const ask = HCFG.stripe.key && t - billedAt > 20 * 3600000; if (ask) billedAt = t;
+  for (const u0 of q("SELECT * FROM users WHERE is_admin=0").all()) {
+    let u = u0;
     try {
+      if (ask && u.stripe_customer) { try { u = await refreshBilling(u.id) || u; } catch (e) { console.error(`Stripe check, account ${u.id}: ${e.message}`); } }
       const st = HOSTED_KIT.accountState(u, HCFG, t);
       if (st.state === "trial" && st.until - t < 3 * DAY && !u.trial_warned && u.email && u.email_verified) {
-        await sendEmail(u.email, "Your Range Book free trial ends soon", `Hi ${u.display_name || ""},\n\nYour free Range Book trial ends on ${new Date(st.until).toDateString()}. To keep adding to it, subscribe in More › Account › Subscription (${HCFG.priceYearLabel} or ${HCFG.priceMonthLabel}).\n\nIf you don't, nothing is lost straight away: you can still look at and download everything for ${HCFG.deleteDays} days.\n\nRange Book`);
-        q("UPDATE users SET trial_warned=1 WHERE id=?").run(u.id);
+        if (await sendEmail(u.email, "Your Range Book free trial ends soon", `${hello(u)}\n\nYour free Range Book trial ends on ${day(st.until)}. To keep adding to it, subscribe in More › Account › Subscription (${HCFG.priceYearLabel} or ${HCFG.priceMonthLabel}).\n\nIf you don't, nothing is lost straight away: you can still look at and download everything for ${HCFG.deleteDays} days.\n\nRange Book`))
+          q("UPDATE users SET trial_warned=1 WHERE id=?").run(u.id);
       }
       if (st.state !== "lapsed") continue;
-      if (st.deleteAt - t < 7 * DAY && !u.lapse_warned && u.email) {
-        await sendEmail(u.email, "Your Range Book account will be deleted soon", `Hi ${u.display_name || ""},\n\nYour Range Book subscription ended, and your account and everything in it will be deleted on ${new Date(st.deleteAt).toDateString()}.\n\nTo keep it, renew in More › Account › Subscription. To keep a copy instead, sign in and use More › Account › Download backup; it can be imported into any Range Book, including one you run yourself.\n\nRange Book`);
-        q("UPDATE users SET lapse_warned=1 WHERE id=?").run(u.id);
+      // when the warning went out (older versions only noted that one was tried: that doesn't count)
+      const warned = u.lapse_warned > 1 ? u.lapse_warned : 0;
+      if (st.deleteAt - t < 7 * DAY && !warned && u.email && u.email_verified) {
+        if (await sendEmail(u.email, "Your Range Book account will be deleted soon", `${hello(u)}\n\nYour Range Book subscription ended, and your account and everything in it will be deleted on ${day(Math.max(st.deleteAt, t + 7 * DAY))}.\n\nTo keep it, renew in More › Account › Subscription. To keep a copy instead, sign in and use More › Account › Download backup; it can be imported into any Range Book, including one you run yourself.\n\nRange Book`))
+          q("UPDATE users SET lapse_warned=? WHERE id=?").run(now(), u.id);
+        else console.error(`The warning for lapsed account ${u.id} couldn't be sent, so it's kept.`);
+        continue;
       }
       if (st.deleteAt < t) {
-        if (HCFG.autoDelete && u.lapse_warned) { deleteAccount(u.id); console.log(`Deleted lapsed account ${u.id} (lapsed ${new Date(st.since).toISOString()}).`); }
-        else console.log(`Lapsed account ${u.id} is past its delete date (AUTO_DELETE_LAPSED is off, so it's kept).`);
+        if (!HCFG.autoDelete) { console.log(`Lapsed account ${u.id} is past its delete date (AUTO_DELETE_LAPSED is off, so it's kept).`); continue; }
+        if (!warned) { console.log(`Lapsed account ${u.id} is past its delete date, but has no confirmed email to warn, so it's kept.`); continue; }
+        if (t - warned < 7 * DAY) continue;
+        // the last look before it's gone for good: with Stripe, and at the account as it is now
+        if (u.stripe_customer && HCFG.stripe.key) await refreshBilling(u.id);
+        const v = q("SELECT * FROM users WHERE id=?").get(u.id), s2 = v && HOSTED_KIT.accountState(v, HCFG, now());
+        if (!v || s2.state !== "lapsed" || s2.deleteAt >= now()) continue;
+        deleteAccount(u.id); console.log(`Deleted lapsed account ${u.id} (lapsed ${new Date(st.since).toISOString()}).`);
       }
     } catch (e) { console.error(`Hosted daily check, account ${u.id}: ${e.message}`); }
   }

@@ -21,7 +21,10 @@ const { badIds } = require("./merge.js");
 const DOC_KEYS = ["calc", "brass", "rifles", "components", "prefs", "trips", "ammo", "notes", "training", "testing"];
 const DATA_SHEET = "RangeBook data";
 
-/* ---------- reading a .zip (backups and .xlsx files are both zips) ---------- */
+/* ---------- reading a .zip (backups and .xlsx files are both zips) ----------
+   Each file in it is a function that unpacks it, to at most the bytes asked for (256 MB otherwise): a few KB of zip can
+   unpack to gigabytes. */
+const TOO_BIG = "That file unpacks to more than Range Book can read.";
 function unzip(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 22) throw new Error("not a zip");
   let eocd = -1;
@@ -35,11 +38,14 @@ function unzip(buf) {
     const method = buf.readUInt16LE(o + 10), csize = buf.readUInt32LE(o + 20), nlen = buf.readUInt16LE(o + 28), elen = buf.readUInt16LE(o + 30), clen = buf.readUInt16LE(o + 32), loc = buf.readUInt32LE(o + 42);
     const name = buf.toString("utf8", o + 46, o + 46 + nlen);
     o += 46 + nlen + elen + clen;
-    files.set(name, () => {
+    files.set(name, (max) => {
       if (buf.readUInt32LE(loc) !== 0x04034b50) throw new Error("bad zip entry");
       const start = loc + 30 + buf.readUInt16LE(loc + 26) + buf.readUInt16LE(loc + 28), raw = buf.subarray(start, start + csize);
       if (method === 0) return Buffer.from(raw);
-      if (method === 8) return zlib.inflateRawSync(raw, { maxOutputLength: 256 * 1024 * 1024 }); // no zip bombs: 256 MB per file at most
+      if (method === 8) {
+        try { return zlib.inflateRawSync(raw, { maxOutputLength: Math.max(1, Math.min(max || 256 * 1024 * 1024, 256 * 1024 * 1024)) }); }
+        catch (e) { if (e && e.code === "ERR_BUFFER_TOO_LARGE") throw new Error(TOO_BIG); throw e; }
+      }
       throw new Error("unsupported zip compression");
     });
   }
@@ -47,31 +53,52 @@ function unzip(buf) {
 }
 
 /* ---------- the data sheet inside an Excel export ---------- */
-const xmlUnesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&");
-const allText = (x) => { let t = ""; x.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (_, v) => { t += xmlUnesc(v); }); x.replace(/<t\s*\/>/g, ""); return t; };
+const cp = (n) => (n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
+const xmlUnesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]{1,6});/gi, (_, h) => cp(parseInt(h, 16))).replace(/&#(\d{1,7});/g, (_, d) => cp(+d)).replace(/&amp;/g, "&");
+/* Finding tags by walking through the text once (2.56.3). A pattern like <row>…</row> starts over at every <row>, so a file of
+   opening tags that never close kept the whole server busy. Each gives [what's in the tag, what's between it and its end]. */
+function* blocks(x, name, tagsOnly) {
+  const open = "<" + name, close = "</" + name + ">";
+  for (let i = 0; ;) {
+    i = x.indexOf(open, i); if (i < 0) return;
+    const a = i + open.length; if (/\w/.test(x[a] || "")) { i = a; continue; }
+    const e = x.indexOf(">", a); if (e < 0) return;
+    if (tagsOnly || x[e - 1] === "/") { yield [x.slice(a, tagsOnly ? e : e - 1), ""]; i = e + 1; continue; }
+    const z = x.indexOf(close, e); if (z < 0) return;
+    yield [x.slice(a, e), x.slice(e + 1, z)]; i = z + close.length;
+  }
+}
+const tags = (x, name) => [...blocks(x, name, true)].map((b) => b[0].slice(0, 4000));
+const valOf = (x) => { const i = x.indexOf("<v>"); if (i < 0) return undefined; const z = x.indexOf("</v>", i); return z < 0 ? undefined : x.slice(i + 3, z); };
+const CELL_MAX = 32767; // characters in one cell, as in Excel
+const allText = (x) => { let t = ""; for (const [, v] of blocks(x, "t")) { t += xmlUnesc(v); if (t.length > CELL_MAX) return t.slice(0, CELL_MAX); } return t; };
+// what's read out of one spreadsheet, all its parts together
+const SHEET_MAX = 80 * 1024 * 1024;
+function partReader(files, max) { let left = max; return (n) => { if (!files.has(n)) return null; if (left <= 0) throw new Error(TOO_BIG); const b = files.get(n)(left); left -= b.length; return b.toString("utf8"); }; }
 // data rows of the "RangeBook data" sheet, column A from row 2, whether the file was saved by Range Book (inline text)
 // or re-saved by Excel, Numbers or Google Sheets (shared strings)
-function readDataSheet(files) {
-  const get = (n) => (files.has(n) ? files.get(n)().toString("utf8") : null);
+function readDataSheet(files, max) {
+  const get = partReader(files, max);
   const wb = get("xl/workbook.xml"); if (!wb) return null;
-  const sm = [...wb.matchAll(/<sheet\b[^>]*>/g)].map((m) => m[0]).find((t) => xmlUnesc((/name="([^"]*)"/.exec(t) || [])[1] || "") === DATA_SHEET);
+  const sm = tags(wb, "sheet").find((t) => xmlUnesc((/name="([^"]*)"/.exec(t) || [])[1] || "") === DATA_SHEET);
   if (!sm) return null;
   const rid = (/r:id="([^"]+)"/.exec(sm) || [])[1];
   const rels = get("xl/_rels/workbook.xml.rels") || "";
-  const rel = [...rels.matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0]).find((t) => (/Id="([^"]+)"/.exec(t) || [])[1] === rid);
+  const rel = tags(rels, "Relationship").find((t) => (/Id="([^"]+)"/.exec(t) || [])[1] === rid);
   let target = rel ? (/Target="([^"]+)"/.exec(rel) || [])[1] : null; if (!target) return null;
   target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
   const sheet = get(target); if (!sheet) return null;
-  const sstXml = get("xl/sharedStrings.xml"), sst = sstXml ? [...sstXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => allText(m[1])) : [];
-  const cells = [];
-  for (const m of sheet.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-    const attrs = m[1], inner = m[2] || "", ref = (/r="([A-Z]+)(\d+)"/.exec(attrs) || []);
+  const sstXml = get("xl/sharedStrings.xml"), sst = sstXml ? [...blocks(sstXml, "si")].map((m) => allText(m[1])) : [];
+  const cells = []; let chars = 0;
+  for (const [a0, inner] of blocks(sheet, "c")) {
+    const attrs = a0.slice(0, 4000), ref = (/r="([A-Z]+)(\d+)"/.exec(attrs) || []);
     if (ref[1] !== "A" || +ref[2] < 2) continue;
     const t = (/t="([^"]+)"/.exec(attrs) || [])[1];
     let v = "";
-    if (t === "s") v = sst[+((/<v>([\s\S]*?)<\/v>/.exec(inner) || [])[1])] || "";
+    if (t === "s") v = sst[+valOf(inner)] || "";
     else if (t === "inlineStr") v = allText(inner);
-    else v = xmlUnesc((/<v>([\s\S]*?)<\/v>/.exec(inner) || [])[1] || "");
+    else v = xmlUnesc(valOf(inner) || "");
+    if ((chars += v.length) > max) throw new Error(TOO_BIG);
     cells.push([+ref[2], v]);
   }
   if (!cells.length) return null;
@@ -86,38 +113,38 @@ const colIndex = (letters) => { let n = 0; for (const ch of letters) n = n * 26 
 function readSheets(buf) {
   let files;
   try { files = unzip(buf); } catch { throw new Error("That isn't an .xlsx file. In Excel or Numbers, save it as an Excel workbook (.xlsx) or a .csv file and try again."); }
-  const get = (n) => (files.has(n) ? files.get(n)().toString("utf8") : null);
+  const get = partReader(files, SHEET_MAX);
   const wb = get("xl/workbook.xml");
   if (!wb) throw new Error("That file doesn't look like a spreadsheet. Save it as an Excel workbook (.xlsx) or a .csv file and try again.");
-  const d1904 = /<workbookPr\b[^>]*date1904="(1|true)"/.test(wb);
+  const d1904 = tags(wb, "workbookPr").some((t) => /date1904="(1|true)"/.test(t));
   const rels = get("xl/_rels/workbook.xml.rels") || "";
-  const relT = new Map([...rels.matchAll(/<Relationship\b[^>]*>/g)].map((m) => [(/Id="([^"]+)"/.exec(m[0]) || [])[1], (/Target="([^"]+)"/.exec(m[0]) || [])[1]]));
-  const sstXml = get("xl/sharedStrings.xml"), sst = sstXml ? [...sstXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => allText(m[1])) : [];
+  const relT = new Map(tags(rels, "Relationship").map((t) => [(/Id="([^"]+)"/.exec(t) || [])[1], (/Target="([^"]+)"/.exec(t) || [])[1]]));
+  const sstXml = get("xl/sharedStrings.xml"), sst = sstXml ? [...blocks(sstXml, "si")].map((m) => allText(m[1])) : [];
   // which cell styles are dates
   const st = get("xl/styles.xml") || "", custom = new Map();
-  for (const m of st.matchAll(/<numFmt\b[^>]*>/g)) { const id = +((/numFmtId="(\d+)"/.exec(m[0]) || [])[1]); const code = xmlUnesc((/formatCode="([^"]*)"/.exec(m[0]) || [])[1] || ""); custom.set(id, code); }
+  for (const t of tags(st, "numFmt")) { const id = +((/numFmtId="(\d+)"/.exec(t) || [])[1]); const code = xmlUnesc((/formatCode="([^"]*)"/.exec(t) || [])[1] || "").slice(0, 300); custom.set(id, code); }
   const isDateFmt = (id) => { if (DATE_IDS.has(id)) return true; const c = custom.get(id); if (!c) return false; const t = c.replace(/"[^"]*"|\[[^\]]*\]|\\./g, ""); return /[dy]/i.test(t) && !/^General$/i.test(t); };
-  const xfs = ((/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st) || [])[1] || "").match(/<xf\b[^>]*\/?>/g) || [];
+  const cx = blocks(st, "cellXfs").next().value, xfs = cx ? tags(cx[1], "xf") : [];
   const dateStyle = xfs.map((x) => isDateFmt(+((/numFmtId="(\d+)"/.exec(x) || [])[1] || 0)));
   const iso = (n) => { const ms = Math.round((n + (d1904 ? 1462 : 0)) * 86400000) + Date.UTC(1899, 11, 30); const d = new Date(ms); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
-  const out = [];
-  for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
-    const tag = m[0], name = xmlUnesc((/name="([^"]*)"/.exec(tag) || [])[1] || ""), hidden = /state="(hidden|veryHidden)"/.test(tag);
+  const out = []; let chars = 0, lines = 0;
+  for (const tag of tags(wb, "sheet").slice(0, 100)) {
+    const name = xmlUnesc((/name="([^"]*)"/.exec(tag) || [])[1] || ""), hidden = /state="(hidden|veryHidden)"/.test(tag);
     let target = relT.get((/r:id="([^"]+)"/.exec(tag) || [])[1]);
     if (!target) continue;
     target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
     const x = get(target); if (!x) continue;
     const rows = [];
-    for (const rm of x.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
-      const rn = +((/\br="(\d+)"/.exec(rm[1]) || [])[1] || rows.length + 1) - 1;
+    for (const [ra, cellsX] of blocks(x, "row")) {
+      const rn = +((/\br="(\d+)"/.exec(ra.slice(0, 4000)) || [])[1] || rows.length + 1) - 1;
       if (rn > 20000) break;
       let ci = 0;
-      for (const cm of (rm[2] || "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-        const a = cm[1], inner = cm[2] || "", ref = /\br="([A-Z]+)\d+"/.exec(a);
+      for (const [ca, inner] of blocks(cellsX, "c")) {
+        const a = ca.slice(0, 4000), ref = /\br="([A-Z]+)\d+"/.exec(a);
         const col = ref ? colIndex(ref[1]) : ci; ci = col + 1;
         if (col > 200) continue;
         const t = (/\bt="([^"]+)"/.exec(a) || [])[1], sIdx = +((/\bs="(\d+)"/.exec(a) || [])[1] || 0);
-        const raw = (/<v>([\s\S]*?)<\/v>/.exec(inner) || [])[1];
+        const raw = valOf(inner);
         let v = null;
         if (t === "s") v = raw != null ? sst[+raw] ?? "" : "";
         else if (t === "inlineStr") v = allText(inner);
@@ -126,9 +153,11 @@ function readSheets(buf) {
         else if (t === "e") v = null;
         else if (raw != null && raw !== "") { const n = Number(raw); v = isFinite(n) ? (dateStyle[sIdx] ? iso(n) : n) : xmlUnesc(raw); }
         if (v === null || v === "") continue;
+        if (typeof v === "string") { v = v.slice(0, CELL_MAX); if ((chars += v.length) > SHEET_MAX) throw new Error(TOO_BIG); }
         (rows[rn] || (rows[rn] = []))[col] = typeof v === "string" ? v.trim() : v;
       }
     }
+    if ((lines += rows.length) > 200000) throw new Error("That spreadsheet has more rows than Range Book can read (200,000).");
     const dense = [];
     for (let i = 0; i < rows.length; i++) { const r = rows[i] || []; const row = []; for (let j = 0; j < r.length; j++) row.push(r[j] === undefined ? null : r[j]); dense.push(row); }
     while (dense.length && !dense[dense.length - 1].some((c) => c !== null && c !== "")) dense.pop();
@@ -137,7 +166,11 @@ function readSheets(buf) {
   return out;
 }
 
-module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, zip, tarEntries }) {
+module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, zip, tarEntries, hosted }) {
+  /* On a hosted Range Book anyone can sign up, so an import there can't be a database file (reading one runs whatever its maker put
+     in it), and the data in it can't be so big that everyone else waits (2.56.3). */
+  const DATA_MAX = (hosted ? 48 : 256) * 1024 * 1024, FILE_MAX = (hosted ? 40 : 256) * 1024 * 1024, ROWS_MAX = hosted ? 20000 : Infinity;
+  const NO_DB = "Database files and nightly backup folders can't be imported here. On your own Range Book, use More › Account › Download backup, then import that .zip.";
   const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
   /* ---------- everything that belongs to one account ---------- */
@@ -200,6 +233,12 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
   const SQLITE_MAGIC = Buffer.from("SQLite format 3\0");
   function nightly(buf, uid) {
     let dbBuf = null, root = "", list = null;
+    if (hosted) {
+      const zipped = buf.length > 4 && buf.readUInt32LE(0) === 0x04034b50;
+      if ((buf.length > 100 && buf.subarray(0, 16).equals(SQLITE_MAGIC)) || (buf[0] === 0x1f && buf[1] === 0x8b) || (buf.length >= 512 && buf.toString("utf8", 257, 262) === "ustar")) throw new Error(NO_DB);
+      if (zipped) { let z = null; try { z = unzip(buf); } catch { return null; } if (!z.has("rangebook-backup.json") && [...z.keys()].some((n) => /(^|\/)rangebook\.db$/.test(n))) throw new Error(NO_DB); }
+      return null;
+    }
     if (buf.length > 100 && buf.subarray(0, 16).equals(SQLITE_MAGIC)) dbBuf = buf;
     else {
       if (buf[0] === 0x1f && buf[1] === 0x8b) { try { buf = zlib.gunzipSync(buf, { maxOutputLength: 1024 * 1024 * 1024 }); } catch { return null; } }
@@ -219,7 +258,10 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     try {
       const me = q("SELECT username FROM users WHERE id=?").get(uid) || {};
       const bq = (sql) => { const st = bk.prepare(sql); return { get: (...a) => st.get(...a), all: (...a) => st.all(...a) }; };
-      const has = new Set(bk.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name));
+      // only plain tables are read: a "view" or a computed column in a made-up file could run for as long as its maker liked (2.56.3)
+      try { bk.exec("PRAGMA trusted_schema=OFF"); } catch {}
+      const has = new Set(bk.prepare("SELECT name, sql FROM sqlite_master WHERE type='table'").all().filter((r) => !/\bAS\s*\(|\bGENERATED\b/i.test(r.sql || "") && !/^\s*CREATE\s+VIRTUAL/i.test(r.sql || "")).map((r) => r.name));
+      if (!has.has("users") || !has.has("user_docs")) throw new Error("That database isn't a Range Book backup.");
       const them = bq("SELECT id FROM users WHERE lower(username)=lower(?)").get(me.username || "");
       if (!them) throw new Error("That backup has no account named \u201c" + (me.username || "") + "\u201d, so there's nothing in it to bring back into yours.");
       // tables a newer Range Book added may be missing from an older backup: they read as empty
@@ -243,12 +285,12 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     let files;
     try { files = unzip(buf); } catch { throw new Error("That file isn't a Range Book backup (.zip), an Excel export from Range Book, or a nightly backup (its rangebook.db, or a .zip of its folder)."); }
     if (files.has("rangebook-backup.json")) {
-      const d = parse(files.get("rangebook-backup.json")().toString("utf8"));
+      const d = parse(files.get("rangebook-backup.json")(DATA_MAX).toString("utf8"));
       if (!d || !Array.isArray(d.loads)) throw new Error("That backup file is damaged.");
       return { d, files, kind: "backup" };
     }
     if (files.has("xl/workbook.xml")) {
-      const text = readDataSheet(files), d = parse(text);
+      const text = readDataSheet(files, DATA_MAX), d = parse(text);
       if (!d || !Array.isArray(d.loads)) throw new Error("That Excel file doesn't have Range Book's data in it. Only Excel exports made with Range Book 2.2 or newer can be imported; use Download backup for a complete copy.");
       return { d, files: null, kind: "excel" };
     }
@@ -284,11 +326,15 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     const { d, files, kind } = readFile(buf, uid);
     if (badIds(d.loads) || badIds(d.docs)) throw new Error("That file has IDs in it that Range Book didn't make, so nothing was imported. Only import backups you trust.");
     const res = { kind, loads: { added: 0, skipped: 0 }, lists: {}, photos: { added: 0, skipped: 0, missing: 0 }, vault: null, from: d.account || null, made: d.exportedAt || null };
+    const rowsIn = [d.loads, d.photos, d.tripPhotos, d.gunPhotos, d.boxPhotos, d.files, d.vault && d.vault.docs].reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
+    if (rowsIn > ROWS_MAX) throw new Error(`That backup has ${rowsIn.toLocaleString("en-US")} loads, photos and files in it. At most ${ROWS_MAX.toLocaleString("en-US")} can be imported at once.`);
     const written = [], t = now(); let bytes = 0;
+    // the words count toward a storage limit too, not only the photos: importing the same made-up file under new ids filled the disk
+    if (room && hosted) { bytes = Buffer.byteLength(JSON.stringify(d.loads)) + Buffer.byteLength(JSON.stringify(d.docs || {})); room(bytes); }
     const save = (f, data) => { bytes += data.length; if (room) room(bytes); written.push(f); fs.writeFileSync(path.join(PHOTO_DIR, f), data); };
     const newFile = (orig) => {
       const ext = (/\.(jpg|jpeg|png|webp)$/i.exec(orig || "") || [, "jpg"])[1].toLowerCase().replace("jpeg", "jpg");
-      const data = files && files.has("photos/" + path.basename(orig || "")) ? files.get("photos/" + path.basename(orig))() : null;
+      const data = files && files.has("photos/" + path.basename(orig || "")) ? files.get("photos/" + path.basename(orig))(FILE_MAX) : null;
       if (!data) { res.photos.missing++; return null; } // listed in the backup, but its file isn't in there
       const f = crypto.randomUUID() + "." + ext;
       save(f, data); return f;
