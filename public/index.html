@@ -134,6 +134,9 @@ html.keeplink,html.keeplink body{overscroll-behavior-y:none}
 body.rbwait,body.rbwait *{cursor:progress!important}
 body.noscroll{overflow:hidden}
 .undotoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:14px;background:var(--fg);color:var(--surface);border-radius:10px;padding:10px 10px 10px 16px;box-shadow:0 4px 18px rgba(0,0,0,.3);font-size:calc(14px*var(--fs));max-width:calc(100vw - 32px)}
+.savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;align-items:center;gap:8px 10px;width:max-content;max-width:min(560px,calc(100vw - 24px));box-sizing:border-box;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:10px 10px 10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:calc(14px*var(--fs))}
+.savebar.bad{border-color:var(--warn)}.savebar[hidden]{display:none}.savebar span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.savebar .btn{flex:none}
+@media (max-width:760px){.savebar{bottom:calc(var(--tabh) + 78px + env(safe-area-inset-bottom,0px))}}
 .undotoast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undotoast .btn{background:transparent;color:var(--accent-soft);border-color:currentColor;font-weight:700;flex:none}
 @media (max-width:760px){.undotoast{bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px))}}
@@ -2032,7 +2035,6 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p class="sub" id="relSub">Your load recipes and chronograph strings. Changes save automatically and sync to your other devices.</p>
     </header>
     <div class="areatabs" id="relSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="true">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="false">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="false">Notes</button></div>
-    <div id="relBanner" class="banner" hidden></div>
     <div id="relRoot"><div class="card"><p class="note">Loading your reloading data…</p></div></div>
   </div>
 
@@ -6909,12 +6911,28 @@ function photoLadder(p,L){
 }
 
 /* ---------- saving ---------- */
-function banner(msg,bad){const b=$("relBanner");if(!msg){b.hidden=true;return;}b.hidden=false;b.textContent=msg;b.classList.toggle("bad",!!bad);}
-function onWriteError(e){
+/* Messages about saving, on whatever page you're on (2.55.94; they used to show only on Reloading). A problem stays until you
+   close it or the same thing saves (tag); a plain note goes away by itself. see: it's kept on this device, with a button to it. */
+window.RB_BAR=(()=>{let b=null,t=null,now={};
+  const hide=()=>{clearTimeout(t);now={};if(b)b.hidden=true;};
+  function show(msg,o){o=o||{};clearTimeout(t);if(!b){b=document.createElement("div");b.className="savebar";b.id="saveBar";b.setAttribute("role","alert");document.body.appendChild(b);}
+    b.innerHTML='<span></span>'+(o.see?'<button class="btn small" type="button" data-see>See what</button>':'')+'<button class="btn small" type="button" data-x aria-label="Close this message">✕</button>';
+    b.firstChild.textContent=msg;b.classList.toggle("bad",!!o.bad);b.hidden=false;now=o;
+    b.querySelector("[data-x]").addEventListener("click",hide);{const s=b.querySelector("[data-see]");if(s)s.addEventListener("click",()=>{hide();const r=$("refOpen");if(r)r.click();});}
+    if(!o.bad)t=setTimeout(hide,8000);}
+  return {show,hide,clear(tag){if(now.tag&&now.tag===tag)hide();},get now(){return now;}};})();
+function banner(msg,bad){if(msg)RB_BAR.show(msg,{bad});}
+function onWriteError(e,tag){
   if(e&&e.status===401){location.reload();return;}
-  if(e&&e.status&&e.message){banner(e.message,true);return;}
-  banner("A change didn't save because the server couldn't be reached. It will retry with your next edit.",true);
+  if(e&&e.kept){RB_BAR.show(e.kept+" couldn't be saved. "+e.message+" Your change is kept on this device.",{bad:true,tag,see:true});return;}
+  if(e&&e.message&&(e.status||e.notLoaded)){RB_BAR.show(/save|ended/i.test(e.message)?e.message:"That wasn't saved. "+e.message,{bad:true,tag});return;}
+  RB_BAR.show("That wasn't saved, because the server couldn't be reached. Check your connection and try again.",{bad:true,tag});
 }
+window.onWriteError=onWriteError;
+// the small "Saving…" text beside a list, once the answer is in (r: the answer, or null when it failed)
+const SAVE_ELS=["saveState","rifleState","compState","rnState","tripState"],WAITING="Waiting to sync";
+function saveSay(id,r){const el=$(id);if(el)el.textContent=r===null?"Not saved":r&&r.queued?WAITING:"Saved";}
+window.addEventListener("rb-synced",()=>SAVE_ELS.forEach(id=>{const el=$(id);if(el&&el.textContent===WAITING)el.textContent="Saved";}));
 function setSaveState(t){const el=$("saveState");if(el)el.textContent=t;}
 function queueSave(id){
   if(readOnly||!isMine(id))return;
@@ -6926,7 +6944,7 @@ function queueSave(id){
       const L=loads.get(id);if(!L)return;
       if(window.TRAJ_AMMO)TRAJ_AMMO(ammo); // a recipe's bullet length reaches Shooting profiles using its ammo
       return API.put("/api/loads/"+id,{data:clone(L)});
-    }).then(()=>{if(ver[id]===my){delete ver[id];setSaveState("Saved");banner(null);}},e=>{delete ver[id];onWriteError(e);setSaveState("");});
+    }).then(r=>{if(ver[id]===my){delete ver[id];saveSay("saveState",r);RB_BAR.clear("load:"+id);}},e=>{delete ver[id];onWriteError(e,"load:"+id);saveSay("saveState",null);});
   },500);
 }
 function queueBrass(){
@@ -6935,7 +6953,7 @@ function queueBrass(){
   clearTimeout(brassTimer);
   brassTimer=setTimeout(()=>{
     brassSaving=brassSaving.then(()=>API.put("/api/doc/brass",{data:{rows:clone(brass)}}))
-      .then(()=>{if(brassVer===my)brassDirty=false;},e=>{brassDirty=false;onWriteError(e);});
+      .then(()=>{if(brassVer===my){brassDirty=false;RB_BAR.clear("brass");}},e=>{brassDirty=false;onWriteError(e,"brass");});
   },600);
 }
 
@@ -7060,7 +7078,7 @@ function queueRifles(){
   clearTimeout(riflesTimer);
   riflesTimer=setTimeout(()=>{
     riflesSaving=riflesSaving.then(()=>API.put("/api/doc/rifles",{data:{rows:JSON.parse(JSON.stringify(rifles)),scopes:JSON.parse(JSON.stringify(scopes)),parts:JSON.parse(JSON.stringify(parts)),cans:JSON.parse(JSON.stringify(cans)),inventory:JSON.parse(JSON.stringify(inv)),mags:JSON.parse(JSON.stringify(mags)),gnotes:JSON.parse(JSON.stringify(gnotes)),serialLock:SER.on}}))
-      .then(()=>{if(riflesVer===my){riflesDirty=false;const el=$("rifleState");if(el)el.textContent="Saved";}},e=>{riflesDirty=false;onWriteError(e);});
+      .then(r=>{if(riflesVer===my){riflesDirty=false;saveSay("rifleState",r);RB_BAR.clear("rifles");}},e=>{riflesDirty=false;onWriteError(e,"rifles");saveSay("rifleState",null);});
   },600);
   const el=$("rifleState");if(el)el.textContent="Saving…";
 }
@@ -7634,7 +7652,7 @@ function drawRelAdd(box,lid,done){
 function queueAmmo(){
   ammoDirty=true;ammoVer++;const my=ammoVer;clearTimeout(ammoTimer);
   ammoTimer=setTimeout(()=>{ammoSaving=ammoSaving.then(()=>API.put("/api/doc/ammo",{data:{rows:JSON.parse(JSON.stringify(ammo))}}))
-    .then(()=>{if(ammoVer===my){ammoDirty=false;const el=$("rifleState");if(el)el.textContent="Saved";}},e=>{ammoDirty=false;onWriteError(e);});},600);
+    .then(r=>{if(ammoVer===my){ammoDirty=false;saveSay("rifleState",r);RB_BAR.clear("ammo");}},e=>{ammoDirty=false;onWriteError(e,"ammo");saveSay("rifleState",null);});},600);
   const el=$("rifleState");if(el)el.textContent="Saving…";
   if(window.TRAJ_AMMO)TRAJ_AMMO(ammo);
 }
@@ -9209,7 +9227,7 @@ function queueComps(){
   compsTimer=setTimeout(()=>{
     if(window.TRAJ_AMMO)TRAJ_AMMO(ammo); // a saved bullet's length reaches Shooting profiles using it
     compsSaving=compsSaving.then(()=>API.put("/api/doc/components",{data:JSON.parse(JSON.stringify(comps))}))
-      .then(()=>{if(compsVer===my){compsDirty=false;const el=$("compState");if(el)el.textContent="Saved";}},e=>{compsDirty=false;onWriteError(e);});
+      .then(r=>{if(compsVer===my){compsDirty=false;saveSay("compState",r);RB_BAR.clear("comps");}},e=>{compsDirty=false;onWriteError(e,"comps");saveSay("compState",null);});
   },600);
   const el=$("compState");if(el)el.textContent="Saving…";
 }
@@ -9941,7 +9959,7 @@ let notes=[],notesDirty=false,notesTimer=null,notesSaving=Promise.resolve(),note
 function queueNotes(){
   notesDirty=true;notesVer++;const my=notesVer;clearTimeout(notesTimer);
   notesTimer=setTimeout(()=>{notesSaving=notesSaving.then(()=>API.put("/api/doc/notes",{data:{rows:JSON.parse(JSON.stringify(notes))}}))
-    .then(()=>{if(notesVer===my){notesDirty=false;const el=$("rnState");if(el)el.textContent="Saved";}},e=>{notesDirty=false;onWriteError(e);});},600);
+    .then(r=>{if(notesVer===my){notesDirty=false;saveSay("rnState",r);RB_BAR.clear("notes");}},e=>{notesDirty=false;onWriteError(e,"notes");saveSay("rnState",null);});},600);
   const el=$("rnState");if(el)el.textContent="Saving…";
 }
 function notesEditing(){const a=document.activeElement,r=$("rnRoot");return !!(a&&r&&r.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName));}
@@ -14012,7 +14030,7 @@ function queueTrips(){
   clearTimeout(tripsTimer);
   tripsTimer=setTimeout(()=>{
     tripsSaving=tripsSaving.then(()=>API.put("/api/doc/trips",tripsBody()))
-      .then(()=>{if(tripsVer===my){tripsDirty=false;const el=$("tripState");if(el)el.textContent="Saved";}},e=>{tripsDirty=false;onWriteError(e);});
+      .then(r=>{if(tripsVer===my){tripsDirty=false;saveSay("tripState",r);RB_BAR.clear("trips");}},e=>{tripsDirty=false;onWriteError(e,"trips");saveSay("tripState",null);});
   },600);
   const el=$("tripState");if(el)el.textContent="Saving…";
   if(window.RB_TRAJ)RB_TRAJ.listChanged();
@@ -15345,7 +15363,7 @@ window.RB_TESTING=(function(){
     // not saved until the list has come from the server, so this device's copy can't replace one it hasn't seen
     if(!loaded){load().then(()=>{if(loaded)save();else state("Not saved yet: no connection. Keep Range Book open and it saves when it can.");});return;}
     saveT=setTimeout(()=>{saving=saving.then(()=>API.put("/api/doc/testing",{data:JSON.parse(JSON.stringify(D))}))
-      .then(()=>{if(dirty===my){dirty=0;state("Saved");}},e=>{dirty=0;state("");if(window.onWriteError)onWriteError(e);});},500);}
+      .then(r=>{if(dirty===my){dirty=0;state(r&&r.queued?WAITING:"Saved");RB_BAR.clear("testing");}},e=>{dirty=0;state("Not saved");onWriteError(e,"testing");});},500);}
   function state(t){msg=t;const e=$("tsState");if(e)e.textContent=t;}
   const sorted=()=>D.sessions.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.created||0)-(a.created||0));
   const gunName=id=>{const r=rifles.find(x=>x.id===id);return r?(r.name||"Unnamed gun"):"";};
@@ -16162,7 +16180,7 @@ const API={
       if(ref){if(method==="DELETE")await dropRefused(ref);else await OFF.add({method,url,body,t:Date.now(),rev:1,who:ref.who,bad:ref.bad,grp:ref.tmp});return {ok:true,queued:true};}}
     if(queueable&&(await OFF.queue()).length){await flushQueue();if((await OFF.queue()).length)return fakeReply(await enqueue(method,url,body));}
     if(method==="GET"&&!window.GUEST&&(await OFF.queue()).length)await flushQueue();
-    let r;const n0=saveNo,wire=method==="PUT"&&!window.GUEST?await wireBody(url,body):body;
+    let r,kept="";const n0=saveNo,wire=method==="PUT"&&!window.GUEST?await wireBody(url,body):body;
     try{
       r=await fetch(url,{method,credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H()),body:wire===undefined?undefined:JSON.stringify(wire)});
     }catch(e){
@@ -16179,11 +16197,11 @@ const API={
     if(queueable){const v=verdict(r,j),keep=upload||(method==="PUT"&&MERGE_RE.test(url));
       // signed out (or someone else signed in): it waits here until this person signs in again; the page then goes to sign-in (2.55.92)
       if(v==="auth"&&window.RB_UID!=null)await enqueue(method,url,body);
-      if(v==="wait"||(v==="maybe"&&keep)){waitABit();return fakeReply(await enqueue(method,url,body));}
+      if(v==="wait"||(v==="maybe"&&(keep||method==="DELETE"||method==="PATCH"))){waitABit();return fakeReply(await enqueue(method,url,body));}
       if(v==="refused"&&keep&&r.status!==402){const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
         if(upload)e.tmp=tmpId();else if(body&&("data" in body)&&wire&&wire.base!==undefined){e.times={};rbDiffPaths(wire.base,body.data).forEach(p=>{e.times[p]=e.t;});}
-        await setAside(e,r,j,wire);}}
-    if(!r.ok){const err=new Error((j&&j.error)||("The server answered with error "+r.status+"."));err.status=r.status;throw err;}
+        await setAside(e,r,j,wire);if(window.RB_REFNAME)kept=RB_REFNAME(e);}}
+    if(!r.ok){const err=new Error((j&&j.error)||("The server answered with error "+r.status+"."));err.status=r.status;if(kept)err.kept=kept;throw err;}
     RB_NET.ok=true;
     if(method==="PUT"||method==="DELETE")await keepSaved(method,url,body,j);
     if(method==="PUT"&&!window.GUEST&&MERGE_RE.test(url)&&body&&("data" in body)&&!("base" in body)){await setSent(url,body.data);
@@ -16223,10 +16241,14 @@ window.API=API;
     const m=/^\/api\/doc\/([a-z]+)$/.exec(e.url);if(m)return DOCN[m[1]]||"A change";
     if(/^\/api\/loads\/[^/]+$/.test(e.url))return e.method==="DELETE"?"Deleting a load":"Load: "+((e.body&&e.body.data&&e.body.data.title)||"Untitled load");
     return e.method==="DELETE"?"Deleting something":"A change";};
+  window.RB_REFNAME=nameOf;
   const list=async()=>(await OFF.refused()).filter(e=>!e.grp);
-  let w=null,arm=null;
+  let w=null,arm=null,had=null;
   window.RB_REFUSED=async()=>{const L=window.GUEST?[]:await list(),b=el("refBanner");if(!b)return;b.hidden=!L.length;
-    el("refText").textContent=L.length+" change"+(L.length===1?"":"s")+" couldn't be saved.";if(w)draw(L);};
+    el("refText").textContent=L.length+" change"+(L.length===1?"":"s")+" couldn't be saved.";if(w)draw(L);
+    // one more than before, found while catching up: say so wherever you are (a save made just now says it itself)
+    const n=L.length,more=had!==null&&n>had,B=window.RB_BAR;had=n;if(!B)return;if(!n){if(B.now.see)B.hide();}
+    else if(more)setTimeout(()=>{if(!B.now.see&&!w)B.show((n===1?"A change":n+" changes")+" couldn't be saved. "+(n===1?"It's":"They're")+" kept on this device.",{bad:true,see:true});},400);};
   const close=()=>{if(!w)return;const x=w;w=null;arm=null;x.classList.remove("on");setTimeout(()=>x.remove(),180);const o=el("refOpen");if(o)o.focus();};
   const save=e=>{const a=document.createElement("a"),d=e.body||{},img=isPhoto(e)&&/^data:image\/(\w+)/.exec(d.data||"");
     a.href=img?d.data:URL.createObjectURL(new Blob([JSON.stringify(d.data===undefined?d:d.data,null,2)],{type:"application/json"}));
@@ -17195,7 +17217,7 @@ async function startApp(user,api){
   // one save at a time, each a snapshot, like the other lists: with two on their way over a slow signal the older could land
   // last, and what was typed meanwhile counted as saved (2.55.82). RB_CALC_PENDING stays on until the newest save is done.
   let saveT=null,saveN=0,savingC=Promise.resolve();
-  window.startTraj(calc,state=>{clearTimeout(saveT);window.RB_CALC_PENDING=true;const my=++saveN;saveT=setTimeout(()=>{savingC=savingC.then(()=>A.put("/api/doc/calc",{data:JSON.parse(JSON.stringify(state))})).catch(()=>{}).finally(()=>{if(my===saveN)window.RB_CALC_PENDING=false;});},800);});
+  window.startTraj(calc,state=>{clearTimeout(saveT);window.RB_CALC_PENDING=true;const my=++saveN;saveT=setTimeout(()=>{savingC=savingC.then(()=>A.put("/api/doc/calc",{data:JSON.parse(JSON.stringify(state))})).then(()=>{if(window.RB_BAR)RB_BAR.clear("calc");},e=>{if(window.onWriteError)onWriteError(e,"calc");}).finally(()=>{if(my===saveN)window.RB_CALC_PENDING=false;});},800);});
   REL=window.startReloading(A,user,showTab);
   // How to Use: every section folds (remembered on this device); the jump links and What's new open a folded one
   if(window.foldAll){foldAll($("panel-help"),"help");foldAll($("panel-account"),"acct");}
@@ -19906,7 +19928,7 @@ window.RB_CHTOOL=(function(){
       d.profiles=d.profiles.filter(x=>!freshSame(x)||d.sessions.some(q=>q.profileId===x.id));d.drills=d.drills.filter(x=>!freshSame(x)||d.sessions.some(q=>q.runs.some(r=>r.drill===x.id)));}
     return d;};
   let clearNext=[]; // lists this save empties on purpose (the server keeps a list a save would empty otherwise)
-  function save(){dirty++;const my=dirty;clearTimeout(saveT);saveT=setTimeout(()=>{const clear=clearNext;clearNext=[];saving=saving.then(()=>API.put("/api/doc/training",clear.length?{data:saveData(),clear}:{data:saveData()})).then(()=>{if(dirty===my)dirty=0;},e=>{dirty=0;if(window.onWriteError)onWriteError(e);});},400);changed();}
+  function save(){dirty++;const my=dirty;clearTimeout(saveT);saveT=setTimeout(()=>{const clear=clearNext;clearNext=[];saving=saving.then(()=>API.put("/api/doc/training",clear.length?{data:saveData(),clear}:{data:saveData()})).then(()=>{if(dirty===my){dirty=0;if(window.RB_BAR)RB_BAR.clear("training");}},e=>{dirty=0;if(window.onWriteError)onWriteError(e,"training");});},400);changed();}
   const editing=()=>{const a=document.activeElement,r=$("trRoot");return !!(a&&r&&r.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));};
   const drills=()=>BUILT.map(b=>Object.assign({},b,{par:T.par[b.id]!==undefined?T.par[b.id]:b.par,built:true})).concat(T.drills.map(d=>Object.assign({},d)));
   const drillOf=id=>drills().find(d=>d.id===id)||null;
