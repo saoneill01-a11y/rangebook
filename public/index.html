@@ -1346,6 +1346,8 @@ body.tripspage #trajJump{display:none!important}
 .delwin .delopt{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:stretch}.delwin .delopt .note{margin:0}.delwin .delopt .btn{white-space:normal}.awaylist{margin-top:16px}
 .pwbox.fixed{background:var(--sunk);cursor:pointer}.fixlock{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none;color:var(--muted)}.fixcart{display:inline-flex;align-items:center;gap:5px}.fixcart .fixlock{width:15px;height:15px}.fixedin{background:var(--sunk)}.fixpan{margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:10px}.fixpan[hidden]{display:none}.fixpan p{margin:0}.fixpan .btn{white-space:normal}.madewarn p{margin:0 0 8px}
 .ammobtn.fixed{cursor:pointer}.ammobtn.fixed::after{display:none}.pairwin .infosheet{max-height:92vh}.pairwin #pairB{display:flex;flex-direction:column;gap:12px}.pairwin .ammopicklist{max-height:46vh;border:1px solid var(--line);border-radius:10px;padding:6px}.pairpick{display:flex;flex-direction:column;gap:6px}.pairpick .lbl{font-weight:600}.pairpick input{width:100%}.pairsel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}.pairsel span{min-width:0;overflow-wrap:anywhere}.pairsel small{display:block;color:var(--muted);font-size:calc(12.5px*var(--fs))}.pairwin p{margin:0}.pairgo{margin:0}
+.shortw{flex:1 1 100%;margin:6px 0}.shortw[hidden]{display:none}
+.rdsuse[hidden]{display:none}.wxrow #tripWxHr{width:auto;margin-left:8px}.wxrow #tripWxHr[hidden]{display:none}
 .trlist{margin:8px 0 12px}.trrow{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.trpic{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:var(--sunk)}.trtxt{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.trtxt .note:empty{display:none}.trrow .row{margin:0}
 .cmpwin .infosheet{max-width:640px;max-height:90vh;overflow-y:auto}
 @media(max-width:560px){.cmppick{grid-template-columns:1fr}}
@@ -1871,6 +1873,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
   <div class="banner awaybanner" id="trajAway" role="note" hidden><b>Put away.</b> This profile isn't on your list, but its trips and rounds still count. <button class="linkbtn" type="button" id="awayBack">Bring it back</button></div>
   <div class="banner samplebanner" id="trajSample" role="note" hidden><b>Sample data.</b> This profile is a made-up example to show how Range Book works. Its velocity and conditions are not real load data. Don't load or shoot anything from it without checking it against a current published load manual for your exact components, and work up safely on your own. Delete it whenever you like.</div>
   <div class="row tripsbar" id="tripsBar"><button class="btn primary" id="tripsGo" type="button">Range trips</button><button class="btn" id="tripsNew" type="button">+ New range trip</button><button class="btn" id="tripsAll" type="button">All groups</button></div>
+  <div id="ozTop" hidden></div>
   <div class="cols tcols">
   <div class="col colL">
   <section class="card" aria-label="Inputs" id="secTInputs">
@@ -2154,11 +2157,12 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>The inputs fold up on a phone</h3>
       <p>On a phone, when you open a profile the <b>Inputs</b> card folds into a one-line summary (bullet, velocity, BC, gun, zero, weather) so the results are near the top. Tap it, or the <b>Inputs</b> link, to open it and change anything. Every other card on a profile (Point-blank range, Bullet path, Range table, Dope card, Range trips and the rest) folds up too: tap its title to close or open it. The app remembers which ones you closed on that phone or computer, and the links at the top open a closed card for you.</p>
       <h3>Range trips</h3>
-      <p>Every profile has a <b>Range trips</b> button at the top: it opens <b>Shooting › Range trips</b> showing only that profile's trips (tap <b>All profiles</b> for everything), with <b>+ New range trip</b>; <b>+ New range trip</b> on the profile starts one too. Tapping a trip opens it on its own page. Its title is the date and place; under it, <b>Profile:</b> opens the profile and <b>Change</b> moves the trip, with its targets, chronograph shots and notes, to another profile (for when the wrong one was picked). The one <b>‹</b> button at the top goes back where you came from: Range trips (to the same place in the list), Home, or the profile. Across the top, a bar of big buttons for the bench (<b>Connect Athlon</b>, <b>Live target</b>, <b>+ Photo</b> and <b>Report</b>) that stays there as you scroll; under it, cards that fold up when you tap their title: <b>Trip details</b>, <b>Chronograph</b>, <b>Targets</b> and <b>Cold-bore shot</b>. A folded card shows a one-line summary (Trip details shows the date and place, and folds by itself once both are filled in). On the right, the profile's <b>Dope card &amp; reticle</b>, worked out for the trip's weather: its temperature, the air pressure from <b>Get weather</b>, and the wind (its speed and <b>Wind from</b>). Anything the trip doesn't have comes from the profile, and nothing on the profile changes. On a phone it comes after the other cards. <b>Import chronograph file</b> and <b>+ Type in shots</b> are under <b>More</b> on the Chronograph card. In <b>Trip details</b>, fill in what you like: date, where, distance, rounds fired, temperature, wind speed and <b>Wind from</b> (o'clock), and notes. The average velocity and SD come from the chronograph's shots. <b>Get weather</b> fills in the temperature and wind speed, and shows one weather report under it: compass direction, gusts, humidity, air pressure, density altitude, and sunrise and sunset (they're on the trip report too). Set <b>Wind from</b> yourself, since it depends on which way you face. If <b>Where</b> is one of your saved ranges with an address, it uses that spot; if you're near a saved range and <b>Where</b> is empty, it fills it in. <b>Import chronograph file</b> reads the same RangeCraft, Garmin Xero, MagnetoSpeed and LabRadar files as Reloading; each string is kept with its shots, average, SD and ES, and the trip's average velocity and SD are worked out from all of them (tap <b>Remove</b> on a string you don't want). Add target photos and tap one to measure its groups, the same way as in Reloading; printed Range Book targets are read by themselves. <b>Print a target</b> at the bottom of the Targets card opens the printable targets in Tools, set up for the trip: the trip's load, date, distance and gun go at the top of every target you print there (change any of them first, or tick <b>Print blank</b>), and <b>‹ Back to the trip</b> takes you back. The trip list shows the best group from each trip and how many rounds you've logged. Once the chronograph has shots, <b>Use … as this profile's muzzle velocity</b> shows on the Chronograph card. <b>Report</b>, in the row of buttons at the top of a trip (it stays there as you scroll), opens a PDF with the details, notes, chronograph strings and target photos with the groups drawn on, ready to print or save. You don't need a reloading load for any of this, so it works just as well for factory ammo. Your Reloading photos and data stay where they are. In <b>Chronograph</b>, each string shows its shots in numbered boxes, the same as a group in Reloading. Type over a shot to fix it, or empty its box to delete it (Undo brings it back). Typed-in strings have <b>+ Shot</b> to add one. The average, SD and ES update, and <b>Undo</b> puts them back. To type velocities in yourself, tap <b>+ Type in shots</b> for a new string with 5 boxes.</p>
+      <p>Every profile has a <b>Range trips</b> button at the top: it opens <b>Shooting › Range trips</b> showing only that profile's trips (tap <b>All profiles</b> for everything), with <b>+ New range trip</b>; <b>+ New range trip</b> on the profile starts one too. Tapping a trip opens it on its own page. Its title is the date and place; under it, <b>Profile:</b> opens the profile and <b>Change</b> moves the trip, with its targets, chronograph shots and notes, to another profile (for when the wrong one was picked). The one <b>‹</b> button at the top goes back where you came from: Range trips (to the same place in the list), Home, or the profile. Across the top, a bar of big buttons for the bench (<b>Connect Athlon</b>, <b>Live target</b>, <b>+ Photo</b> and <b>Report</b>) that stays there as you scroll; under it, cards that fold up when you tap their title: <b>Trip details</b>, <b>Chronograph</b>, <b>Targets</b> and <b>Cold-bore shot</b>. A folded card shows a one-line summary (Trip details shows the date and place, and folds by itself once both are filled in). On the right, the profile's <b>Dope card &amp; reticle</b>, worked out for the trip's weather: its temperature, the air pressure from <b>Get weather</b>, and the wind (its speed and <b>Wind from</b>). Anything the trip doesn't have comes from the profile, and nothing on the profile changes. On a phone it comes after the other cards. <b>Import chronograph file</b> and <b>+ Type in shots</b> are under <b>More</b> on the Chronograph card. In <b>Trip details</b>, fill in what you like: date, where, distance, rounds fired, temperature, wind speed and <b>Wind from</b> (o'clock), and notes. The average velocity and SD come from the chronograph's shots. If <b>Rounds fired</b> is blank or lower than the shots the chronograph has, <b>Use … from the chronograph</b> fills it in; fouling and sighter shots you didn't record still need adding. <b>Get weather</b> fills in the temperature and wind speed, and shows one weather report under it: compass direction, gusts, humidity, air pressure, density altitude, and sunrise and sunset (they're on the trip report too). On a trip from another day it gets that day's weather: pick the time of day beside the button (it starts at the time of your shots when it knows it, or noon). If a trip has another day's weather on it, the report says so in red. Set <b>Wind from</b> yourself, since it depends on which way you face. If <b>Where</b> is one of your saved ranges with an address, it uses that spot; if you're near a saved range and <b>Where</b> is empty, it fills it in. <b>Import chronograph file</b> reads the same RangeCraft, Garmin Xero, MagnetoSpeed and LabRadar files as Reloading; each string is kept with its shots, average, SD and ES, and the trip's average velocity and SD are worked out from all of them (tap <b>Remove</b> on a string you don't want). Add target photos and tap one to measure its groups, the same way as in Reloading; printed Range Book targets are read by themselves. <b>Print a target</b> at the bottom of the Targets card opens the printable targets in Tools, set up for the trip: the trip's load, date, distance and gun go at the top of every target you print there (change any of them first, or tick <b>Print blank</b>), and <b>‹ Back to the trip</b> takes you back. The trip list shows the best group from each trip and how many rounds you've logged. Once the chronograph has shots, <b>Use … as this profile's muzzle velocity</b> shows on the Chronograph card. <b>Report</b>, in the row of buttons at the top of a trip (it stays there as you scroll), opens a PDF with the details, notes, chronograph strings and target photos with the groups drawn on, ready to print or save. You don't need a reloading load for any of this, so it works just as well for factory ammo. Your Reloading photos and data stay where they are. In <b>Chronograph</b>, each string shows its shots in numbered boxes, the same as a group in Reloading. Type over a shot to fix it, or empty its box to delete it (Undo brings it back). Typed-in strings have <b>+ Shot</b> to add one. The average, SD and ES update, and <b>Undo</b> puts them back. To type velocities in yourself, tap <b>+ Type in shots</b> for a new string with 5 boxes.</p>
       <h3>Shot groups</h3>
       <p>On a range trip, <b>Targets</b> has a <b>Shot groups</b> card: a small picture of each group; tap one to open it. Each hole is colored slow (blue) to fast (red) against that group's average, with its velocity beside it, and under it are the group size, average, SD and ES, and how to dial to center the group. <b>Chart</b> / <b>Photo</b> switches a Live target group to the real paper, the <b>Zoom</b> slider zooms in, and <b>Hide circle and center</b> clears those marks. Tap a shot for <b>Delete shot</b>, or drag a Live target shot to where it really hit. A velocity that isn't on any hole (a shot off the paper, or a hole you marked yourself) is marked <b>Off target</b> on the Chronograph card: tap <b>Off target</b> to delete it, or put it on a hole that has no velocity (the likely one is listed first).</p>
       <h3>True zero</h3>
-      <p>A range trip's <b>True zero</b> tile, under <b>Targets</b>, works out where your scope is really zeroed from how high or low the groups landed. It uses each group's center against its aim point (mark the aim point when you measure), only up and down, with this trip's temperature and the trip's Shooting profile. The far zero shows in big numbers at the top of the tile, even when it's folded; open it for the near zero, with a picture of the bullet's path for the profile's zero and the real one, each group's offset with a tick box (untick a group you shot with a different hold, or after moving the scope, and it's left out), and <b>How sure</b>: how close it can pin the zero down from how many shots you fired and how well the groups agree. If the groups are on the aim point as closely as your shots can tell, it says your zero looks right instead.</p>
+      <p>A range trip's <b>True zero</b> tile, under <b>Targets</b>, works out where your scope is really zeroed from how high or low the groups landed. It uses each group's center against its aim point (mark the aim point when you measure), only up and down, with this trip's temperature and the trip's Shooting profile. The far zero shows in big numbers at the top of the tile, even when it's folded; open it for the near zero, with a picture of the bullet's path for the profile's zero and the real one, each group's offset with a tick box (untick a group you shot with a different hold, or after moving the scope, and it's left out), and <b>How sure</b>: how close it can pin the zero down from how many shots you fired and how well the groups agree. If the groups are on the aim point as closely as your shots can tell, it says your zero looks right instead. With another of the gun's ammo (not the one it's zeroed with), it saves how high or low that ammo hits instead and leaves the gun's zero alone. If the zero is locked, the button says so before it changes it.</p>
+      <p>Each trip remembers the zero it was shot with. When you change a profile's zero, earlier groups are still worked out from the old one, and photos you add later that day go with the new one. <b>Change</b> beside <b>Shot with the zero at</b> puts it right if it's wrong. Around the aim point, <b>All groups</b> only puts together groups shot with the same zero.</p>
       <p><b>Use … as this profile's zero</b> puts the new zero into the profile, so its dope card and range table match where the rifle really shoots (tap <b>Undo</b> to put it back). Or leave the profile alone and move the scope the clicks it shows. It assumes you held or dialed what the profile's dope says for each distance; at long range a high or low group can also mean the velocity is off, which <b>True up velocity</b> on the profile handles.</p>
       <h3>All your groups</h3>
       <p>Once a range trip has two or more measured groups, its <b>Targets</b> section shows <b>All groups together</b>: every group from that day on one target, each in its own color, with how big they are all together, the mean radius (the average distance of the shots from their center) and where the center is. <b>Around the aim point</b> lines them up on the aim point you marked, so you see where the gun really hits, zero shifts included; <b>Around each center</b> moves each group onto its own center, so you see only how tight it shoots. Groups at one distance are in inches (cm); mixed distances are in MOA. A group without an aim point is left out around the aim point, and the card says so.</p>
@@ -2181,7 +2185,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Printable targets</h3>
       <p>Under <a class=goto href=#go data-go=targets>Tools › Printable targets</a> are targets made for Range Book. On regular <b>Letter (8.5 × 11 in)</b> paper: 1 big aim point, 5 aim points, and a 9-point ladder grid. On <b>Tabloid / Ledger (11 × 17 in)</b> paper: 1 big aim point with 1- to 4-inch rings for zeroing or long range, 6 big aim boxes, and a 12-point ladder grid. Most home printers can't print 11 × 17, but a print shop or office store can; ask for Actual size on Tabloid / Ledger paper. Bigger targets from a home printer are made of <b>two Letter pages taped together (11 × 16 in)</b>: 1 big aim point with rings out to 5 inches, 2 big aim points with rings out to 3 inches, 4 aim points with rings out to 2 inches, and an 8-point ladder grid. Print both pages at Actual size (they print sideways), cut page 1 along its dashed line, lay it over the gray strip at the top of page 2 so the cut edge sits on the line and the grid lines meet, and tape the whole seam on the back so it lies flat. These have bigger corner squares and a small black square on each side, which is how the app knows it's a two-page target. For long range there's also <b>Long range: big diamond</b> on Letter, 11 × 17, two Letter pages and a <b>24 × 36 poster</b>: a big black diamond with an orange middle (and black bars on the poster) that you can find from several hundred yards, with a normal aim point in its white center. A print shop or office store prints the poster; ask for Actual size. It prints fine in black and white too. The app tells all the sizes apart on its own when you measure a photo or use Live target. The background is a grid of 1-inch squares, and each aim point (a light red circle with a solid black center dot) sits in the middle of a square, so you can count inches by eye. The page has a 1-inch black square in each corner (the top-left one is hollow so the app knows which way is up). Tap <b>Open PDF to print</b> and print at <b>Actual size (100%)</b>; the 1-inch line at the bottom should measure exactly 1 inch.</p>
       <p><b>Fun targets</b>, in all three sizes: a <b>Silhouette</b> (head, chest, both shoulders and hips), an <b>Armed threat</b> (a masked gunman: head, chest and hips), and a <b>Whitetail deer</b>, <b>Elk</b> and <b>Turkey</b> with the aim point on the heart and lungs. The animals are drawn smaller than life, and the page says how far away a real one would look: on Letter paper the deer is 1/10 size, so at 100 yards it looks like a real deer at 1,000 yards. <b>Color</b> or <b>Black and white</b> at the top of the page picks how they print (Range Book remembers it on that device). The animals on each paper stand on the same line, and a small black square on the left side tells Range Book which animal it is. The pictures are light, so a hole still shows up dark in the photo, and measuring a photo works the same as on the other targets.</p>
-      <p>Write the charge for each aim point on its line before you shoot. Afterwards, photograph the whole page with all four squares showing, add the photo to the load, and tap <b>Measure groups</b>. It finds the page, sets the scale, corrects for an angled photo, and marks the holes around every aim point by itself. Aim points with no holes are left out. Check each group and pick its charge, then Save. If it doesn't find the page, tap <b>Read printed target</b> after a better photo, or measure by hand.</p>
+      <p>Write the charge for each aim point on its line before you shoot. Afterwards, photograph the whole page with all four squares showing, add the photo to the load, and tap <b>Measure groups</b>. It finds the page, sets the scale, corrects for an angled photo, and marks the holes around every aim point by itself. Aim points with no holes are left out. Check each group and pick its charge, then Save. The ladder gets each group's size; move a group to another charge later and its size moves with it. If it doesn't find the page, tap <b>Read printed target</b> after a better photo, or measure by hand.</p>
       <h3>Measure sight height (height over bore)</h3>
       <p>The distance from the center of the bore to the center of the scope. It matters most at short range.</p>
       <ol>
@@ -3068,6 +3072,21 @@ window.RB_WX=(()=>{
         pAlt:A.pAlt,alt:A.alt,dAlt:A.dAlt,
         wind:isFinite(c.wind_speed_10m)?c.wind_speed_10m:null,dir:isFinite(c.wind_direction_10m)?c.wind_direction_10m:null,gust:isFinite(c.wind_gusts_10m)?c.wind_gusts_10m:null,
         elev:isFinite(j.elevation)?j.elevation*3.28084:null,tz:typeof j.timezone==="string"&&j.timezone!=="GMT"?j.timezone:null,at:Date.now()};
+    },
+    /* the weather at a spot at an hour (0 to 23, its own time) of another day, up to about two weeks ahead (2.55.99). The forecast
+       service keeps about three months; older days come from the same people's archive. One day is asked for once. */
+    async day(lat,lon,ymd,hr){
+      const ago=Math.round((Date.parse(W.today()+"T12:00Z")-Date.parse(ymd+"T12:00Z"))/864e5),k=f4(lat)+","+f4(lon)+","+ymd,off=n=>new Date(Date.parse(ymd+"T12:00Z")+n*864e5).toISOString().slice(0,10);let j=W._d&&W._d.k===k?W._d.j:null;
+      if(!j){const r=await fetch((ago>85?"https://archive-api.open-meteo.com/v1/archive":"https://api.open-meteo.com/v1/forecast")+"?latitude="+f4(lat)+"&longitude="+f4(lon)+"&start_date="+off(-1)+"&end_date="+off(1)+"&timeformat=unixtime&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto");
+        if(!r.ok){const e=new Error("There's no weather for that day.");e.none=r.status===400;throw e;}j=await r.json();W._d={k,j};}
+      // the service counts hours with today's clock offset, so in winter a summer day's noon is an hour off: find the hour by the spot's own clock that day
+      const F=new Intl.DateTimeFormat("en-CA",{timeZone:typeof j.timezone==="string"&&j.timezone||"UTC",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}),want=ymd+" "+String(hr).padStart(2,"0"),
+        hrOf=t=>{const o={};F.formatToParts(new Date(t*1000)).forEach(x=>{o[x.type]=x.value;});return o.year+"-"+o.month+"-"+o.day+" "+o.hour;};
+      const H=j.hourly||{},ix=(H.time||[]).findIndex(t=>hrOf(t)>=want),v=n=>{const x=(H[n]||[])[ix];return x==null||!isFinite(x)?null:+x;},T=v("temperature_2m"),P=v("surface_pressure"),RH=v("relative_humidity_2m");
+      if(T==null||!(P>300)){const e=new Error("There's no weather for that day yet.");e.none=true;throw e;}
+      const A=W.air(T,RH,P);
+      return {temp:T,rh:RH,dew:v("dew_point_2m"),hpa:P,inHg:P*0.0295300,pAlt:A.pAlt,alt:A.alt,dAlt:A.dAlt,wind:v("wind_speed_10m"),dir:v("wind_direction_10m"),gust:v("wind_gusts_10m"),
+        elev:isFinite(j.elevation)?j.elevation*3.28084:null,tz:typeof j.timezone==="string"&&j.timezone!=="GMT"?j.timezone:null,at:H.time[ix]*1000};
     },
     /* sunrise and sunset (2.43.1) for a spot on a day ("YYYY-MM-DD"), worked out on the phone (no signal needed): the usual
        sunrise equation, good to about a minute, for the top of the sun at a flat horizon (what almanacs list). Returns times
@@ -4477,7 +4496,7 @@ else{try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArr
    a profile that isn't in state.loads. cur() returns it while SCR is on; it's kept only in this device's localStorage
    (QC_KEY) so the tool opens where you left it. Opening the Shooting tab moves #trajDetail back (scratchOff). */
 let SCR=false,SCRATCH=null,SCR_PREV="list";const QC_KEY="rangebook.quickcalc2";
-function save(){if(SCR&&SCRATCH){try{localStorage.setItem(QC_KEY,JSON.stringify(SCRATCH));}catch(e){}}try{syncZeros();}catch(e){}PERSIST(state);}
+function save(){if(SCR&&SCRATCH){try{localStorage.setItem(QC_KEY,JSON.stringify(SCRATCH));}catch(e){}}try{syncZeros();}catch(e){}try{noteZeros();}catch(e){}PERSIST(state);}
 const $=id=>document.getElementById(id);
 const ZC=["var(--z1)","var(--z2)","var(--z3)","var(--moa)"];
 function cur(){if(SCR&&SCRATCH)return SCRATCH;const l=state.loads.find(l=>l.id===state.cur)||state.loads[0];if(l&&!l.zpb)migZ(l);return l;}
@@ -4507,7 +4526,7 @@ function fillSelect(){
   // your profiles couldn't load: say so, instead of showing the sample as if it were all you had
   if(window.RB_CALC_MISSING){const r=$("trajList");r.innerHTML='<div class="card"><p class="note">Your profiles couldn\'t load. They\'re still on the server.</p><div class="row"><button class="btn primary" type="button" id="calcRetry">Try again</button></div></div>';
     $("calcRetry").addEventListener("click",()=>{if(window.RB_LOADRETRY)RB_LOADRETRY();});return;}
-  try{syncZeros();}catch(e){}
+  try{syncZeros();}catch(e){}try{noteZeros();}catch(e){}
   const root=$("trajList");try{syncAutoNames();}catch(e){}
   let fixed=false;state.loads.forEach(l=>{if(l.cart===undefined){l.cart=guessCart(l);fixed=true;}if(!l.zpb){migZ(l);fixed=true;}if(l.cart&&window.RB_CARTS){const c=RB_CARTS.canon(l.cart);if(c!==l.cart){l.cart=c;fixed=true;}}});if(fixed)save();
   let h='<div class="card"><div class="row"><button class="btn primary" id="newBtn" type="button">+ New profile</button></div>';
@@ -4519,7 +4538,7 @@ function fillSelect(){
     const m=l.sg?[G.gun?"":l.rifleName||"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · ")||"Shotgun profile":[[pbz>0?"Point-blank "+U.s("yd",pbz,0):"",uz.length?"zeros "+uz.map(z=>U.n("yd",z,0)).join(", ")+" "+U.u("yd"):""].filter(Boolean).join(", ").replace(/^z/,"Z")||"No zeros",l.rifleName&&!G.gun?l.rifleName:"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · ");
     const zt=G.gun?zoffTxt(l):"";
     // under its gun (2.55.3): the ammo's name only (the gun, its cartridge and the shared zeros are in the gun's header)
-    const m2=G.gun?[zt?"Hits "+zt:"",l.sg?"Shotgun":pbz>0?"Point-blank "+U.s("yd",pbz,0):"",l.ownZero?"Own zero: "+zText(l):"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · "):m;
+    const m2=G.gun?[zt?"Hits "+zt:"",l.sg?"Shotgun":pbz>0?"Point-blank "+U.s("yd",pbz,0):"",l.ownZero?"Own zero: "+zText(l)+(ownNow(l)?" (check it: the gun's zero changed)":""):"",nt?nt+" range trip"+(nt===1?"":"s"):""].filter(Boolean).join(" · "):m;
     return '<div class="gtile'+(G.gun?' ammotile':'')+'" data-tfid="'+escL(l.id)+'">'+(G.grip?'<span class="ammogrip" title="Drag to reorder" aria-hidden="true">'+GRIP_SVG+'</span>':'')+'<button class="loaditem" type="button" data-topen="'+escL(l.id)+'"><span class="t">'+(G.zero?'<span class="chip zchip">Zero</span> ':'')+(G.gun&&l.ownZero?'<span class="chip offchip">Own zero</span> ':'')+escL(G.gun?ammoTitle(l):(l.name||"Untitled profile"))+(l.lr?' <span class="chip lrchip">Long range</span>':'')+(window.RB_SHARES?RB_SHARES.badge("profile",l.id):'')+(l.ammoId&&window.RB_AMMO_SUB&&RB_AMMO_SUB(l.ammoId)?' <span class="chip subchip">Subsonic</span>':'')+(fitCheck(l)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+(d?'<span class="d">'+escL(d)+'</span>':'')+(m2?'<span class="m">'+escL(m2)+'</span>':'')+'</button>'+
       (G.gun||G.away?'':'<button type="button" class="favstar" data-tfav="'+escL(l.id)+'" aria-pressed="'+!!l.fav+'" aria-label="'+(l.fav?'Remove '+escL(l.name||"this profile")+' from favorites':'Add '+escL(l.name||"this profile")+' to favorites')+'" title="'+(l.fav?'Favorite':'Mark as a favorite')+'">'+TSTAR(l.fav)+'</button>')+'</div>';
   };
@@ -4910,7 +4929,7 @@ window.foldAll=(root,prefix)=>{if(!root)return;root.querySelectorAll("section.ca
 [["#secTWx","wx"],["#secTAmmo","ammooff"],["#secTCan","can"],["#secTChart","chart"],["#secTTable","table"],["#trajDetail [aria-label='True up']","trueup"],["#secTDope","dope"],["#secTRanges","ranges"]].forEach(([q,k])=>foldCard(document.querySelector(q),k));
 // where the Shooting list was scrolled to when a profile was opened from it (2.55.10): ‹ Profiles goes back there
 let LIST_Y=0;
-function openTraj(id){if(TVIEW==="list"&&$("trajList")&&!$("trajList").hidden)LIST_Y=window.scrollY;try{syncZeros();}catch(e){}sweepNewProf(id);state.cur=id;save();showTrajView("detail");fillInputs();trajHead();try{scopeCols(cur());}catch(e){}render();setInOpen(!isPhone());if(window.RB_TRIPS)RB_TRIPS.show();
+function openTraj(id){if(TVIEW==="list"&&$("trajList")&&!$("trajList").hidden)LIST_Y=window.scrollY;try{syncZeros();}catch(e){}try{noteZeros();}catch(e){}sweepNewProf(id);state.cur=id;save();showTrajView("detail");fillInputs();trajHead();try{scopeCols(cur());}catch(e){}render();setInOpen(!isPhone());if(window.RB_TRIPS)RB_TRIPS.show();
   {const ps=$("profShare");if(ps){if(window.RB_SHARES&&!window.GUEST)RB_SHARES.tile(ps,"profile",id);else ps.hidden=true;}}
   window.scrollTo(0,0);}
 /* a profile left without a name is named after its gun and ammo ("gun - ammo"), and keeps up as they change */
@@ -4994,10 +5013,19 @@ window.RB_TRAJ={
   all(){return state.loads.filter(l=>!(window.RB_CALC_MISSING&&l.builtin)).map(l=>({id:l.id,sg:!!l.sg,pats:(l.patterns||[]).length,fav:profFav(l),favN:profFav(l)?profFavN(l):null,name:l.name||"Untitled profile",rifleId:l.rifleId||null,partId:l.partId,ammoId:l.ammoId||null,cart:l.cart||"",away:!!l.away}));},
   canSel(id){const l=state.loads.find(x=>x.id===id);return l?canSelOf(l):"";},
   // True zero on a range trip (2.47.57): the zero box in use (or the first one) takes the worked-out zero. Returns what was there, for undo.
+  // who else goes by this profile's zero: {n: ammo sharing the gun's zero, lock: {d}, second: it's another ammo on the gun's zero, mine: its own typed or saved difference}
+  zeroInfo(id){const L=state.loads.find(l=>l.id===id);if(!L)return {n:1,lock:null};const K=lockOf(L);
+    return {n:L.rifleId&&!L.ownZero?gunProfs(L.rifleId).filter(o=>!o.ownZero).length:1,lock:K?{d:K.d}:null,second:!!L.rifleId&&!L.ownZero&&!isZeroAmmo(L),by:L.rifleId?ammoTitle(zeroAmmoOf(L.rifleId)):"",mine:zsrcOf(L)==="mine"&&L.zoff?{up:num(L.zoff.up)||0,z:num(L.zoff.z)}:null};},
+  // the zero it has now, to keep with a trip: {z: yards, off: {up, right} MOA for another ammo on the gun's zero, own: its own zero}
+  zeroNow(id){const L=state.loads.find(l=>l.id===id);if(!L)return null;if(!L.zpb)migZ(L);return zeroStamp(L);},
   setZero(id,z){const L=state.loads.find(l=>l.id===id);if(!L||!(z>0))return null;if(!L.zpb)migZ(L);const was={z:L.z.slice(),adj:L.adj};
     let ai=Math.round(L.adj||0)-1;if(!(ai>=0&&ai<3)){ai=L.z.slice(0,3).findIndex(v=>num(v)>0);if(ai<0)ai=0;L.adj=ai+1;}
     L.z[ai]=Math.round(z);save();if(L===cur()&&TVIEW==="detail"&&!SCR){fillInputs();render();}return was;},
   putZero(id,was){const L=state.loads.find(l=>l.id===id);if(!L||!was)return;L.z=was.z.slice();L.adj=was.adj;save();if(L===cur()&&TVIEW==="detail"&&!SCR){fillInputs();render();}},
+  // another ammo on the gun's zero hits this far up (MOA) with the gun zeroed at z: its own numbers on the Zero ammo card (2.55.99)
+  setOff(id,up,z){const L=state.loads.find(l=>l.id===id);if(!L)return null;const was={zoff:L.zoff?Object.assign({},L.zoff):null,zsrc:L.zsrc},A=ammoOff(L);
+    L.zoff={up:Math.round(up*1000)/1000,right:A&&num(A.right)||0,z};L.zsrc="mine";save();if(L===cur()&&TVIEW==="detail"&&!SCR){fillInputs();render();}return was;},
+  putOff(id,was){const L=state.loads.find(l=>l.id===id);if(!L||!was)return;if(was.zoff)L.zoff=was.zoff;else delete L.zoff;if(was.zsrc)L.zsrc=was.zsrc;else delete L.zsrc;save();if(L===cur()&&TVIEW==="detail"&&!SCR){fillInputs();render();}},
   setPart(id,partId){const L=state.loads.find(l=>l.id===id);if(!L)return;L.partId=partId||"";const r=rifleOf(L);if(r){L.rifleName=r.name||"";const rs=num(r.sightHeight),tw=num(r.twist);if(rs>0){L.sh=rs;L._rifleSh=rs;}if(tw>0){L.twist=tw;L._rifleTw=tw;}}save();if(L===cur()&&TVIEW==="detail"){fillInputs();fillRifle();render();}},
   forTools(){return shownProfs().concat(SCR&&SCRATCH?[SCRATCH]:[]).map(l=>({id:l.id,label:l.name||"Untitled profile",rifleId:l.rifleId||null,w:num(l.w),d:num(l.cal),l:num(l.blen),tip:num(l.tip),twist:num(l.twist),mv:num(l.mv),temp:num(l.temp),alt:num(l.alt)}));},
   where(){return TVIEW==="detail"&&!SCR?state.cur:null;},
@@ -5022,7 +5050,10 @@ window.RB_TRAJ={
   // conditions, or add dmv (fps) to the velocity while keeping the same sight setting.
   solve(id,o){
     if(SCR&&SCRATCH&&id===SCRATCH.id)return RB_TRAJ.solveObj(SCRATCH,o);
-    const L0=state.loads.find(l=>l.id===id);if(!L0)return {err:"That Shooting profile is gone."};return RB_TRAJ.solveObj(L0,o);},
+    const L0=state.loads.find(l=>l.id===id);if(!L0)return {err:"That Shooting profile is gone."};
+    // o.was: with the zero (and this ammo's difference) a trip was shot with
+    if(o&&o.was){const W=o.was;o=Object.assign({},o);delete o.was;return RB_TRAJ.solveObj(Object.assign({},L0,{z:[W.z,null,null,null],adj:1,zpb:1,_off:W.off||null}),o);}
+    return RB_TRAJ.solveObj(L0,o);},
   // the reticle hold for Live target (2.33): a profile, a distance (yards) and an optional zero (yards) in place of the profile's.
   // Returns {err} or the reticle (unit, look, picture), the hold in marks (dx right, dy down), and what a mark covers (in per mark).
   liveRet(id,x,zOver){
@@ -5220,6 +5251,29 @@ function syncZeros(){
     ms.forEach(o=>{if(o===ref)return;if(ALIGNED.get(o)!==rid){if(ref&&zeroKey(o)!==zeroKey(ref))setZeros(o,ref,true);ALIGNED.set(o,rid);}
       else if(src&&zeroKey(o)!==zeroKey(src)){setZeros(o,src,false);delete o.zeroNote;}});
     if(ref){ALIGNED.set(ref,rid);ZK.set(rid,zeroKey(ref));}});}
+/* the zero a range trip's groups were shot with (2.55.99): when a profile's zero, or where its ammo hits, changes, its trips are
+   told what it was (RB_TRIPS.zeroWas), so their groups are still read against the zero they were shot with.
+   ZS: each profile's zero as last seen (not saved). L.ozG: the gun's zero when an ammo's own zero was set; L.ozDial: you dial for it. */
+const ZS=new Map();
+function zeroStamp(L){const z=zeroDist(L);if(!(z>0))return null;const o={z:Math.round(z*100)/100},A=ammoOff(L),r3=v=>Math.round((v||0)*1000)/1000;
+  if(A&&(Math.abs(A.up)>=.005||Math.abs(A.right)>=.005))o.off={up:r3(A.up),right:r3(A.right)};if(L.ownZero)o.own=1;return o;}
+function noteZeros(){state.loads.forEach(L=>{if(!L.id||L.sg)return;const z=zeroDist(L),src=L.zsrc||(L.zoff?"mine":"est"),p=ZS.get(L.id),
+    key=JSON.stringify([z,!!L.ownZero,isZeroAmmo(L),src,src==="mine"&&L.zoff?[L.zoff.up,L.zoff.right]:0]);
+  if(p&&p.key!==key&&p.st){if(window.RB_TRIPS&&RB_TRIPS.zeroWas)RB_TRIPS.zeroWas(L.id,p.st);if(L.zoff&&L.zoff.z==null&&p.z!==z)L.zoff.z=p.st.z;}
+  if(L.ownZero){const g=gunZeroFor(L);if(g>0&&(L.ozG==null||(p&&p.own&&p.z!==z&&z>0)))L.ozG=g;}else if(L.ozG!=null||L.ozDial){delete L.ozG;delete L.ozDial;}
+  ZS.set(L.id,{key,z,own:!!L.ownZero,st:zeroStamp(L)||(p&&p.st)||null});});}
+// the gun's zero distance, for an ammo that has its own
+function gunZeroFor(L){const Z=L.rifleId?zeroAmmoOf(L.rifleId):null;return Z&&Z!==L&&!Z.ownZero?zeroDist(Z):null;}
+/* an ammo's own zero after the gun was zeroed at another distance: where it's zeroed now if the scope is left alone for it.
+   {from, to: the gun's zero then and now, now: its own zero, z: what it works out to, or null} */
+function ownNow(L){if(!L||!L.ownZero||L.ozDial||!(L.ozG>0))return null;const g=gunZeroFor(L),o=zeroDist(L);if(!(g>0)||!(o>0)||Math.round(g)===Math.round(L.ozG))return null;
+  let z=null;try{const Z=zeroAmmoOf(L.rifleId),sim=x=>effMV(x)>0&&num(x.w)>0&&num(x.sh)!=null?simulate(Object.assign({},x,{mv:effMV(x),lr:true})):null,SL=sim(L),SZ=sim(Z);
+    if(SL&&SZ){const an=(S,x,d)=>(num(x.sh)-S.at(S.G,d))/d,t=an(SL,L,o)+an(SZ,Z,g)-an(SZ,Z,L.ozG),path=x=>SL.at(SL.G,x)+x*t-num(L.sh);
+      for(let x=Math.floor(Math.min(SL.last,2000));x>5;x--)if(path(x)<=0&&path(x-1)>0){z=x;break;}}}catch(e){z=null;}
+  return {from:L.ozG,to:g,now:o,z};}
+// an offset measured at one zero distance, worked out for the zero in use: the two ammo's own paths make up the difference
+function offAt(L,A,z0){const zd=zeroDist(L);if(!A||!(z0>0)||!(zd>0)||Math.abs(z0-zd)<.5)return A;const a=ballOff(L,zd),b=ballOff(L,z0);
+  return Object.assign({},A,{up:Math.round(((num(A.up)||0)+(a&&b?a.up-b.up:0))*1000)/1000});}
 const zText=o=>{const z=(o.z||[]).slice(0,3).filter(v=>num(v)>0);return z.length?z.map(v=>U.n("yd",num(v),0)).join(", ")+" "+U.u("yd"):"none";};
 /* favorites are guns (2.55.4): the gun's star (the same as on Gear & Ranges) puts its ammo first everywhere; a profile with no gun
    keeps its own star. Under a gun, ammo is in your order (L.ordN, drag the handle). */
@@ -5305,7 +5359,7 @@ function fillLock(L){const box=$("zLock");if(!box)return;if(SCR||!L||L.sg){box.i
     c.zlock=true;if(hasGun(c)&&!c.ownZero){gunProfs(c.rifleId).forEach(p=>{if(p===c){p.zeroAmmo=true;delete p.zoff;}else{delete p.zeroAmmo;delete p.zlock;}});}
     save();fillInputs();render();});}
 /* the Zero ammo card: which of the gun's ammo it was zeroed with, and where this one hits against it */
-function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!box)return;
+function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox"),top=$("ozTop");if(top){top.innerHTML="";top.hidden=true;}if(!sec||!box)return;
   const ps=L&&!L.sg&&L.rifleId&&!SCR?gunProfs(L.rifleId):[];sec.hidden=ps.length<2;if(sec.hidden){box.innerHTML="";return;}
   const z=zeroAmmoOf(L.rifleId),gn=(()=>{try{const r=rifleOf(L);return r?gunTitle(r):L.rifleName||"this gun";}catch(e){return "this gun";}})(),u=offUnit(L),UN=u==="mil"?"MIL":"MOA",k=u==="mil"?3.4377:1,zd=zeroDist(z);
   // who the gun is zeroed with, and a way to pick another
@@ -5319,17 +5373,21 @@ function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!bo
     const B=ballOff(L),Mo=measOff(L),src=zsrcOf(L),inch=!!zd,fmt=A=>{if(!A)return "";const up=A.up||0,rt=A.right||0;
         return zd&&inch?U.s("in",Math.abs(offIn({up},zd)),1)+(up>=0?" high":" low")+" · "+U.s("in",Math.abs(offIn({up:rt},zd)),1)+(rt>=0?" right":" left"):(Math.abs(up)/k).toFixed(2)+" "+UN+(up>=0?" high":" low")+" · "+(Math.abs(rt)/k).toFixed(2)+" "+UN+(rt>=0?" right":" left");},
       ang=A=>A&&zd&&inch?(Math.abs(A.up)/k).toFixed(1)+" "+UN+(A.up>=0?" high":" low"):"",
-      man=L.zoff||null,v=x=>x!=null&&Math.abs(x)>=.0005?String(+(inch&&zd?Math.abs(U.to("in",offIn({up:x},zd))):Math.abs(x)/k).toFixed(inch?1:2)):"",
+      man=L.zoff?offAt(L,L.zoff,num(L.zoff.z)):null,wasAt=z0=>z0>0&&zd&&Math.abs(z0-zd)>=.5?z0:null,v=x=>x!=null&&Math.abs(x)>=.0005?String(+(inch&&zd?Math.abs(U.to("in",offIn({up:x},zd))):Math.abs(x)/k).toFixed(inch?1:2)):"",
       ph=x=>x!=null?String(+(inch&&zd?Math.abs(U.to("in",offIn({up:x},zd))):Math.abs(x)/k).toFixed(inch?1:2)):"0",row=(val,on,body)=>'<label class="zsrow'+(on?' on':'')+'"><input type="radio" name="zsrc" value="'+val+'"'+(on?' checked':'')+'><span class="zsb">'+body+'</span></label>';
     h+='<div class="zsrc" role="radiogroup" aria-label="Where this ammo hits at the zero"><div class="zslab">'+(zd?'At '+U.s("yd",zd,0)+' this ammo hits':'At the zero this ammo hits')+'</div>'+
       row("est",src==="est",B?'<b>'+escL(fmt(B))+'</b><small>Ballistics estimate'+(ang(B)?' ('+escL(ang(B))+')':'')+'</small>':'<b>No estimate</b><small>Needs the speed, weight and BC of both ammo</small>')+
-      (Mo?row("meas",src==="meas",'<b>'+escL(fmt(Mo))+'</b><small>Measured · '+(Mo.gL+Mo.gZ)+' groups · '+escL(String(Mo.lastTxt||'').replace(/, \d{4}$/,''))+'</small>')+
+      (Mo?row("meas",src==="meas",'<b>'+escL(fmt(Mo))+'</b><small>Measured'+(wasAt(Mo.at)?' at '+escL(U.s("yd",Mo.at,0)):'')+' · '+(Mo.gL+Mo.gZ)+' groups · '+escL(String(Mo.lastTxt||'').replace(/, \d{4}$/,''))+(wasAt(Mo.at)?'. Worked out for '+escL(U.s("yd",zd,0))+': shoot both there to check it.':'')+'</small>')+
         '<div class="zsfill"><button class="btn small" type="button" id="zoFill">Fill in my numbers from this</button></div>':'')+
       row("mine",src==="mine",'<b>Your numbers'+(inch?' ('+U.u("in")+')':' ('+UN+')')+'</b>')+
       '<div class="zoffrow zmine"><input id="zoUp" type="number" inputmode="decimal" step="any" min="0" value="'+v(man&&man.up)+'" placeholder="'+ph(B&&B.up)+'" aria-label="How far high or low"><select id="zoUpD" aria-label="High or low"><option value="+"'+((man?num(man.up):B?B.up:1)>=0?' selected':'')+'>high</option><option value="-"'+((man?num(man.up):B?B.up:1)<0?' selected':'')+'>low</option></select>'+
         '<input id="zoRt" type="number" inputmode="decimal" step="any" min="0" value="'+v(man&&man.right)+'" placeholder="0" aria-label="How far right or left"><select id="zoRtD" aria-label="Right or left"><option value="+"'+(man&&num(man.right)<0?'':' selected')+'>right</option><option value="-"'+(man&&num(man.right)<0?' selected':'')+'>left</option></select></div>'+
+      (src==="mine"&&man&&wasAt(num(L.zoff.z))?'<p class="note">You set this when the gun was zeroed at '+escL(U.s("yd",num(L.zoff.z),0))+'. It\'s worked out for '+escL(U.s("yd",zd,0))+' now. Shoot a group to check it, and type over it if it\'s off.</p>':'')+
       (Mo?'':'<p class="note">Shoot both at '+(zd?U.s("yd",zd,0):"the zero")+' the same day to measure it.</p>')+'</div>';}
   if(z!==L){
+    const OW=ownNow(L);
+    if(OW&&top){top.hidden=false;top.innerHTML='<div class="card" id="ozNote" role="status"><p class="tline" style="margin:0">The gun\'s zero changed from '+escL(U.s("yd",OW.from,0))+' to '+escL(U.s("yd",OW.to,0))+'. '+(OW.z?'If you leave the scope alone for this ammo, its zero is now about <b>'+escL(U.s("yd",OW.z,0))+'</b>, not '+escL(U.s("yd",OW.now,0))+'. Shoot a group to check it.':'If you leave the scope alone for this ammo, its zero has moved too. Shoot a group to find it.')+
+      '</p><div class="row" style="margin-top:8px">'+(OW.z?'<button class="btn small" type="button" id="ozUse">Use '+escL(U.s("yd",OW.z,0))+'</button>':'')+'<button class="btn small" type="button" id="ozKeep">Keep '+escL(U.s("yd",OW.now,0))+', I dial for it</button></div></div>';}
     if(L.zeroNote&&!L.ownZero)h+='<p class="tline znote">Its zero distances now match the gun\'s ('+escL(zText(L))+'). They were '+escL(zText(L.zeroNote))+'. <button class="linkbtn" type="button" id="zoKeepOwn">Keep its own zero instead</button> · <button class="linkbtn" type="button" id="zoNoteOk">Got it</button></p>';
     if(L.ownZero)h+='<p class="note">Its zero distances are its own ('+escL(zText(L))+'). The dope card is for this ammo zeroed there.</p>';
     h+='<label class="switch ownz" for="zoOwn"><input id="zoOwn" type="checkbox" role="switch"'+(L.ownZero?' checked':'')+'><span class="swtrack" aria-hidden="true"></span><span class="swtxt"><b>This ammo has its own zero</b><span class="note">You dial the scope for it.</span></span></label>';}
@@ -5341,11 +5399,14 @@ function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!bo
   box.querySelectorAll('input[name=zsrc]').forEach(r=>r.addEventListener("change",()=>{if(!r.checked)return;cur().zsrc=r.value;redo();}));
   const inch=!!zd,per=x=>inch&&zd?U.from("in",x)/(1.0472*zd/100):x*k;
   const rd=()=>{const c=cur(),a=num($("zoUp").value),b=num($("zoRt").value);
-    if(!$("zoUp").value.trim()&&!$("zoRt").value.trim()){delete c.zoff;}else c.zoff={up:a>0?Math.round(per(a)*($("zoUpD").value==="+"?1:-1)*1000)/1000:0,right:b>0?Math.round(per(b)*($("zoRtD").value==="+"?1:-1)*1000)/1000:0};
+    if(!$("zoUp").value.trim()&&!$("zoRt").value.trim()){delete c.zoff;}else c.zoff={up:a>0?Math.round(per(a)*($("zoUpD").value==="+"?1:-1)*1000)/1000:0,right:b>0?Math.round(per(b)*($("zoRtD").value==="+"?1:-1)*1000)/1000:0,z:zd||null};
     c.zsrc="mine";const m=box.querySelector('input[name=zsrc][value=mine]');if(m&&!m.checked){m.checked=true;box.querySelectorAll(".zsrow").forEach(x=>x.classList.toggle("on",x.contains(m)));}save();render();};
   ["zoUp","zoRt"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",rd);});["zoUpD","zoRtD"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",rd);});
-  {const fb=$("zoFill");if(fb)fb.addEventListener("click",()=>{const c=cur(),M=measOff(c);if(!M)return;c.zoff={up:M.up,right:M.right};c.zsrc="mine";redo();});}
+  {const fb=$("zoFill");if(fb)fb.addEventListener("click",()=>{const c=cur(),M=measOff(c);if(!M)return;c.zoff={up:M.up,right:M.right,z:zd||null};c.zsrc="mine";redo();});}
   {const ow=$("zoOwn");if(ow)ow.addEventListener("change",()=>{const c=cur();delete c.zeroNote;if(ow.checked){c.ownZero=true;ALIGNED.delete(c);}else{delete c.ownZero;const z2=zeroAmmoOf(c.rifleId);if(z2&&z2!==c&&!z2.ownZero)setZeros(c,z2,false);ALIGNED.set(c,c.rifleId);}save();fillInputs();render();});}
+  {const u=$("ozUse"),k2=$("ozKeep");
+    if(u)u.addEventListener("click",()=>{const c=cur(),O=ownNow(c);if(!O||!O.z)return;let ai=Math.round(num(c.adj)||0)-1;if(!(ai>=0&&ai<3)){ai=Math.max(0,c.z.slice(0,3).findIndex(v=>num(v)>0));c.adj=ai+1;}c.z[ai]=O.z;c.ozG=O.to;save();fillInputs();render();});
+    if(k2)k2.addEventListener("click",()=>{const c=cur();c.ozG=gunZeroFor(c);c.ozDial=1;save();fillInputs();render();});}
   {const ko=$("zoKeepOwn");if(ko)ko.addEventListener("click",()=>{const c=cur(),o=c.zeroNote;if(!o)return;c.ownZero=true;ALIGNED.delete(c);c.z=[o.z[0],o.z[1],o.z[2],(c.z||[])[3]??null];c.adj=o.adj;delete c.zeroNote;save();fillInputs();render();});}
   {const ok=$("zoNoteOk");if(ok)ok.addEventListener("click",()=>{delete cur().zeroNote;save();fillAmmoOff(cur());});}
 }
@@ -5353,19 +5414,20 @@ function fillAmmoOff(L){const sec=$("secTAmmo"),box=$("ammoOffBox");if(!sec||!bo
    of the zero there. Added to the suppressor's shift, so the chart, range table, dope card and reticle all include it. */
 function zeroDist(L){const a=num(L.adj),z=L.z||[],zs=z.filter(v=>v!=null);return a>=1&&a<=4&&z[a-1]!=null?num(z[a-1]):zs.length?num(zs[0]):null;}
 // measured from range trips (2.55.1): used unless you type your own (L.zoff)
-function measOff(L){if(!L||!L.rifleId||L.ownZero||isZeroAmmo(L)||!window.RB_AMMO_SHIFT)return null;const z=zeroAmmoOf(L.rifleId);try{return RB_AMMO_SHIFT(L.id,z.id,zeroDist(z));}catch(e){return null;}}
+function measOff(L){if(!L||!L.rifleId||L.ownZero||isZeroAmmo(L)||!window.RB_AMMO_SHIFT)return null;const z=zeroAmmoOf(L.rifleId);try{const M=RB_AMMO_SHIFT(L.id,z.id,zeroDist(z));return M?Object.assign(offAt(L,M,M.z),{at:M.z}):null;}catch(e){return null;}}
 /* the ballistics estimate (2.55.9): shot from the scope setting that zeroed the gun's zero ammo, this ammo leaves at the same angle,
    so it hits (angle of the zero ammo - the angle this ammo would need) higher. Both from their own speed, BC and air. MOA, up +. */
 const BALL={};
-function ballOff(L){if(!L||!L.rifleId||L.ownZero||L.sg)return null;const Z=zeroAmmoOf(L.rifleId);if(!Z||Z===L||Z.sg)return null;const z=zeroDist(Z);if(!(z>0))return null;
+function ballOff(L,zAt){if(!L||!L.rifleId||L.ownZero||L.sg)return null;const Z=zeroAmmoOf(L.rifleId);if(!Z||Z===L||Z.sg)return null;const z=zAt>0?zAt:zeroDist(Z);if(!(z>0))return null;
   const key=JSON.stringify([Z.id,L.id,z,[Z,L].map(o=>[effMV(o),o.bc,o.bcm,o.w,o.cal,o.blen,o.temp,o.alt,o.sh,o.twist])]);if(key in BALL)return BALL[key];
   let r=null;try{const dr=o=>{if(!(effMV(o)>0)||!(num(o.w)>0))return null;const S=simulate(Object.assign({},o,{mv:effMV(o),lr:z>1000}));return z<=S.last?S.at(S.G,z):null;};
     const gA=dr(Z),gB=dr(L),sh=num(L.sh)!=null?num(L.sh):num(Z.sh);if(gA!=null&&gB!=null&&sh!=null){const tA=((num(Z.sh)!=null?num(Z.sh):sh)-gA)/z,tB=(sh-gB)/z;r={up:Math.round((tA-tB)/0.010472*1000)/1000,right:0,z};}}catch(e){r=null;}
   return BALL[key]=r;}
 // which of the three is used (2.55.13): L.zsrc, or your numbers if you typed some before the picker, else the estimate
 function zsrcOf(L){const s0=L.zsrc||(L.zoff?"mine":"est");return s0==="meas"&&!measOff(L)?"est":s0;}
-function ammoOff(L){if(!L||!L.rifleId||L.ownZero||isZeroAmmo(L))return null;const src=zsrcOf(L);
-  if(src==="mine"){if(!L.zoff)return null;const up=num(L.zoff.up)||0,right=num(L.zoff.right)||0;return up||right?{up,right}:null;}
+function ammoOff(L){if(L&&L._off!==undefined)return L._off; // as it was when a trip was shot
+  if(!L||!L.rifleId||L.ownZero||isZeroAmmo(L))return null;const src=zsrcOf(L);
+  if(src==="mine"){if(!L.zoff)return null;const C=offAt(L,L.zoff,num(L.zoff.z)),up=num(C.up)||0,right=num(C.right)||0;return up||right?{up,right}:null;}
   if(src==="meas"){const M=measOff(L);return M&&(Math.abs(M.up)>=.05||Math.abs(M.right)>=.05)?{up:M.up,right:M.right,meas:M}:null;}
   const B=ballOff(L);return B&&Math.abs(B.up)>=.05?{up:B.up,right:0,est:B}:null;}
 // inches high (+) or low at a distance for an offset in MOA
@@ -7671,7 +7733,7 @@ function reloadPickHtml(a,k){const [kind,key]=RELOAD_PICK[k],list=comps[kind]||[
     const facts=kind==="bullets"?[["Weight",num(c.weight)!=null?num(c.weight)+" gr":""],["BC",c.bc!=null?c.bc+" "+(c.bcm==="G7"?"G7":"G1"):""],["Diameter",num(c.caliber)!=null?(U.m("dim")?U.s("dim",num(c.caliber),2):String(num(c.caliber)).replace(/^0\./,".")+" in"):""],["Length",num(c.length)!=null?U.s("dim",num(c.length),U.m("dim")?1:3):""]]
       :kind==="powders"?[["Kind",c.kind||""]]:kind==="primers"?[["Size",c.size||""]]:[["Cartridge",c.cartridge||""],["Case length",num(c.caseLength)!=null?U.s("dim",num(c.caseLength),U.m("dim")?2:3):""],["Loaded",lotLoaded(c)+" times"]];
     const u=unitCost(kind,c),oh=num(c.onHand);
-    facts.push(["On hand",oh!=null?fmtQty(kind,oh):""],["Cost",u==null?"":kind==="powders"?money(u*7000)+"/lb":kind==="brass"?money(u)+"/loading":money(u)+" each"]);
+    facts.push(["On hand",oh!=null?(oh<0?leftT(kind,oh):fmtQty(kind,oh)):""],["Cost",u==null?"":kind==="powders"?money(u*7000)+"/lb":kind==="brass"?money(u)+"/loading":money(u)+" each"]);
     const fx=facts.filter(f=>f[1]);
     s+='<div class="compcard"><div class="ccfacts">'+(fx.length?fx.map(f=>'<span><i>'+esc(f[0])+'</i>'+esc(f[1])+'</span>').join(""):'<span class="note">No details yet</span>')+'</div><button class="linkbtn" type="button" data-redit="'+k+'">Edit</button></div>';
   }else if(a[k]&&String(a[k]).trim()){
@@ -9304,9 +9366,19 @@ const CK={
   const t=u==null?"":k==="powders"?money(u*7000)+"/lb":k==="brass"?money(u)+"/loading":money(u)+" each";return [d(c),t].filter(Boolean).join(" · ");};});
 // inventory: on-hand amounts and low-stock warnings
 const fmtQty=(kind,v)=>v==null?"":kind==="powders"?U.s("lb",v,2):Math.round(v).toLocaleString()+" "+CK[kind].unit;
-const isLow=c=>num(c.onHand)!=null&&num(c.lowAt)!=null&&num(c.onHand)<num(c.lowAt);
-function lowStock(){const out=[];["bullets","powders","primers","brass"].forEach(k=>(comps[k]||[]).forEach(c=>{if(isLow(c))out.push({kind:k,c,label:CK[k].label(c),left:fmtQty(k,num(c.onHand))});}));
-  ammo.forEach(a=>{const u=ammoUse(a);if(u.low)out.push({kind:"ammo",c:a,label:ammoLabel(a),left:u.onHand.toLocaleString()+" rounds"});});return out;}
+// below zero is always low, with or without a "warn when" number (2.55.99)
+const isLow=c=>num(c.onHand)!=null&&(num(c.onHand)<0||(num(c.lowAt)!=null&&num(c.onHand)<num(c.lowAt)));
+const leftT=(kind,v)=>v<0?fmtQty(kind,-v)+" short":fmtQty(kind,v)+" left";
+/* What a batch or a ladder takes out of stock: the saved part this recipe names. (Not just the one it was linked to: a powder
+   typed over a saved one used to come out of the old one.) needs: rounds, and powder in lb */
+const stockOf=(kind,L)=>findComp(kind,L);
+function shortOf(L,n,lb){if(!(n>0))return [];return [["bullets",n],["primers",n],["powders",lb]].map(([kind,need])=>{const c=need>0?stockOf(kind,L):null,have=c?num(c.onHand):null;
+  return have!=null&&need-have>(kind==="powders"?.0005:0)?{kind,c,have,need}:null;}).filter(Boolean);}
+const amtT=(kind,v)=>kind==="powders"?U.s("lb",v,3):Math.round(v).toLocaleString();
+const shortHtml=(S,what)=>!S.length?"":'<b>Not enough on hand.</b> '+S.map(x=>'This '+what+' uses <b>'+amtT(x.kind,x.need)+'</b> '+(x.kind==="powders"?'of ':'')+esc(CK[x.kind].label(x.c))+(x.kind==="powders"?'':' '+x.kind)+', and you have '+(x.have>0?amtT(x.kind,x.have):'none left')+'.').join(" ")+' If they\'re already loaded, go ahead, then check On hand under Components: a purchase may be missing, or something was logged twice.';
+const shortTag=S=>S.length?"Short on "+S.map(x=>x.kind==="powders"?"powder":x.kind).join(" and "):"";
+function lowStock(){const out=[];["bullets","powders","primers","brass"].forEach(k=>(comps[k]||[]).forEach(c=>{if(isLow(c))out.push({kind:k,c,label:CK[k].label(c),left:leftT(k,num(c.onHand))});}));
+  ammo.forEach(a=>{const u=ammoUse(a);if(u.low)out.push({kind:"ammo",c:a,label:ammoLabel(a),left:u.onHand.toLocaleString()+" rounds left"});});return out;}
 // how many times a brass lot has been loaded: the starting count plus every batch logged with it
 function lotBatches(id){const out=[];loads.forEach((L,lid)=>{if(!isMine(lid))return;(L.batches||[]).forEach(b=>{if(b.lotId===id)out.push({L,lid,b});});
   (L.ladders||[]).forEach(l=>{const g=l.logged;if(g&&g.lotId===id)out.push({L,lid,b:{id:l.id,date:g.at,n:g.n,lotId:id,ladder:true}});});});return out;}
@@ -9725,7 +9797,7 @@ const pwKey=v=>lc(v).replace(/[^a-z0-9]+/g,"");
 const pwNat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:"base"});
 const diaT=d=>String(DIA.show(d,"in")).replace(/^0\./,".");
 const bcT=(v,m)=>num(v)>0?m+" "+String(num(v)).replace(/^0\./,"."):"";
-const handT=(kind,c)=>num(c.onHand)!=null?fmtQty(kind,num(c.onHand))+" on hand":"";
+const handT=(kind,c)=>num(c.onHand)==null?"":num(c.onHand)<0?leftT(kind,num(c.onHand)):fmtQty(kind,num(c.onHand))+" on hand";
 const dots=a=>a.filter(Boolean).join(" · ");
 const bulletName=o=>[compText(o.bullet),num(o.bulletGrains)>0?num(o.bulletGrains)+" gr":""].filter(Boolean).join(" ");
 // the bullet diameter this recipe takes, from its cartridge
@@ -10054,7 +10126,7 @@ function renderComps(){
     }else{
       h+='<div class="cartgroup">';
       [...list].sort((a,b)=>K.label(a).localeCompare(K.label(b),undefined,{numeric:true})).forEach(c=>{const n=usedBy(c.id).length,d=K.detail(c),oh=num(c.onHand);
-        const stock=oh!=null?(isLow(c)?'<span class="lowtag">Low: '+esc(fmtQty(compKind,oh))+' left</span>':'<span class="stock">'+esc(fmtQty(compKind,oh))+' on hand</span>'):'';
+        const stock=oh!=null?(isLow(c)?'<span class="lowtag">'+(oh<0?'':'Low: ')+esc(leftT(compKind,oh))+'</span>':'<span class="stock">'+esc(fmtQty(compKind,oh))+' on hand</span>'):'';
         const use=compKind==="brass"?'Loaded '+lotLoaded(c)+' time'+(lotLoaded(c)===1?'':'s'):(n?'Used by '+n+' load'+(n===1?'':'s'):'Not used by any loads yet');
         h+=COMP_PIC[compKind]?'<button class="loaditem withthumb" type="button" data-copen="'+esc(c.id)+'"><span class="lthumb">'+gearPh(COMP_PIC[compKind])+'</span><span class="ltext grow"><span class="t">'+esc(K.label(c))+'</span>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'<span class="m">'+stock+(stock?' · ':'')+esc(use)+'</span></span></button>':
         '<button class="loaditem" type="button" data-copen="'+esc(c.id)+'"><span class="t">'+esc(K.label(c))+'</span>'+(d?'<span class="d">'+esc(d)+'</span>':'')+'<span class="m">'+stock+(stock?' · ':'')+esc(use)+'</span></button>';});
@@ -10073,6 +10145,7 @@ function renderComps(){
       else if(t==="size")h+='<div class="field"><label for="cf_'+k+'">'+lab+'</label><select id="cf_'+k+'" class="fieldselect"><option value=""></option>'+PRIMER_SIZES.map(z=>'<option'+(c[k]===z?' selected':'')+'>'+z+'</option>').join("")+'</select></div>';
       else if(t==="calname")h+=field("cf_"+k,lab,c[k],"text");
       else h+=field("cf_"+k,lab,c[k],t);
+      if(k==="onHand"&&num(c.onHand)<0)h+='<p class="err field wide" id="cfShort">'+esc(leftT(compKind,num(c.onHand)))+': more has been logged than you entered here. Count what you have now and type it in.</p>';
     });
     if(compKind==="bullets")h+='<p class="note wide" style="grid-column:1/-1;margin:0"><b>Caliber (as sold)</b> is the name on the box; <b>Actual diameter</b> is the real size.</p>';
     if(compKind==="brass"){const lb=lotBatches(c.id),n=lotLoaded(c);
@@ -10212,7 +10285,7 @@ function loadCharge(L){if(num(L.workCharge)>0)return num(L.workCharge);const B=L
 function roundCost(L,charge,lotId){
   const parts=[],missing=[];
   [["bullets","bullet"],["powders","powder"],["primers","primer"]].forEach(([k,nm])=>{
-    const c=(comps[k]||[]).find(x=>x.id===L[CK[k].idKey]);
+    const c=stockOf(k,L);
     if(!c){missing.push(nm+" (pick a saved one in the recipe)");return;}
     const u=unitCost(k,c);if(u==null){missing.push(nm+" (no price)");return;}
     if(k==="powders"){if(!(charge>0)){missing.push("powder (enter the charge)");return;}parts.push([nm,u*charge,"at "+charge+" gr"]);}
@@ -10289,7 +10362,7 @@ function logLadder(L,lad,lotId){
   const {n,lb}=ladderRounds(L,lad);if(!(n>0))return null;
   const nm={bullets:"bullet",primers:"primer",powders:"powder"},ded=[],took=[],skipped=[];
   [["bullets",n],["primers",n],["powders",lb]].forEach(([kind,amt])=>{
-    const c=(comps[kind]||[]).find(x=>x.id===L[CK[kind].idKey]);
+    const c=stockOf(kind,L);
     if(!c||num(c.onHand)==null){skipped.push(nm[kind]);return;}
     c.onHand=+(num(c.onHand)-amt).toFixed(kind==="powders"?3:0);ded.push([kind,c.id,kind==="powders"?+amt.toFixed(3):amt]);
     took.push(kind==="powders"?U.s("lb",amt,3)+" ("+Math.round(amt*7000*10)/10+" gr) of powder":amt.toLocaleString()+" "+kind);});
@@ -10305,7 +10378,7 @@ function lotsFor(L){const all=[...(comps.brass||[])].sort((a,b)=>CK.brass.label(
   if(!L||!L.cartridge)return all;return all.filter(c=>!c.cartridge||sameCart(c.cartridge,L.cartridge)||c.id===L.brassLotId);}
 function ladderLogHtml(L,lad){
   const g=lad.logged;
-  if(g){const used=new Set((g.ded||[]).map(d=>d[1])),low=lowStock().filter(x=>used.has(x.c.id)).map(x=>x.label+" ("+x.left+" left)"),lot=g.lotId&&(comps.brass||[]).find(c=>c.id===g.lotId);
+  if(g){const used=new Set((g.ded||[]).map(d=>d[1])),low=lowStock().filter(x=>used.has(x.c.id)).map(x=>x.label+" ("+x.left+")"),lot=g.lotId&&(comps.brass||[]).find(c=>c.id===g.lotId);
     return '<div class="ladlog done"><span>'+(g.took&&g.took.length?'Took <b>'+esc(g.took.join(", "))+'</b> out of inventory':'Logged <b>'+esc(g.n)+' rounds</b>')+' on '+esc(fmtDate(g.at))+(lot?' · '+esc(CK.brass.label(lot)):'')+'.'+
       (g.skipped&&g.skipped.length?' Not tracked: '+esc(g.skipped.join(", "))+'.':'')+(low.length?' Running low: '+esc(low.join(", "))+'.':'')+'</span>'+
       '<button class="btn small edit-only" type="button" data-ladunlog="'+esc(lad.id)+'">Put them back</button></div>';}
@@ -10313,6 +10386,7 @@ function ladderLogHtml(L,lad){
   const lots=lotsFor(L);
   return '<div class="ladlog edit-only"><span class="note">Loaded them? <b>'+n+' rounds</b>: '+n+' bullets, '+n+' primers, '+U.s("lb",lb,3)+' ('+Math.round(lb*7000*10)/10+' gr) of powder.</span>'+
     (lots.length?'<label class="lotpick">Brass lot <select class="fieldselect" data-ladlot="'+esc(lad.id)+'"><option value="">None</option>'+lots.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===L.brassLotId?' selected':'')+'>'+esc(CK.brass.label(c))+'</option>').join("")+'</select></label>':'')+
+    (h=>h?'<p class="err shortw" role="alert">'+h+'</p>':'')(shortHtml(shortOf(L,n,lb),"ladder"))+
     '<button class="btn" type="button" data-ladlog="'+esc(lad.id)+'">Take components out of inventory</button></div>';
 }
 /* ---------- loaded-round batches on a load: take components out of inventory ---------- */
@@ -10331,7 +10405,10 @@ function bindBatches(L){
     box.querySelectorAll("[data-invopen]").forEach(b=>b.addEventListener("click",()=>{gunArea="ammo";ammoOpen=b.dataset.invopen;showTab("rifles");renderRifles();window.scrollTo(0,0);}));};
   drawInv();
   const showCost=()=>{const el=$("batchCost");if(!el)return;el.innerHTML=costText(roundCost(L,num($("bt_charge").value),$("bt_lot").value||null));};
-  showCost();$("bt_charge").addEventListener("input",()=>{showCost();chargeWarn(L);});$("bt_lot").addEventListener("change",showCost);
+  const btShort=()=>{const n=Math.round(num($("bt_n").value)||0),ch=num($("bt_charge").value);return shortOf(L,n,ch>0?n*ch/7000:0);};
+  const showShort=()=>{const el=$("btShort");if(!el)return;const h=shortHtml(btShort(),"batch");el.innerHTML=h;el.hidden=!h;};
+  $("bt_n").addEventListener("input",showShort);showShort();
+  showCost();$("bt_charge").addEventListener("input",()=>{showCost();chargeWarn(L);showShort();});$("bt_lot").addEventListener("change",showCost);
   const kindName={bullets:"bullet",primers:"primer",powders:"powder"};
   const draw=()=>{
     const B=L.batches||[],box=$("batchList");if(!box)return;
@@ -10358,7 +10435,7 @@ function bindBatches(L){
     {const rc=roundCost(L,ch,b.lotId);if(rc.total!=null){b.cpr=+rc.total.toFixed(4);if(rc.missing.length)b.cprPartial=true;}}
     const took=[],skipped=[];
     [["bullets",n],["primers",n],["powders",ch>0?n*ch/7000:null]].forEach(([kind,amt])=>{
-      const c=(comps[kind]||[]).find(x=>x.id===L[CK[kind].idKey]);
+      const c=stockOf(kind,L);
       if(amt==null){skipped.push(kindName[kind]+" (enter the charge)");return;}
       if(!c||num(c.onHand)==null){skipped.push(kindName[kind]);return;}
       c.onHand=+(num(c.onHand)-amt).toFixed(kind==="powders"?3:0);b.ded.push([kind,c.id,kind==="powders"?+amt.toFixed(3):amt]);
@@ -10370,11 +10447,11 @@ function bindBatches(L){
       else if(ch>0){const a={id:newAmmoId(),...reloadFromRecipe(L,id,ch,b.lotId),bought:n};ammo.push(a);b.ammoId=a.id;queueAmmo();const d=at[0]&&["powder","bullet","primer"].find(k=>lc(at[0][k])!==lc(compText(L[k])));invMsg=" Added them to your ammo inventory as a new entry at "+ch+" gr"+(d?", because the one already there "+(at[0][d]?"was made with "+at[0][d]:"doesn't say its "+d):"")+".";}}
     L.batches=L.batches||[];L.batches.push(b);queueSave(id);if(b.ded.length)queueComps();
     $("bt_n").value="";draw();
-    const low=lowStock().map(x=>x.label+" ("+x.left+" left)");
+    const low=lowStock().map(x=>x.label+" ("+x.left+")");
     {const hd=$("batchHist");if(hd)hd.open=true;const lr=$("lbl_"+b.id);if(lr)labelRow(lr,L,b);}
     msg.textContent="Logged "+n+" rounds."+(took.length?" Took "+took.join(", ")+" out of inventory.":"")+(skipped.length?" Not tracked: "+skipped.join(", ")+" — pick a saved one in the recipe and fill in On hand under Components.":"")+(low.length?" Running low: "+low.join(", ")+".":"")+invMsg;drawInv();
   };
-  $("batchGo").addEventListener("click",()=>{if(Math.round(num($("bt_n").value)||0)>0)sureCharge($("batchGo"),L,num($("bt_charge").value),"log",logIt);else logIt();});
+  $("batchGo").addEventListener("click",()=>{if(Math.round(num($("bt_n").value)||0)>0)sureCharge($("batchGo"),L,num($("bt_charge").value),"log",()=>{logIt();showShort();},shortTag(btShort()));else logIt();});
 }
 /* ---------- detail view ---------- */
 function renderShare(){
@@ -10483,8 +10560,16 @@ function loadCtx(){
   const L=loads.get(openId);
   return {kind:"load",photos,ro:!isMine(openId),L,lgroups:(L&&L.groups)||[],dia:L?guessDia(L):.308,dist:null,
     remove(pid){const i=photos.findIndex(x=>x.id===pid),p=photos[i],lid=openId;photos=photos.filter(x=>x.id!==pid);return p?()=>{if(openId!==lid)return;photos.splice(Math.min(i,photos.length),0,p);renderPhotos();}:null;},render:renderPhotos,
-    afterSave(out,M){
+    // was: the photo's measurement before this change. A ladder group it no longer measures (moved to another charge, deleted, or
+    // down to one shot) loses the size it got from it, unless another photo has it or you've typed your own since (2.55.99)
+    afterSave(out,M,was){
       let changed=false;
+      {const now=new Set(out.groups.filter(t=>t.size!=null&&t.groupId).map(t=>t.groupId));
+        ((was&&was.groups)||[]).forEach(t=>{const g=t.groupId&&t.size!=null&&!now.has(t.groupId)&&(L.groups||[]).find(x=>x.id===t.groupId);if(!g||num(g.groupSize)==null||Math.abs(num(g.groupSize)-t.size)>.02)return;
+          let o=null;photos.forEach(p=>{const N=!o&&normMeasure(p.measure);if(N)o=N.groups.find(x=>x.groupId===g.id&&x.size!=null)||null;});
+          g.groupSize=o?+o.size.toFixed(2):null;if(o&&o.mr!=null)g.meanRadius=+o.mr.toFixed(3);else delete g.meanRadius;
+          if(o&&o.dx!=null&&o.dy!=null){g.poaX=+o.dx.toFixed(3);g.poaY=+o.dy.toFixed(3);}else{delete g.poaX;delete g.poaY;}if(o&&Array.isArray(o.hin)&&o.hin.length)g.holes=o.hin;else delete g.holes;
+          changed=true;const a=$("g_"+g.id+"_groupSize");if(a){if(g.groupSize!=null)U.fill(a,"in",g.groupSize,2,3);else a.value="";}});}
       out.groups.forEach(t=>{const g=(L.groups||[]).find(x=>x.id===t.groupId);if(!g||t.size==null)return;
         g.groupSize=+t.size.toFixed(2);changed=true;
         if(t.mr!=null)g.meanRadius=+t.mr.toFixed(3);else delete g.meanRadius;
@@ -10552,6 +10637,7 @@ function addMine(p0,C,pid,btn){
       if(r.fmt!==fmtOf(M.layout)){say("That's a different size of Range Book target than this one. Pick a photo of this same page.",true);btn.disabled=false;return;}
       say("Adding your photo…");
       const tid=tripOpen,rp=await API.post("/api/trips/"+tid+"/photos",{data,w,h,caption:""}),ph=rp&&rp.photo;if(!ph)throw new Error("save");
+      {const T0=trips.find(x=>x.id===tid),w=T0&&T0.gz&&T0.gz[pid];if(w){T0.gz[ph.id]=w;queueTrips();}}
       ph.measure={v:2,of:pid,H:r.H,Hinv:r.Hinv,layout:r.layout.id,groups:[]};
       await API.patch("/api/photos/"+ph.id,{measure:ph.measure});
       if(tripOpen===tid)tripPhotos.push(ph);
@@ -11438,14 +11524,15 @@ function openMeasure(pid,C){
     M.H=r.H;M.layout=r.layout.id;
     M.a=nrm(r.corners[0]);M.b=nrm(r.corners[1]);const FF=r.fid||T.fid;M.scaleIn=+Math.hypot(FF[1][0]-FF[0][0],FF[1][1]-FF[0][1]).toFixed(4);
     if(!ro){U.fill($("mScale"),"in",M.scaleIn,3,3);}
-    const keep=M.groups.filter(t=>t.shots.length);
+    // read again: each aim point keeps the charge it already had
+    const old=M.groups.filter(t=>t.groupId&&t.aim);
     M.groups=[];
-    const used=new Set();
+    const used=new Set(old.map(t=>t.groupId));
     r.layout.aims.forEach((a,i)=>{
       const pts=[[a.cell[0],a.cell[1]],[a.cell[2],a.cell[1]],[a.cell[2],a.cell[3]],[a.cell[0],a.cell[3]]].map(([x,y])=>applyH(r.Hinv,x,y));
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
       const box=[Math.max(0,Math.min(...xs)/W),Math.max(0,Math.min(...ys)/H),Math.min(1,Math.max(...xs)/W),Math.min(1,Math.max(...ys)/H)];
-      const g=lgroups.find(x=>!used.has(x.id)&&!keep.some(t=>t.groupId===x.id));if(g)used.add(g.id);
+      const q=nrm(applyH(r.Hinv,a.x,a.y)),o=old.find(t=>Math.hypot(t.aim[0]-q[0],t.aim[1]-q[1])<.02),g=(o&&lgroups.find(x=>x.id===o.groupId))||lgroups.find(x=>!used.has(x.id));if(g)used.add(g.id);
       const tg={id:"t"+Date.now().toString(36)+i,groupId:g?g.id:null,aim:nrm(applyH(r.Hinv,a.x,a.y)),box,shots:[],want:g?shotCount(g):null,_ai:[a.x,a.y],_lab:[a.cell[0],a.cell[1],a.cell[0]+.42,a.cell[1]+.42]};
       M.groups.push(tg);
     });
@@ -11569,13 +11656,13 @@ function openMeasure(pid,C){
         out.groups.push({id:t.id,ai:t.ai!=null?t.ai:undefined,hin,vel:velOf(t),vel2:perOf(t,"vel2"),at:perOf(t,"at"),vat:perOf(t,"vat"),groupId:t.groupId||null,aim:t.aim,box:t.box,want:t.want||null,shots:t.shots.map(q=>[+q[0].toFixed(5),+q[1].toFixed(5)]),
           n:t.shots.length,size:f(r.size),moa:f(r.moa),mr:f(r.mr),dx:f(r.dx),dy:f(r.dy)});
       });
-      const m=out.groups.length?out:null;
+      const m=out.groups.length?out:null,was=p.measure?JSON.parse(JSON.stringify(normMeasure(p.measure)||null)):null;
       p.measure=m;if(!p.w||!p.h){p.w=W;p.h=H;}
       const body={measure:m};
       const txt=measureText(m,L);
       if(!p.caption&&txt){p.caption=txt;body.caption=txt;}
       API.patch("/api/photos/"+p.id,body).catch(onWriteError);
-      if(C.afterSave)C.afterSave(out,M);
+      if(C.afterSave)C.afterSave(out,M,was);
       close();if(viewerId===p.id)openViewer(p.id,C);else C.render();
     });
   }
@@ -13210,7 +13297,7 @@ function vZoom(v,p,C,pid){
   // Safari's own pinch would zoom the whole page instead
   ["gesturestart","gesturechange","gestureend"].forEach(t=>wrap.addEventListener(t,e=>e.preventDefault()));
   function shotMenu({k,j}){
-    const t=M.groups[k],v0=Array.isArray(t.vel)&&t.vel[j]>0?t.vel[j]:null;let bar=v.querySelector(".vshot");if(bar)bar.remove();
+    const t=M.groups[k],was={groups:M.groups.map(x=>({groupId:x.groupId,size:x.size}))},v0=Array.isArray(t.vel)&&t.vel[j]>0?t.vel[j]:null;let bar=v.querySelector(".vshot");if(bar)bar.remove();
     bar=document.createElement("div");bar.className="vbar vshot";
     bar.innerHTML='<b>Shot '+(j+1)+(v0?' · '+esc(U.s("fps",v0,0)):'')+'</b><input id="vsV" type="number" inputmode="decimal" step="any" placeholder="Velocity ('+esc(U.u("fps"))+')" value="'+(v0?Math.round(U.n("fps",v0,0)):'')+'" style="flex:0 1 150px"><button class="btn" id="vsSave" type="button">Save velocity</button><button class="btn danger" id="vsDel" type="button">Delete shot</button><button class="btn" id="vsX" type="button">Cancel</button>';
     wrap.after(bar);
@@ -13218,9 +13305,9 @@ function vZoom(v,p,C,pid){
       Object.assign(t,{n:t.shots.length,size:f(r.size),moa:f(r.moa),mr:f(r.mr),dx:f(r.dx),dy:f(r.dy)});
       if(!t.shots.length&&!t.aim)M.groups.splice(k,1);
       p.measure=M.groups.length?M:null;const body={measure:p.measure},txt=measureText(p.measure,L);if(!p.caption||p.caption===txt0){p.caption=txt;body.caption=txt;}
-      API.patch("/api/photos/"+pid,body).catch(onWriteError);VZ={pid,s,f:mid()};openViewer(pid,C);};
+      API.patch("/api/photos/"+pid,body).catch(onWriteError);if(C.afterSave&&C.L)C.afterSave({groups:M.groups},M,was);VZ={pid,s,f:mid()};openViewer(pid,C);};
     $("vsSave").addEventListener("click",()=>{const n=num($("vsV").value);if(!t.vel)t.vel=t.shots.map(()=>null);t.vel[j]=n>0?Math.round(U.from("fps",n)*10)/10:null;done();});
-    const del=$("vsDel");del.addEventListener("click",()=>arm(del,"vsdel"+k+":"+j,"Tap again to delete",()=>{t.shots.splice(j,1);["hin","vel","at","vat"].forEach(f=>{if(Array.isArray(t[f]))t[f].splice(j,1);});done();}));
+    const del=$("vsDel");del.addEventListener("click",()=>arm(del,"vsdel"+k+":"+j,"Tap again to delete",()=>{t.shots.splice(j,1);["hin","vel","vel2","at","vat"].forEach(f=>{if(Array.isArray(t[f]))t[f].splice(j,1);});done();}));
     $("vsX").addEventListener("click",()=>bar.remove());
   }
 }
@@ -13341,9 +13428,10 @@ function chargeWarn(L){if(!L)return;const wc=num(L.workCharge),mk=$("mkSel"),bt=
       n=!e&&none&&(k!=="batch"||!(wc>0))?NOMAX:!e&&k==="make"&&mk&&!(c>0)?"Every charge here is over the max or has pressure signs, so none is picked for you.":"";
     const h=e||n;if(x.innerHTML!==h)x.innerHTML=h;x.hidden=!h;x.classList.toggle("err",!!e);x.classList.toggle("note",!e);});}
 // a charge that's over the max or has pressure signs takes a second tap on the same button
-function sureCharge(btn,L,c,verb,fn){const f=chargeFit(L,c),put=()=>{clearTimeout(btn._t);if(btn._was!=null)btn.textContent=btn._was;btn._was=btn._c=null;};
-  if(!f.err||btn._c===c){put();fn();return;}
-  put();btn._was=btn.textContent;btn._c=c;btn.textContent=(f.over?"Over max":"Pressure signs")+": tap again to "+verb+" "+c+" gr";btn._t=setTimeout(put,6000);}
+// short: what there isn't enough of ("Short on bullets"), which takes one too
+function sureCharge(btn,L,c,verb,fn,short){const f=chargeFit(L,c),key=c+"|"+(short||""),put=()=>{clearTimeout(btn._t);if(btn._was!=null)btn.textContent=btn._was;btn._was=btn._c=null;};
+  if((!f.err&&!short)||btn._c===key){put();fn();return;}
+  put();btn._was=btn.textContent;btn._c=key;btn.textContent=f.err?(f.over?"Over max":"Pressure signs")+": tap again to "+verb+" "+c+" gr":short+": tap again to "+verb+(verb==="log"?" it":"")+" anyway";btn._t=setTimeout(put,6000);}
 function recipeCartNote(L){recipeWarn(L);const box=$("ld_cartNote");if(!box||!window.RB_CARTS)return;const C=RB_CARTS.find(L.cartridge),dim=RB_CARTS.dimT,out=[];
   const inf=RB_CARTS.info(L.cartridge,dim);if(inf)out.push('<span>'+esc(inf)+'</span>');
   if(C){const bd=num(L.bulletDia);if(bd>0&&!RB_CARTS.diaOk(C.n,bd))out.push('<span class="err">The bullet\'s diameter ('+esc(DIA.label(bd,L.bulletDiaUnit))+') doesn\'t match '+esc(C.n)+', which takes '+RB_CARTS.dtxt(C.d)+'" bullets.</span>');
@@ -13528,7 +13616,7 @@ function renderDetail(){
   if(mine)h+='<section class="card o6" aria-label="Loaded rounds" id="secBatches"'+HIDE_LOAD+'><h2>Loaded rounds</h2><div id="invList"></div>'+
     '<div class="grid bt4">'+field("bt_n","Rounds","","number")+field("bt_charge","Charge (gr)","","number")+
     '<div class="field"><label for="bt_lot">Brass lot</label><select id="bt_lot" class="fieldselect"></select></div>'+field("bt_date","Date","","date")+'</div>'+
-    CARTWARN+CHWARN("batch")+'<div class="row"><button class="btn primary" id="batchGo" type="button">Log batch</button><span class="note" id="batchCost" aria-live="polite"></span></div>'+
+    CARTWARN+CHWARN("batch")+'<p class="err shortw" id="btShort" role="alert" hidden></p><div class="row"><button class="btn primary" id="batchGo" type="button">Log batch</button><span class="note" id="batchCost" aria-live="polite"></span></div>'+
     '<p class="note" id="batchMsg">Logging a batch adds the rounds to your ammo inventory and takes the bullets, primers and powder out of your Components.</p>'+
     '<details class="bhist" id="batchHist"><summary id="batchHistSum">Batch history</summary><div id="batchList"></div></details></section>';
   if(mine)h+='<section class="card o7" aria-label="Sharing" id="shareSec"'+HIDE_DEV+'></section>';
@@ -13622,7 +13710,8 @@ function renderDetail(){
   function bindLadLog(root){
     root.querySelectorAll("[data-ladlog]").forEach(b=>b.addEventListener("click",()=>{
       const lad=LADS.find(l=>l.id===b.dataset.ladlog);if(!lad||lad.logged)return;const sel=$("relRoot").querySelector('[data-ladlot="'+CSS.escape(lad.id)+'"]');
-      if(logLadder(L,lad,sel?sel.value:null))touched(true);}));
+      const R=ladderRounds(L,lad);
+      sureCharge(b,L,null,"take them out",()=>{if(logLadder(L,lad,sel?sel.value:null))touched(true);},shortTag(shortOf(L,R.n,R.lb)));}));
     root.querySelectorAll("[data-ladunlog]").forEach(b=>b.addEventListener("click",()=>arm(b,"lu"+b.dataset.ladunlog,"Tap again to put them back",()=>{
       const lad=LADS.find(l=>l.id===b.dataset.ladunlog);if(!lad)return;unlogLadder(lad);touched(true);})));
   }
@@ -14220,6 +14309,19 @@ function queueTrips(){
 }
 function tripsEditing(){const a=document.activeElement,r=$("tripsRoot");return a&&r&&r.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);}
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+/* the zero each group was shot with (2.55.99): t.zs for the trip, t.gz[photo id] for photos added after the zero changed that day,
+   each {z: yards, off: {up, right} MOA, own}. A trip with neither was shot with the zero the profile has now. */
+const zeroNowOf=t=>t.trajId&&window.RB_TRAJ&&RB_TRAJ.zeroNow?RB_TRAJ.zeroNow(t.trajId):null;
+const zeroOfPhoto=(t,pid)=>(t.gz&&t.gz[pid])||t.zs||(t.tz&&t.tz.from>0?{z:t.tz.from}:null);
+const zeroOfGrp=(t,g)=>zeroOfPhoto(t,String(g.k).split(":")[0]);
+const zYd=(t,g)=>{const W=zeroOfGrp(t,g)||zeroNowOf(t);return W?Math.round(W.z):0;};
+let ZPEND=[];
+function zeroWasPut(id,st){let any=false;trips.forEach(t=>{if(t.trajId!==id||t.zs)return;t.zs=t.tz&&t.tz.from>0?{z:t.tz.from}:JSON.parse(JSON.stringify(st));any=true;});if(any)queueTrips();}
+const zeroPend=()=>{const P=ZPEND;ZPEND=[];P.forEach(([id,st])=>zeroWasPut(id,st));};
+// a photo added on the day of the trip was shot with the zero in use now, if that changed since the trip was started
+function photoZero(t,pid){if(!t||!pid||!t.zs||t.date!==todayISO())return;const n=zeroNowOf(t),up=x=>x&&x.off&&x.off.up||0;if(!n||(Math.round(n.z)===Math.round(t.zs.z)&&Math.abs(up(n)-up(t.zs))<.1))return;
+  t.gz=t.gz||{};t.gz[pid]=n;queueTrips();}
+window.addEventListener("rb-photo-id",e=>{const d=e.detail||{};let any=false;trips.forEach(t=>{if(t.gz&&t.gz[d.tmp]){t.gz[d.id]=t.gz[d.tmp];delete t.gz[d.tmp];any=true;}});if(any)queueTrips();});
 function tripBestTxt(b){return b?U.s("in",b.size,2)+(b.moa!=null?' ('+b.moa.toFixed(2)+' MOA)':''):"";}
 /* every measured group of a photo, as shots in MOA from its aim point (or from its own center when no aim point was
    marked), so groups shot at different distances and on different days can be laid on one target (2.43.4) */
@@ -14268,7 +14370,9 @@ function grpLines(R,k,unit,mode){const f=v=>(v*k).toFixed(2),lr=v=>Math.abs(v*k)
 const canOnG=(t,k)=>!!t.canId&&!(t.cs&&t.cs[k]===false);
 const canOnS=(t,x)=>!!t.canId&&x.can!==false;
 const gCenter=g=>[g.p.reduce((a,q)=>a+q[0],0)/g.p.length,g.p.reduce((a,q)=>a+q[1],0)/g.p.length];
-function tripCanShift(t){if(!t.canId)return null;const G=((t.sum&&t.sum.g)||[]).filter(g=>g.a),on=G.filter(g=>canOnG(t,g.k)),off=G.filter(g=>!canOnG(t,g.k));
+function tripCanShift(t){if(!t.canId)return null;const G=(()=>{const A=((t.sum&&t.sum.g)||[]).filter(g=>g.a),zs=[...new Set(A.map(g=>zYd(t,g)))];if(zs.length<2)return A;
+    // the zero changed during the trip: compare on and off with the same zero
+    const ok=zs.map(z=>A.filter(g=>zYd(t,g)===z)).filter(B=>B.some(g=>canOnG(t,g.k))&&B.some(g=>!canOnG(t,g.k)));return ok.length?ok[ok.length-1]:[];})(),on=G.filter(g=>canOnG(t,g.k)),off=G.filter(g=>!canOnG(t,g.k));
   const mid=a=>{const c=a.map(gCenter);return [c.reduce((s2,q)=>s2+q[0],0)/c.length,c.reduce((s2,q)=>s2+q[1],0)/c.length];};
   let up=null,right=null;if(on.length&&off.length){const A=mid(on),B=mid(off);right=A[0]-B[0];up=A[1]-B[1];}
   const S=t.strings||[],vs=w=>S.filter(x=>canOnS(t,x)===w).flatMap(x=>(x.shots||[]).filter(v=>Number(v)>0).map(Number)),v1=vs(true),v0=vs(false);
@@ -14284,13 +14388,16 @@ function canShift(gunId,canId){const P=Object.fromEntries(((window.RB_TRAJ&&RB_T
   if(!wu&&!wv)return null;return {up:wu?su/wu:null,right:wu?sr/wu:null,fps:wv?sv/wv:null,trips:tr,gOn,gOff,last};}
 /* another ammo against the gun's zero ammo (2.55.1), from range trips: on each day with aimed groups of both at the zero distance,
    how far this ammo's group centers sit from the zero ammo's (MOA, up and right positive), days weighted by the fewer groups */
-function ammoShift(lid,zid,zd){if(!lid||!zid||lid===zid||!(zd>0))return null;const near=g=>g.a&&Math.abs(num(g.d)-zd)<=Math.max(2,zd*.03),days=new Map();
-  trips.forEach(t=>{if(t.trajId!==lid&&t.trajId!==zid)return;const gs=((t.sum&&t.sum.g)||[]).filter(near);if(!gs.length)return;const d=String(t.date||"");
-    if(!days.has(d))days.set(d,{L:[],Z:[]});days.get(d)[t.trajId===lid?"L":"Z"].push(...gs);});
+function ammoShift(lid,zid,zd){if(!lid||!zid||lid===zid||!(zd>0))return null;const days=new Map();
+  // each group at the zero distance it was shot with (2.55.99); the zero in use now first, else the last one with both ammo
+  trips.forEach(t=>{if(t.trajId!==lid&&t.trajId!==zid)return;const d=String(t.date||"");((t.sum&&t.sum.g)||[]).forEach(g=>{const W=zeroOfGrp(t,g),z=W?W.z:zd;if(!g.a||(W&&W.own)||Math.abs(num(g.d)-z)>Math.max(2,z*.03))return;
+    const k=d+"|"+Math.round(z);if(!days.has(k))days.set(k,{d,z,L:[],Z:[]});days.get(k)[t.trajId===lid?"L":"Z"].push(g);});});
+  const both=[...days.values()].filter(o=>o.L.length&&o.Z.length);if(!both.length)return null;
+  const at=both.some(o=>Math.abs(o.z-zd)<1)?zd:both.reduce((a,b)=>b.d>a.d?b:a).z;
   const mid=a=>{const c=a.map(gCenter);return [c.reduce((s2,q)=>s2+q[0],0)/c.length,c.reduce((s2,q)=>s2+q[1],0)/c.length];};
   let w=0,su=0,sr=0,n=0,gL=0,gZ=0,last=null;
-  days.forEach((o,d)=>{if(!o.L.length||!o.Z.length)return;const A=mid(o.L),B=mid(o.Z),k=Math.min(o.L.length,o.Z.length);w+=k;sr+=(A[0]-B[0])*k;su+=(A[1]-B[1])*k;n++;gL+=o.L.length;gZ+=o.Z.length;if(!last||d>last)last=d;});
-  return w?{up:Math.round(su/w*1000)/1000,right:Math.round(sr/w*1000)/1000,days:n,gL,gZ,last,lastTxt:fmtDate(last)}:null;}
+  both.filter(o=>Math.abs(o.z-at)<1).forEach(o=>{const A=mid(o.L),B=mid(o.Z),k=Math.min(o.L.length,o.Z.length);w+=k;sr+=(A[0]-B[0])*k;su+=(A[1]-B[1])*k;n++;gL+=o.L.length;gZ+=o.Z.length;if(!last||o.d>last)last=o.d;});
+  return w?{up:Math.round(su/w*1000)/1000,right:Math.round(sr/w*1000)/1000,days:n,gL,gZ,last,lastTxt:fmtDate(last),z:at}:null;}
 window.RB_AMMO_SHIFT=ammoShift;
 // the gun page: each suppressor's measured shift on this gun (2.43.6)
 function gunCanShiftHtml(r){const I=window.RB_CANINFO(r.id);if(!I)return "";const withS=I.cans.filter(c=>c.shift);
@@ -14472,7 +14579,7 @@ function sgMoveShot(G,k,x,y){const p=G.ph,M=normMeasure(p.measure),g=G.grp;if(!M
   API.patch("/api/photos/"+p.id,body).catch(onWriteError);renderTripPhotos();}
 // delete one shot from a Shot groups group: from its photo's measurement, with its velocity, saved straight away (2.47.9)
 function sgDelShot(G,k){const p=G.ph,M=normMeasure(p.measure),g=G.grp;if(!M||!g||!(k>=0&&k<(g.shots||[]).length))return;
-  const txt0=measureText(p.measure,null);g.shots.splice(k,1);["hin","vel","at","vat"].forEach(f=>{if(Array.isArray(g[f]))g[f].splice(k,1);});
+  const txt0=measureText(p.measure,null);g.shots.splice(k,1);["hin","vel","vel2","at","vat"].forEach(f=>{if(Array.isArray(g[f]))g[f].splice(k,1);});
   const r=computeGroup(M,g,p.w,p.h),f=x=>x!=null?+x.toFixed(3):null;Object.assign(g,{n:g.shots.length,size:f(r.size),moa:f(r.moa),mr:f(r.mr),dx:f(r.dx),dy:f(r.dy)});
   if(!g.shots.length&&!g.aim)M.groups.splice(M.groups.indexOf(g),1);
   p.measure=M.groups.length?M:null;const body={measure:p.measure},txt=measureText(p.measure,null);if(!p.caption||p.caption===txt0){p.caption=txt;body.caption=txt;}
@@ -14543,10 +14650,11 @@ function drawShotGroups(t){const box=$("tripSG");if(!box)return;const GS=tripSho
   box.querySelectorAll("[data-sgm]").forEach(b=>b.addEventListener("click",()=>{SG_PHOTO=b.dataset.sgm==="1";try{localStorage.setItem("rb.sgPhoto",SG_PHOTO?"1":"0");}catch(e){}drawShotGroups(t);}));
   $("sgClean").addEventListener("click",()=>{SG_CLEAN=!SG_CLEAN;try{localStorage.setItem("rb.sgClean",SG_CLEAN?"1":"0");}catch(e){}drawShotGroups(t);});
   if(TRIP_HOOK&&TRIP_HOOK.id===t.id&&TRIP_HOOK.marks)TRIP_HOOK.marks();}
+const zeroLeft=(n,z)=>n>0?'<p class="note">'+n+' group'+(n===1?' was':'s were')+' shot with another zero and '+(n===1?'is':'are')+' left out around the aim point, which shows the ones shot with a '+esc(U.s("yd",z,0))+' zero.</p>':"";
 // A · on a range trip: every measured group from its photos
 function tripAllHtml(t){const G=(t.sum&&t.sum.g)||[];if(G.length<2)return "";
   const anyAim=G.some(g=>g.a);if(GRP_MODE==="aim"&&!anyAim)GRP_MODE="center";
-  const R=grpSet(G,GRP_MODE);if(!R.n)return "";
+  const zl=G.length?zYd(t,G[G.length-1]):0,GZ=GRP_MODE==="aim"?G.filter(g=>zYd(t,g)===zl):G,R=grpSet(GZ,GRP_MODE);if(!R.n)return "";
   const ds=[...new Set(R.use.map(g=>g.d))],one=ds.length===1,k=one?ds[0]/100*1.0472:1,unit=one?U.u("in"):"MOA",kk=one&&U.m("in")?k*2.54:k;
   const ph=tripPhotos.filter(p=>!String(p.id).startsWith("tmp-")&&!isTwin(p)).map(p=>p.id);
   const lab=g=>{const [pid,gid]=g.k.split(":"),pi=ph.indexOf(pid),same=G.filter(x=>x.k.startsWith(pid+":")),gi=same.indexOf(g);return (pi>=0?"Photo "+(pi+1):"Photo")+(same.length>1?" · group "+(gi+1):"");};
@@ -14555,6 +14663,7 @@ function tripAllHtml(t){const G=(t.sum&&t.sum.g)||[];if(G.length<2)return "";
     '<div class="coldwrap grpwrap">'+grpPlot(R,col,kk,unit,"All groups from this trip")+'<div><p class="tline"><b>'+R.n+' shots</b> in '+R.use.length+' groups'+(one?' at '+U.s("yd",ds[0],0):'')+'</p>'+grpLines(R,kk,unit,GRP_MODE)+'</div></div>'+
     '<div class="grpkey">'+R.use.map(g=>'<span class="grpk" data-gk="'+esc(g.k)+'"><i style="background:'+col(g)+'"></i>'+esc(lab(g))+' · '+g.p.length+' shots'+(g.sz!=null?' · '+(one?U.n("in",g.sz*k,2)+' '+U.u("in"):g.sz.toFixed(2)+' MOA'):'')+'</span>').join("")+'</div>'+
     (R.left?'<p class="note">'+R.left+' group'+(R.left===1?' has':'s have')+' no aim point marked, so '+(R.left===1?'it\'s':'they\'re')+' left out here. Mark the aim point when you measure to include '+(R.left===1?'it':'them')+'.</p>':'')+
+    zeroLeft(G.length-GZ.length,zl)+
     '<p class="note">The dashed circle is the mean radius (the average distance of the shots from their center). Around the aim point shows where the gun really hits; around each center shows only how tight it shoots.'+(one?'':' The groups were at different distances, so it\'s in MOA.')+'</p>'+tripCanHtml(t,G,lab,col);}
 function tripCanHtml(t,G,lab,col){if(!t.canId)return "";const c=cans.find(x=>x.id===t.canId),s2=tripCanShift(t);
   return '<h3>Suppressor on or off</h3><p class="note" style="margin-top:0">Mark the groups you shot without the '+esc(c?canName(c):"suppressor")+'. Comparing them with the ones shot with it shows how much it moves your point of impact (aim point needed); mark the chronograph strings too, for the speed.</p>'+
@@ -14568,22 +14677,27 @@ function drawTripAll(t){const box=$("tripAll");if(!box)return;const h=tripAllHtm
    real path is the profile's path tilted by the same angle at every distance, so the groups' average offset in MOA gives
    one angle a, and the real zeros are where the profile's path p(z) meets -a*z: p(z)/z = -a, near and far. A trip that
    already set the profile's zero (t.tz) keeps working from the zero it was shot with. */
-function trueZero(t){const all=(t.sum&&t.sum.g)||[],GA=all.filter(g=>g.a&&g.p&&g.p.length),XG=t.tzx||{},G=GA.filter(g=>!XG[g.k]);
+function trueZero(t){const all=(t.sum&&t.sum.g)||[],GA=all.filter(g=>g.a&&g.p&&g.p.length),XG=t.tzx||{};let G=GA.filter(g=>!XG[g.k]);
   if(!t.trajId||!window.RB_TRAJ||!RB_TRAJ.solve)return null;if(!GA.length)return all.length?{noAim:true}:null;
   // groups left out (t.tzx[key]): shot with a different hold, or after moving the scope (2.47.59)
   if(!G.length)return {allOff:true,GA};
+  // only groups shot with the same zero go together (2.55.99): the last one's
+  const ZN=zeroNowOf(t),ZI=RB_TRAJ.zeroInfo?RB_TRAJ.zeroInfo(t.trajId):{n:1,lock:null},gl=G[G.length-1],zl=zYd(t,gl),W=zeroOfGrp(t,gl),nAll=G.length;G=G.filter(g=>zYd(t,g)===zl);
   const R=grpSet(G,"aim");if(!R.n)return null;
   const A=tripAirOf(t),o=Object.assign({},A&&A.o?A.o:{});delete o.wind;delete o.wclock;
-  const from=t.tz&&t.tz.from>0?t.tz.from:null;if(from)Object.assign(o,{z:[from,null,null,null],adj:1});
+  const from=W?W.z:null;if(W)o.was=W;
   const B=RB_TRAJ.solve(t.trajId,o);if(!B||B.err)return {err:B?B.err:"No Shooting profile."};
   const top=Math.min(B.last,2000),q=[];for(let x=5;x<=top;x++)q.push([x,B.at(x).path/x]);
   const zeros=ang=>{const out=[];for(let i=1;i<q.length;i++){const a0=q[i-1][1]+ang,a1=q[i][1]+ang;if(a0===0)out.push(q[i-1][0]);else if(a0*a1<0)out.push(q[i-1][0]+a0/(a0-a1));}return out;};
-  const ang=R.cy*1.0472/100,se=R.n>1?Math.max(R.mr/1.2533/Math.sqrt(R.n),tzBetween(R))*1.0472/100:null;
+  /* another ammo on the gun's zero: R.cy is from the aim point, and at the zero distance people aim dead on rather than hold for the
+     difference the profile has (t.tzh==="dope": you did hold for it) */
+  const off=(W?W.off:ZN&&ZN.off)||null,offUp=off?num(off.up)||0:0,atZ=ZI.second&&G.every(g=>Math.abs(num(g.d)-B.z)<=Math.max(2,B.z*.03)),cy=R.cy-(atZ&&t.tzh!=="dope"?offUp:0);
+  const ang=cy*1.0472/100,se=R.n>1?Math.max(R.mr/1.2533/Math.sqrt(R.n),tzBetween(R))*1.0472/100:null;
   const Z=zeros(ang),far=Z.length?Z[Z.length-1]:null,near=Z.length>1?Z[0]:null;
   let lo=null,hi=null;if(se!=null&&far!=null){const a=zeros(ang+se),b=zeros(ang-se);if(a.length&&b.length){const x1=a[a.length-1],x2=b[b.length-1];lo=Math.min(x1,x2);hi=Math.max(x1,x2);}}
   const ds=[...new Set(R.use.map(g=>g.d))];
   const sp=RB_TRAJ.spec?RB_TRAJ.spec(t.trajId):null;
-  return {B,R,G,GA,z0:B.z,zNow:sp&&sp.zero>0?sp.zero:B.z,from,ang,se,far,near,lo,hi,sure:se!=null&&Math.abs(ang)>2*se,ds,one:ds.length===1};}
+  return {B,R,G,GA,z0:B.z,zNow:sp&&sp.zero>0?sp.zero:B.z,ZI,ZN,zl,cy,offUp,atZ,newUp:offUp+cy,other:nAll-G.length,from,ang,se,far,near,lo,hi,sure:se!=null&&Math.abs(ang)>2*se,ds,one:ds.length===1};}
 // how far the average center could be off from the groups disagreeing with each other (MOA; 0 for one group)
 function tzBetween(R){const G=R.use;if(G.length<2)return 0;const c=G.map(g=>g.p.reduce((a,q)=>a+q[1],0)/g.p.length),m=c.reduce((a,v)=>a+v,0)/c.length;
   return Math.sqrt(c.reduce((a,v)=>a+(v-m)*(v-m),0)/(c.length-1))/Math.sqrt(c.length);}
@@ -14603,14 +14717,20 @@ function tripZeroHtml(t){const T=trueZero(t);if(!T)return null;
   const ph=tripPhotos.filter(p=>!String(p.id).startsWith("tmp-")&&!isTwin(p)).map(p=>p.id),all=(t.sum&&t.sum.g)||[];
   const lab=g=>{const [pid]=g.k.split(":"),pi=ph.indexOf(pid),same=all.filter(x=>x.k.startsWith(pid+":")),gi=same.indexOf(g);return (pi>=0?"Photo "+(pi+1):"Photo")+(same.length>1?" · group "+(gi+1):"");};
   const gy=g=>g.p.reduce((a,q)=>a+q[1],0)/g.p.length,XG=t.tzx||{};
-  const rowsOf=R=>GA.map(g=>{const off=!!XG[g.k];return '<label class="tzrow'+(off?' off':'')+'"><span><input type="checkbox" data-tzg="'+esc(g.k)+'"'+(off?'':' checked')+' aria-label="Use '+esc(lab(g))+'">'+esc(lab(g))+' <span class="note">· '+g.p.length+' shot'+(g.p.length===1?'':'s')+(oneA?'':' at '+esc(U.s("yd",g.d,0)))+(off?' · left out':'')+'</span></span><span class="num">'+(oneA?ud(gy(g)*kA):udM(gy(g)))+'</span></label>';}).join("")+
+  const rowsOf=R=>GA.map(g=>{const off=!!XG[g.k];return '<label class="tzrow'+(off?' off':'')+'"><span><input type="checkbox" data-tzg="'+esc(g.k)+'"'+(off?'':' checked')+' aria-label="Use '+esc(lab(g))+'">'+esc(lab(g))+' <span class="note">· '+g.p.length+' shot'+(g.p.length===1?'':'s')+(oneA?'':' at '+esc(U.s("yd",g.d,0)))+(off?' · left out':T.zl!=null&&zYd(t,g)!==T.zl?' · zero was '+esc(U.s("yd",zYd(t,g),0))+', not counted':'')+'</span></span><span class="num">'+(oneA?ud(gy(g)*kA):udM(gy(g)))+'</span></label>';}).join("")+
     (R?'<div class="tzrow tztot"><span>All together'+(R.use.length<GA.length?' <span class="note">· '+R.use.length+' of '+GA.length+' groups</span>':'')+'</span><span class="num">'+(oneA?ud(R.cy*kA):udM(R.cy))+'</span></div>':'');
   const tick='<p class="note">Untick a group you shot with a different hold, or after moving the scope, to leave it out.</p>';
   if(T.allOff)return {sum:'Every group is left out: tick one to see it',body:'<div class="tzrows">'+rowsOf(null)+'</div>'+tick};
   const {B,R,z0,far,near,one,ds}=T,X=one?ds[0]:100,kIn=X/100*1.0472;
   const rows=rowsOf(R);
-  const done=!!(t.tz&&t.tz.to>0&&T.from&&far!=null&&Math.round(far)===Math.round(t.tz.to));
+  // done only if the profile really has it now: a locked zero used to put the old one straight back (2.55.99)
+  const done=!!(t.tz&&t.tz.to>0&&T.from&&far!=null&&Math.round(far)===Math.round(t.tz.to)&&Math.round(T.zNow)===Math.round(t.tz.to)),ZI=T.ZI,since=!done&&Math.round(z0)!==Math.round(T.zNow);
   let h='';
+  // the zero these were shot with, and a way to put it right
+  const phs=[...new Set(GA.map(g=>g.k.split(":")[0]))],zwas='<p class="tline tzwas">Shot with the zero at <b>'+esc(U.s("yd",z0,0))+'</b>. <button class="linkbtn" type="button" id="tzWas" aria-expanded="false">Change</button></p>'+
+    '<div class="row" id="tzWasRow" hidden>'+(phs.length>1?'<select id="tzWasP" class="fieldselect" aria-label="Which photo" style="width:auto"><option value="">Every photo</option>'+phs.map(p=>'<option value="'+esc(p)+'">Photo '+(ph.indexOf(p)+1||"")+'</option>').join("")+'</select>':'')+
+    '<input id="tzWasZ" type="number" inputmode="decimal" step="any" min="1" aria-label="Zero when you shot these ('+esc(U.u("yd"))+')" value="'+Math.round(U.n("yd",z0,0))+'" style="width:110px"><span class="note">'+esc(U.u("yd"))+'</span><button class="btn small" type="button" id="tzWasGo">Save</button></div>';
+  if(ZI.second)return tripZero2(t,T,{big,rows,tick,zwas,one,X,ud,udM,kIn});
   if(far==null){sum='Groups too low for the bullet to reach the line of sight';
     h+='<p class="tline">These groups landed '+(one?ud(R.cy*kIn):udM(R.cy))+'. That\'s too low for the bullet ever to come up to the line of sight, so there\'s no zero distance to give: the scope needs to come up.</p>';
   }else if(!T.sure&&!done){
@@ -14618,19 +14738,36 @@ function tripZeroHtml(t){const T=trueZero(t);if(!T)return null;
     h+='<p class="tline">Your groups average '+(one?ud(R.cy*kIn):udM(R.cy))+(one?' at '+esc(U.s("yd",X,0)):'')+', which is within what '+R.n+' shot'+(R.n===1?'':'s')+' can tell apart from dead on. Shoot more groups to narrow it down.</p>';
   }else{
     const zf=Math.round(far);
-    sum=big(done?"Worked out from this trip":"Your scope is really zeroed at","about "+esc(U.s("yd",zf,0)),done?"now the profile's zero":"profile says "+esc(U.s("yd",T.zNow,0)));
+    sum=big(done?"Worked out from this trip":"Your scope is really zeroed at","about "+esc(U.s("yd",zf,0)),done?"now the profile's zero":since?"zero was "+esc(U.s("yd",z0,0)):"profile says "+esc(U.s("yd",T.zNow,0)));
     h+=      '<p class="tline">'+(near!=null?'Near zero about '+esc(U.s("yd",Math.round(near),0))+'. ':'')+'From '+R.use.length+' group'+(R.use.length===1?'':'s')+' ('+R.n+' shot'+(R.n===1?'':'s')+')'+(one?' at '+esc(U.s("yd",X,0)):'')+' that landed '+(one?ud(R.cy*kIn):udM(R.cy))+' of the aim point on average.</p>';
     h+=tzChart(T,X);
   }
-  h+='<div class="tzrows">'+rows+'</div>'+tick;
+  h+='<div class="tzrows">'+rows+'</div>'+zwas+tick;
+  if(since)h+='<p class="tline">The profile\'s zero has changed to <b>'+esc(U.s("yd",T.zNow,0))+'</b> since you shot these. They\'re still worked out from the '+esc(U.s("yd",z0,0))+' zero you shot them with.</p>';
   if(far!=null&&T.se!=null&&(T.sure||done)){const pm=T.lo!=null?Math.max(1,Math.round((T.hi-T.lo)/2)):null,agree=tzAgree(R);
     h+='<div class="tzsure'+(pm!=null&&pm<=Math.max(10,far*0.1)?' good':'')+'">How sure: '+(pm!=null?'within about '+esc(U.s("yd",pm,0))+'.':'not enough shots to say.')+(R.use.length>1?(agree?' The groups agree.':' The groups are spread out, so more of them would help.'):' One group: another one or two would make it surer.')+'</div>';}
-  if(far!=null&&T.sure&&!done&&Math.round(far)!==Math.round(T.zNow)){const dial=sgDial({c:[0,R.cy*1.0472]},100);
-    h+='<div class="tzbtns"><button type="button" class="btn primary" id="tzUse">Use '+esc(U.s("yd",Math.round(far),0))+' as this profile\'s zero</button></div>'+
+  if(far!=null&&T.sure&&!done&&!since&&Math.round(far)!==Math.round(T.zNow)){const dial=sgDial({c:[0,R.cy*1.0472]},100);
+    const to=esc(U.s("yd",Math.round(far),0)),K=ZI.lock,all=ZI.n>1?'<p class="note">That\'s the zero for all '+ZI.n+' ammo on this gun, so it changes for each of them.</p>':'';
+    h+=K?'<p class="tline">This zero is <b>locked</b> at '+esc(U.s("yd",K.d,0))+'.</p>'+all+'<div class="tzbtns"><button type="button" class="btn primary" id="tzUse">Change the locked zero to '+to+'</button></div>'
+      :'<div class="tzbtns"><button type="button" class="btn primary" id="tzUse">Use '+to+' as this profile\'s zero</button></div>'+all;
+    h+=
       (t.tz?'':'<p class="tline">Or keep '+esc(U.s("yd",z0,0))+': move the scope <b>'+esc(dial.big.toLowerCase())+'</b>. <span class="note">'+esc(dial.small.split(" · ")[0].replace(/, (left|right) [0-9.]+$/,""))+'</span></p>');}
   if(done)h+='<p class="tline">This profile\'s zero was set to '+esc(U.s("yd",Math.round(t.tz.to),0))+' from this trip (it was '+esc(U.s("yd",T.from,0))+'). Its dope card and range table use the new zero.</p>';
   h+='<p class="note">Only up and down counts; left and right is wind or the scope\'s windage. This assumes you held or dialed what this profile\'s dope says for each distance. At long range, a group that\'s high or low can also mean the velocity is off: see <b>True up velocity</b> on the profile.</p>';
   return {sum,body:h};}
+/* True zero for another ammo on the gun's zero (2.55.99): the gun's zero stays, and what's saved is how far this ammo hits from it
+   (the Zero ammo card's own numbers), so it follows when the gun is zeroed at another distance */
+function tripZero2(t,T,V){const {R,ZI,B,z0,cy,newUp,offUp}=T,k=z0*1.0472/100,zt=esc(U.s("yd",z0,0)),hit=u=>Math.abs(u*k)<.05?"on the aim point":esc(U.s("in",Math.abs(u*k),1))+" "+(u>0?"high":"low"),
+    done=!!(ZI.mine&&Math.abs(ZI.mine.up-newUp)<.03&&ZI.mine.z>0&&Math.abs(ZI.mine.z-z0)<.5);
+  let h='';const lab="At "+zt+" this ammo hits";
+  if(!T.sure&&!done)h+='<p class="tline">Your groups average '+(V.one?V.ud(R.cy*V.kIn):V.udM(R.cy))+(V.one?' at '+esc(U.s("yd",V.X,0)):'')+', which is within what '+R.n+' shot'+(R.n===1?'':'s')+' can tell apart from what the profile says. Shoot more groups to narrow it down.</p>';
+  else h+='<p class="tline">From '+R.use.length+' group'+(R.use.length===1?'':'s')+' ('+R.n+' shot'+(R.n===1?'':'s')+')'+(V.one?' at '+esc(U.s("yd",V.X,0)):'')+' that landed '+(V.one?V.ud(R.cy*V.kIn):V.udM(R.cy))+' of the aim point on average'+(T.far!=null?'. With the scope as it is, this ammo is zeroed at about <b>'+esc(U.s("yd",Math.round(T.far),0))+'</b>':'')+'.</p>'+(T.far!=null?tzChart(T,V.X):'');
+  h+='<div class="tzrows">'+V.rows+'</div>'+V.zwas+V.tick;
+  if(T.atZ&&Math.abs(offUp)>=.15)h+='<div class="field"><label for="tzHold">When you shot these at '+zt+'</label><select id="tzHold" class="fieldselect"><option value="">I aimed right at the aim point</option><option value="dope"'+(t.tzh==="dope"?' selected':'')+'>I held or dialed for this ammo\'s difference</option></select></div>';
+  if(T.sure&&!done)h+='<div class="tzbtns"><button type="button" class="btn primary" id="tzOff">Save that this ammo hits '+hit(newUp)+' at '+zt+'</button></div><p class="note">The gun\'s zero stays where it is, set with '+esc(ZI.by)+'. This ammo\'s dope card is worked out from it, and follows if you zero the gun at another distance. You can type over the number on the profile\'s <b>Zero ammo</b> card.</p>';
+  if(done)h+='<p class="tline">Saved on the profile. Its dope card and range table use it, and it follows if you zero the gun at another distance.</p>';
+  h+='<p class="note">Only up and down counts here. At long range, a group that\'s high or low can also mean the velocity is off: see <b>True up velocity</b> on the profile.</p>';
+  return {sum:V.big(lab,hit(T.sure||done?newUp:offUp),done?"saved on the profile":T.sure?"profile says "+hit(offUp):"looks right"),body:h};}
 // the bullet's path: the profile's zero (dashed) and the real one, with the line of sight and where the groups landed
 function tzChart(T,X){const {B,z0,far,near}=T,W=440,H=150,pl=36,pr=10,pt=12,pb=26,xmax=Math.min(B.last,Math.max(far*1.35,(T.from||z0)*1.35,X*1.25,150));
   const real=x=>B.at(x).path+x*T.ang*1,prof=x=>B.at(x).path;const xs=[];for(let i=0;i<=60;i++)xs.push(Math.max(1,xmax*i/60));
@@ -14650,6 +14787,13 @@ function tzChart(T,X){const {B,z0,far,near}=T,W=440,H=150,pl=36,pr=10,pt=12,pb=2
 function drawTripZero(t){const box=$("tripZero");if(!box)return;let r=null;try{r=tripZeroHtml(t);}catch(e){console.warn("true zero",e);r=null;}
   const tile=box.closest(".ttile");if(tile)tile.hidden=!r;box.innerHTML=r?r.body:"";ttSet("zero",r?r.sum:"");
   box.querySelectorAll("[data-tzg]").forEach(c=>c.addEventListener("change",()=>{t.tzx=t.tzx||{};if(c.checked)delete t.tzx[c.dataset.tzg];else t.tzx[c.dataset.tzg]=1;if(!Object.keys(t.tzx).length)delete t.tzx;t.updated=Date.now();queueTrips();drawTripZero(t);}));
+  {const b=$("tzWas"),rw=$("tzWasRow");if(b&&rw){b.addEventListener("click",()=>{rw.hidden=!rw.hidden;b.setAttribute("aria-expanded",String(!rw.hidden));if(!rw.hidden)$("tzWasZ").select();});
+    $("tzWasGo").addEventListener("click",()=>{const v=num($("tzWasZ").value),z=v>0?Math.round(U.from("yd",v)*100)/100:0,pid=$("tzWasP")?$("tzWasP").value:"";if(!(z>0))return;
+      const as=W=>Object.assign({},W||{},{z}),n=zeroNowOf(t);if(!t.zs)t.zs=t.tz&&t.tz.from>0?{z:t.tz.from}:n?Object.assign({},n):{z};
+      if(pid){t.gz=t.gz||{};t.gz[pid]=as(t.gz[pid]||t.zs);}else{t.zs=as(t.zs);delete t.gz;}t.updated=Date.now();queueTrips();drawTripZero(t);drawTripAll(t);canPing();});}}
+  {const hs=$("tzHold");if(hs)hs.addEventListener("change",()=>{if(hs.value)t.tzh=hs.value;else delete t.tzh;t.updated=Date.now();queueTrips();drawTripZero(t);});}
+  {const b=$("tzOff");if(b)b.addEventListener("click",()=>{const T=trueZero(t);if(!T)return;const was=RB_TRAJ.setOff(t.trajId,T.newUp,T.z0);if(!was)return;drawTripZero(t);
+    if(window.RB_UNDO)RB_UNDO("Saved where this ammo hits",()=>{RB_TRAJ.putOff(t.trajId,was);drawTripZero(t);});});}
   const u=$("tzUse");if(u)u.addEventListener("click",()=>{const T=trueZero(t);if(!T||T.far==null)return;const before=t.tz?Object.assign({},t.tz):null;
     const was=RB_TRAJ.setZero(t.trajId,T.far);if(!was)return;t.tz={from:T.from||T.z0,to:Math.round(T.far)};t.updated=Date.now();queueTrips();drawTripZero(t);
     if(window.RB_UNDO)RB_UNDO("Set the zero to "+U.s("yd",Math.round(T.far),0),()=>{RB_TRAJ.putZero(t.trajId,was);if(before)t.tz=before;else delete t.tz;t.updated=Date.now();queueTrips();drawTripZero(t);});});}
@@ -14662,7 +14806,9 @@ function profGroupsHtml(T,list){
   const all=list.flatMap(x=>(x.sum&&x.sum.g)||[]);if(all.length<2)return "";
   const G=[],from=new Map();tl.forEach(x=>((x.sum&&x.sum.g)||[]).forEach(g=>{G.push(g);from.set(g,x);}));
   const anyAim=G.some(g=>g.a);if(GRP_MODE==="aim"&&!anyAim&&G.length)GRP_MODE="center";
-  const R=grpSet(G,GRP_MODE),tabs='<div class="segtabs grpfilt" role="radiogroup" aria-label="Which trips">'+[["all","All trips"],["90","Last 90 days"]].concat(hasPart?[["barrel","This barrel"]]:[]).map(([v,t])=>'<button type="button" role="radio" data-gf="'+v+'" aria-checked="'+(v===f)+'" aria-selected="'+(v===f)+'">'+t+'</button>').join("")+'</div>';
+  // around the aim point, only groups shot with the zero it has now (or, with none yet, the newest group's)
+  const zAll=G.map(g=>zYd(from.get(g),g)),zCur=(()=>{const n=window.RB_TRAJ&&RB_TRAJ.zeroNow?RB_TRAJ.zeroNow(T.id):null,z=n?Math.round(n.z):0;return zAll.includes(z)?z:zAll[0]||0;})(),GZ=GRP_MODE==="aim"?G.filter((g,i)=>zAll[i]===zCur):G;
+  const R=grpSet(GZ,GRP_MODE),tabs='<div class="segtabs grpfilt" role="radiogroup" aria-label="Which trips">'+[["all","All trips"],["90","Last 90 days"]].concat(hasPart?[["barrel","This barrel"]]:[]).map(([v,t])=>'<button type="button" role="radio" data-gf="'+v+'" aria-checked="'+(v===f)+'" aria-selected="'+(v===f)+'">'+t+'</button>').join("")+'</div>';
   let h='<section class="card" aria-label="All your groups" id="secAllGroups"><h2>All your groups</h2>'+tabs+grpModeTabs(anyAim||!G.length);
   if(!R.n)return h+'<p class="note">No measured groups'+(f==="90"?' in the last 90 days':f==="barrel"?' with this barrel':'')+'.</p></section>';
   const newest=tl.find(x=>((x.sum&&x.sum.g)||[]).length),ntr=new Set(R.use.map(g=>from.get(g))).size;
@@ -14673,6 +14819,7 @@ function profGroupsHtml(T,list){
     (med!=null?'<p class="tline">Typical '+(sameN?ns[0]+'-shot ':'')+'group: <b>'+med.toFixed(2)+' MOA</b>'+(sz.length>1?' (best '+sz[0].toFixed(2)+', worst '+sz[sz.length-1].toFixed(2)+')':'')+'</p>':'')+
     (GRP_MODE==="aim"?'<p class="tline">Average center: '+([Math.abs(R.cy)<.05?"":Math.abs(R.cy).toFixed(1)+" MOA "+(R.cy>0?"high":"low"),Math.abs(R.cx)<.05?"":Math.abs(R.cx).toFixed(1)+" MOA "+(R.cx>0?"right":"left")].filter(Boolean).join(", ")||"right on the aim point")+'</p>':'')+'</div></div>'+
     (R.left?'<p class="note">'+R.left+' group'+(R.left===1?' has':'s have')+' no aim point marked and '+(R.left===1?'is':'are')+' left out around the aim point.</p>':'')+
+    zeroLeft(G.length-GZ.length,zCur)+
     '<p class="note">Every measured group from this profile\'s range trips, scaled to MOA so different distances compare. The newest trip is in color. With '+R.n+' shots the mean radius is good to about ±'+Math.max(1,Math.round(52/Math.sqrt(R.n)))+'%; one 5-shot group can be off by 25% or more. Around the aim point shows where it really hits; around each center shows only how tight it shoots.</p></section>';
   return h;}
 const grpTried=new Set();let grpFilling=false;
@@ -14734,6 +14881,7 @@ async function uploadTripPhotos(files){
     try{
       const {data,w,h}=await compress(f);
       const r=await API.post("/api/trips/"+id+"/photos",{data,w,h,caption:""});
+      if(r&&r.photo)photoZero(trips.find(x=>x.id===id),r.photo.id);
       if(tripOpen===id&&r&&r.photo)freshKeep(id),tripPhotos.push(r.photo);
     }catch(e){
       if(e&&(e.status||e.network))onWriteError(e);
@@ -14803,6 +14951,7 @@ function tripForAmmo(t,tj){const same=trips.filter(x=>x.trajId===tj&&x.date===t.
   T2={id:newId(),trajId:tj,partId:t.partId||"",canId:t.canId||"",...gunBuild(TL.rifleId),date:t.date||todayISO(),place:t.place||"",distance:t.distance!=null?t.distance:null,rounds:null,
     temp:t.temp!=null?t.temp:null,wind:t.wind||"",avgVel:null,sd:null,notes:"",created:Date.now()};
   ["windMph","wclock","windNote","wx"].forEach(k=>{if(t[k]!==undefined)T2[k]=JSON.parse(JSON.stringify(t[k]));});
+  {const z=zeroNowOf(T2);if(z)T2.zs=z;}
   T2.isNew=true;return T2;}
 // move these groups' velocities from trip a's chronograph strings to a chronograph string on trip b, then redo both averages
 function moveTripVel(a,b,gs){const vs=gs.flatMap(g=>Array.isArray(g.vel)?g.vel.filter(v=>num(v)>0).map(v=>Math.round(num(v))):[]);if(!vs.length)return;
@@ -14818,6 +14967,7 @@ function newTrip(){
   const TL=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===T.id)||T,tp=TL.partId;
   const cs=window.RB_TRAJ&&RB_TRAJ.canSel?RB_TRAJ.canSel(T.id):"",cn=cs&&cans.some(c=>c.id===cs)?cs:""; // the profile's suppressor (2.43.8)
   const t={id:newId(),trajId:T.id,partId:tp&&parts.some(p=>p.id===tp)?tp:"",canId:cn,...gunBuild(TL.rifleId),date:todayISO(),place:prev?prev.place||"":"",distance:prev?prev.distance:null,rounds:null,temp:null,wind:"",avgVel:null,sd:null,notes:"",created:Date.now()};
+  {const z=zeroNowOf(t);if(z)t.zs=z;}
   trips.push(t);freshAdd(t,{list:()=>trips,open:()=>tripOpen===t.id,save:queueTrips});queueTrips();TRIP_NEW=t.id;openTrip(t.id);
   setTimeout(()=>{const f=$("tp_place");if(f&&!f.value)f.focus();},50);
 }
@@ -14865,32 +15015,41 @@ function bindCold(t){
 }
 // a gun's cold-bore shots over time, in MOA so different distances compare
 function coldLogHtml(rt){
-  const rows=rt.filter(t=>t.cold&&(t.cold.x||t.cold.y)).map(t=>{const d=num(t.cold.dist)>0?num(t.cold.dist):(num(t.distance)>0?num(t.distance):100),k=d/100*1.0472;return {t,d,mx:t.cold.x/k,my:t.cold.y/k};});
+  const rows=rt.filter(t=>t.cold&&(t.cold.x||t.cold.y)).map(t=>{const d=num(t.cold.dist)>0?num(t.cold.dist):(num(t.distance)>0?num(t.distance):100),k=d/100*1.0472;return {t,d,z:(()=>{const W=t.cold.src?zeroOfPhoto(t,t.cold.src.p):zeroOfPhoto(t,""),n=W||zeroNowOf(t);return n?Math.round(n.z):0;})(),mx:t.cold.x/k,my:t.cold.y/k};});
   if(!rows.length)return '<section class="card" aria-label="Cold-bore log" id="secGunCold"><h2>Cold-bore log</h2><p class="note">No cold-bore shots yet. On a range trip with this gun, fill in <b>Cold-bore shot</b>: where your first shot landed from the aim point.</p></section>';
-  const ax=rows.reduce((a,r)=>a+r.mx,0)/rows.length,ay=rows.reduce((a,r)=>a+r.my,0)/rows.length;
+  const same=rows.filter(r=>r.z===rows[0].z),zMix=same.length<rows.length;
+  const ax=same.reduce((a,r)=>a+r.mx,0)/same.length,ay=same.reduce((a,r)=>a+r.my,0)/same.length;
   const lr=v=>Math.abs(v)<.05?"centered":Math.abs(v).toFixed(1)+" MOA "+(v>0?"right":"left"),ud=v=>Math.abs(v)<.05?"centered":Math.abs(v).toFixed(1)+" MOA "+(v>0?"high":"low");
   const span=Math.max(1,...rows.map(r=>Math.max(Math.abs(r.mx),Math.abs(r.my))))*1.25,W=200,c=100,sc=(W/2-14)/span;
   let g='<svg class="coldsvg" viewBox="0 0 '+W+' '+W+'" role="img" aria-label="Cold-bore shots around the aim point"><rect width="'+W+'" height="'+W+'" rx="10" fill="var(--sunk)"/>';
   for(let r=1;r<=Math.floor(span);r++)g+='<circle cx="'+c+'" cy="'+c+'" r="'+(r*sc)+'" fill="none" stroke="var(--line)"/>';
   g+='<line x1="'+c+'" y1="8" x2="'+c+'" y2="'+(W-8)+'" stroke="var(--line)"/><line x1="8" y1="'+c+'" x2="'+(W-8)+'" y2="'+c+'" stroke="var(--line)"/>';
   rows.forEach((r,i)=>{const x=c+r.mx*sc,y=c-r.my*sc,last=i===0;g+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(last?5:4)+'" fill="'+(r.t.cold.bore==="clean"?"var(--accent)":r.t.cold.bore==="fouled"?"var(--moa)":"var(--muted)")+'"'+(last?' stroke="var(--fg)" stroke-width="1.5"':'')+'><title>'+esc((r.t.date?fmtDate(r.t.date):"No date")+": "+lr(r.mx)+", "+ud(r.my))+'</title></circle>';});
-  if(rows.length>1)g+='<path d="M'+(c+ax*sc-6)+' '+(c-ay*sc)+'h12M'+(c+ax*sc)+' '+(c-ay*sc-6)+'v12" stroke="var(--warn)" stroke-width="2.5"/>';
+  if(same.length>1)g+='<path d="M'+(c+ax*sc-6)+' '+(c-ay*sc)+'h12M'+(c+ax*sc)+' '+(c-ay*sc-6)+'v12" stroke="var(--warn)" stroke-width="2.5"/>';
   g+='<text x="'+(W-8)+'" y="'+(W-8)+'" text-anchor="end" font-size="9" fill="var(--muted)">rings 1 MOA apart</text></svg>';
   let h='<section class="card" aria-label="Cold-bore log" id="secGunCold"><h2>Cold-bore log</h2><div class="coldwrap">'+g+'<div>'+
-    (rows.length>1?'<p class="tline">Average of '+rows.length+' cold-bore shots: <b>'+lr(ax)+', '+ud(ay)+'</b> of the aim point.</p>':'<p class="tline">One cold-bore shot so far. A few more trips show whether it\'s a habit.</p>')+
-    (rows.length>2&&Math.hypot(ax,ay)>=.75?'<p class="note">That\'s a steady shift. Many shooters note it on the dope card as a first-shot hold.</p>':'')+
-    '<p class="note coldkey"><span><i style="background:var(--accent)"></i>clean barrel</span><span><i style="background:var(--moa)"></i>fouled</span><span><i style="background:var(--muted)"></i>not noted</span></p><p class="note">The outlined dot is the latest'+(rows.length>1?'; the cross is the average':'')+'.</p></div></div>'+
+    (same.length>1?'<p class="tline">Average of '+same.length+' cold-bore shots'+(zMix?' with the zero at '+U.s("yd",rows[0].z,0):'')+': <b>'+lr(ax)+', '+ud(ay)+'</b> of the aim point.</p>':'<p class="tline">One cold-bore shot so far'+(zMix?' with the zero at '+U.s("yd",rows[0].z,0):'')+'. A few more trips show whether it\'s a habit.</p>')+
+    (same.length>2&&Math.hypot(ax,ay)>=.75?'<p class="note">That\'s a steady shift. Many shooters note it on the dope card as a first-shot hold.</p>':'')+
+    '<p class="note coldkey"><span><i style="background:var(--accent)"></i>clean barrel</span><span><i style="background:var(--moa)"></i>fouled</span><span><i style="background:var(--muted)"></i>not noted</span></p><p class="note">The outlined dot is the latest'+(same.length>1?'; the cross is the average':'')+'.</p></div></div>'+
     '<div class="tablewrap"><table class="sbt"><thead><tr><th>Date</th><th>'+U.u("yd")+'</th><th>Across (MOA)</th><th>Up/down (MOA)</th><th>Barrel</th></tr></thead><tbody>'+
-    rows.slice(0,12).map(r=>'<tr><td>'+esc(r.t.date?fmtDate(r.t.date):"–")+'</td><td>'+U.n("yd",r.d,0)+'</td><td>'+(Math.abs(r.mx)<.05?"0":Math.abs(r.mx).toFixed(1)+(r.mx>0?" R":" L"))+'</td><td>'+(Math.abs(r.my)<.05?"0":Math.abs(r.my).toFixed(1)+(r.my>0?" high":" low"))+'</td><td>'+esc(r.t.cold.bore||"–")+'</td></tr>').join("")+'</tbody></table></div></section>';
+    rows.slice(0,12).map(r=>'<tr><td>'+esc(r.t.date?fmtDate(r.t.date):"–")+'</td><td>'+U.n("yd",r.d,0)+(zMix?' <span class="note">(zero '+U.n("yd",r.z,0)+')</span>':'')+'</td><td>'+(Math.abs(r.mx)<.05?"0":Math.abs(r.mx).toFixed(1)+(r.mx>0?" R":" L"))+'</td><td>'+(Math.abs(r.my)<.05?"0":Math.abs(r.my).toFixed(1)+(r.my>0?" high":" low"))+'</td><td>'+esc(r.t.cold.bore||"–")+'</td></tr>').join("")+'</tbody></table></div></section>';
   return h;
 }
 // saved ranges (from the Shooting profiles) and the one a trip's Where names, if it has a spot on the map
 const tripRanges=()=>(window.RB_TRAJ&&RB_TRAJ.rg&&RB_TRAJ.rg.list())||[];
 const tripRange=t=>{const n=String(t.place||"").trim().toLowerCase();return n?tripRanges().find(r=>RB_WX.ok(r)&&String(r.name||"").trim().toLowerCase()===n)||null:null;};
-const tripWxLabel=()=>"Get weather";
+const isDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||"")),tripPast=t=>isDay(t.date)&&t.date!==todayISO();
+const tripWxLabel=t=>tripPast(t)?"Get weather for "+fmtDate(t.date).replace(/, \d{4}$/,""):"Get weather";
+const wxDay=w=>{try{return new Intl.DateTimeFormat("en-CA",w.sun&&w.sun.tz?{timeZone:w.sun.tz}:{}).format(new Date(w.at));}catch(e){return "";}};
+// the hour to ask for on another day: the one you picked, or when the shots were fired, or noon
+function tripWxHour(t){if(t.wxHr>=0&&t.wxHr<24)return t.wxHr;let a=null;const see=v=>{const n=num(v);if(n>1e12&&(a==null||n<a)){const d=new Date(n);if(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===t.date)a=n;}};
+  if(tripOpen===t.id)tripPhotos.forEach(p=>{const M=normMeasure(p.measure);if(M)M.groups.forEach(g=>(g.at||[]).forEach(see));});if(t.wx&&t.wx.at)see(t.wx.at);return a!=null?new Date(a).getHours():12;}
+const hourTxt=h=>(h%12||12)+" "+(h<12?"AM":"PM");
 // the trip's weather report under Get weather (2.47.4): where and when, temperature and wind, the air, and sunrise/sunset, in one place
 function tripWxRep(t){const w=t.wx&&t.wx.at?t.wx:null,L=[];
-  if(w)L.push('<b>'+esc((w.src==="chrono"?"Chronograph sensors":"Weather"+(w.range?" at "+w.range:""))+" · "+new Date(w.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</b>');
+  if(w)L.push('<b>'+esc((w.src==="chrono"?"Chronograph sensors":"Weather"+(w.range?" at "+w.range:""))+" · "+(wxDay(w)&&wxDay(w)!==todayISO()?fmtDate(wxDay(w))+", ":"")+new Date(w.at).toLocaleTimeString([],Object.assign({hour:"numeric",minute:"2-digit"},w.sun&&w.sun.tz?{timeZone:w.sun.tz}:{})))+'</b>');
+  // saved before 2.55.99, or the date was changed since: it isn't that day's weather
+  if(w&&w.src!=="chrono"&&isDay(t.date)&&wxDay(w)&&wxDay(w)!==t.date)L.push('<span class="err">This is the weather from '+esc(fmtDate(wxDay(w)))+', not '+esc(fmtDate(t.date))+'. Tap the button to get that day\'s.</span>');
   const wind=w&&num(w.wind)!=null?"wind "+U.s("mph",num(w.wind),0)+(w.dir!=null?" from the "+RB_WX.dir(w.dir):"")+(num(w.gust)!=null&&w.gust>w.wind+3?", gusts "+U.s("mph",num(w.gust),0):""):t.windNote?"wind "+t.windNote:"";
   const tw=[w&&num(w.tempF)!=null?U.s("F",num(w.tempF),0):"",wind].filter(Boolean).join(" · ");if(tw)L.push(esc(tw.charAt(0).toUpperCase()+tw.slice(1)));
   if(w&&num(w.hpa)>300)L.push(esc([w.rh!=null?w.rh+"% humidity":"",U.m("ft")?Math.round(w.hpa)+" hPa":(w.hpa*0.02953).toFixed(2)+" inHg",w.dAlt!=null?"density altitude "+U.s("ft",w.dAlt,0,true):"",w.elev!=null?"elevation "+U.s("ft",w.elev,0,true):""].filter(Boolean).join(" · ")));
@@ -14998,6 +15157,9 @@ function bindTtiles(root,t){root.querySelectorAll(".ttile>.sechead").forEach(b=>
   if(o)window.dispatchEvent(new Event("resize"));}));}
 const ttSet=(k,h)=>{const e=$("tts_"+k);if(e)e.innerHTML=h;};
 const tripDetSum=t=>esc([t.date?fmtDate(t.date):"No date",String(t.place||"").trim(),num(t.distance)?U.s("yd",num(t.distance),0):""].filter(Boolean).join(" · "));
+// shots the chronograph has, against Rounds fired: an offer to fill it in (rounds count toward the gun, ammo and suppressor) (2.55.99)
+const tripShotN=t=>(t.strings||[]).flatMap(x=>x.shots||[]).filter(v=>num(v)>0).length;
+const rdsHtml=t=>{const n=tripShotN(t),k=num(t.rounds);return !n||(k!=null&&k>=n)?"":'<span>'+(k==null?'Rounds fired is blank, so this trip isn\'t in your round counts.':'The chronograph has '+n+' shots.')+'</span> <button class="linkbtn" type="button" data-rds="'+n+'">Use '+n+' from the chronograph</button>';};
 const tripChronoSum=t=>{const all=(t.strings||[]).flatMap(x=>x.shots||[]),st=all.some(v=>num(v)>0)?stats({shots:all},null):null;return st?st.n+' shot'+(st.n===1?'':'s')+' · avg '+vS(st.avg)+' '+U.u("fps")+(st.n>1?' · SD '+sdS(st.sd)+' · ES '+esS(st.es):''):num(t.avgVel)>0?'avg '+vS(num(t.avgVel))+' '+U.u("fps")+(num(t.sd)!=null?' · SD '+sdS(num(t.sd)):'')+' (typed in)':'No shots yet';};
 const tripTgtSum=t=>{const s=t.sum||{},n=TPH.st==="loading"||TPH.st==="failed"?num(s.photos)||0:tripPhotos.filter(p=>!isTwin(p)).length;return (n?n+' target'+(n===1?'':'s'):'No targets yet')+(s.best?' · best '+esc(tripBestTxt(s.best)):'');};
 const tripColdSum=t=>{const c=t.cold;if(!c||(!c.x&&!c.y))return 'Not filled in';const f=(v,a,b)=>Math.abs(v)<.005?"":U.s("in",Math.abs(v),2)+" "+(v>0?a:b);return [f(c.y,"high","low"),f(c.x,"right","left")].filter(Boolean).join(", ")||'On the aim point';};
@@ -15055,7 +15217,7 @@ function renderTrips(){
     if(k==="temp")h+='<div class="trip3">';
     if(type==="clock"){h+='<div class="field"><label for="tp_wclock">'+label+'</label><select id="tp_wclock" class="fieldselect"><option value="">Not set</option>'+
       [12,1,2,3,4,5,6,7,8,9,10,11].map(v=>'<option value="'+v+'"'+(+t.wclock===v?' selected':'')+'>'+v+' o\'clock</option>').join("")+'</select></div></div>';return;}
-    h+='<div class="field'+(k==="place"?' wide':'')+'"><label for="tp_'+k+'">'+label+'</label><input id="tp_'+k+'" data-tf="'+k+'" type="'+type+'"'+(type==="number"?' inputmode="decimal" step="any"':' autocomplete="off"')+(k==="place"?' list="dl_place"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+' value="'+esc(t[k]==null?"":t[k])+'"></div>';
+    h+='<div class="field'+(k==="place"?' wide':'')+'"><label for="tp_'+k+'">'+label+'</label><input id="tp_'+k+'" data-tf="'+k+'" type="'+type+'"'+(type==="number"?' inputmode="decimal" step="any"':' autocomplete="off"')+(k==="place"?' list="dl_place"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+' value="'+esc(t[k]==null?"":t[k])+'">'+(k==="rounds"?'<span class="note rdsuse"></span>':'')+'</div>';
   });
   {const tl=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===t.trajId),ps=tl?partsOf(tl.rifleId):[];
     if(ps.length||t.partId)h+='<div class="field wide"><label for="tp_part">Barrel</label><select id="tp_part" class="fieldselect"><option value="">The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(t.partId===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+
@@ -15064,7 +15226,7 @@ function renderTrips(){
   const tcx=tripCart(t),tbp=t.partId&&parts.find(p=>p.id===t.partId),tthr=!tcx.gun||(tbp?!!tbp.threaded:gunMainThreaded(tcx.gun)),tcans=cans.filter(c=>c.id===t.canId||!canTooSmall(c,tcx.cart));
   if(t.canId||(tthr&&tcans.length))h+='<div class="field wide"><label for="tp_can">Suppressor</label><select id="tp_can" class="fieldselect"><option value="">None</option>'+[...tcans].sort((a,b)=>canName(a).localeCompare(canName(b),undefined,{numeric:true})).map(c=>'<option value="'+esc(c.id)+'"'+(t.canId===c.id?' selected':'')+'>'+esc(canName(c))+'</option>').join("")+
       (t.canId&&!cans.some(c=>c.id===t.canId)?'<option value="'+esc(t.canId)+'" selected>A suppressor no longer here</option>':'')+'</select><span class="note">This trip\'s rounds count toward it.</span></div>'+'<div class="field wide cartinfo" id="tpCanFit" aria-live="polite"></div>';
-  h+='<div class="field wide wxrow"><button class="btn" id="tripWx" type="button">'+esc(tripWxLabel(t))+'</button></div>'+'<div class="wxrep note" id="tripWxRep" aria-live="polite">'+tripWxRep(t)+'</div>'+
+  h+='<div class="field wide wxrow"><button class="btn" id="tripWx" type="button">'+esc(tripWxLabel(t))+'</button><select id="tripWxHr" class="fieldselect" aria-label="Time of day for the weather"'+(tripPast(t)?'':' hidden')+'>'+Array.from({length:24},(x,i)=>'<option value="'+i+'"'+(i===tripWxHour(t)?' selected':'')+'>'+hourTxt(i)+'</option>').join("")+'</select></div>'+'<div class="wxrep note" id="tripWxRep" aria-live="polite">'+tripWxRep(t)+'</div>'+
     '<div class="field wide"><label for="tp_notes">Notes</label><textarea id="tp_notes" data-tf="notes" placeholder="How it shot, dope used, what to try next time…">'+esc(t.notes||"")+'</textarea></div></div>';
   const sess='<div class="tripsess" role="group" aria-label="At the bench">'+
       (window.RB_BLIPR?'<button class="sbtn" id="tripBlipr" type="button" data-bliprbtn><b>Connect BLIPR</b><span>tap to connect</span></button>':'')+
@@ -15075,7 +15237,7 @@ function renderTrips(){
       // the range report sits with the other buttons (2.47.46)
       (window.GUEST?'':'<button class="sbtn" id="tripPrint" type="button"><b>Report</b><span>print or save</span></button>')+'</div>'+
     '<div class="chadvn" data-chadv="trip:'+esc(t.id)+'" role="status" hidden></div><p class="note" id="tripChronoMsg" aria-live="polite"></p>';
-  const chronoBody='<div id="tripChrono"></div><div class="row" id="tripMvRow"></div>'+
+  const chronoBody='<p class="note rdsuse"></p><div id="tripChrono"></div><div class="row" id="tripMvRow"></div>'+
     '<details class="tmore"><summary>More</summary><div class="row"><label class="btn" for="tripChronoIn" style="cursor:pointer">Import chronograph file</label><input id="tripChronoIn" type="file" multiple accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button class="btn" id="tripShotAdd" type="button">+ Type in shots</button></div></details>';
   const tgtBody='<p class="tripbest" id="tripBest" hidden></p><div class="photos" id="tripPhotoGrid"></div><span class="savestate" id="tripPhotoState"></span>'+
     '<div class="sgwrap" id="tripSG" hidden></div><div class="grpall" id="tripAll" hidden></div>'+
@@ -15110,7 +15272,9 @@ function renderTrips(){
   mvRow();
   // chronograph strings: each keeps its shots; the trip's average velocity and SD come from all of them together
   const chronoTotals=()=>{const all=(t.strings||[]).flatMap(x=>x.shots||[]);const st=all.length?stats({shots:all},null):null;
-    t.avgVel=st?Math.round(st.avg):null;t.sd=st&&st.n>1?st.sd:null;mvRow();ttSet("chrono",tripChronoSum(t));};
+    t.avgVel=st?Math.round(st.avg):null;t.sd=st&&st.n>1?st.sd:null;mvRow();ttSet("chrono",tripChronoSum(t));rdsUse();};
+  const rdsUse=()=>{const h=rdsHtml(t);root.querySelectorAll(".rdsuse").forEach(e=>{e.innerHTML=h;e.hidden=!h;const b=e.querySelector("[data-rds]");if(b)b.addEventListener("click",()=>{const i=$("tp_rounds");i.value=b.dataset.rds;i.dispatchEvent(new Event("input",{bubbles:true}));rdsUse();});});};
+  rdsUse();$("tp_rounds").addEventListener("input",()=>setTimeout(rdsUse,0));
   // each string shows its shots as boxes, like a load-development group: type over one to fix it, + Shot / − Shot to add or delete
   const strStats=x=>{const st=stats({shots:x.shots},null);return st?st.n+' shot'+(st.n===1?'':'s')+' · avg <b>'+vS(st.avg)+'</b> '+U.u("fps")+(st.n>1?' · SD <b>'+sdS(st.sd)+'</b> · ES <b>'+esS(st.es)+'</b>':''):'No velocities yet.';};
   const allStats=()=>{const S=t.strings||[];if(S.length<2)return "";const st=stats({shots:S.flatMap(x=>x.shots||[])},null);return st?'All strings together: '+st.n+' shots · avg '+U.s("fps",st.avg,0,true)+' · SD '+sdS(st.sd)+' · ES '+esS(st.es):"";};
@@ -15277,7 +15441,7 @@ function renderTrips(){
         for(const [tj,gs] of by){const T2=tj===t.trajId?t:tripForAmmo(t,tj),M2=Object.assign({},M,{groups:gs});
           const r=await API.post("/api/trips/"+T2.id+"/photos",{data,w,h,caption:""});const ph=r&&r.photo;if(!ph)throw new Error("save");
           const txt=measureText(M2,null);await API.patch("/api/photos/"+ph.id,{measure:M2,caption:txt});Object.assign(ph,{measure:M2,caption:txt,w,h});
-          if(T2.isNew){delete T2.isNew;trips.push(T2);}
+          if(T2.isNew){delete T2.isNew;trips.push(T2);}photoZero(T2,ph.id);
           if(T2===t)mine=ph;else{moveTripVel(t,T2,gs);went.push([T2,gs]);try{const r2=await API.get("/api/trips/"+T2.id+"/photos");if(r2._off)throw 0;T2.sum=tripSumFrom(r2.photos||[]);}catch(e){T2.sum=Object.assign({},T2.sum,{part:1});}}}
         if(went.length){queueTrips();const nm=tj=>(((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===tj)||{}).name||"the other ammo";
           if(window.RB_NOTE)RB_NOTE(went.map(([T2,gs])=>"Aim"+(gs.length>1?"s ":" ")+gs.map(g=>(g.ai!=null?g.ai+1:"?")).join(", ")+" went to the range trip for "+nm(T2.trajId)+".").join(" "),false);}
@@ -15308,27 +15472,32 @@ function renderTrips(){
   del.addEventListener("click",()=>{
     const i=trips.indexOf(t);if(window.RB_BTCHRONO)RB_BTCHRONO.detach("trip:"+t.id);trips=trips.filter(x=>x.id!==t.id);tripOpen=null;tripPhotos=[];queueTrips();renderTrips();
     RB_UNDO("Deleted range trip"+(t.date?" from "+fmtDate(t.date):""),()=>{trips.splice(Math.min(i,trips.length),0,t);queueTrips();renderTrips();},()=>API.del("/api/trips/"+t.id+"/photos").catch(onWriteError));});
-  $("tripWx").addEventListener("click",async()=>{
-    const note=$("tripWxRep"),btn=$("tripWx");btn.disabled=true;
+  // the answer goes to the trip it was asked for, even if you've opened another one since
+  const wxGo=async()=>{
+    const id=t.id,note=$("tripWxRep"),btn=$("tripWx"),hs=$("tripWxHr"),day=t.date,past=tripPast(t),hr=+hs.value,here=()=>tripOpen===id&&btn.isConnected,say=x=>{if(here())note.textContent=x;};btn.disabled=true;
     // at a saved range with a spot on the map: its weather, no location needed
     let p=tripRange(t),at=p;
-    if(!p){note.textContent="Finding you…";try{p=await RB_WX.here();}catch(e){note.textContent=e.message;btn.disabled=false;return;}
-      at=RB_WX.near(p,tripRanges());if(at&&!String(t.place||"").trim()){t.place=at.name||"";$("tp_place").value=t.place;}}
-    const fromNote=p&&p.from?"Used your "+p.from+"'s location (this "+RB_WX.dev()+" couldn't find its own). ":"";
-    try{note.textContent="Getting the weather…";
-      const w=await RB_WX.get(p.lat,p.lon);
-      t.temp=U.m("F")?Math.round(U.from("F",Math.round(U.to("F",w.temp)))*100)/100:Math.round(w.temp);
+    if(!p){say("Finding you…");try{p=await RB_WX.here();}catch(e){say(e.message);btn.disabled=false;return;}
+      at=RB_WX.near(p,tripRanges());if(at&&here()&&!String(t.place||"").trim()){t.place=at.name||"";$("tp_place").value=t.place;}}
+    const fromNote=(p&&p.from?"Used your "+p.from+"'s location (this "+RB_WX.dev()+" couldn't find its own). ":"")+(past&&!at?"This is for where you are now. If the trip was somewhere else, pick its range under Where first. ":"");
+    try{say("Getting the weather…");
+      const w=past?await RB_WX.day(p.lat,p.lon,day,hr):await RB_WX.get(p.lat,p.lon),T=trips.find(x=>x.id===id);if(!T||T.date!==day){btn.disabled=false;return;}
+      T.temp=U.m("F")?Math.round(U.from("F",Math.round(U.to("F",w.temp)))*100)/100:Math.round(w.temp);
       // the speed goes in the box; the compass direction and gusts stay as a note, since the o'clock depends on which way you face
-      if(w.wind!=null){t.windMph=Math.round(w.wind*10)/10;t.windNote=[w.dir!=null?"from the "+RB_WX.dir(w.dir):"",w.gust!=null&&w.gust>w.wind+3?"gusts "+U.s("mph",w.gust,0):""].filter(Boolean).join(", ");if(!("wclock" in t))t.wclock=null;t.wind=tripWindTxt(t);}
-      t.wx={tempF:Math.round(w.temp),wind:w.wind!=null?Math.round(w.wind*10)/10:null,dir:w.dir!=null?Math.round(w.dir):null,gust:w.gust!=null?Math.round(w.gust*10)/10:null,rh:w.rh!=null?Math.round(w.rh):null,hpa:Math.round(w.hpa*10)/10,dAlt:Math.round(w.dAlt/10)*10,elev:w.elev!=null?Math.round(w.elev):null,at:w.at,range:at?at.name||"":""};
-      {const sn=RB_WX.sun(p.lat,p.lon,t.date);if(sn&&/^\d{4}-/.test(String(t.date||"")))t.wx.sun=Object.assign({d:t.date,tz:w.tz||null},sn);}
-      U.fill($("tp_temp"),"F",t.temp,0,1);U.fill($("tp_windMph"),"mph",t.windMph,0,1);queueTrips();
-      sunUp();tripAirUse(t);
-      if(fromNote){const e=$("tripWxRep");if(e)e.insertAdjacentHTML("afterbegin",'<p class="note" style="margin:0 0 4px">'+esc(fromNote)+'</p>');}
-    }catch(e){note.textContent="Couldn't get the weather. You need a signal for this; enter it yourself.";}
+      if(w.wind!=null){T.windMph=Math.round(w.wind*10)/10;T.windNote=[w.dir!=null?"from the "+RB_WX.dir(w.dir):"",w.gust!=null&&w.gust>w.wind+3?"gusts "+U.s("mph",w.gust,0):""].filter(Boolean).join(", ");if(!("wclock" in T))T.wclock=null;T.wind=tripWindTxt(T);}
+      T.wx={tempF:Math.round(w.temp),wind:w.wind!=null?Math.round(w.wind*10)/10:null,dir:w.dir!=null?Math.round(w.dir):null,gust:w.gust!=null?Math.round(w.gust*10)/10:null,rh:w.rh!=null?Math.round(w.rh):null,hpa:Math.round(w.hpa*10)/10,dAlt:Math.round(w.dAlt/10)*10,elev:w.elev!=null?Math.round(w.elev):null,at:w.at,range:at?at.name||"":""};
+      {const sn=RB_WX.sun(p.lat,p.lon,T.date);if(sn&&isDay(T.date))T.wx.sun=Object.assign({d:T.date,tz:w.tz||null},sn);}
+      if(past)T.wxHr=hr;T.updated=Date.now();queueTrips();if(!here())return;
+      U.fill($("tp_temp"),"F",T.temp,0,1);U.fill($("tp_windMph"),"mph",T.windMph,0,1);
+      note.innerHTML=tripWxRep(T);tripAirUse(T);
+      if(fromNote)note.insertAdjacentHTML("afterbegin",'<p class="note" style="margin:0 0 4px">'+esc(fromNote)+'</p>');
+    }catch(e){say(e&&e.none?e.message+" Enter it yourself.":"Couldn't get the weather. You need a signal for this; enter it yourself.");}
     btn.disabled=false;
-  });
-  const sunUp=()=>{const e=$("tripWxRep");if(e)e.innerHTML=tripWxRep(t);};
+  };
+  $("tripWx").addEventListener("click",wxGo);
+  // another time of day, once that day's weather is on the trip
+  $("tripWxHr").addEventListener("change",()=>{t.wxHr=+$("tripWxHr").value;if(t.wx&&t.wx.at&&t.wx.src!=="chrono"&&wxDay(t.wx)===t.date)wxGo();else queueTrips();});
+  const sunUp=()=>{const e=$("tripWxRep");if(e)e.innerHTML=tripWxRep(t);const b=$("tripWx"),hs=$("tripWxHr");if(b)b.textContent=tripWxLabel(t);if(hs)hs.hidden=!tripPast(t);};
   $("tp_place").addEventListener("input",sunUp);$("tp_date").addEventListener("input",sunUp);$("tp_date").addEventListener("change",sunUp);
   renderTripPhotos();
 }
@@ -15508,8 +15677,11 @@ window.RB_SHARES=(function(){
 // a trip's barrel, lower and upper, when it turns out to be another gun's (2.55.98): rounds used to stay on the old gun's barrel
 function tripGun(t,gid,part){const id=t.id,was={partId:t.partId,upperId:t.upperId,lowerId:t.lowerId};if(!(t.partId&&parts.some(p=>p.id===t.partId&&p.kind==="barrel"&&p.gunId===gid)))t.partId=part||"";Object.assign(t,gunBuild(gid));t.updated=Date.now();
   return ()=>{const x=trips.find(y=>y.id===id);if(!x)return;Object.keys(was).forEach(k=>{if(was[k]===undefined)delete x[k];else x[k]=was[k];});x.updated=Date.now();};}
-function tripToProf(t,to){const A=(window.RB_TRAJ&&RB_TRAJ.all())||[],a=A.find(x=>x.id===t.trajId),b=A.find(x=>x.id===to),from=t.trajId,id=t.id;t.trajId=to;t.updated=Date.now();
-  const g=b&&(!a||a.rifleId!==b.rifleId)?tripGun(t,b.rifleId,b.partId):null;return ()=>{const x=trips.find(y=>y.id===id);if(!x||x.trajId!==to)return;x.trajId=from;x.updated=Date.now();if(g)g();};}
+function tripToProf(t,to){const A=(window.RB_TRAJ&&RB_TRAJ.all())||[],a=A.find(x=>x.id===t.trajId),b=A.find(x=>x.id===to),from=t.trajId,id=t.id,Z0={};t.trajId=to;t.updated=Date.now();
+  // the same gun keeps the zero it was shot with; on another gun it isn't known
+  ["zs","gz","tz","tzh"].forEach(k=>{if(t[k]!==undefined)Z0[k]=t[k];delete t[k];});
+  if(Z0.zs&&a&&b&&a.rifleId&&a.rifleId===b.rifleId&&!Z0.zs.own){const n=zeroNowOf(t);if(n&&!n.own){const mv=W=>Object.assign({z:W.z},n.off?{off:n.off}:{});t.zs=mv(Z0.zs);if(Z0.gz){t.gz={};Object.keys(Z0.gz).forEach(k=>{t.gz[k]=mv(Z0.gz[k]);});}}}
+  const g=b&&(!a||a.rifleId!==b.rifleId)?tripGun(t,b.rifleId,b.partId):null;return ()=>{const x=trips.find(y=>y.id===id);if(!x||x.trajId!==to)return;x.trajId=from;["zs","gz","tz","tzh"].forEach(k=>{delete x[k];});Object.assign(x,Z0);x.updated=Date.now();if(g)g();};}
 window.RB_TRIPS={
   // opening a profile shows the profile, not its trips page; keep: leave the trips page as it was (2.45)
   show(keep){if(!keep){TRIPS_PAGE=false;tripOpen=null;tripPhotos=[];}renderTrips();},
@@ -15524,6 +15696,8 @@ window.RB_TRIPS={
     tripAir(t);const all=t.strings.flatMap(o=>o.shots||[]),st=all.some(v=>v!=null)?stats({shots:all},null):null;t.avgVel=st?Math.round(st.avg):null;t.sd=st&&st.n>1?st.sd:null;
     t.updated=Date.now();queueTrips();if(tripOpen===id)renderTrips();return true;},
   count(id){return trips.filter(t=>t.trajId===id).length;},
+  // the profile's zero just changed: its trips so far were shot with this one
+  zeroWas(id,st){if(tripsLoaded)zeroWasPut(id,st);else ZPEND.push([id,st]);},
   // what goes with a profile (2.55.88); loaded: false until the list of trips is here
   info(id){const T=trips.filter(t=>t.trajId===id);return {loaded:tripsLoaded,n:T.length,rounds:T.reduce((a,t)=>a+(num(t.rounds)||0),0),photos:T.reduce((a,t)=>a+(num(t.sum&&t.sum.photos)||0),0)};},
   moveAll(from,to){const T=trips.filter(t=>t.trajId===from),back=T.map(t=>tripToProf(t,to));queueTrips();return ()=>{back.forEach(f=>f());queueTrips();};},
@@ -15858,7 +16032,7 @@ function renderHome(){
   h+='</section>';
   // things that need attention
   const alerts=[];
-  lowStock().forEach(x=>alerts.push({t:'Running low: <b>'+esc(x.label)+'</b>, '+esc(x.left)+' left',go:"comp:"+x.kind+":"+x.c.id}));
+  lowStock().forEach(x=>alerts.push({t:'Running low: <b>'+esc(x.label)+'</b>, '+esc(x.left),go:"comp:"+x.kind+":"+x.c.id}));
   inv.forEach(x=>{if(invLow(x))alerts.push({t:'Running low: <b>'+esc(invName(x))+'</b>, '+esc(qtyTxt(x.qty)||"0")+' left',go:"inv:"+x.id});
     if(invDue(x))alerts.push({t:'<b>'+esc(invName(x))+'</b>: '+esc(invDueTxt(x).replace(/^D/,"d").replace(/^O/,"o")),go:"inv:"+x.id});});
   cans.forEach(c=>{const rc=canRounds(c);if(rc.due)alerts.push({t:'<b>'+esc(canName(c))+'</b> (suppressor) is due for cleaning: '+rc.since.toLocaleString()+' rounds since '+esc(fmtDate(c.cleaned)),go:"can:"+c.id});});
@@ -15990,7 +16164,7 @@ async function refresh(first){
     if(NT&&!notesDirty&&!notesEditing()){NT=SHOWN("notes",NT);notes=NT.data&&Array.isArray(NT.data.rows)?NT.data.rows:[];renderNotes();}
     L=NEWEST("/api/loads",L);applyLoads(L.loads||[]);
     if(TR&&!tripsDirty&&!tripsEditing()){TR=SHOWN("trips",TR);
-      const own=tripsLoaded?[]:trips.slice();setTrips(TR.data);tripsLoaded=true;
+      const own=tripsLoaded?[]:trips.slice();setTrips(TR.data);tripsLoaded=true;zeroPend();
       const add=own.filter(t=>!trips.some(x=>x.id===t.id));if(add.length){trips=trips.concat(add);queueTrips();} // logged here before the list could load
       renderTrips();if(window.RB_TRAJ)RB_TRAJ.listChanged();canPing();}
     if(tripOpen&&TPH.st!=="ok"&&TPH.st!=="loading")tripLoad(tripOpen);
@@ -16865,7 +17039,7 @@ const INFO={
   liveFocusIos:{t:"Range Focus",noMore:true,b:"Keeps calls and notifications from interrupting the phone on the target. Set it up once:<br><b>1. Make the Focus.</b> Settings › Focus › <b>+</b> › Custom, name it <b>Range</b>. Under People, pick <b>Allow notifications from</b> and add nobody; tap Calls and choose <b>Nobody</b>, and turn off <b>Allow Repeated Calls</b>. Under Apps, allow none.<br><b>2. Make the shortcut.</b> Open the Shortcuts app, tap <b>+</b>, add the action <b>Set Focus</b>, set it to turn <b>Range</b> on <b>until turned off</b>, and name the shortcut exactly <b>Range Book Focus</b>.<br><b>3. Use it.</b> Tap <b>Turn on Range Focus</b> here. The Shortcuts app opens for a moment; tap <b>◀ Range Book</b> at the top left to come back (Live target picks up where it was). Turn the Focus off afterwards from Control Center.<br>Also set <b>Auto-Lock</b> to <b>Never</b> on that phone (Settings › Display &amp; Brightness) and turn off <b>Low Power Mode</b>. Test it once with a call and a text before you walk down range."},
   liveFocusAnd:{t:"Silence calls (Android)",noMore:true,b:"Web apps can't turn on Do Not Disturb by themselves on Android, but it's two taps. Set it up once:<br><b>1.</b> Settings › Notifications (or Sound) › <b>Do Not Disturb</b> (called <b>Modes</b> on some phones). Under <b>People</b>, set Calls and Messages to <b>None</b> and turn off <b>Repeat callers</b>. Under <b>Apps</b>, allow none.<br><b>2.</b> At the range, swipe down twice from the top of the screen and tap <b>Do Not Disturb</b>, then come back here.<br>Also set <b>Screen timeout</b> to the longest time (Settings › Display), turn off <b>Battery Saver</b>, and test it once with a call and a text before you walk down range."},
   secTInputs:{t:"Inputs",b:"Enter the bullet weight, muzzle velocity and BC (from the box, or better, your chronograph) and pick the gun so its sight height fills in. Add the barrel twist and bullet length to see stability and spin drift. Everything updates as you type; on a phone this card folds to one line, so tap it to open.",h:"Fill in the fields"},
-  secTAmmo:{t:"Zero ammo",b:"For a gun with more than one ammo. The top line says which ammo the gun is zeroed with, and at what distance; tap its name to open it, or <b>change</b> to pick another. On the gun's other ammo, pick where this ammo hits at that distance with the circles: the <b>ballistics estimate</b> (worked out from both ammo's speed, BC and weight, from the same scope setting), what your range trips <b>measured</b> (groups of both at the zero distance on the same day, like one Live target with <b>Ammo for this aim</b>), or <b>your numbers</b> from shooting it, in inches. <b>Fill in my numbers from this</b> copies the measured shift in. The chart, range table, dope card and reticle use the one you pick. <b>This ammo has its own zero</b> is for ammo you dial the scope for instead."},
+  secTAmmo:{t:"Zero ammo",b:"For a gun with more than one ammo. The top line says which ammo the gun is zeroed with, and at what distance; tap its name to open it, or <b>change</b> to pick another. On the gun's other ammo, pick where this ammo hits at that distance with the circles: the <b>ballistics estimate</b> (worked out from both ammo's speed, BC and weight, from the same scope setting), what your range trips <b>measured</b> (groups of both at the zero distance on the same day, like one Live target with <b>Ammo for this aim</b>), or <b>your numbers</b> from shooting it, in inches. <b>Fill in my numbers from this</b> copies the measured shift in. The chart, range table, dope card and reticle use the one you pick. If you zero the gun at another distance, all three follow. <b>This ammo has its own zero</b> is for ammo you dial the scope for instead: its distance stays put, and if the gun's zero changes, a note at the top of the profile says what it would be with the scope left alone."},
   secTCan:{t:"Suppressor",b:"Pick which of the gun's suppressors you're shooting with (<b>None</b> for none) and which you zeroed with. The list is the suppressors ticked on the gun's page (Gear &amp; Ranges › Guns). New range trips with this profile start with the one you're shooting with, so its rounds count toward it. When you shoot it differently from how you zeroed, the shift you measured on your range trips (groups marked <b>On</b> or <b>Off</b>) is added to the chart, range table, dope card and reticle."},
   secTWx:{t:"Conditions",b:"Temperature, altitude and wind change where the bullet lands. Wind starts at 0 on a new profile. <b>Use the weather where I am</b> fills in today's temperature and sets the altitude from the air pressure and humidity where you are. Enter the wind's speed and the o'clock it comes from (3 is from the right, 9 from the left), and the shot angle for uphill or downhill shots. <b>Wind brackets</b> adds 5, 10 and 15 mph holds to the range table and dope card. With the <b>Long</b> chart there's a <b>Coriolis</b> switch too.",h:"Weather where you are"},
   secTChart:{t:"Bullet path",b:"The bullet's path for your point-blank zero (the first box, purple, set by the target size under Point-blank range at the bottom of this card) and up to three zeros you type, each in its own color. Tap the circle in the one your scope is set to, and <b>Lock</b> it (above the boxes) so it stays put while you try others; a gun's other ammo show it locked. <b>Move your zero</b> says how many clicks to a new zero distance. <b>Short</b>, <b>Medium</b> and <b>Long</b> chart it to 200, 400 or 1,000 yd. A path turns dashed where the bullet goes transonic (Mach 1.2). Move the mouse over a path (or tap it) to see the distance and drop. Pinch to zoom, drag to move, double-tap to reset, and drag the bar under the chart to make it taller. <b>Effective range</b> marks where the bullet gets slower, or has less energy, than a minimum you set (tap the pencil next to it to change the numbers; the maker's lowest expansion speed is offered when Range Book knows the ammo); past that the chart fades behind an orange dashed line, and the range table, dope card and Field mode mark it too. <b>True scale</b> shows the path at its real shape, and <b>Declutter</b> hides the yardage labels.",h:"Zoom the chart"},

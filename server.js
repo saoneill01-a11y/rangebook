@@ -536,7 +536,7 @@ const SECURITY_HEADERS = {
     // the iPhone/iPad app plays an outside camera's video through Media Source; a blob: address for it needs this (2.47.55)
     "media-src 'self' blob:",
     // the offline helper (sw.js) runs under this policy too, and it fetches the spreadsheet reader and fonts to keep copies
-    "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com",
+    "connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
