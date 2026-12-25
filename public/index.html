@@ -1345,6 +1345,7 @@ body.tripspage #trajJump{display:none!important}
 .cmppick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .delwin .delopt{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:stretch}.delwin .delopt .note{margin:0}.delwin .delopt .btn{white-space:normal}.awaylist{margin-top:16px}
 .pwbox.fixed{background:var(--sunk);cursor:pointer}.fixlock{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none;color:var(--muted)}.fixcart{display:inline-flex;align-items:center;gap:5px}.fixcart .fixlock{width:15px;height:15px}.fixedin{background:var(--sunk)}.fixpan{margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:10px}.fixpan[hidden]{display:none}.fixpan p{margin:0}.fixpan .btn{white-space:normal}.madewarn p{margin:0 0 8px}
+.ammobtn.fixed{cursor:pointer}.ammobtn.fixed::after{display:none}.pairwin .infosheet{max-height:92vh}.pairwin #pairB{display:flex;flex-direction:column;gap:12px}.pairwin .ammopicklist{max-height:46vh;border:1px solid var(--line);border-radius:10px;padding:6px}.pairpick{display:flex;flex-direction:column;gap:6px}.pairpick .lbl{font-weight:600}.pairpick input{width:100%}.pairsel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}.pairsel span{min-width:0;overflow-wrap:anywhere}.pairsel small{display:block;color:var(--muted);font-size:calc(12.5px*var(--fs))}.pairwin p{margin:0}.pairgo{margin:0}
 .trlist{margin:8px 0 12px}.trrow{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.trpic{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:var(--sunk)}.trtxt{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.trtxt .note:empty{display:none}.trrow .row{margin:0}
 .cmpwin .infosheet{max-width:640px;max-height:90vh;overflow-y:auto}
 @media(max-width:560px){.cmppick{grid-template-columns:1fr}}
@@ -1881,10 +1882,10 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     </div>
     <fieldset class="ingrp"><legend>Gun &amp; ammo</legend><div class="grid">
       <div class="field wide"><label for="f_rifleBtn">Gun</label><div class="selbtn"><select id="f_rifle" class="fieldselect" hidden aria-hidden="true" tabindex="-1"></select><button type="button" id="f_rifleBtn" class="ammobtn" aria-expanded="false" aria-controls="rifPick"><span id="f_rifleLbl"></span></button><button class="btn" type="button" id="f_rifleEdit" hidden>Edit</button></div>
-        <div class="ammopick" id="rifPick" hidden><input id="f_rifleQ" type="search" placeholder="Search: name, maker, cartridge…" autocomplete="off" aria-label="Search guns"><div id="rifPickList" class="ammopicklist" role="listbox" aria-label="Guns"></div></div><span class="note" id="f_rifleNote"></span></div>
+        <div class="ammopick" id="rifPick" hidden><input id="f_rifleQ" type="search" placeholder="Search: name, maker, cartridge…" autocomplete="off" aria-label="Search guns"><div id="rifPickList" class="ammopicklist" role="listbox" aria-label="Guns"></div></div><div class="fixpan" id="f_gunFix" hidden></div><span class="note" id="f_rifleNote"></span></div>
       <div class="field wide subfield" id="f_partBox" hidden><label for="f_part">Barrel</label><select id="f_part" class="fieldselect"></select><span class="note" id="f_partNote"></span></div>
       <div class="field wide"><label for="f_ammoBtn">Ammunition</label><button type="button" id="f_ammoBtn" class="ammobtn" aria-expanded="false" aria-controls="ammoPick"><span id="f_ammoLbl"></span></button>
-        <div class="ammopick" id="ammoPick" hidden><input id="f_ammoQ" type="search" placeholder="Search: varget, hornady 168, 6.5 creed…" autocomplete="off" aria-label="Search ammunition"><div id="ammoPickList" class="ammopicklist" role="listbox" aria-label="Ammunition"></div></div><div id="f_ammoInfo"></div><span class="note" id="f_ammoNote"></span></div>
+        <div class="ammopick" id="ammoPick" hidden><input id="f_ammoQ" type="search" placeholder="Search: varget, hornady 168, 6.5 creed…" autocomplete="off" aria-label="Search ammunition"><div id="ammoPickList" class="ammopicklist" role="listbox" aria-label="Ammunition"></div></div><div class="fixpan" id="f_ammoFix" hidden></div><div id="f_ammoInfo"></div><span class="note" id="f_ammoNote"></span></div>
       <div class="field"><label for="f_w">Bullet weight (gr)</label><input id="f_w" type="number" inputmode="decimal" step="any"></div>
       <div class="field"><label for="f_mv">Muzzle velocity (<span data-unit="fps">fps</span>)</label><input id="f_mv" type="number" inputmode="decimal" step="any"></div>
       <div class="field"><label for="f_bc">Ballistic coefficient</label><input id="f_bc" type="number" inputmode="decimal" step="any"></div>
@@ -2092,17 +2093,18 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     </section>
     <section class="card guide" aria-label="Shooting" id="hShoot">
       <h2>Shooting</h2>
-      <div class="hquick"><ul><li>Open a profile (or <b>+ New profile</b>), pick the gun and ammo, and check the velocity, BC and sight height.</li><li>Fill in today's air under <b>Conditions</b>, or tap <b>Use the weather where I am</b>.</li><li>Read your drops on the <b>Range table</b> and the <b>Dope card</b>; tap a distance to see the hold on the reticle.</li><li>At the range, tap <b>Range trips</b> at the top of the profile, then <b>+ New range trip</b>. Its bar has <b>Connect BLIPR</b>, <b>Connect Athlon</b>, <b>Live target</b> and <b>+ Photo</b>.</li><li>Fields you set once are under <b>More details</b>; extra options are under <b>More</b>.</li></ul></div>
+      <div class="hquick"><ul><li>Open a profile, or tap <b>+ New profile</b> and pick the gun and ammo. Check the velocity, BC and sight height.</li><li>Fill in today's air under <b>Conditions</b>, or tap <b>Use the weather where I am</b>.</li><li>Read your drops on the <b>Range table</b> and the <b>Dope card</b>; tap a distance to see the hold on the reticle.</li><li>At the range, tap <b>Range trips</b> at the top of the profile, then <b>+ New range trip</b>. Its bar has <b>Connect BLIPR</b>, <b>Connect Athlon</b>, <b>Live target</b> and <b>+ Photo</b>.</li><li>Fields you set once are under <b>More details</b>; extra options are under <b>More</b>.</li></ul></div>
       <details class="hmore"><summary>Learn more about Shooting</summary>
       <p>The <b>Shooting</b> tab is the trajectory calculator plus your range trips and printable targets.</p>
       <h3>Pick or make a profile</h3>
-      <p>A <b>profile</b> is one gun and the ammo you shoot in it, with its zero, scope and conditions: everything the calculator needs. (On Reloading, a load is still a load.) The <b>Shooting</b> tab (the trajectory calculator and your range trips) opens to a list of your profiles, grouped by gun: each gun has its own box with its name, cartridge and zeros at the top and its ammo under it, one profile each, named by the ammo. The pencil beside the gun's name changes its name (manufacturer, model or nickname), sight height and twist without leaving Shooting (<b>All of the gun's details</b> opens it on Gear &amp; Ranges). <b>+ Add ammo for this gun</b> at the bottom of the box which starts a new profile with that gun's zeros, conditions and suppressor already filled in, so you only pick the ammo. Profiles with no gun picked are grouped by cartridge (long-range profiles are tagged, and so are profiles whose ammo is marked <b>Subsonic</b>). Each gun's box shows its first photo (or Range Book's drawing of that kind of gun). Tap the <b>star</b> on a gun to make it a favorite: favorite guns come first, under <b>★ Favorites</b>, and their ammo comes first on Home and when you start a range trip. It's the same star as on the gun in Gear &amp; Ranges. Put your favorites in your own order with the handle at their left (press and hold it on a phone, or drag it with a mouse). Under a gun, drag an ammo's handle to put the ammo in your order. The arrow at the right of a gun folds it down to just the gun; this device remembers which you folded. When a gun has more than one ammo, the one it's zeroed with is marked <b>Zero</b>. Each of the others has a <b>Zero ammo</b> card. It says which ammo the gun is zeroed with and at what distance (tap the ammo's name to open it, or <b>change</b> to pick another), and where this ammo hits at that distance, in inches. Pick one of three with its circle: the <b>ballistics estimate</b>, what your range trips <b>measured</b>, or <b>your numbers</b>, which you type after shooting it (typing picks them; <b>Fill in my numbers from this</b> copies the measured shift in to adjust). The estimate works like this: from the scope setting that zeroed the zero ammo, each other ammo leaves at the same angle, so a 1,900 fps load over a 950 fps zero at 100 yd shows about 14 inches high there, with its own path from that zero on the chart (the zero's curve), range table, dope card and reticle. Above the zero boxes, <b>Lock the zero</b> locks the zero your scope is set to: it can't be changed or picked away from until you unlock it, the other boxes stay free to compare, and the gun's other ammo show it locked: "Zeroed with" the zero ammo (tap its name to open it), and their box shows where that ammo crosses the line of sight from the gun's zero (its own zero). The measured shift comes from your range trips: on each day with aimed groups of both ammo at the zero distance (one target with <b>Ammo for this aim</b> in Live target does it), Range Book compares where their groups center. A gun's ammo share one zero: zeros 1 to 3, and which one the table uses, are the same on all of them, so changing them on one changes them on the others (the point-blank zero stays each ammo's own). An ammo whose zero had to change to match says so once on its Zero ammo card, with <b>Keep its own zero instead</b>. If you dial the scope for an ammo rather than holding off, turn on <b>This ammo has its own zero</b>: it keeps its own zero distances and nothing is added for the zero ammo. The chart, range table, dope card and reticle include it, and the list shows it beside the ammo. Range trips still belong to one gun and one ammo. Tap one to open it, and tap <b>‹ Profiles</b> to go back to the same place in the list. On a gun with more than one ammo, the menu at the top of a profile switches to another of its ammo without going back, staying at the same place on the page. A profile with a gun is a favorite when its gun is (<b>Add the gun to favorites</b> at the top of its inputs does the same as the gun's star). A profile with no gun picked keeps its own star, and those favorites are listed together and put in order by press and hold (or a mouse) and drag. To add your own, tap <b>+ New profile</b>. It starts blank: pick the gun and ammo (or type the numbers). Leave <b>Profile name</b> blank and it's named after the gun and ammo, like "Tikka T3x - Hornady 6.5 Creedmoor 143 gr ELD-X", and it follows if you change either; type a name to use your own. On the <b>Bullet path</b> card, <b>Short</b> charts to 200 yd, <b>Medium</b> to 400 yd and <b>Long</b> to 1,000 yd (and the range table to 2,000 yd). Your profiles are saved to your account. To remove a profile, open it and tap <b>Delete profile</b> at the very bottom (<b>Undo</b> brings it back). That works for the sample profile too, which also has <b>Reset to defaults</b> if you've changed it and want the original back.</p>
+      <p>A <b>profile</b> is one gun and the ammo you shoot in it, with its zero, scope and conditions: everything the calculator needs. (On Reloading, a load is still a load.) The <b>Shooting</b> tab (the trajectory calculator and your range trips) opens to a list of your profiles, grouped by gun: each gun has its own box with its name, cartridge and zeros at the top and its ammo under it, one profile each, named by the ammo. The pencil beside the gun's name changes its name (manufacturer, model or nickname), sight height and twist without leaving Shooting (<b>All of the gun's details</b> opens it on Gear &amp; Ranges). <b>+ Add ammo for this gun</b> at the bottom of the box makes another profile for it: you only pick the ammo, and that gun's zeros, conditions and suppressor are already filled in. Profiles with no gun picked are grouped by cartridge (long-range profiles are tagged, and so are profiles whose ammo is marked <b>Subsonic</b>). Each gun's box shows its first photo (or Range Book's drawing of that kind of gun). Tap the <b>star</b> on a gun to make it a favorite: favorite guns come first, under <b>★ Favorites</b>, and their ammo comes first on Home and when you start a range trip. It's the same star as on the gun in Gear &amp; Ranges. Put your favorites in your own order with the handle at their left (press and hold it on a phone, or drag it with a mouse). Under a gun, drag an ammo's handle to put the ammo in your order. The arrow at the right of a gun folds it down to just the gun; this device remembers which you folded. When a gun has more than one ammo, the one it's zeroed with is marked <b>Zero</b>. Each of the others has a <b>Zero ammo</b> card. It says which ammo the gun is zeroed with and at what distance (tap the ammo's name to open it, or <b>change</b> to pick another), and where this ammo hits at that distance, in inches. Pick one of three with its circle: the <b>ballistics estimate</b>, what your range trips <b>measured</b>, or <b>your numbers</b>, which you type after shooting it (typing picks them; <b>Fill in my numbers from this</b> copies the measured shift in to adjust). The estimate works like this: from the scope setting that zeroed the zero ammo, each other ammo leaves at the same angle, so a 1,900 fps load over a 950 fps zero at 100 yd shows about 14 inches high there, with its own path from that zero on the chart (the zero's curve), range table, dope card and reticle. Above the zero boxes, <b>Lock the zero</b> locks the zero your scope is set to: it can't be changed or picked away from until you unlock it, the other boxes stay free to compare, and the gun's other ammo show it locked: "Zeroed with" the zero ammo (tap its name to open it), and their box shows where that ammo crosses the line of sight from the gun's zero (its own zero). The measured shift comes from your range trips: on each day with aimed groups of both ammo at the zero distance (one target with <b>Ammo for this aim</b> in Live target does it), Range Book compares where their groups center. A gun's ammo share one zero: zeros 1 to 3, and which one the table uses, are the same on all of them, so changing them on one changes them on the others (the point-blank zero stays each ammo's own). An ammo whose zero had to change to match says so once on its Zero ammo card, with <b>Keep its own zero instead</b>. If you dial the scope for an ammo rather than holding off, turn on <b>This ammo has its own zero</b>: it keeps its own zero distances and nothing is added for the zero ammo. The chart, range table, dope card and reticle include it, and the list shows it beside the ammo. Range trips still belong to one gun and one ammo. Tap one to open it, and tap <b>‹ Profiles</b> to go back to the same place in the list. On a gun with more than one ammo, the menu at the top of a profile switches to another of its ammo without going back, staying at the same place on the page. A profile with a gun is a favorite when its gun is (<b>Add the gun to favorites</b> at the top of its inputs does the same as the gun's star). A profile with no gun picked keeps its own star, and those favorites are listed together and put in order by press and hold (or a mouse) and drag. To add your own, tap <b>+ New profile</b>. It starts blank: pick the gun and ammo (or type the numbers). Leave <b>Profile name</b> blank and it's named after the gun and ammo, like "Tikka T3x - Hornady 6.5 Creedmoor 143 gr ELD-X", and it follows if you change either; type a name to use your own. On the <b>Bullet path</b> card, <b>Short</b> charts to 200 yd, <b>Medium</b> to 400 yd and <b>Long</b> to 1,000 yd (and the range table to 2,000 yd). Your profiles are saved to your account. To remove a profile, open it and tap <b>Delete profile</b> at the very bottom (<b>Undo</b> brings it back). That works for the sample profile too, which also has <b>Reset to defaults</b> if you've changed it and want the original back.</p>
       <p>A new account's Shooting list starts with a single <b>SAMPLE · 6.5 Creedmoor</b> profile, and on a new Range Book the first account also gets a matching worked-up ladder on Reloading. They're made up to show how things fit together, and they're marked with a warning: don't load or shoot anything from them without checking a current load manual. Delete them whenever you like.</p>
       <p>To take a profile off the list, open it, tap <b>More</b> at the bottom, then <b>Put away</b>. Its trips, photos and round counts are kept, and it moves to <b>Put away</b> at the bottom of the list, where you can bring it back (a new range trip on it does too). <b>Delete profile</b> asks first if it has range trips: put it away instead, move the trips to another profile, or delete them with it (they're in <b>Account › Undelete</b> for a while if you change your mind).</p>
       <h3>Fill in the fields</h3>
       <ul>
-        <li><b>Gun</b>: tap it and pick one of your guns from <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a> (search by name, maker or cartridge); its sight height fills in. Guns chambered for the profile's cartridge are listed first, and the rest are marked as not fitting. If you pick one that doesn't fit, the warning stays at the top while you scroll, with <b>Pick another gun</b>. <b>Edit</b> beside it opens that gun on Gear &amp; Ranges, with a <b>‹ Back to</b> button to return to the profile. Profiles sent over from Reloading come with the gun already picked. If you change the gun's sight height on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>, the calculator follows unless you've typed in your own.</li>
-        <li><b>Ammunition</b>: tap it to pick your own factory or reloaded ammo, or a load from the factory catalog. Fill in the <b>Cartridge</b> first and the list shows only ammo for that cartridge (and ammo that's safe in it, like 223 Remington for a 5.56 gun); tap <b>Show all cartridges</b> at the top of the list to see everything. The bullet weight, BC, diameter and length fill in from the ammo. If the ammo has no bullet length, Range Book uses its reloading recipe's, or the length saved on its bullet under Components.</li>
+        <li><b>Gun</b> and <b>Ammunition</b> are picked when you make the profile, and then they're fixed, because its range trips count toward both. Tap either one to make a profile for a different gun or with different ammo, or <b>I picked the wrong gun</b> (or ammo) if it was set up wrong. If one is still blank, you can pick it here.</li>
+        <li><b>Gun</b>: one of your guns from <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a> (search by name, maker or cartridge); its sight height fills in. Guns chambered for the profile's cartridge are listed first, and the rest are marked as not fitting. If you pick one that doesn't fit, the warning stays at the top while you scroll, with <b>Fix it</b>. <b>Edit</b> beside it opens that gun on Gear &amp; Ranges, with a <b>‹ Back to</b> button to return to the profile. Profiles sent over from Reloading come with the gun already picked. If you change the gun's sight height on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>, the calculator follows unless you've typed in your own.</li>
+        <li><b>Ammunition</b>: your own factory or reloaded ammo, or a load from the factory catalog. Fill in the <b>Cartridge</b> first and the list shows only ammo for that cartridge (and ammo that's safe in it, like 223 Remington for a 5.56 gun); tap <b>Show all cartridges</b> at the top of the list to see everything. The bullet weight, BC, diameter and length fill in from the ammo. If the ammo has no bullet length, Range Book uses its reloading recipe's, or the length saved on its bullet under Components.</li>
         <li><b>Bullet weight</b>: from the ammo box.</li>
         <li><b>Muzzle velocity</b>: the box number comes from a test barrel and is often 50–150 fps faster than your gun. A chronograph reading is best.</li>
         <li><b>Velocity measured at</b> and <b>Temp sensitivity</b> (optional, under <b>More details</b> with BC type, bullet diameter, twist, bullet length and tip length): powder burns faster when it's warm, so a load is faster in summer than in winter. Enter the temperature your velocity was measured at and how many fps it changes for every 10°F (often 5–20 fps), and the calculator adjusts the velocity for the temperature on the Conditions card. The <b>All groups</b> button on the profile opens a <b>Velocity and temperature</b> chart can work out the sensitivity from your own trips (it needs trips with an average velocity and temperatures at least 10°F apart); tap <b>Use … in the calculator</b> to fill it in. When you use a trip's average as the muzzle velocity, its temperature is saved as "measured at".</li>
@@ -5264,13 +5266,8 @@ function zoffTxt(L,A){A=A||ammoOff(L);if(!A)return "";const u=offUnit(L),k=u==="
   const b=[];if(Math.abs(A.up)>=.005)b.push(f(A.up)+UN+(A.up>0?" high":" low"));if(Math.abs(A.right)>=.005)b.push(f(A.right)+UN+(A.right>0?" right":" left"));
   const Z=L.rifleId&&zeroAmmoOf(L.rifleId),zd=Z?zeroDist(Z):null;if(zd>0&&Math.abs(A.up)>=.005)b.unshift(U.s("in",Math.abs(offIn(A,zd)),1)+(A.up>0?" high":" low")+" at "+U.s("yd",zd,0));
   return b.join(", ").replace(/^(.+? at [^,]+), (.+?)(, (.+))?$/,(m,a,c,d,e)=>a+" ("+c+(e?", "+e:"")+")");}
-// a new profile for the same gun: the gun's side of things (zeros, conditions, suppressor, chart length) comes from its zero ammo
-function addAmmoFor(rid){const src=zeroAmmoOf(rid);if(!src)return;
-  sweepNewProf();const L=freshScratch();L.id="u"+Date.now().toString(36);L.builtin=false;L.nameAuto=true;L.name="New profile";
-  ["rifleId","rifleName","partId","cart","cal","calUnit","twist","sh","z","zpb","adj","temp","alt","wind","step","stepM","lr","rng","angle","cor","canSel","canZero","dope","ret","sg","wbr"].forEach(k=>{if(src[k]!==undefined)L[k]=clone(src[k]);});
-  L.w=null;L.mv=null;L.bc=null;L.bcm=src.bcm||"G1";
-  state.loads.push(L);NEWPROF=L.id;state.cur=L.id;save();showTrajView("detail");fillInputs();trajHead();render();setInOpen(true);window.scrollTo(0,0);
-  try{$("f_ammoBtn").focus({preventScroll:true});}catch(e){}}
+// a new profile for the same gun (profWin); with one barrel in use, that one
+function addAmmoFor(rid){const src=zeroAmmoOf(rid);profWin({gun:rid,part:src?src.partId:undefined});}
 window.RB_ADD_AMMO=addAmmoFor;
 // the profiles for this profile's gun, as Live target's ammo list (2.55)
 window.RB_GUN_AMMO=id=>{const L=state.loads.find(l=>l.id===id);if(!L||!L.rifleId)return [];const z=zeroAmmoOf(L.rifleId);return gunProfs(L.rifleId).filter(l=>l===L||!l.away).sort((a,b)=>(b===z)-(a===z)).map(l=>({id:l.id,name:ammoTitle(l)}));};
@@ -5563,8 +5560,8 @@ function spinNote(L0,L,SG){
 function render(){
   syncAutoNames();
   const L0=cur(), err=$("err");
-  {const fb=$("trajFit"),f=fitCheck(L0,true);if(fb){fb.hidden=!f;if(f)fb.innerHTML=f.err.concat(f.caution.map(t=>'<b>Check first:</b> '+t)).join("<br>")+(f.err.length?' <span class="note">Change the gun or ammo under <b>Inputs</b>, or the gun\'s cartridge on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>.</span> <button class="linkbtn" type="button" id="trajFitGun">Pick another gun</button>':'');
-    const fg=$("trajFitGun");if(fg)fg.onclick=()=>{setInOpen(true);const b=$("f_rifleBtn");b.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{if($("rifPick").hidden)openRifPick();},350);};}}
+  {const fb=$("trajFit"),f=fitCheck(L0,true);if(fb){fb.hidden=!f;if(f)fb.innerHTML=f.err.concat(f.caution.map(t=>'<b>Check first:</b> '+t)).join("<br>")+(f.err.length?' <span class="note">Tap the gun or ammo under <b>Inputs</b> to put it right, or change the gun\'s cartridge on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>.</span> <button class="linkbtn" type="button" id="trajFitGun">Fix it</button>':'');
+    const fg=$("trajFitGun");if(fg)fg.onclick=()=>{setInOpen(true);const b=$("f_rifleBtn");b.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{if(gunFixed(cur())){if($("f_gunFix").hidden)pairPanel("gun");}else if($("rifPick").hidden)openRifPick();},350);};}}
   const CA=canAdj(L0),CAM=canMoves(CA)?CA:null; // a suppressor that isn't the way it was zeroed (2.43.6)
   {const k=CA?JSON.stringify([CA.sel,CA.zero,CA.up,CA.right,CA.fps,CA.missing,CA.I.cans.map(c=>c.id+c.name)]):"";if(k!==fillCan.k)fillCan(L0);}
   const TA=TRIP_AIR&&TRIP_AIR.id===L0.id?TRIP_AIR:null,LA=TA?Object.assign({},L0,TA.o):L0;
@@ -5573,13 +5570,13 @@ function render(){
   const bad=[];
   if(!(L.mv>0))bad.push("muzzle velocity");
   if(!(L.w>0))bad.push("bullet weight");
-  if(L.sh==null||L.sh<0)bad.push("sight height");
+  if(L.sh==null||L.sh<0)bad.push("sight height over bore");
   const badAngle=num(L.angle)!=null&&Math.abs(num(L.angle))>=90; // 90° or more isn't an uphill or downhill shot (it used to be taken as level, quietly)
   {const td=$("trajDetail");if(td)td.classList.toggle("qcempty",bad.length>0||badAngle);}
-  if(bad.length||badAngle){err.hidden=false;err.textContent=bad.length?"Enter a positive number for "+bad.join(", ")+".":"The shot angle must be less than 90° up or down (0 is level).";for(let i=0;i<4;i++)$("cxv"+i).innerHTML="";$("chart").innerHTML='<div class="chartempty" style="height:'+(()=>{try{return chartDims(!!L.lr).H;}catch(e){return 220;}})()+'px">Enter the bullet\'s weight and speed to see its path.</div>';CH=null;$("tbl").innerHTML="";$("legend").innerHTML="";$("derived").innerHTML="";
+  if(bad.length||badAngle){err.hidden=false;err.textContent=bad.length?"Enter a positive number for "+bad.join(", ")+".":"The shot angle must be less than 90° up or down (0 is level).";for(let i=0;i<4;i++)$("cxv"+i).innerHTML="";$("chart").innerHTML='<div class="chartempty" style="height:'+(()=>{try{return chartDims(!!L.lr).H;}catch(e){return 220;}})()+'px">'+(bad.length?'Enter the '+(b=>b.length>1?b.slice(0,-1).join(", ")+" and "+b[b.length-1]:b[0])(["bullet weight","muzzle velocity","sight height over bore"].filter(x=>bad.includes(x)))+' to see the bullet\'s path.':'Fix the shot angle to see the bullet\'s path.')+'</div>';CH=null;$("tbl").innerHTML="";$("legend").innerHTML="";$("derived").innerHTML="";
     // (2.55.64) and the dope card, reticle and zero notes, which used to keep showing the last profile's numbers
     ["tblZero","tblSpin","tblKey","dopeZero","dopeSpin","dopeCard","retBox","bdcBox"].forEach(id=>{const e=$(id);if(e)e.innerHTML="";});
-    {const dc=$("dopeCard");if(dc)dc.innerHTML='<p class="note">The dope card shows here once the profile has its bullet weight, muzzle velocity and sight height.</p>';}return;}
+    {const dc=$("dopeCard");if(dc)dc.innerHTML='<p class="note">The dope card shows here once the profile has its bullet weight, muzzle velocity and sight height over bore.</p>';}return;}
   const S=simulate(L), MR=S.MR, sh=L.sh;
   const AC=angleCos(L);
   const path0=(x,z)=>S.at(S.G,x)*AC+x*(sh-S.at(S.G,z))/z-sh; // zeroed level; at an angle only cos(angle) of the drop counts
@@ -6434,12 +6431,98 @@ function zoomAbout(fx,fy,px,py){ // fx,fy <1 zooms in; px,py plot-pixel anchor
   g.addEventListener("keydown",e=>{const h=w.getBoundingClientRect().height;if(e.key==="ArrowUp"){e.preventDefault();set(h-40);}else if(e.key==="ArrowDown"){e.preventDefault();set(h+40);}else if(e.key==="Home"||e.key==="Escape")set(null);});
 })();
 
-// + New profile: a blank one (pick the gun and ammo, or type the numbers)
-function newLoad(){
-  sweepNewProf();const L=freshScratch();L.id="u"+Date.now().toString(36);L.builtin=false;L.nameAuto=true;L.name="New profile";L.temp=59;L.alt=0;L.z=[50,100,200,null];L.adj=2;
-  state.loads.push(L);NEWPROF=L.id;state.cur=L.id;save();showTrajView("detail");fillInputs();trajHead();render();setInOpen(true);window.scrollTo(0,0);
-  try{$("f_rifleBtn").focus({preventScroll:true});}catch(e){}
-}
+/* ---------- a profile is a gun and its ammo (2.55.98) ----------
+   + New profile asks for both in a window, and from then on they're fixed: changing one would move every range trip already on
+   the profile to another gun or ammo. Tapping either on a profile offers another profile, or fixing a mistake. A profile with
+   one of them blank (an older one, or No gun) can have it filled in. The calculator on Tools (SCR) picks freely. */
+const listsIn=k=>window.GUEST||!window.RB_DOC_GOT||RB_DOC_GOT.has("/api/doc/"+k);
+const gunFixed=L=>!SCR&&!!(L&&L.rifleId)&&(!!RIFLES.find(r=>r.id===L.rifleId)||!listsIn("rifles"));
+const ammoFixed=L=>!SCR&&!!(L&&L.ammoId)&&(!!(AMMO||[]).find(a=>a.id===L.ammoId)||!listsIn("ammo"));
+const pairOf=(gid,aid,part)=>gid&&aid?state.loads.find(l=>l.rifleId===gid&&l.ammoId===aid&&(l.partId||"")===(part||"")):null;
+function openPair(L){if(L.away&&window.RB_TRAJ)RB_TRAJ.bringBack(L.id);openTraj(L.id);if(window.RB_NOTE)RB_NOTE("You already have this profile, so here it is.");}
+// the gun's own numbers onto a profile
+function putGun(L,gid,part){delete L.partId;["rifleId","rifleName","_rifleSh","_rifleTw"].forEach(k=>delete L[k]);if(!gid)return;L.rifleId=gid;if(part!==undefined)L.partId=part;
+  const r=rifleOf(L);L.rifleName=r?r.name||"":"";const rs=r?num(r.sightHeight):null,tw=r?num(r.twist):null;if(rs>0){L.sh=rs;L._rifleSh=rs;}if(tw>0){L.twist=tw;L._rifleTw=tw;}
+  if(r&&r.cartridge)L.cart=window.RB_CARTS?RB_CARTS.canon(r.cartridge):r.cartridge;}
+function makeProfile(gid,part,av){
+  sweepNewProf();const L=freshScratch(),src=gid?zeroAmmoOf(gid):null;Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,nameAuto:true,name:"New profile",temp:59,alt:0,z:[50,100,200,null],adj:2});
+  // the gun's side of things (zeros, conditions, suppressor, chart length) comes from its zero ammo
+  if(src)["z","zpb","adj","temp","alt","wind","step","stepM","lr","rng","angle","cor","canSel","canZero","dope","ret","sg","wbr"].forEach(k=>{if(src[k]!==undefined)L[k]=clone(src[k]);});
+  if(src&&!(num((rifleOf({rifleId:gid,partId:part})||{}).sightHeight)>0)&&num(src.sh)!=null)L.sh=src.sh;
+  putGun(L,gid,part);
+  state.loads.push(L);NEWPROF=L.id;state.cur=L.id;save();showTrajView("detail");fillInputs();trajHead();render();
+  if(av)applyAmmo(av);trajHead();if(!av)setInOpen(true);else setInOpen(!isPhone());window.scrollTo(0,0);if(window.RB_TRIPS)RB_TRIPS.show();}
+function newLoad(){profWin({});}
+/* The window. o: {} a new profile; {gun,part} more ammo for that gun; {ammo} the same ammo in another gun; {fix:"gun"|"ammo"}
+   puts right the profile that's open. */
+function profWin(o){
+  const old=document.querySelector(".pairwin");if(old)old.remove();
+  const F=o.fix?cur():null,askG=o.fix?o.fix==="gun":o.gun===undefined,askA=o.fix?o.fix==="ammo":o.ammo===undefined;
+  const T={g:o.fix==="ammo"?F.rifleId||"":o.gun,p:o.fix==="ammo"?F.partId||"":o.part,a:o.fix==="gun"?F.ammoId||"":o.ammo,gq:"",aq:"",all:false};
+  const gun=id=>RIFLES.find(r=>r.id===id),am=id=>(AMMO||[]).find(a=>a.id===id),cat=v=>String(v||"").startsWith("cat:")?(window.RB_AMMO_CATALOG||[]).find(c=>c.item===v.slice(4)):null;
+  const bars=()=>T.g?PARTS.filter(p=>p.kind==="barrel"&&p.gunId===T.g):[],R=()=>T.g?rifleOf({rifleId:T.g,partId:T.p}):null,gcart=()=>{const r=R();return r&&r.cartridge||"";};
+  const an=v=>{const a=am(v),c=cat(v);return a?ammoName(a):c?[c.mfr,c.line,c.cart,c.bullet].filter(Boolean).join(" "):"None: type the numbers yourself";},ac=v=>{const a=am(v),c=cat(v);return a?a.cartridge||"":c?c.cart||"":"";};
+  const gn=id=>id?(r=>r?r.name||"Unnamed gun":F&&F.rifleName||"Gun")(gun(id)):"No gun";
+  const barOk=()=>!askG||!bars().length||T.p!==undefined,I=F&&window.RB_TRIPS?RB_TRIPS.info(F.id):{loaded:true,n:0,rounds:0};
+  const w=document.createElement("div");w.className="infowrap pairwin";const $q=q=>w.querySelector(q),from=document.activeElement;
+  const title=o.fix?(o.fix==="gun"?"What gun was it really?":"What ammo was it really?"):!askG?"Add ammo for "+gn(T.g):!askA?"Another gun for this ammo":"New profile";
+  w.innerHTML='<div class="infoback" data-px></div><div class="infosheet" role="dialog" aria-modal="true" aria-labelledby="pairT"><div class="infohead"><h2 id="pairT">'+escT(title)+'</h2><button class="infox" type="button" data-px aria-label="Close">✕</button></div><div id="pairB"></div></div>';
+  document.body.appendChild(w);
+  const close=()=>{w.classList.remove("on");setTimeout(()=>w.remove(),180);try{from&&from.focus({preventScroll:true});}catch(e){}};
+  w.addEventListener("click",e=>{if(e.target.closest("[data-px]"))close();});
+  w.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close();}
+    if(e.key==="Tab"){const L=[...w.querySelectorAll("button,select,input")].filter(x=>!x.disabled&&x.offsetParent),a=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+    if(e.key==="Enter"&&e.target.type==="search"){e.preventDefault();const f=e.target.parentElement.querySelector("[data-gv],[data-pv]:not(.newammo)");if(f&&e.target.value.trim())f.click();}});
+  const chosen=(lab,t,sub,k)=>'<div class="pairsel"><span><small>'+lab+'</small><b>'+escT(t)+'</b>'+(sub?'<small>'+escT(sub)+'</small>':'')+'</span>'+(k?'<button class="linkbtn" type="button" data-pch="'+k+'">Change</button>':'')+'</div>';
+  const picker=(k,ph,lab)=>'<div class="pairpick"><span class="lbl">'+lab+'</span><input type="search" id="pair_'+k+'" placeholder="'+ph+'" autocomplete="off" aria-label="'+lab+'"><div class="ammopicklist" id="pairL_'+k+'" role="listbox" aria-label="'+lab+'"></div></div>';
+  const same=()=>{const x=T.a&&!cat(T.a)?pairOf(T.g,T.a,T.p):null;return x&&x!==F?x:null;};
+  function lists(){
+    const g=$q("#pairL_g");if(g){g.innerHTML=rifListHtml({rifleId:T.g===undefined?"?":T.g,ammoId:askA?null:T.a,cart:!askA?ac(T.a):""},T.gq,true);
+      g.querySelectorAll("[data-gv]").forEach(b=>b.addEventListener("click",()=>{T.g=b.dataset.gv;T.p=undefined;if(askA)T.a=undefined;T.all=false;draw();}));}
+    const a=$q("#pairL_a");if(a){a.innerHTML=ammoListHtml({ammoId:T.a===undefined?"?":T.a,cart:gcart()},T.aq,T.all,true);
+      a.querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.pv==="__newfac"){if(o.fix){close();applyAmmo("__newfac");}else{w.remove();makeProfile(T.g,T.p,"__newfac");}return;}T.a=b.dataset.pv;draw();}));
+      a.querySelectorAll("[data-allc]").forEach(b=>b.addEventListener("click",()=>{T.all=b.dataset.allc==="1";lists();}));}}
+  function draw(){
+    const r=R(),b=bars(),showA=askA&&T.g!==undefined&&barOk();let h="";
+    if(!(o.fix==="ammo"))h+=askG&&T.g===undefined?picker("g","Search: name, maker, cartridge…","Which gun?"):chosen("Gun",gn(T.g),r&&r.cartridge||"",askG?"g":"");
+    if(askG&&b.length)h+='<div class="field"><label for="pair_p">Barrel</label><select id="pair_p" class="fieldselect">'+(T.p===undefined?'<option value="__ask" selected>Pick one…</option>':'')+'<option value=""'+(T.p===""?' selected':'')+'>The gun as it is</option>'+b.map(x=>'<option value="'+escT(x.id)+'"'+(T.p===x.id?' selected':'')+'>'+escT(partNm(x))+'</option>').join("")+'</select></div>';
+    if(!askA&&o.fix!=="gun")h+=chosen("Ammo",an(T.a),ac(T.a),"");
+    if(showA)h+=T.a===undefined?picker("a","Search: varget, hornady 168, 6.5 creed…","Which ammo?"):chosen("Ammo",an(T.a),ac(T.a),"a");
+    const ready=T.g!==undefined&&barOk()&&T.a!==undefined&&(!F||(o.fix==="gun"?T.g&&(T.g!==F.rifleId):T.a&&T.a!==F.ammoId)),dup=ready&&same();
+    if(ready&&gcart()&&ac(T.a)&&window.RB_CARTS){const f=RB_CARTS.fits(gcart(),ac(T.a));if(!f.ok)h+='<p class="err" role="alert">'+f.msg+'</p>';else if(f.caution&&f.note)h+='<p class="note"><b>Check first:</b> '+escT(f.note)+'</p>';}
+    if(ready&&F&&!dup){const pl=(n,x)=>n.toLocaleString()+" "+x+(n===1?"":"s"),was=o.fix==="gun"?gn(F.rifleId):an(F.ammoId),now=o.fix==="gun"?gn(T.g):an(T.a);
+      h+='<p class="note">'+(I.n?pl(I.n,"range trip")+(I.rounds?' and '+pl(I.rounds,"round"):'')+' will count toward <b>'+escT(now)+'</b> instead of <b>'+escT(was)+'</b>. Only do this if the profile was set up wrong from the start.':'This profile has no range trips yet, so nothing else changes.')+'</p>';}
+    if(dup)h+='<p class="note">'+(F?'You already have a profile for that gun and ammo. To put the two together, use <b>Delete profile</b> on this one, which can move its trips there first.':'You already have a profile for that gun and ammo.')+'</p>';
+    if(!F||ready)h+='<div class="row pairgo"><button class="btn '+(F?'danger':'primary')+'" type="button" id="pairGo"'+(ready&&!(F&&dup)?'':' disabled')+'>'+(F?'Correct it':dup?'Open that profile':'Create profile')+'</button><button class="btn" type="button" data-px>Cancel</button></div>';
+    $q("#pairB").innerHTML=h;lists();
+    [["g","gq"],["a","aq"]].forEach(([k,f])=>{const i=$q("#pair_"+k);if(i){i.value=T[f];i.addEventListener("input",()=>{T[f]=i.value;lists();});}});
+    const p=$q("#pair_p");if(p)p.addEventListener("change",()=>{if(p.value==="__ask")return;T.p=p.value;if(askA)T.a=undefined;draw();});
+    w.querySelectorAll("[data-pch]").forEach(x=>x.addEventListener("click",()=>{if(x.dataset.pch==="g"){T.g=undefined;T.p=undefined;if(askA)T.a=undefined;}else T.a=undefined;draw();focus1();}));
+    const go=$q("#pairGo");if(go)go.addEventListener("click",()=>{
+      if(!F){const d=same();w.remove();if(d)openPair(d);else makeProfile(T.g,T.p,T.a);return;}
+      if((I.n||!I.loaded)&&!go._sure){go._sure=true;go.textContent="Tap again to correct it";setTimeout(()=>{if(go.isConnected){go._sure=false;go.textContent="Correct it";}},5000);return;}
+      w.remove();fixPair(F,o.fix,o.fix==="gun"?T.g:T.a,T.p);});
+    if(go&&!go.disabled)go.focus({preventScroll:true});}
+  // a mouse starts typing right away; on a phone the keyboard would cover the list
+  const focus1=()=>{const i=$q("input[type=search]");if(i&&matchMedia("(pointer:fine)").matches)i.focus();else $q(".infox").focus({preventScroll:true});};
+  draw();requestAnimationFrame(()=>{w.classList.add("on");focus1();});}
+// a profile that was set up with the wrong gun or ammo: it, and what its trips say, put right
+function fixPair(L,what,v,part){const was=clone(L);let trips=null;
+  if(what==="gun"){const others=gunProfs(v).some(x=>x!==L);putGun(L,v,part);if(others)["zeroAmmo","zlock","zoff"].forEach(k=>delete L[k]);ALIGNED.delete(L);if(window.RB_TRIPS&&RB_TRIPS.regun)trips=RB_TRIPS.regun(L.id,v,part);save();}
+  else{const mv=L.mvSrc!=="ammo"?L.mv:null;applyAmmo(v);if(num(mv)>0){L.mv=mv;delete L.mvSrc;}save();}
+  const again=()=>{fillInputs();try{scopeCols(L);}catch(e){}fillRifle();fillAmmo();trajHead();render();if(window.RB_TRIPS&&RB_TRIPS.changed)RB_TRIPS.changed();};again();
+  if(window.RB_UNDO)RB_UNDO("Corrected the "+what,()=>{Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,was);ALIGNED.delete(L);if(trips)trips();save();if(state.cur===L.id&&TVIEW==="detail"&&!SCR)again();});}
+const PLOCK='<svg class="fixlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+// the lock on the profile's Gun and Ammunition boxes
+function pairLocks(){const L=cur();[["gun","f_rifleBtn",gunFixed(L)],["ammo","f_ammoBtn",ammoFixed(L)]].forEach(([k,id,on])=>{const b=$(id),p=$("f_"+k+"Fix");if(!b||!p)return;b.classList.toggle("fixed",on);
+  const i=b.querySelector(".fixlock");if(on&&!i)b.insertAdjacentHTML("beforeend",PLOCK);else if(!on&&i)i.remove();b.title=on?"Fixed. Tap for choices":"";
+  b.setAttribute("aria-controls",on?p.id:k==="gun"?"rifPick":"ammoPick");if(p.dataset.id!==L.id||!on){p.hidden=true;p.innerHTML="";p.dataset.id=L.id;if(on)b.setAttribute("aria-expanded","false");}});}
+function pairPanel(k){const L=cur(),p=$("f_"+k+"Fix"),b=$(k==="gun"?"f_rifleBtn":"f_ammoBtn");if(!p.hidden){p.hidden=true;b.setAttribute("aria-expanded","false");return;}
+  const I=window.RB_TRIPS?RB_TRIPS.info(L.id):{n:0};p.dataset.id=L.id;p.hidden=false;b.setAttribute("aria-expanded","true");
+  p.innerHTML='<p>'+(I.n?(I.n===1?'The range trip on this profile counts':'The '+I.n+' range trips on this profile count')+' toward its gun and ammo, so they\'re fixed.':'A profile is one gun and its ammo, so they\'re fixed once they\'re picked.')+'</p>'+
+    '<button class="btn primary" type="button" data-po="new">'+(k==="gun"?'Make a profile for a different gun':'Make a profile with different ammo')+'</button><button class="btn" type="button" data-po="fix">I picked the wrong '+k+'</button>';
+  p.querySelector('[data-po="new"]').addEventListener("click",()=>profWin(k==="gun"?(ammoFixed(L)?{ammo:L.ammoId}:{}):{gun:L.rifleId&&gunFixed(L)?L.rifleId:"",part:L.partId}));
+  p.querySelector('[data-po="fix"]').addEventListener("click",()=>profWin({fix:k}));}
 RB_CARTS.picker($("f_cart"),{extra:()=>[...new Set(state.loads.map(l=>l.cart).filter(Boolean))],onPick:c=>{const L=cur();if(c&&!(num(L.cal)>0)){L.cal=c.d;L.calUnit="in";$("f_cal_u").value="in";$("f_cal").value=DIA.show(c.d,"in");save();}render();}});
 $("twistCheck").addEventListener("click",()=>{readInputs();if(window.RB_TOOLS)RB_TOOLS.open("twist",{traj:cur().id});});
 $("resetBtn").addEventListener("click",()=>{
@@ -6503,6 +6586,7 @@ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(rend
    gun's other ammo. From the last one it takes only the weather and how the tables are laid out; from the gun's own
    profiles, what they share: the zeros, suppressor and dope card. */
 window.TRAJ_ADD=function(spec){
+  {const d=pairOf(spec.rifleId,spec.ammoId,spec.partId);if(d){openPair(d);return;}}
   const src=cur()||{},gz=spec.rifleId?zeroAmmoOf(spec.rifleId):null,L=freshScratch();
   Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,lr:false,temp:59,alt:0,z:[50,100,200,null],zpb:1,adj:2});if(spec.sample)L.sample=true;
   ["temp","alt","wind","wclock","step","stepM","rng","wbr"].forEach(k=>{if(src[k]!=null)L[k]=clone(src[k]);});
@@ -6546,7 +6630,7 @@ function fillRifle(){
   if(L.rifleId&&!r)h+='<option value="'+escT(L.rifleId)+'">'+escT(L.rifleName||"Gun")+' (not in your Guns list)</option>';
   sel.innerHTML=h;sel.value=L.rifleId||"";
   $("f_rifleLbl").innerHTML=r?escT(r.name||"Unnamed gun"):L.rifleId?escT(L.rifleName||"Gun")+' <span class="none">(not in your Guns list)</span>':'<span class="none">'+(RIFLES.length?'No gun. Tap to pick one':'No guns yet')+'</span>';
-  if(!$("rifPick").hidden)drawRifPick();
+  if(!$("rifPick").hidden)drawRifPick();pairLocks();
   const note=$("f_rifleNote");let t="";
   // with a gun picked, its sight height and twist are used (and edited on Gear & Ranges), so their boxes below are hidden
   const rs=r?num(r.sightHeight):null,tw=r?num(r.twist):null;
@@ -6583,7 +6667,12 @@ $("f_rifle").addEventListener("change",()=>{
 });
 /* ---- gun picker (2.42.33): looks like the ammunition picker; guns chambered for this profile's cartridge come first ---- */
 function drawRifPick(){
-  const box=$("rifPickList");if(!box)return;const L=cur(),words=pkNorm($("f_rifleQ").value).split(" ").filter(Boolean);
+  const box=$("rifPickList");if(!box)return;box.innerHTML=rifListHtml(cur(),$("f_rifleQ").value);
+  box.querySelectorAll("[data-gv]").forEach(b=>b.addEventListener("click",()=>{const s=$("f_rifle");if(s.value!==b.dataset.gv){s.value=b.dataset.gv;s.dispatchEvent(new Event("change"));}closeRifPick(true);}));
+}
+// win: in the New profile window, not on a profile
+function rifListHtml(L,q,win){
+  const words=pkNorm(q).split(" ").filter(Boolean);
   const hit=r=>{const n=pkNorm([r.name,r.mfr,r.model,r.nick,r.cartridge,r.varLabel].join(" "));return words.every(w=>n.includes(w));};
   const mc=loadCart(L),C=mc&&window.RB_CARTS?RB_CARTS.find(mc):null,cartName=C?C.n:mc;
   const fit=r=>{if(!mc||!window.RB_CARTS)return "";if(!r.cartridge)return "none";const f=RB_CARTS.fits(r.cartridge,mc);return !f.ok?"no":f.caution?"check":"yes";};
@@ -6596,17 +6685,16 @@ function drawRifPick(){
     if(yes.length)h+='<div class="pickhead">Chambered for '+escT(cartName)+'</div>'+yes.map(r=>row(r.id,r.name||"Unnamed gun",desc(r,fit(r)))).join("");
     if(none.length)h+='<div class="pickhead">Cartridge not set</div>'+none.map(r=>row(r.id,r.name||"Unnamed gun",desc(r,"none"))).join("");
     if(no.length)h+='<div class="pickhead">Other guns (not for '+escT(cartName)+')</div>'+no.map(r=>row(r.id,r.name||"Unnamed gun",desc(r,"no"),true)).join("");
-    h='<p class="pickmore pickcart">Guns chambered for <b>'+escT(cartName)+'</b> (this profile\'s cartridge) are at the top.</p>'+h;}
+    h='<p class="pickmore pickcart">Guns chambered for <b>'+escT(cartName)+'</b> '+(win?'':'(this profile\'s cartridge) ')+'are at the top.</p>'+h;}
   else{if(list.length)h+='<div class="pickhead">Your guns</div>'+list.map(r=>row(r.id,r.name||"Unnamed gun",desc(r,""))).join("");
-    if(RIFLES.length&&!words.length)h+='<p class="pickmore">Fill in the Cartridge to put the guns that fit it at the top.</p>';}
+    if(RIFLES.length&&!words.length&&!win)h+='<p class="pickmore">Fill in the Cartridge to put the guns that fit it at the top.</p>';}
   if(!RIFLES.length)h+='<p class="pickmore">No guns yet. Add them on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>.</p>';
   else if(words.length&&!list.length)h+='<p class="pickmore">No gun matches. Try fewer words.</p>';
-  box.innerHTML=h;
-  box.querySelectorAll("[data-gv]").forEach(b=>b.addEventListener("click",()=>{const s=$("f_rifle");if(s.value!==b.dataset.gv){s.value=b.dataset.gv;s.dispatchEvent(new Event("change"));}closeRifPick(true);}));
+  return h;
 }
 function openRifPick(){$("rifPick").hidden=false;$("f_rifleBtn").setAttribute("aria-expanded","true");$("f_rifleQ").value="";drawRifPick();$("f_rifleQ").focus();}
 function closeRifPick(focusBtn){if($("rifPick").hidden)return;$("rifPick").hidden=true;$("f_rifleBtn").setAttribute("aria-expanded","false");if(focusBtn)$("f_rifleBtn").focus();}
-$("f_rifleBtn").addEventListener("click",()=>{$("rifPick").hidden?openRifPick():closeRifPick();});
+$("f_rifleBtn").addEventListener("click",()=>{if(gunFixed(cur())){pairPanel("gun");return;}$("rifPick").hidden?openRifPick():closeRifPick();});
 $("f_rifleQ").addEventListener("input",drawRifPick);
 $("f_rifleQ").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeRifPick(true);}
   if(e.key==="Enter"){e.preventDefault();const f=$("rifPickList").querySelector("[data-gv]");if(f)f.click();}});
@@ -6635,14 +6723,19 @@ function fillAmmo(){
   }else info.innerHTML="";
   const note=$("f_ammoNote");note.textContent=a?"The bullet details come from this ammo; change them on the Gear & Ranges tab (Edit). Muzzle velocity below starts from its velocity and is yours to adjust for this gun. Range trips here count down your rounds on hand.":"";note.hidden=!note.textContent;note.innerHTML=goLinks(escT(note.textContent));
   if(SCR)note.textContent=a?"The bullet details come from this ammo. Muzzle velocity below starts from its velocity; change it to match your gun.":"Pick your own ammo (factory or reloaded) or anything from the factory catalog, or type the numbers below. A catalog pick here only fills in its numbers; it isn't added to your Ammunition.";
-  if(!$("ammoPick").hidden)drawAmmoPick();
+  if(!$("ammoPick").hidden)drawAmmoPick();pairLocks();
 }
 function drawAmmoPick(){
-  const box=$("ammoPickList");if(!box||!AMMO)return;const L=cur(),words=pkNorm($("f_ammoQ").value).split(" ").filter(Boolean);
+  const box=$("ammoPickList");if(!box||!AMMO)return;box.innerHTML=ammoListHtml(cur(),$("f_ammoQ").value,AMMO_ALL);
+  box.querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>{applyAmmo(b.dataset.pv);closeAmmoPick(true);}));
+  box.querySelectorAll("[data-allc]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();AMMO_ALL=b.dataset.allc==="1";drawAmmoPick();$("f_ammoQ").focus();}));
+}
+function ammoListHtml(L,q,all,win){
+  const words=pkNorm(q).split(" ").filter(Boolean);
   const hit=t=>{const n=pkNorm(t);return words.every(w=>n.includes(w));};
   const sameCart=c=>L.cart&&pkNorm(c)===pkNorm(L.cart);
   // with the Cartridge filled in, only ammo for it (or safe in it, like 223 in 5.56) unless "Show all cartridges" is tapped
-  const FC=L.cart&&!AMMO_ALL,cartOk=c=>{if(!FC)return true;if(!c)return false;if(!window.RB_CARTS)return sameCart(c);const f=RB_CARTS.fits(L.cart,c);return f.ok&&!f.skip;};
+  const FC=L.cart&&!all,cartOk=c=>{if(!FC)return true;if(!c)return false;if(!window.RB_CARTS)return sameCart(c);const f=RB_CARTS.fits(L.cart,c);return f.ok&&!f.skip;};
   const row=(v,t,d)=>'<button type="button" class="apick'+((L.ammoId||"")===v?' on':'')+'" role="option" data-pv="'+escT(v)+'">'+escT(t)+(v&&window.RB_AMMO_SUB&&RB_AMMO_SUB(v)?' <span class="chip subchip" title="Subsonic">Sub</span>':'')+(d?'<small>'+escT(d)+'</small>':'')+'</button>';
   const mineD=a=>[a.kind==="reload"?[a.primer,a.brass].filter(Boolean).join(", "):a.cartridge,num(a.bc)?"BC "+num(a.bc)+(a.bcm==="G7"?" G7":""):"",(num(a.measVel)||num(a.boxVel))?U.s("fps",num(a.measVel)||num(a.boxVel),0,true):""].filter(Boolean).join(" · ");
   const mineS=a=>ammoName(a)+" "+[a.cartridge,a.bullet,a.powder,a.primer,a.brass,a.name,a.mfr].join(" ");
@@ -6650,7 +6743,7 @@ function drawAmmoPick(){
   const rel=AMMO.filter(a=>a.kind==="reload"&&cartOk(a.cartridge)&&hit(mineS(a))).sort(sortMine),fac=AMMO.filter(a=>a.kind!=="reload"&&cartOk(a.cartridge)&&hit(mineS(a))).sort(sortMine);
   const CAT=(window.RB_AMMO_CATALOG||[]).filter(c=>!AMMO.some(x=>x.catItem===c.item||c.alt&&c.alt.includes(x.catItem))&&cartOk(c.cart));
   const cartName=window.RB_CARTS&&RB_CARTS.find(L.cart)?RB_CARTS.find(L.cart).n:L.cart;
-  let h='<button type="button" class="apick newammo" role="option" data-pv="__newfac">+ Enter new factory ammo<small>Opens the Gear &amp; Ranges tab to fill in its details</small></button>'+(words.length?'':row("","None","Not using ammo from the list"));
+  let h='<button type="button" class="apick newammo" role="option" data-pv="__newfac">+ Enter new factory ammo<small>Opens the Gear &amp; Ranges tab to fill in its details</small></button>'+(words.length?'':row("","None",win?"Type the bullet and velocity yourself":"Not using ammo from the list"));
   if(rel.length)h+='<div class="pickhead">My reloaded ammo</div>'+rel.map(a=>row(a.id,ammoName(a),mineD(a))).join("");
   if(fac.length)h+='<div class="pickhead">My factory ammo</div>'+fac.map(a=>row(a.id,ammoName(a),mineD(a))).join("");
   const catD=c=>[U.s("fps",c.v,0,true),c.bc!=null?"BC "+c.bc:""].filter(Boolean).join(" · ");
@@ -6667,16 +6760,14 @@ function drawAmmoPick(){
     if(hits.length>cap)h+='<p class="pickmore">'+(hits.length-cap)+' more. Add a word to narrow it down.</p>';
     if(!rel.length&&!fac.length&&!hits.length)h+='<p class="pickmore">Nothing'+(FC?' for '+escT(cartName):'')+' matches. Try fewer words'+(FC?', or show all cartridges':'')+'.</p>';
   }
-  if(L.cart)h='<p class="pickmore pickcart">'+(FC?'Showing only ammo for <b>'+escT(cartName)+'</b> (the Cartridge on this profile). <button type="button" class="linkbtn" data-allc="1">Show all cartridges</button>':'Showing every cartridge. <button type="button" class="linkbtn" data-allc="0">Only '+escT(cartName)+'</button>')+'</p>'+h;
-  box.innerHTML=h;
-  box.querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>{applyAmmo(b.dataset.pv);closeAmmoPick(true);}));
-  box.querySelectorAll("[data-allc]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();AMMO_ALL=b.dataset.allc==="1";drawAmmoPick();$("f_ammoQ").focus();}));
+  if(L.cart)h='<p class="pickmore pickcart">'+(FC?'Showing only ammo for <b>'+escT(cartName)+'</b> ('+(win?'this gun\'s cartridge':'the Cartridge on this profile')+'). <button type="button" class="linkbtn" data-allc="1">Show all cartridges</button>':'Showing every cartridge. <button type="button" class="linkbtn" data-allc="0">Only '+escT(cartName)+'</button>')+'</p>'+h;
+  return h;
 }
 const catLabelT=c=>[c.mfr,c.line,c.cart,c.bullet,c.item].join(" ");
 let AMMO_ALL=false;
 function openAmmoPick(){AMMO_ALL=false;$("ammoPick").hidden=false;$("f_ammoBtn").setAttribute("aria-expanded","true");$("f_ammoQ").value="";drawAmmoPick();$("f_ammoQ").focus();}
 function closeAmmoPick(focusBtn){if($("ammoPick").hidden)return;$("ammoPick").hidden=true;$("f_ammoBtn").setAttribute("aria-expanded","false");if(focusBtn)$("f_ammoBtn").focus();}
-$("f_ammoBtn").addEventListener("click",()=>{$("ammoPick").hidden?openAmmoPick():closeAmmoPick();});
+$("f_ammoBtn").addEventListener("click",()=>{if(ammoFixed(cur())){pairPanel("ammo");return;}$("ammoPick").hidden?openAmmoPick():closeAmmoPick();});
 $("f_ammoQ").addEventListener("input",drawAmmoPick);
 document.querySelectorAll("input[name=zsel]").forEach(r=>r.addEventListener("change",()=>{if(!r.checked)return;$("f_adj").value=r.value;readInputs();render();}));
 $("f_ammoQ").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeAmmoPick(true);}
@@ -15210,9 +15301,9 @@ function renderTrips(){
     sel.innerHTML=all.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||"Profile")+'</option>').join("");r.hidden=!r.hidden;});
   $("tripMoveX").addEventListener("click",()=>{$("tripMoveRow").hidden=true;});
   $("tripMoveGo").addEventListener("click",()=>{const to=$("tripMoveTo").value,from=t.trajId;if(!to||to===from)return;
-    t.trajId=to;t.updated=Date.now();queueTrips();const F=TRIP_FROM;RB_TRAJ.open(to);openTrip(t.id,F);
+    const back=tripToProf(t,to);queueTrips();const F=TRIP_FROM;RB_TRAJ.open(to);openTrip(t.id,F);
     const nm=(((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===to)||{}).name||"the other profile";
-    RB_UNDO("Moved the trip to "+nm,()=>{t.trajId=from;t.updated=Date.now();queueTrips();RB_TRAJ.open(from);openTrip(t.id,F);});});
+    RB_UNDO("Moved the trip to "+nm,()=>{back();queueTrips();RB_TRAJ.open(from);openTrip(t.id,F);});});
   const del=$("tripDel");
   del.addEventListener("click",()=>{
     const i=trips.indexOf(t);if(window.RB_BTCHRONO)RB_BTCHRONO.detach("trip:"+t.id);trips=trips.filter(x=>x.id!==t.id);tripOpen=null;tripPhotos=[];queueTrips();renderTrips();
@@ -15414,6 +15505,11 @@ window.RB_SHARES=(function(){
   function badge(k,id){return !window.GUEST&&isShared(k,id)?' <span class="ownshare" title="Other people on this Range Book can see this">'+SHARE_ICO+'Shared</span>':'';}
   return {load,tile,listInto,sum,open,badge,isShared,shared:()=>withMe.slice()};
 })();
+// a trip's barrel, lower and upper, when it turns out to be another gun's (2.55.98): rounds used to stay on the old gun's barrel
+function tripGun(t,gid,part){const id=t.id,was={partId:t.partId,upperId:t.upperId,lowerId:t.lowerId};if(!(t.partId&&parts.some(p=>p.id===t.partId&&p.kind==="barrel"&&p.gunId===gid)))t.partId=part||"";Object.assign(t,gunBuild(gid));t.updated=Date.now();
+  return ()=>{const x=trips.find(y=>y.id===id);if(!x)return;Object.keys(was).forEach(k=>{if(was[k]===undefined)delete x[k];else x[k]=was[k];});x.updated=Date.now();};}
+function tripToProf(t,to){const A=(window.RB_TRAJ&&RB_TRAJ.all())||[],a=A.find(x=>x.id===t.trajId),b=A.find(x=>x.id===to),from=t.trajId,id=t.id;t.trajId=to;t.updated=Date.now();
+  const g=b&&(!a||a.rifleId!==b.rifleId)?tripGun(t,b.rifleId,b.partId):null;return ()=>{const x=trips.find(y=>y.id===id);if(!x||x.trajId!==to)return;x.trajId=from;x.updated=Date.now();if(g)g();};}
 window.RB_TRIPS={
   // opening a profile shows the profile, not its trips page; keep: leave the trips page as it was (2.45)
   show(keep){if(!keep){TRIPS_PAGE=false;tripOpen=null;tripPhotos=[];}renderTrips();},
@@ -15430,8 +15526,9 @@ window.RB_TRIPS={
   count(id){return trips.filter(t=>t.trajId===id).length;},
   // what goes with a profile (2.55.88); loaded: false until the list of trips is here
   info(id){const T=trips.filter(t=>t.trajId===id);return {loaded:tripsLoaded,n:T.length,rounds:T.reduce((a,t)=>a+(num(t.rounds)||0),0),photos:T.reduce((a,t)=>a+(num(t.sum&&t.sum.photos)||0),0)};},
-  moveAll(from,to){const T=trips.filter(t=>t.trajId===from);T.forEach(t=>{t.trajId=to;t.updated=Date.now();});queueTrips();
-    return ()=>{T.forEach(t=>{const x=trips.find(y=>y.id===t.id);if(x&&x.trajId===to){x.trajId=from;x.updated=Date.now();}});queueTrips();};},
+  moveAll(from,to){const T=trips.filter(t=>t.trajId===from),back=T.map(t=>tripToProf(t,to));queueTrips();return ()=>{back.forEach(f=>f());queueTrips();};},
+  // the profile was set up with the wrong gun: its trips' barrel, lower and upper go to the right one's
+  regun(id,gid,part){const back=trips.filter(t=>t.trajId===id).map(t=>tripGun(t,gid,part));queueTrips();return ()=>{back.forEach(f=>f());queueTrips();};},
   dropTraj(id){const gone=trips.filter(t=>t.trajId===id);if(!gone.length)return;gone.forEach(t=>API.del("/api/trips/"+t.id+"/photos").catch(()=>{}));trips=trips.filter(t=>t.trajId!==id);tripsClear=true;queueTrips();}
 };
 /* ---------- Testing (chronograph branch, 2.44.1): chronograph strings kept without a range trip ----------
