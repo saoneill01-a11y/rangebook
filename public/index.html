@@ -304,6 +304,8 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 .pair.three label{font-size:calc(12px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pair.three .field input{padding:6px 7px}
 .comp{display:flex;flex-direction:column;gap:4px;grid-column:1/-1}
+.nwpart>.lbl{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600}@media(max-width:760px){.nwpart{grid-column:1/-1}}
+.comp.csec{border:1.5px solid var(--line);border-radius:12px;padding:12px;gap:8px;margin:2px 0}.comp.csec>.lbl{font-size:calc(15px*var(--fs));color:var(--fg);font-weight:700}.detbtn{align-self:flex-start}.csec>div:empty{display:none}
 .comp>.lbl{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600}
 .gcard{border:1px solid var(--line);border-left:5px solid var(--gc,var(--accent));border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
 .ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1556,6 +1558,7 @@ textarea.notebody{min-height:260px;line-height:1.5;font-size:calc(16px*var(--fs)
 .pwrow,.pwmk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--fg);font:inherit;font-size:calc(15px*var(--fs));text-align:left;cursor:pointer}
 .pwrow b{font-weight:600;overflow-wrap:anywhere}.pwck{color:var(--accent);font-weight:700;flex:0 0 auto}.pwmk{border-top:1px solid var(--line);border-radius:0}.pwmk b{flex:1 1 auto}.pwmk[aria-expanded="true"]{background:var(--sunk);position:sticky;top:0;z-index:1}.pwmk[aria-expanded="true"] .chev,.pwbox[aria-expanded="true"] .chev{transform:rotate(-135deg)}.pwbox .chev,.pwmk .chev{flex:0 0 auto}
 .pwrow:hover,.pwmk:hover,.pwrow.on,.pwrow.act{background:var(--accent-soft)}.pwrow.act{outline:2px solid var(--accent);outline-offset:-2px}
+.pwall{width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-size:calc(14px*var(--fs));cursor:pointer}
 .pwown{width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-size:calc(14px*var(--fs));cursor:pointer}.pwwas{color:var(--warn);margin:2px 0 4px}
 .complink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;background:var(--accent-soft);margin:2px 0 4px}
 .complink .ct{display:flex;flex-direction:column;min-width:0}
@@ -2209,7 +2212,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>Each load has two views, switched at the top. <b>Develop</b> is for working it up: the recipe, ladder tests, ladder planner, summary, charts and target photos. <b>Load</b> is the finished load as a load sheet you can't edit: the charge and powder, bullet, primer, brass, trim length, COAL, bullet diameter, your manual's max and the gun, with the velocity and best group at that charge, <b>+ Profile</b>, and <b>Loaded rounds</b> for logging batches. To change anything on it, go back to Develop.</p>
       <p>When your groups show what works, tap <b>Lock and Load</b> next to that charge in the Summary (it also locks the load), or use <b>Create the load</b> at the bottom of Develop. That charge becomes the <b>working charge</b>: the load opens on <b>Load</b> from then on, and the charge is filled in for you when you log a batch, add the load to your ammo, work out the cost per round or send it to the calculator. To pick another, use <b>Ready to load it?</b> on Develop again.</p>
       <p>Turn on <b>Locked</b> (on Develop) once a load is done. That locks the whole Develop page (recipe, groups, photos, sharing) except <b>Ready to load it?</b>, which moves to the top of the page so you can still pick a different working charge. A locked load can't be deleted, updating a component under Components leaves it alone, and you can still log batches on Load. Turn <b>Locked</b> off to make changes.</p>
-      <p>In the recipe, <b>Powder</b> is one box: tap it to search every powder or open a maker, with yours first. Changing the powder clears the max charge, since it was for the old one. A bullet, primer or brass picked from Components shows as one tinted line with its details. The bullet's weight, length, diameter and BC come from the saved bullet, so you change them in one place (under Components, then tap <b>Update</b> there). Tap <b>Change</b> to pick a different one or type it in, and <b>Done</b> to fold it back to one line.</p>
+      <p>In the recipe, the <b>bullet, primer, powder and brass</b> each have their own section with one box. Tap it to search or open a maker, with yours first; bullets are the ones that fit the cartridge. <b>Not listed? Type it yourself</b> is at the bottom of the list. A different powder or bullet clears the max charge, since it was for the old one. A saved bullet's weight, length, diameter and BC come from Components, so you change them in one place (then tap <b>Update</b> there).</p>
       <h3>Finding your way around a load</h3>
       <p>The buttons under a load's name (Recipe, Summary, Charts, Targets, Ladder tests) jump straight to that part of the page. Once a load has velocities, its recipe folds up into a one-line summary; tap <b>Recipe</b> to open it again.</p>
       <h3>Inventory</h3>
@@ -9086,6 +9089,7 @@ function compMatches(kind,c,L){
   const r=L[RECIPE_KEY[kind]]||{};
   if(kind==="brass")return lc(r.mfr)===lc(c.mfr)&&lc(r.type)===lc(c.name||c.cartridge);
   if(lc(r.mfr)!==lc(c.mfr)||lc(r.type)!==lc(c.name))return false;
+  if(kind==="bullets"&&r.item&&c.catItem&&r.item!==c.catItem)return false; // look-alikes: the maker's item number tells them apart
   if(kind==="bullets"&&c.weight!=null&&num(L.bulletGrains)!=null&&num(L.bulletGrains)!==num(c.weight))return false;
   return true;
 }
@@ -9101,7 +9105,7 @@ function applyComp(kind,c,L){
 const COMP_KEYS={bullets:[["bullet","name"],["bulletGrains","weight"],["bc","BC"],["bcm","BC type"],["blen","length"],["bulletDia","diameter"],["bulletDiaUnit",""],["bulletCal","caliber"]],powders:[["powder","name"]],primers:[["primer","name"]],brass:[["case","name"],["caseLength","case length"]]};
 function compDiff(kind,c,L){
   const T=JSON.parse(JSON.stringify(L));applyComp(kind,c,T);const out=[];
-  (COMP_KEYS[kind]||[]).forEach(([k,lab])=>{const a=JSON.stringify(L[k]==null?null:L[k]),b=JSON.stringify(T[k]==null?null:T[k]);
+  (COMP_KEYS[kind]||[]).forEach(([k,lab])=>{const nz=v=>v==null||v===""?null:v,a=JSON.stringify(nz(L[k])),b=JSON.stringify(nz(T[k]));
     if(a!==b&&lab&&!(typeof T[k]==="object"&&T[k]&&L[k]&&lc(T[k].mfr)===lc(L[k].mfr)&&lc(T[k].type)===lc(L[k].type)))out.push(lab);});
   return [...new Set(out)];
 }
@@ -9434,7 +9438,7 @@ function compFromCat(kind,i){const id="c"+Date.now().toString(36)+Math.random().
 const powderFind=(m,n)=>POWDER_LIST.find(p=>lc(p[1])===lc(n)&&(!m||lc(p[0])===lc(m)));
 function compFromRecipe(kind,L){
   const r=L[RECIPE_KEY[kind]]||{},c={id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),mfr:r.mfr||"",name:r.type||"",notes:""};
-  if(kind==="bullets"){c.weight=num(L.bulletGrains);c.bc=num(L.bc);c.bcm=L.bcm==="G7"?"G7":"G1";c.length=num(L.blen);c.caliber=num(L.bulletDia)!=null?num(L.bulletDia):guessDiaStrict(L);c.caliberUnit=L.bulletDiaUnit==="mm"?"mm":"in";c.calname=L.bulletCal||"";}
+  if(kind==="bullets"){c.weight=num(L.bulletGrains);c.bc=num(L.bc);c.bcm=L.bcm==="G7"?"G7":"G1";c.length=num(L.blen);c.caliber=num(L.bulletDia)!=null?num(L.bulletDia):guessDiaStrict(L);c.caliberUnit=L.bulletDiaUnit==="mm"?"mm":"in";c.calname=L.bulletCal||"";if(r.item)c.catItem=r.item;}
   if(kind==="primers")c.size="";
   if(kind==="powders"){const k=powderFind(c.mfr,c.name);if(k&&k[2])c.kind=k[2];}
   if(kind==="brass"){c.cartridge=L.cartridge||"";if(num(L.caseLength)!=null)c.caseLength=num(L.caseLength);}
@@ -9459,41 +9463,89 @@ function buildDatalists(){
   };
   box.innerHTML=Object.entries(lists).map(([id,v])=>'<datalist id="'+id+'">'+v.map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist>').join("");
 }
-/* The powder box (2.55.83): one box with the maker and powder together. It opens a list you can search (name, maker or
-   type): your powders first, then every maker, folded. cur() gives {mfr,type}; pick({mfr,type,id}) gets the choice (id: one
-   saved in Components); own() is for one that isn't in the list. */
-const PW_WORDS={alliant:"rl re reloader",vihtavuori:"vv",winchester:"ww",accurate:"aa",hodgdon:"hogdon","shooters world":"sw",norma:"",rws:"rottweil"};
+/* The part boxes (2.55.84, the powder's in 2.55.83): bullet, primer, powder and brass each have one box with the maker and
+   name together. It opens a list you can search: yours first, then the built-in list, folded by maker (primers by size).
+   A row: t (its full name), s (its name under its maker), sub, g (its group), k (what a search looks in), and what it is:
+   id (saved in Components), ci (its place in the bullet list), snap (from another of your loads) or mfr and type. */
+const PW_WORDS={alliant:"rl re reloader",vihtavuori:"vv",winchester:"ww",accurate:"aa",hodgdon:"hogdon","shooters world":"sw",rws:"rottweil"};
+// makers of reloading brass, for a case that isn't one of your lots
+const BRASS_MAKERS=["ADG","Alpha Munitions","Federal","Fiocchi","Hornady","IMI","Lake City","Lapua","Magtech","Norma","Nosler","Peterson","PMC","PPU","Remington","RWS","Sellier & Bellot","Sig Sauer","Speer","Starline","Weatherby","Winchester"];
+const BUL_KEYS=["bullet","bulletGrains","bc","bcm","blen","bulletDia","bulletDiaUnit","bulletCal"];
 const pwKey=v=>lc(v).replace(/[^a-z0-9]+/g,"");
 const pwNat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:"base"});
-function pwMine(){const seen=new Set(),out=[];
-  comps.powders.forEach(c=>{if(!(c.name||c.mfr))return;seen.add(powderKey(c.mfr,c.name));out.push({mfr:c.mfr||"",type:c.name||"",id:c.id,sub:[c.kind||"",num(c.onHand)!=null?fmtQty("powders",num(c.onHand))+" on hand":""].filter(Boolean).join(" · ")});});
-  loads.forEach((L,id)=>{const p=L.powder;if(!isMine(id)||L.sample||!p||!String(p.type||"").trim()||seen.has(powderKey(p.mfr,p.type)))return;seen.add(powderKey(p.mfr,p.type));const k=powderFind(p.mfr,p.type);out.push({mfr:p.mfr||"",type:p.type,sub:[k?k[2]:"","in your loads"].filter(Boolean).join(" · ")});});
-  return out.sort((a,b)=>pwNat(compText(a),compText(b)));}
-const pwSub=(m,t)=>{const c=comps.powders.find(x=>powderKey(x.mfr,x.name)===powderKey(m,t)),k=powderFind(m,t);return [c&&c.kind||(k?k[2]:""),c&&num(c.onHand)!=null?fmtQty("powders",num(c.onHand))+" on hand":""].filter(Boolean).join(" · ");};
-function powderBoxHtml(id,c,can){const t=compText(c),sub=t?pwSub(c.mfr,c.type):"";
-  const inn='<span class="pwt"><b>'+esc(t||(can?"Pick a powder":"No powder"))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>';
-  return can?'<button class="pwbox'+(t?'':' none')+'" type="button" id="'+id+'" aria-expanded="false" aria-controls="'+id+'_pop" aria-label="Powder: '+esc(t||"none picked")+'. Change it">'+inn+'<span class="chev" aria-hidden="true"></span></button><div class="pwpop" id="'+id+'_pop" hidden></div>':'<div class="pwbox ro">'+inn+'</div>';}
-function bindPowderBox(id,o){const btn=$(id),pop=$(id+"_pop");if(!btn||!pop)return;let q="",open=null,act=-1;
-  const same=x=>{const c=o.cur()||{};return powderKey(x.mfr,x.type)===powderKey(c.mfr,c.type);};
-  const hit=(x,ws)=>{const t=pwKey(x.mfr)+" "+pwKey(x.type)+" "+pwKey(compText(x))+" "+lc(x.sub||"")+" "+lc(x.kind||"")+" "+(PW_WORDS[lc(x.mfr)]||"").split(" ").map(a=>a?a+" "+a+pwKey(String(x.type).replace(/^reloder\s*/i,"")):"").join(" ");return ws.every(w=>t.includes(w));};
-  const row=(x,n,full)=>'<button type="button" class="pwrow'+(same(x)?' on':'')+'" data-pw="'+n+'"'+(same(x)?' aria-current="true"':'')+'><span class="pwt"><b>'+esc(full?compText(x):x.type)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(same(x)?'<span class="pwck" aria-hidden="true">✓</span>':'')+'</button>';
+const diaT=d=>String(DIA.show(d,"in")).replace(/^0\./,".");
+const bcT=(v,m)=>num(v)>0?m+" "+String(num(v)).replace(/^0\./,"."):"";
+const handT=(kind,c)=>num(c.onHand)!=null?fmtQty(kind,num(c.onHand))+" on hand":"";
+const dots=a=>a.filter(Boolean).join(" · ");
+const bulletName=o=>[compText(o.bullet),num(o.bulletGrains)>0?num(o.bulletGrains)+" gr":""].filter(Boolean).join(" ");
+// the bullet diameter this recipe takes, from its cartridge
+const boxDia=L=>{const c=window.RB_CARTS&&L.cartridge&&RB_CARTS.find(L.cartridge);return c&&c.d>0?c.d:null;};
+const diaFits=(L,d)=>!boxDia(L)||!(num(d)>0)||RB_CARTS.diaOk(L.cartridge,num(d));
+// parts typed into your other loads that aren't saved in Components
+function fromLoads(k,keyOf,make){const seen=new Set(),out=[];loads.forEach((X,id)=>{const p=X[k];if(!isMine(id)||X.sample||!p||!String(p.type||p.mfr||"").trim())return;const kk=keyOf(X);if(seen.has(kk))return;seen.add(kk);const x=make(X);if(x)out.push(x);});return out;}
+const PB={
+  bullet:{kind:"bullets",lab:"Bullet",a:"a bullet",ph:"Search: 140 eld, matchking, berger…",yours:"Your bullets",nums:true,
+    by:L=>boxDia(L)?diaT(boxDia(L))+" bullets by maker":"All bullets by maker",
+    name:bulletName,sub:L=>{const c=linkedComp("bullets",L);return dots([num(L.bulletDia)>0?diaT(num(L.bulletDia)):"",bcT(L.bc,L.bcm==="G7"?"G7":"G1"),num(L.blen)>0?U.s("dim",num(L.blen),U.m("dim")?1:3)+" long":"",L.bullet&&L.bullet.item?"item "+L.bullet.item:"",c?handT("bullets",c):""]);},
+    mine(L){const out=comps.bullets.filter(c=>c.name||c.mfr).map(c=>({id:c.id,t:[c.mfr,c.name,num(c.weight)>0?num(c.weight)+" gr":""].filter(Boolean).join(" "),sub:dots([num(c.caliber)>0?diaT(num(c.caliber)):"",bcT(c.bc,c.bcm==="G7"?"G7":"G1"),c.catItem?"item "+c.catItem:"",handT("bullets",c)]),d:num(c.caliber),words:c.calname||"",is:[c.mfr,c.name,num(c.weight),c.catItem||null,num(c.bc)]}));
+      return out.concat(fromLoads("bullet",X=>bulletKey(X.bullet.mfr,X.bullet.type,X.bulletGrains,X.bulletDia)+"|"+(X.bullet.item||num(X.bc)||""),X=>findComp("bullets",X)?null:{snap:Object.fromEntries(BUL_KEYS.map(q=>[q,X[q]])),t:bulletName(X),sub:dots([num(X.bulletDia)>0?diaT(num(X.bulletDia)):"",bcT(X.bc,X.bcm==="G7"?"G7":"G1"),X.bullet.item?"item "+X.bullet.item:"","in your loads"]),d:num(X.bulletDia),is:[X.bullet.mfr,X.bullet.type,num(X.bulletGrains),X.bullet.item||null,num(X.bc)]}));},
+    load:()=>window.RB_BULLETS?null:loadBulletCat(),
+    cat:()=>CAT_PICK.bullets.items().map(x=>{const b=window.RB_BULLETS[x.i];return {ci:x.i,t:x.t,s:b.line+" "+b.w+" gr",g:b.mfr,w:b.w,d:b.d,sub:dots([b.f?"for "+b.f:"",bcT(b.g7,"G7"),bcT(b.g1,"G1"),b.item?"item "+b.item:""]),words:x.words+" "+x.g,is:[b.mfr,b.line,b.w,b.item||null,b.g7||b.g1||null]};}),
+    sort:(a,b)=>a.w-b.w||pwNat(a.s,b.s),
+    same:(L,x)=>{const p=L.bullet||{},i=x.is;if(lc(p.mfr)!==lc(i[0])||lc(p.type)!==lc(i[1])||num(L.bulletGrains)!==i[2])return false;return p.item&&i[3]?p.item===i[3]:num(L.bc)===i[4]||num(L.bc)==null||i[4]==null;}},
+  primer:{kind:"primers",lab:"Primer",a:"a primer",ph:"Search: cci 200, 205m, small rifle…",yours:"Your primers",by:()=>"All primers by size",
+    name:L=>compText(L.primer),sub:L=>{const p=L.primer||{},c=linkedComp("primers",L),k=PRIMER_LIST.find(q=>lc(q[0])===lc(p.mfr)&&lc(q[1])===lc(p.type));return dots([c&&c.size||(k?k[2]:""),c?handT("primers",c):""]);},
+    mine:()=>comps.primers.filter(c=>c.name||c.mfr).map(c=>({id:c.id,mfr:c.mfr||"",type:c.name||"",t:compText({mfr:c.mfr,type:c.name}),sub:dots([c.size||"",handT("primers",c)])}))
+      .concat(fromLoads("primer",X=>powderKey(X.primer.mfr,X.primer.type),X=>findComp("primers",X)?null:{mfr:X.primer.mfr||"",type:X.primer.type||"",t:compText(X.primer),sub:"in your loads"})),
+    cat:()=>PRIMER_LIST.map(p=>({mfr:p[0],type:p[1],t:p[0]+" "+p[1],s:p[0]+" "+p[1],g:p[2],sub:""})),order:g=>PRIMER_SIZES.indexOf(g)},
+  powder:{kind:"powders",lab:"Powder",a:"a powder",ph:"Search: varget, alliant, ball…",yours:"Your powders",by:()=>"All powders by maker",
+    name:L=>compText(L.powder),sub:L=>{const p=L.powder||{},c=linkedComp("powders",L),k=powderFind(p.mfr,p.type);return dots([c&&c.kind||(k?k[2]:""),c?handT("powders",c):""]);},
+    mine:()=>comps.powders.filter(c=>c.name||c.mfr).map(c=>({id:c.id,mfr:c.mfr||"",type:c.name||"",t:compText({mfr:c.mfr,type:c.name}),sub:dots([c.kind||"",handT("powders",c)])}))
+      .concat(fromLoads("powder",X=>powderKey(X.powder.mfr,X.powder.type),X=>{if(findComp("powders",X))return null;const k=powderFind(X.powder.mfr,X.powder.type);return {mfr:X.powder.mfr||"",type:X.powder.type||"",t:compText(X.powder),sub:dots([k?k[2]:"","in your loads"])};})),
+    cat:()=>POWDER_LIST.map(p=>({mfr:p[0],type:p[1],t:compText({mfr:p[0],type:p[1]}),s:p[1],g:p[0],sub:p[2]}))},
+  case:{kind:"brass",lab:"Brass",a:"brass",ph:"Search: lapua, starline…",yours:"Your brass",by:()=>"Brass makers",flat:true,
+    name:L=>{const c=linkedComp("brass",L);return c?CK.brass.label(c):compText(L.case);},sub:L=>{const c=linkedComp("brass",L);return c?dots([CK.brass.detail(c),handT("brass",c)]):"";},
+    mine:L=>{const fit=new Set(lotsFor(L));return comps.brass.filter(c=>c.name||c.mfr||c.cartridge).sort((a,b)=>(fit.has(b)?1:0)-(fit.has(a)?1:0)).map(c=>({id:c.id,mfr:c.mfr||"",type:c.name||c.cartridge||"",t:CK.brass.label(c),sub:dots([CK.brass.detail(c),fit.has(c)||pwKey(CK.brass.label(c)+CK.brass.detail(c)).includes(pwKey(c.cartridge))?"":"for "+c.cartridge,handT("brass",c)]),keep:true}))
+      .concat(fromLoads("case",X=>powderKey(X.case.mfr,X.case.type),X=>findComp("brass",X)||(L.cartridge&&X.cartridge&&!sameCart(X.cartridge,L.cartridge))?null:{mfr:X.case.mfr||"",type:X.case.type||"",t:compText(X.case),sub:"in your loads"}));},
+    cat:L=>BRASS_MAKERS.map(m=>({mfr:m,type:String(L.cartridge||"").trim(),t:m,s:m,g:"Brass makers",sub:""}))}};
+Object.keys(PB).forEach(k=>{const S=PB[k];if(!S.same)S.same=(L,x)=>{const p=L[k]||{};return x.id&&L[CK[S.kind].idKey]?L[CK[S.kind].idKey]===x.id:powderKey(p.mfr,p.type)===powderKey(x.mfr,x.type);};});
+function pickBoxHtml(id,k,L,can){const S=PB[k],t=S.name(L),sub=t?S.sub(L):"";
+  const inn='<span class="pwt"><b>'+esc(t||(can?"Pick "+S.a:"None entered"))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>';
+  return can?'<button class="pwbox'+(t?'':' none')+'" type="button" id="'+id+'" aria-expanded="false" aria-controls="'+id+'_pop" aria-label="'+S.lab+': '+esc(t||"none picked")+'. Change it">'+inn+'<span class="chev" aria-hidden="true"></span></button><div class="pwpop" id="'+id+'_pop" hidden></div>':'<div class="pwbox ro">'+inn+'</div>';}
+// put a picked row into a recipe. A different bullet brings all its own numbers: one it doesn't have is left blank, not kept
+function pickInto(k,L,x){const S=PB[k],kind=S.kind,idk=CK[kind].idKey,c=x.id?comps[kind].find(q=>q.id===x.id):x.ci!=null?compFromCat("bullets",x.ci):null;
+  if(k==="bullet"){["bulletGrains","bc","blen"].forEach(q=>L[q]=null);L.bulletCal="";}
+  if(c){applyComp(kind,c,L);if(k==="bullet"&&c.catItem)L.bullet.item=c.catItem;}
+  else if(x.snap)Object.assign(L,JSON.parse(JSON.stringify(x.snap)));
+  else L[k]={type:x.type,mfr:x.mfr};
+  if(!x.id){const m=findComp(kind,L);if(m)L[idk]=m.id;else delete L[idk];}}
+function bindPickBox(id,k,o){const S=PB[k],btn=$(id),pop=$(id+"_pop");if(!btn||!pop)return;let q="",open=null,act=-1,all=false;
+  const key=x=>x.k||(x.k=pwKey(x.t)+" "+pwKey(x.mfr||"")+" "+pwKey(x.type||"")+" "+lc(x.sub||"")+" "+lc(x.g||"")+" "+(k==="powder"?(PW_WORDS[lc(x.mfr)]||"").split(" ").map(a=>a?a+" "+a+pwKey(String(x.type).replace(/^reloder\s*/i,"")):"").join(" "):""));
+  const hit=(x,ws,raw)=>S.nums?raw.every(w=>addMatch({t:x.t,d:"",g:"",words:(x.words||"")+" "+(x.sub&&/item /.test(x.sub)?x.sub.replace(/^.*item /,"").split(" ")[0]:"")},w,true)):ws.every(w=>key(x).includes(w));
+  const same=x=>S.same(o.cur(),x);
+  const row=(x,n,full)=>{const on=same(x);return '<button type="button" class="pwrow'+(on?' on':'')+'" data-pw="'+n+'"'+(on?' aria-current="true"':'')+'><span class="pwt"><b>'+esc(full?x.t:x.s)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(on?'<span class="pwck" aria-hidden="true">✓</span>':'')+'</button>';};
   let items=[];
-  const drawList=()=>{items=[];act=-1;const L=pop.querySelector(".pwlist"),ws=lc(q).split(/\s+/).map(w=>w.replace(/[^a-z0-9]+/g,"")).filter(Boolean);let h="";
-    const add=(x,full)=>{items.push(x);h+=row(x,items.length-1,full);},mine=pwMine().filter(x=>!ws.length||hit(x,ws)),mk=new Set(mine.map(x=>powderKey(x.mfr,x.type)));
-    if(mine.length){h+='<div class="pwhead">Your powders</div>';mine.forEach(x=>add(x,true));}
-    const by=new Map();POWDER_LIST.forEach(p=>{const x={mfr:p[0],type:p[1],sub:p[2]};if(ws.length&&(mk.has(powderKey(p[0],p[1]))||!hit(x,ws)))return;if(!by.has(p[0]))by.set(p[0],[]);by.get(p[0]).push(x);});
-    const makers=[...by.keys()].sort(pwNat);if(!ws.length&&makers.length)h+='<div class="pwhead">All powders by maker</div>';
-    makers.forEach(m=>{const l=by.get(m).sort((a,b)=>pwNat(a.type,b.type));
-      if(ws.length){h+='<div class="pwhead">'+esc(m)+'</div>';l.forEach(x=>add(x,true));return;}
-      const on=open===m;h+='<button type="button" class="pwmk" data-pwm="'+esc(m)+'" aria-expanded="'+on+'"><b>'+esc(m)+'</b><small>'+l.length+'</small><span class="chev" aria-hidden="true"></span></button>';if(on)l.forEach(x=>add(x,false));});
-    if(ws.length&&!items.length)h+='<p class="note">Nothing matches. Type it yourself below.</p>';
-    L.innerHTML=h;};
+  const drawList=()=>{items=[];act=-1;const R=o.cur(),box=pop.querySelector(".pwlist"),raw=lc(q).split(/\s+/).filter(Boolean),ws=raw.map(w=>w.replace(/[^a-z0-9]+/g,"")).filter(Boolean),find=ws.length>0;let h="",hid=0;
+    const add=(x,full)=>{items.push(x);h+=row(x,items.length-1,full);},ok=x=>{if(find&&!hit(x,ws,raw))return false;if(k==="bullet"&&!all&&!diaFits(R,x.d)){hid++;return false;}return true;};
+    let mine=S.mine(R);if(k!=="case")mine.sort((a,b)=>pwNat(a.t,b.t));mine=mine.filter(ok);
+    if(mine.length){h+='<div class="pwhead">'+S.yours+'</div>';mine.forEach(x=>add(x,true));}
+    const wait=S.load&&S.load(),by=new Map(),have=new Set(mine.map(x=>pwKey(x.t)+(x.is?"|"+(x.is[3]||""):"")));
+    if(wait){h+='<p class="note">Loading the list…</p>';wait.then(()=>{if(!pop.hidden)drawList();});}
+    else S.cat(R).forEach(x=>{if(!ok(x)||(find&&have.has(pwKey(x.t)+(x.is?"|"+(x.is[3]||""):""))))return;if(!by.has(x.g))by.set(x.g,[]);by.get(x.g).push(x);});
+    const gs=[...by.keys()].sort((a,b)=>S.order?S.order(a)-S.order(b):pwNat(a,b));if(gs.length&&(S.flat||!find))h+='<div class="pwhead">'+esc(k==="bullet"&&all?"All bullets by maker":S.by(R))+'</div>';
+    gs.forEach(g=>{const l=by.get(g).sort(S.sort||((a,b)=>pwNat(a.s,b.s)));
+      if(S.flat){l.forEach(x=>add(x,true));return;}
+      if(find){h+='<div class="pwhead">'+esc(g)+'</div>';l.forEach(x=>add(x,k!=="bullet"));return;}
+      const on=open===g;h+='<button type="button" class="pwmk" data-pwm="'+esc(g)+'" aria-expanded="'+on+'"><b>'+esc(g)+'</b><small>'+l.length+'</small><span class="chev" aria-hidden="true"></span></button>';if(on)l.forEach(x=>add(x,false));});
+    if(find&&!items.length&&!wait)h+='<p class="note">'+(hid?"Nothing in "+esc(diaT(boxDia(R)))+" matches.":"Nothing matches. Type it yourself below.")+'</p>';
+    if(k==="bullet"&&boxDia(R)&&(hid||all))h+='<button type="button" class="pwall">'+(all?"Only "+esc(diaT(boxDia(R)))+" bullets":"Show other calibers")+'</button>';
+    box.innerHTML=h;};
   const close=focus=>{pop.hidden=true;pop.innerHTML="";btn.setAttribute("aria-expanded","false");document.removeEventListener("pointerdown",outside,true);if(focus)btn.focus();};
   const outside=e=>{if(!btn.isConnected){document.removeEventListener("pointerdown",outside,true);return;}if(!pop.contains(e.target)&&!btn.contains(e.target))close();};
   const mark=n=>{const R=[...pop.querySelectorAll("[data-pw]")];if(!R.length)return;act=(n+R.length)%R.length;R.forEach((b,i)=>b.classList.toggle("act",i===act));R[act].scrollIntoView({block:"nearest"});};
-  const pick=n=>{const x=items[n];if(!x)return;close(true);if(!same(x)||x.id)o.pick({mfr:x.mfr,type:x.type,id:x.id||null});};
-  const show=()=>{const c=o.cur()||{},k=c.type&&powderFind(c.mfr,c.type);q="";open=k&&!pwMine().some(same)?k[0]:null;
-    pop.innerHTML='<input type="search" class="pwq" placeholder="Search: varget, alliant, ball…" aria-label="Search powders" autocomplete="off" enterkeyhint="search"><div class="pwlist"></div><button type="button" class="pwown">Not listed? Type it yourself</button>';
+  const pick=n=>{const x=items[n];if(!x)return;close(true);o.pick(x);};
+  const show=()=>{q="";all=false;open=null;if(!(S.load&&S.load())&&!S.mine(o.cur()).some(same)){const x=S.cat(o.cur()).find(same);if(x)open=x.g;}
+    pop.innerHTML='<input type="search" class="pwq" placeholder="'+esc(S.ph)+'" aria-label="Search '+S.kind+'" autocomplete="off" enterkeyhint="search"><div class="pwlist"></div><button type="button" class="pwown">Not listed? Type it yourself</button>';
     pop.hidden=false;btn.setAttribute("aria-expanded","true");drawList();document.addEventListener("pointerdown",outside,true);
     const inp=pop.querySelector(".pwq");inp.addEventListener("input",()=>{q=inp.value;drawList();pop.querySelector(".pwlist").scrollTop=0;});
     inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();mark(act<0?(e.key==="ArrowDown"?0:-1):act+(e.key==="ArrowDown"?1:-1));}
@@ -9501,34 +9553,34 @@ function bindPowderBox(id,o){const btn=$(id),pop=$(id+"_pop");if(!btn||!pop)retu
     pop.querySelector(".pwown").addEventListener("click",()=>{close();o.own();});
     const cur=pop.querySelector(".pwrow.on");if(cur)cur.scrollIntoView({block:"nearest"});
     // a mouse starts typing right away; on a phone the keyboard would cover the list, so it waits for a tap
-    if(matchMedia("(pointer:fine)").matches)inp.focus();else{const j=$("relJumpSlot"),top=j&&!j.closest("[hidden]")?Math.max(0,j.getBoundingClientRect().bottom):0;window.scrollBy(0,btn.getBoundingClientRect().top-top-34);}};
+    if(matchMedia("(pointer:fine)").matches)inp.focus();else{const j=$("relJumpSlot"),top=j&&!j.closest("[hidden]")?Math.max(0,j.getBoundingClientRect().bottom):0;window.scrollBy(0,btn.getBoundingClientRect().top-top-40);}};
   btn.addEventListener("click",()=>{if(pop.hidden)show();else close();});
   pop.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true);}});
-  pop.addEventListener("click",e=>{const m=e.target.closest("[data-pwm]");if(m){open=open===m.dataset.pwm?null:m.dataset.pwm;drawList();const b=[...pop.querySelectorAll("[data-pwm]")].find(b=>b.dataset.pwm===m.dataset.pwm);if(b){b.focus({preventScroll:true});if(open){const L=pop.querySelector(".pwlist");L.scrollTop=0;L.scrollTop=b.offsetTop;}}return;}
+  pop.addEventListener("click",e=>{if(e.target.closest(".pwall")){all=!all;drawList();pop.querySelector(".pwlist").scrollTop=0;return;}
+    const m=e.target.closest("[data-pwm]");if(m){open=open===m.dataset.pwm?null:m.dataset.pwm;drawList();const b=[...pop.querySelectorAll("[data-pwm]")].find(b=>b.dataset.pwm===m.dataset.pwm);if(b){b.focus({preventScroll:true});if(open){const L=pop.querySelector(".pwlist");L.scrollTop=0;L.scrollTop=b.offsetTop;}}return;}
     const b=e.target.closest("[data-pw]");if(b)pick(+b.dataset.pw);});}
-/* A different powder: the max and working charge belong to the old one, so they're cleared, and kept beside the box
-   (prevMax) until you type the new max. Going back to the old powder brings them back. */
-function powderChanged(L,was){const old=compText(was),now=compText(L.powder);if(!old||pwKey(old)===pwKey(now))return false;
-  const p=L.prevMax;if(p&&pwKey(p.powder)===pwKey(now)&&!(num(L.maxCharge)>0)){if(p.max!=null)L.maxCharge=p.max;if(p.work!=null)L.workCharge=p.work;delete L.prevMax;return true;}
-  const mx=num(L.maxCharge),wk=num(L.workCharge);if(!(mx>0)&&!(wk>0))return false;
-  L.prevMax={powder:old};if(mx>0)L.prevMax.max=mx;if(wk>0)L.prevMax.work=wk;delete L.maxCharge;delete L.workCharge;return true;}
+/* A different powder or bullet: the max and working charge belong to the old ones, so they're cleared, and kept beside the
+   box (prevMax) until you type the new max. Going back to what they were for brings them back. */
+function chargeStale(L,was){const was0=compText(was.powder),now0=compText(L.powder),bw=num(was.bulletGrains),nw=num(L.bulletGrains),b0=compText(was.bullet),b1=compText(L.bullet);
+  const pch=!!was0&&pwKey(was0)!==pwKey(now0),bch=(!!b0&&pwKey(b0)!==pwKey(b1))||(bw>0&&nw>0&&bw!==nw);if(!pch&&!bch)return false;
+  const p=L.prevMax,mx=num(L.maxCharge),wk=num(L.workCharge);
+  if(p&&!(mx>0)&&(!p.powder||pwKey(p.powder)===pwKey(now0))&&(!p.bullet||pwKey(p.bullet)===pwKey(bulletName(L)))){if(p.max!=null)L.maxCharge=p.max;if(p.work!=null)L.workCharge=p.work;delete L.prevMax;return "back";}
+  if(!(mx>0)&&!(wk>0))return false;
+  L.prevMax={powder:was0,bullet:bulletName(was)};if(mx>0)L.prevMax.max=mx;if(wk>0)L.prevMax.work=wk;delete L.maxCharge;delete L.workCharge;return "cleared";}
 function prevMaxHtml(L,can){const p=L.prevMax;if(!p||num(L.maxCharge)>0)return "";const shot=(L.groups||[]).some(g=>(g.shots||[]).some(x=>Number(x)>0));
-  return '<p class="note pwwas" id="pwWas">'+(num(p.max)>0?'The max was <b>'+esc(p.max)+' gr for '+esc(p.powder)+'</b>. ':'The working charge was for <b>'+esc(p.powder)+'</b>. ')+(can?'Enter the max for '+esc(compText(L.powder)||"this powder")+' from your load manual.'+(shot?' The ladder results on this page were shot with '+esc(p.powder)+'; <b>Duplicate recipe</b> keeps the two apart.':'')+(num(p.max)>0?' <button class="linkbtn" type="button" id="pwKeep">Keep '+esc(p.max)+' gr</button>':''):'')+'</p>';}
+  const old=[p.powder&&pwKey(p.powder)!==pwKey(compText(L.powder))?p.powder:"",p.bullet&&pwKey(p.bullet)!==pwKey(bulletName(L))?p.bullet:""].filter(Boolean).join(" and ")||"the old recipe";
+  return '<p class="note pwwas" id="pwWas">'+(num(p.max)>0?'The max was <b>'+esc(p.max)+' gr for '+esc(old)+'</b>. ':'The working charge was for <b>'+esc(old)+'</b>. ')+(can?'Enter the new one from your load manual.'+(shot?' The ladder results here were shot with '+esc(old)+'; <b>Duplicate recipe</b> keeps the two apart.':'')+(num(p.max)>0?' <button class="linkbtn" type="button" id="pwKeep">Keep '+esc(p.max)+' gr</button>':''):'')+'</p>';}
 // the "pick a saved one / save this one" row in the recipe
 function compPickHtml(kind,L,mine){
   const list=comps[kind],r=L[RECIPE_KEY[kind]]||{},linked=L[CK[kind].idKey]&&list.find(x=>x.id===L[CK[kind].idKey]);
   const matched=findComp(kind,L),c=matched||linked||null,diff=c?compDiff(kind,c,L):[];
   const canSave=mine&&!matched&&(String(r.mfr||"").trim()||String(r.type||"").trim());
-  if(!list.length&&!canSave&&kind!=="powders")return mine?'<span class="note">Saved '+CK[kind].title.toLowerCase()+' from <a class=goto href=#go data-go=brass>Reloading › Components</a> can be picked here.</span>':'';
-  if(kind==="powders"&&!canSave&&!(mine&&diff.length))return ""; // the powder box has your saved ones in it
-  return '<div class="pickrow">'+(list.length&&kind!=="powders"?'<select id="pick_'+kind+'" class="fieldselect pick" aria-label="Pick a saved '+CK[kind].one+'"><option value="">'+(c?'':'Pick a saved '+CK[kind].one+'…')+'</option>'+
-    [...list].sort((a,b)=>CK[kind].label(a).localeCompare(CK[kind].label(b),undefined,{numeric:true})).map(x=>'<option value="'+esc(x.id)+'"'+(c&&c.id===x.id?' selected':'')+'>'+esc(CK[kind].label(x))+'</option>').join("")+'</select>':'')+
+  if(!canSave&&!(mine&&diff.length))return ""; // the box has your saved ones in it
+  return '<div class="pickrow">'+
     (canSave?'<button class="linkbtn edit-only" type="button" id="save_'+kind+'">Save to Components</button>':'')+'</div>'+
     (mine&&diff.length?'<p class="note compstale edit-only">The saved '+CK[kind].one+' has different details ('+esc(diff.join(", "))+'). <button class="linkbtn" type="button" id="upd_'+kind+'">Update this recipe</button></p>':'');
 }
 function bindCompPick(kind,L,touchedFn){
-  const sel=$("pick_"+kind);
-  if(sel)sel.addEventListener("change",()=>{const c=comps[kind].find(x=>x.id===sel.value);if(!c)return;applyComp(kind,c,L);touchedFn(true);});
   const up=$("upd_"+kind);
   if(up)up.addEventListener("click",()=>{const c=comps[kind].find(x=>x.id===L[CK[kind].idKey])||findComp(kind,L);if(!c)return;applyComp(kind,c,L);touchedFn(true);});
   const sv=$("save_"+kind);
@@ -12848,18 +12900,20 @@ function drawNewLoad(box){
   buildDatalists();
   box.innerHTML='<div class="reladd"><div class="grid">'+field("nl_cart","Cartridge","","text")+
     '<div class="field"><label for="nl_gun">Gun</label><select id="nl_gun" class="fieldselect"><option value="">No gun</option>'+RB_GUNOPTS(rifles,null,esc)+'</select></div>'+
-    compSelect("nl_bullets","bullets","Bullet")+'<div class="field"><span class="lbl">Powder</span><div id="nl_pwWrap">'+powderBoxHtml("nl_pw",{},true)+'</div></div>'+compSelect("nl_primers","primers","Primer")+compSelect("nl_brass","brass","Brass")+
+    COMPS.map(([k,lab])=>'<div class="field nwpart"><span class="lbl">'+lab+'</span><div id="nw_'+k+'"></div></div>').join("")+
     field("nl_max","Max charge from your manual (gr)","","number")+field("nl_title","Load name (optional)","","text")+'</div>'+
-    '<p class="note">Pick what you have under Components; anything else not saved yet can be typed into the recipe afterward. <b>Create and plan a ladder</b> opens the ladder planner, starting from your max charge.</p>'+
+    '<p class="note"><b>Create and plan a ladder</b> opens the ladder planner, starting from your max charge.</p>'+
     '<div class="row"><button class="btn primary" type="button" id="nl_ladder">Create and plan a ladder</button><button class="btn" type="button" id="nl_go">Create</button><button class="btn" type="button" id="nl_cancel">Cancel</button></div></div>';
   {const ce=$("nl_cart");ce.setAttribute("list","dl_cart");ce.placeholder="e.g. 308 Winchester";ce.focus();}
-  let npw={};const drawPw=()=>{$("nl_pwWrap").innerHTML=powderBoxHtml("nl_pw",npw,true);bindPowderBox("nl_pw",{cur:()=>npw,pick:p=>{npw=p;drawPw();$("nl_pw").focus();},
-    own:()=>{$("nl_pwWrap").innerHTML='<div class="pair">'+field("nl_pwm","Maker",npw.mfr,"text")+field("nl_pwt","Powder",npw.type,"text")+'</div>';const rd=()=>{npw={mfr:$("nl_pwm").value.trim(),type:$("nl_pwt").value.trim()};};$("nl_pwm").addEventListener("input",rd);$("nl_pwt").addEventListener("input",rd);$("nl_pwm").focus();}});};drawPw();
+  const N={},cart=()=>{N.cartridge=$("nl_cart").value.trim();return N;}; // the parts picked so far
+  const drawPart=k=>{$("nw_"+k).innerHTML=pickBoxHtml("nl_"+k,k,N,true);bindPickBox("nl_"+k,k,{cur:cart,pick:x=>{pickInto(k,cart(),x);drawPart(k);$("nl_"+k).focus();},
+    own:()=>{const c=N[k]||{};$("nw_"+k).innerHTML='<div class="pair">'+field("nl_"+k+"_m","Maker",c.mfr,"text")+field("nl_"+k+"_t",PB[k].lab,c.type,"text")+'</div>';
+      const rd=()=>{N[k]={mfr:$("nl_"+k+"_m").value.trim(),type:$("nl_"+k+"_t").value.trim()};const ik=CK[PB[k].kind].idKey,m=findComp(PB[k].kind,N);if(m)N[ik]=m.id;else delete N[ik];};["_m","_t"].forEach(q=>$("nl_"+k+q).addEventListener("input",rd));$("nl_"+k+"_m").focus();}});};
+  COMPS.forEach(([k])=>drawPart(k));
   const make=ladder=>{
     const L=createLoad(true),id=openIdPending;
-    if(npw.type||npw.mfr){L.powder={type:npw.type||"",mfr:npw.mfr||""};const c=npw.id?comps.powders.find(x=>x.id===npw.id):findComp("powders",L);if(c)L.powderId=c.id;}
+delete N.cartridge;Object.assign(L,N);
     L.cartridge=$("nl_cart").value.trim();if(L.cartridge)rememberCartridge(L.cartridge);
-    [["bullets","nl_bullets"],["primers","nl_primers"],["brass","nl_brass"]].forEach(([k,sid])=>{const c=(comps[k]||[]).find(x=>x.id===$(sid).value);if(c)applyComp(k,c,L);});
     const r=gunSpec(rifles.find(x=>x.id===$("nl_gun").value));if(r){L.rifleId=r.id;L.rifleName=r.name||"";L.rifleSh=num(r.sightHeight);}
     const mx=num($("nl_max").value);if(mx>0)L.maxCharge=mx;
     L.title=$("nl_title").value.trim()||[L.cartridge,L.bullet&&L.bullet.type?[L.bulletGrains?L.bulletGrains+" gr":"",L.bullet.type].filter(Boolean).join(" "):"",L.powder&&L.powder.type].filter(Boolean).join(" · ")||"New load";
@@ -12902,8 +12956,9 @@ function makeDuplicate(powderId,bulletId){
   {const lad=newLadder({loaded:todayStr()});L.ladders=[lad];L.groups[0].ladderId=lad.id;syncLadder(L,lad);}
   delete L.batches;delete L.workCharge;delete L.locked;delete L.sample;
   const changed=[];
-  if(powderId){const c=comps.powders.find(x=>x.id===powderId);if(c){applyComp("powders",c,L);powderChanged(L,src.powder);changed.push(c.name||CK.powders.label(c));L.groups[0].charge=null;}}
+  if(powderId){const c=comps.powders.find(x=>x.id===powderId);if(c){applyComp("powders",c,L);changed.push(c.name||CK.powders.label(c));L.groups[0].charge=null;}}
   if(bulletId){const c=comps.bullets.find(x=>x.id===bulletId);if(c){applyComp("bullets",c,L);changed.push(CK.bullets.label(c));}}
+  if(changed.length)chargeStale(L,src);
   L.title=(src.sample?String(src.title||"").replace(/^SAMPLE\s*·\s*/,""):(src.title||"Load"))+(changed.length?" ("+changed.join(", ")+")":" (copy)");
   loads.set(id,L);queueSave(id);relView[id]="develop";openLoad(id);
 }
@@ -12934,8 +12989,8 @@ function field(id,label,val,type,extra){
   return '<div class="field'+(extra||"")+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'"'+cls+im+' value="'+esc(val==null?"":val)+'" autocomplete="off"></div>';
 }
 /* ---------- develop vs load, working charge, lock ---------- */
-let pwOwn=null; // the recipe whose powder is being typed in, not picked
-const relView={},compExpand={},relLad={},relComb={};
+const PBOWN={};let BDET=null; // the recipe whose part is being typed in, not picked; the one showing its bullet's numbers
+const relView={},relLad={},relComb={};
 // ladders folded down to their title (tap the title to fold or open); remembered on this device
 const LADFOLD=(()=>{try{return JSON.parse(localStorage.getItem("rb.ladfold")||"{}")||{};}catch(e){return {};}})();
 const saveLadFold=()=>{try{localStorage.setItem("rb.ladfold",JSON.stringify(LADFOLD));}catch(e){}};
@@ -12982,23 +13037,17 @@ function renderDetail(){
   h+=field("ld_title","Load name",L.title,"text"," wide");
   h+=withSonic(field("ld_cartridge","Cartridge",L.cartridge,"text"," wide"),sonicBtn("ld_sonic",!!L.subsonic,!canEdit))+'<div class="field wide cartinfo" id="ld_cartNote" aria-live="polite"></div>';
   COMPS.forEach(([k,lab])=>{
-    const c=L[k]||blankComp(),pw=k==="powder";
-    const ckind={bullet:"bullets",powder:"powders",primer:"primers",case:"brass"}[k];
-    const saved=linkedComp(ckind,L),compact=!!saved&&!compExpand[openId+k];
-    const det=saved?CK[ckind].detail(saved):"";
-    if(pw){const own=canEdit&&(pwOwn===openId||(compText(c)&&!saved&&!powderFind(c.mfr,c.type)));
-      h+='<div class="comp"><span class="lbl">Powder</span>'+powderBoxHtml("pwBox",c,canEdit)+
-        '<div id="pwOwnBox"'+(own?'':' hidden')+'><div class="pair">'+field("ld_powder_mfr","Maker",c.mfr,"text")+field("ld_powder_type","Powder",c.type,"text")+'</div></div>'+
-        '<div id="pw_powders">'+compPickHtml(ckind,L,canEdit)+'</div>'+
-        '<div class="pair">'+field("ld_maxCharge","Max charge (gr)",L.maxCharge,"number")+'</div><div id="pwWasBox">'+prevMaxHtml(L,canEdit)+'</div><span class="note">The top charge from your load manual. Groups at it are marked in amber, and anything over it in red.</span></div>';return;}
-    h+='<div class="comp"><span class="lbl">'+lab+'</span>'+
-      (saved?'<div class="complink" id="cl_'+k+'"'+(compact?'':' hidden')+'><span class="ct"><b>'+esc(CK[ckind].label(saved))+'</b>'+(det?'<span class="note">'+esc(det)+'</span>':'')+'</span><button class="linkbtn edit-only" type="button" data-cchg="'+k+'">Change</button></div>':'')+
-      '<div id="cx_'+k+'"'+(compact?' hidden':'')+'><div id="pw_'+ckind+'">'+compPickHtml(ckind,L,canEdit)+'</div><div class="pair">'+
-      field("ld_"+k+"_type",k==="bullet"||k==="case"?"Name":"Type",c.type,"text")+field("ld_"+k+"_mfr","Manufacturer",c.mfr,"text")+'</div>'+
-      (k==="bullet"?'<div class="pair three wld">'+field("ld_bulletGrains","Weight (gr)",L.bulletGrains,"number")+field("ld_blen","Length ("+U.u("dim")+")",L.blen,"number")+DIA.html("ld_bdia","Diameter",L.bulletDia,L.bulletDiaUnit)+'</div><div class="pair">'+field("ld_bc","Ballistic coefficient",L.bc,"number")+'<div class="field"><label for="ld_bcm">BC type</label><select id="ld_bcm" class="fieldselect"><option value="G1">G1</option><option value="G7"'+(L.bcm==="G7"?' selected':'')+'>G7</option></select></div></div><span class="note">'+(saved?'These come from the saved bullet; change them under Components and tap Update there.':'From the box or the bullet maker\'s site.')+'</span>':'')+
-      (saved?'<div class="row edit-only"><button class="btn small" type="button" data-cdone="'+k+'">Done</button></div>':'')+'</div></div>';
+    const c=L[k]||blankComp(),ckind=PB[k].kind,saved=linkedComp(ckind,L),own=canEdit&&PBOWN[k]===openId;
+    h+='<div class="comp csec" role="group" aria-labelledby="bl_'+k+'"><span class="lbl" id="bl_'+k+'">'+lab+'</span>'+pickBoxHtml("bx_"+k,k,L,canEdit)+
+      '<div id="bo_'+k+'"'+(own?'':' hidden')+'><div class="pair">'+field("ld_"+k+"_mfr","Maker",c.mfr,"text")+field("ld_"+k+"_type",k==="powder"||k==="primer"?lab:"Name",c.type,"text")+'</div></div>'+
+      '<div id="pw_'+ckind+'">'+compPickHtml(ckind,L,canEdit)+'</div>';
+    if(k==="bullet"){const nm=compText(L.bullet),dt=own||BDET===openId||(nm?!(num(L.bulletGrains)>0):[L.bulletGrains,L.bc,L.blen].some(v=>num(v)>0));
+      h+='<button class="linkbtn detbtn" type="button" id="bdBtn" aria-expanded="'+dt+'" aria-controls="bdBox">'+(dt?'Hide':'Show')+' weight, BC and size</button>'+
+      '<div id="bdBox"'+(dt?'':' hidden')+'><div class="pair three wld">'+field("ld_bulletGrains","Weight (gr)",L.bulletGrains,"number")+field("ld_blen","Length ("+U.u("dim")+")",L.blen,"number")+DIA.html("ld_bdia","Diameter",L.bulletDia,L.bulletDiaUnit)+'</div><div class="pair">'+field("ld_bc","Ballistic coefficient",L.bc,"number")+'<div class="field"><label for="ld_bcm">BC type</label><select id="ld_bcm" class="fieldselect"><option value="G1">G1</option><option value="G7"'+(L.bcm==="G7"?' selected':'')+'>G7</option></select></div></div><span class="note">'+(saved?'These come from the saved bullet; change them under Components and tap Update there.':'From the box or the bullet maker\'s site.')+'</span></div>';}
+    if(k==="powder")h+='<div class="pair">'+field("ld_maxCharge","Max charge (gr)",L.maxCharge,"number")+'</div><div id="pwWasBox">'+prevMaxHtml(L,canEdit)+'</div><span class="note">The top charge from your load manual. Groups at it are marked in amber, and anything over it in red.</span>';
+    if(k==="case")h+='<div class="pair">'+field("ld_caseLength","Case length ("+U.u("dim")+")",L.caseLength,"number")+'</div>';
+    h+='</div>';
   });
-  h+=field("ld_caseLength","Case length ("+U.u("dim")+")",L.caseLength,"number");
   h+=field("ld_coal","COAL ("+U.u("dim")+")",L.coal,"number");
   {
     const own=rifles.find(r=>r.id===L.rifleId);
@@ -13126,9 +13175,6 @@ function renderDetail(){
   const setWork=c=>{if(!(c>0))return;L.workCharge=c;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);};
   {const b=$("mkGo");if(b)b.addEventListener("click",()=>setWork(num($("mkSel").value)));}
   {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr");});}
-  $("relRoot").querySelectorAll("[data-cdone]").forEach(b=>b.addEventListener("click",()=>{delete compExpand[openId+b.dataset.cdone];renderDetail();}));
-  $("relRoot").querySelectorAll("[data-cchg]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.cchg;compExpand[openId+k]=true;$("cl_"+k).hidden=true;$("cx_"+k).hidden=false;const s=$("cx_"+k).querySelector("select,input");if(s)s.focus();}));
-  ["bullets","powders","primers","brass"].forEach(ck=>{const s=$("pick_"+ck);if(s)s.addEventListener("change",()=>{const k={bullets:"bullet",powders:"powder",primers:"primer",brass:"case"}[ck];delete compExpand[openId+k];});});
   $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);});
   {const tc=$("toComps");if(tc)tc.addEventListener("click",e=>{e.preventDefault();compReturn=openId;compReturnAmmo=null;compOpen=null;showTab("brass");renderComps();window.scrollTo(0,0);});}
   $("relJumpSlot").querySelectorAll(".jump a:not(.jumpout)").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const id=a.getAttribute("href").slice(1);
@@ -13151,26 +13197,33 @@ function renderDetail(){
   bindTop("ld_bc",v=>L.bc=num(v));
   bindTop("ld_blen",v=>L.blen=U.read($("ld_blen"),"dim",L.blen));
   {const bm=$("ld_bcm");if(bm)bm.addEventListener("change",()=>{L.bcm=bm.value;touched();});}
-  // typing a powder: the box shows it, and it's linked to a saved one only when it is that one
-  const pwName=()=>{const c=findComp("powders",L);if(c)L.powderId=c.id;else delete L.powderId;const b=$("pwBox");if(!b)return;b.querySelector("b").textContent=compText(L.powder)||"Pick a powder";
-    const t=b.querySelector(".pwt"),sub=compText(L.powder)?pwSub(L.powder.mfr,L.powder.type):"";let e=t.querySelector("small");if(sub&&!e){e=document.createElement("small");t.appendChild(e);}if(e){if(sub)e.textContent=sub;else e.remove();}};
+  // typing a part in: the box shows it, and it's linked to a saved one only when it is that one
+  const pwName=k=>{const S=PB[k],ik=CK[S.kind].idKey,c=findComp(S.kind,L);if(c)L[ik]=c.id;else delete L[ik];const b=$("bx_"+k);if(!b)return;const nm=S.name(L);b.querySelector("b").textContent=nm||"Pick "+S.a;b.classList.toggle("none",!nm);
+    const t=b.querySelector(".pwt"),sub=nm?S.sub(L):"";let e=t.querySelector("small");if(sub&&!e){e=document.createElement("small");t.appendChild(e);}if(e){if(sub)e.textContent=sub;else e.remove();}};
   const refreshPick=k=>{const ck={bullet:"bullets",powder:"powders",primer:"primers",case:"brass"}[k];const w=$("pw_"+ck);if(!w||!canEdit)return;const a=document.activeElement;if(a&&w.contains(a))return;w.innerHTML=compPickHtml(ck,L,canEdit);bindCompPick(ck,L,touched);};
   COMPS.forEach(([k])=>{bindTop("ld_"+k+"_type",v=>{L[k]=L[k]||blankComp();L[k].type=v;
-      if(k==="powder"){if(!String(L.powder.mfr||"").trim()){const p=powderFind(null,v);if(p){L.powder.mfr=p[0];const mi=$("ld_powder_mfr");if(mi)mi.value=p[0];}}pwName();}
-      refreshPick(k);});bindTop("ld_"+k+"_mfr",v=>{L[k]=L[k]||blankComp();L[k].mfr=v;if(k==="powder")pwName();refreshPick(k);});});
-  {const bg=$("ld_bulletGrains");if(bg)bg.addEventListener("input",()=>refreshPick("bullet"));}
+      if(k==="powder"){if(!String(L.powder.mfr||"").trim()){const p=powderFind(null,v);if(p){L.powder.mfr=p[0];const mi=$("ld_powder_mfr");if(mi)mi.value=p[0];}}}
+      delete L[k].item;pwName(k);
+      refreshPick(k);});bindTop("ld_"+k+"_mfr",v=>{L[k]=L[k]||blankComp();L[k].mfr=v;delete L[k].item;pwName(k);refreshPick(k);});});
+  ["ld_bulletGrains","ld_bc","ld_blen","ld_bdia"].forEach(id=>{const e=$(id);if(e)e.addEventListener("input",()=>{pwName("bullet");refreshPick("bullet");});});
+  {const b=$("bdBtn");if(b)b.addEventListener("click",()=>{const o=$("bdBox").hidden;$("bdBox").hidden=!o;BDET=o?openId:null;b.setAttribute("aria-expanded",String(o));b.textContent=(o?"Hide":"Show")+" weight, BC and size";});}
   bindTop("ld_caseLength",v=>L.caseLength=U.read($("ld_caseLength"),"dim",L.caseLength));
   bindTop("ld_coal",v=>{L.coal=U.read($("ld_coal"),"dim",L.coal);recipeCartNote(L);});
   bindTop("ld_maxCharge",v=>{L.maxCharge=num(v);if(L.maxCharge>0&&L.prevMax){delete L.prevMax;const w=$("pwWasBox");if(w)w.innerHTML="";}});
   if(canEdit){
-    const undoPw=(label,was)=>{const id=openId;if(window.RB_UNDO)RB_UNDO(label,()=>{const X=loads.get(id);if(!X)return;for(const k of ["powder","powderId","maxCharge","workCharge","prevMax"])if(was[k]===undefined)delete X[k];else X[k]=was[k];queueSave(id);if(openId===id)renderDetail();});};
-    const snap=()=>JSON.parse(JSON.stringify({powder:L.powder,powderId:L.powderId,maxCharge:L.maxCharge,workCharge:L.workCharge,prevMax:L.prevMax}));
-    bindPowderBox("pwBox",{cur:()=>L.powder,pick:p=>{const was=snap();L.powder={type:p.type,mfr:p.mfr};const c=p.id?comps.powders.find(x=>x.id===p.id):findComp("powders",L);if(c)L.powderId=c.id;else delete L.powderId;pwOwn=null;
-        const ch=powderChanged(L,was.powder);touched(true);if(ch)undoPw("Powder changed to "+compText(L.powder),was);},
-      own:()=>{pwOwn=openId;$("pwOwnBox").hidden=false;$("ld_powder_mfr").focus();}});
+    const KEEP=[...BUL_KEYS,"bulletId","primer","primerId","powder","powderId","case","brassLotId","caseLength","maxCharge","workCharge","prevMax"];
+    const snap=()=>JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,L[k]]))));
+    const undoPart=(label,was)=>{const id=openId;if(window.RB_UNDO)RB_UNDO(label,()=>{const X=loads.get(id);if(!X)return;KEEP.forEach(k=>{if(was[k]===undefined)delete X[k];else X[k]=was[k];});Object.keys(PBOWN).forEach(k=>{delete PBOWN[k];});queueSave(id);if(openId===id)renderDetail();});};
+    const said=(k,ch)=>ch==="cleared"?"New "+PB[k].lab.toLowerCase()+": max charge cleared":ch==="back"?"Max charge is back":PB[k].lab+" changed";
+    COMPS.forEach(([k])=>{
+      bindPickBox("bx_"+k,k,{cur:()=>L,pick:x=>{const was=snap(),old=PB[k].name(L);pickInto(k,L,x);delete PBOWN[k];const ch=chargeStale(L,was);touched(true);if(k==="bullet")recipeCartNote(L);if(ch||(old&&old!==PB[k].name(L)))undoPart(said(k,ch),was);},
+        own:()=>{PBOWN[k]=openId;$("bo_"+k).hidden=false;if(k==="bullet"){$("bdBox").hidden=false;$("bdBtn").textContent="Hide weight, BC and size";$("bdBtn").setAttribute("aria-expanded","true");}$("ld_"+k+"_mfr").focus();}});});
     // typed in: the old max goes when you leave the boxes, not at the first letter
-    let was=null;const ob=$("pwOwnBox");ob.addEventListener("input",()=>{if(!was)was=snap();},true); // before the letter goes in
-    ob.addEventListener("focusout",e=>{if(!was||ob.contains(e.relatedTarget))return;const w=was;was=null;if(powderChanged(L,w.powder)){queueSave(openId);const m=$("ld_maxCharge");if(m)m.value=L.maxCharge==null?"":L.maxCharge;const b=$("pwWasBox");if(b){b.innerHTML=prevMaxHtml(L,true);bindKeep();}refreshComputed();undoPw("Powder changed to "+(compText(L.powder)||"none"),w);}});
+    ["bo_powder","bo_bullet","bdBox"].forEach(bid=>{let was=null;const ob=$(bid),k=bid==="bo_powder"?"powder":"bullet";ob.addEventListener("input",()=>{if(!was)was=snap();},true); // before the letter goes in
+      ob.addEventListener("focusout",e=>{if(!was||ob.contains(e.relatedTarget))return;const w=was;was=null;let num0=false;
+        // another bullet's name typed over the old one: the old one's weight, BC and length don't belong to it
+        if(bid==="bo_bullet"&&compText(w.bullet)&&pwKey(compText(w.bullet))!==pwKey(compText(L.bullet))&&!findComp("bullets",L)){[["bulletGrains","ld_bulletGrains"],["bc","ld_bc"],["blen","ld_blen"]].forEach(([f,id])=>{if(num(L[f])!=null&&num(L[f])===num(w[f])){L[f]=null;num0=true;const el=$(id);if(el)el.value="";}});if(num0)pwName("bullet");}
+        const ch=chargeStale(L,w);if(num0&&!ch){queueSave(openId);refreshComputed();undoPart(said(k,ch),w);}if(ch){queueSave(openId);const m=$("ld_maxCharge");if(m)m.value=L.maxCharge==null?"":L.maxCharge;const b=$("pwWasBox");if(b){b.innerHTML=prevMaxHtml(L,true);bindKeep();}refreshComputed();undoPart(said(k,ch),w);}});});
     const bindKeep=()=>{const k=$("pwKeep");if(k)k.addEventListener("click",()=>{const p=L.prevMax;if(!p)return;L.maxCharge=p.max;delete L.prevMax;touched(true);});};bindKeep();
   }
   {const sel=$("ld_rifle");if(sel)sel.addEventListener("change",()=>{
