@@ -12525,6 +12525,7 @@ async function liveMove(pid,v){
   liveSaved=liveSaved.filter(x=>x.id!==pid);
   if(k==="t"&&ph)liveVelToTrip(trips.find(x=>x.id===a),ph.measure||(item&&item.measure));
   if(k==="t"&&tripOpen===a&&ph){freshKeep(a);tripPhotos.push(ph);renderTripPhotos();}
+  else if(k==="t"){const t=trips.find(x=>x.id===a);if(t){t.sum=Object.assign({},t.sum,{part:1});queueTrips();}} // its results are worked out when it's next listed or opened
   if(k==="l"&&openId===a&&ph){photos.push(ph);renderPhotos();}
   renderLiveSaved();
   if(k==="t"){const t=trips.find(x=>x.id===a);return "Added to the range trip"+(t&&t.date?" on "+fmtDate(t.date):"")+".";}
@@ -13993,6 +13994,10 @@ let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>
 let tripsClear=false; // the next save drops a lot of trips on purpose (a profile was deleted)
 let trips=[],tripsDirty=false,tripsTimer=null,tripsSaving=Promise.resolve(),tripsVer=0,tripsLoaded=false;
 let tripOpen=null,tripTraj=null,tripPhotos=[],tripUploading=0;
+/* The open trip's photos (2.55.91): "loading", "ok" (just now from the server), "saved" (no signal: this device's copy, maybe an
+   older one) or "failed" (couldn't load). TPH.sum is the trip's saved results when it was opened, and TPH.was the results of the
+   photos that came. Until they're "ok", the saved results only change by what's changed here. */
+let TRIP_NEW=null,TPH={st:"ok",sum:null,was:null,ids:[]};
 function setTrips(d){trips=d&&Array.isArray(d.trips)?d.trips:[];}
 function tripsBody(){const b={data:{trips:JSON.parse(JSON.stringify(trips))}};if(tripsClear){b.clear=["trips"];tripsClear=false;}return b;}
 function queueTrips(){
@@ -14463,18 +14468,37 @@ function profGroupsHtml(T,list){
     '<p class="note">Every measured group from this profile\'s range trips, scaled to MOA so different distances compare. The newest trip is in color. With '+R.n+' shots the mean radius is good to about ±'+Math.max(1,Math.round(52/Math.sqrt(R.n)))+'%; one 5-shot group can be off by 25% or more. Around the aim point shows where it really hits; around each center shows only how tight it shoots.</p></section>';
   return h;}
 const grpTried=new Set();let grpFilling=false;
-// trips saved before 2.43.4 don't have their groups in the summary yet: read their photos once and fill it in
-async function grpBackfill(list,after){if(grpFilling)return;const need=list.filter(x=>!grpTried.has(x.id)&&!(x.sum&&x.sum.v===2)&&!(x.sum&&x.sum.photos===0));if(!need.length)return;
+// trips saved before 2.43.4 don't have their groups in the summary yet, and before 2.55.91 opening one with no signal could
+// save "no photos" (or part of them) over its results: read their photos once and work it out again
+async function grpBackfill(list,after){if(grpFilling)return;const need=list.filter(x=>!grpTried.has(x.id)&&x.id!==tripOpen&&(!x.sum||x.sum.part||(x.sum.photos===0?!x.sum.k:x.sum.v!==2)));if(!need.length)return;
   grpFilling=true;let any=false;
-  for(const x of need.slice(0,40)){grpTried.add(x.id);try{const r=await API.get("/api/trips/"+x.id+"/photos");x.sum=tripSumFrom(r.photos||[]);any=true;}catch(e){}}
+  for(const x of need.slice(0,40)){grpTried.add(x.id);try{const r=await API.get("/api/trips/"+x.id+"/photos"),y=trips.find(q=>q.id===x.id);if(!r||r._off||!Array.isArray(r.photos)||!y||y.id===tripOpen)continue;
+    const sum=tripSumFrom(r.photos);if(r.photos.some(tmpPh))sum.part=1;else if(!sum.photos)sum.k=1;if(JSON.stringify(sum)!==JSON.stringify(y.sum||null)){y.sum=sum;any=true;}}catch(e){}}
   grpFilling=false;if(any){queueTrips();after();}}
 function bindProfGroups(T,list,key){const sec=$("secAllGroups");if(!sec)return;const redraw=()=>{const old=$("secAllGroups");if(!old)return;const h=profGroupsHtml(T,list);if(!h){old.remove();return;}old.outerHTML=h;bindProfGroups(T,list,key);const n=$("secAllGroups"),b=n&&n.querySelector(":scope>.sechead");if(b&&b.getAttribute("aria-expanded")==="false")b.click();};
   bindGrpMode(sec,redraw);sec.querySelectorAll("[data-gf]").forEach(b=>b.addEventListener("click",()=>{GRP_FILTER=b.dataset.gf;try{localStorage.setItem("rb.grpFilter",GRP_FILTER);}catch(e){}redraw();}));
   if(window.foldCard)window.foldCard(sec,key||"allgroups");}
+const tripNone=()=>!!(TPH.sum&&TPH.sum.k&&!TPH.sum.photos); // it had none the last time they loaded
+const tmpPh=p=>String(p.id).startsWith("tmp-");
 function tripSummary(t){
-  const sum=tripSumFrom(tripPhotos);
+  const now=tripSumFrom(tripPhotos);let sum=now;
+  if(TPH.st==="ok"){if(tripPhotos.some(tmpPh))now.part=1;else if(!now.photos)now.k=1;} // k: checked, there really are none
+  else{
+    const o=TPH.sum,w=TPH.was||tripSumFrom([]);if(JSON.stringify(now)===JSON.stringify(w))return; // nothing changed here: leave the saved results alone
+    if(o){const mine=new Set(TPH.ids.concat(tripPhotos.map(p=>String(p.id)))),sameB=o.best&&w.best&&o.best.size===w.best.size&&o.best.moa===w.best.moa;
+      const best=[now.best,sameB?null:o.best].filter(Boolean).sort((a,b)=>a.size-b.size)[0]||null;
+      sum={v:2,photos:Math.max(0,(o.photos||0)-w.photos)+now.photos,photoId:o.photoId||now.photoId,groups:Math.max(0,(o.groups||0)-w.groups)+now.groups,best,g:(o.g||[]).filter(g=>!mine.has(String(g.k).split(":")[0])).concat(now.g)};}
+    sum.part=1;} // worked out again once the photos can load
   if(JSON.stringify(sum)!==JSON.stringify(t.sum||null)){t.sum=sum;queueTrips();}
 }
+function tripLoad(id){const t=trips.find(x=>x.id===id);if(!t||(TPH.id===id&&TPH.busy))return;
+  if(TPH.id!==id)TPH={id,st:"loading",sum:t.sum?JSON.parse(JSON.stringify(t.sum)):null,was:null,ids:[]};
+  const P=TPH,had=new Set(tripPhotos.map(p=>p.id));P.busy=true;
+  API.get("/api/trips/"+id+"/photos").then(r=>{P.busy=false;if(TPH!==P||tripOpen!==id)return;const L=r&&Array.isArray(r.photos)?r.photos:null;if(!L)throw new Error("photos");
+    if(r._off&&P.st==="failed")return renderTripPhotos();
+    const own=tripPhotos.filter(p=>!had.has(p.id)&&!L.some(x=>x.id===p.id)); // added here while they were on their way
+    if(r._off){if(P.st!=="saved"){P.st="saved";P.was=tripSumFrom(L);P.ids=L.map(p=>String(p.id));tripPhotos=L.concat(own);}}else{P.st="ok";tripPhotos=L.concat(own);}
+    renderTripPhotos();},()=>{throw new Error("photos");}).catch(()=>{P.busy=false;if(TPH!==P||tripOpen!==id)return;if(P.st==="loading")P.st="failed";renderTripPhotos();});}
 function tripCtx(t){
   const T=tripTraj||{};
   return {kind:"trip",get photos(){return tripPhotos;},ro:false,L:null,lgroups:[],dia:num(T.cal)>0?num(T.cal):.308,dist:num(t.distance)||null,
@@ -14487,7 +14511,9 @@ function renderTripPhotos(){
   const t=trips.find(x=>x.id===tripOpen);if(!t)return;
   const g=$("tripPhotoGrid");
   if(g){g.innerHTML=tripPhotos.filter(p=>!isTwin(p)).map(photoThumb).join("");g.querySelectorAll("[data-photo]").forEach(b=>b.addEventListener("click",()=>openViewer(b.dataset.photo,tripCtx(t))));}
-  const st=$("tripPhotoState");if(st)st.textContent=tripUploading?"Uploading "+tripUploading+" photo"+(tripUploading>1?"s":"")+"…":(tripPhotos.some(p=>!isTwin(p))?"":"No target photos yet.");
+  const st=$("tripPhotoState");if(st)st.textContent=tripUploading?"Uploading "+tripUploading+" photo"+(tripUploading>1?"s":"")+"…":(TPH.st==="loading"?"Loading photos…":TPH.st==="failed"&&!tripNone()?"":tripPhotos.some(p=>!isTwin(p))?"":"No target photos yet.");
+  if(st&&!tripUploading&&TPH.st==="failed"&&!tripNone()){const n=num(t.sum&&t.sum.photos)||0;st.innerHTML=(tripPhotos.length?"The trip's other photos":"This trip's photos")+' couldn\'t load.'+(n?' Its saved results are kept.':'')+' <button class="linkbtn" type="button" id="tripPhAgain">Try again</button>';
+    $("tripPhAgain").addEventListener("click",e=>{e.target.textContent="Trying…";tripLoad(t.id);});}
   tripSummary(t);
   ttSet("targets",tripTgtSum(t));renderColdPick(t);
   const b=$("tripBest");if(b){const s=t.sum;b.hidden=!(s&&s.best);if(s&&s.best)b.innerHTML='Best group this trip: <b>'+esc(tripBestTxt(s.best))+'</b>'+(s.groups>1?' · '+s.groups+' groups measured':'');}
@@ -14512,10 +14538,11 @@ async function uploadTripPhotos(files){
 let TRIP_FROM={k:"prof"},TRIP_NEXT=null;
 function openTrip(id,from){
   TRIP_FROM=from||TRIP_NEXT||{k:"prof"};TRIP_NEXT=null;
+  {const t=trips.find(x=>x.id===id);TPH={id,st:TRIP_NEW===id?"ok":"loading",sum:t&&t.sum?JSON.parse(JSON.stringify(t.sum)):null,was:null,ids:[]};TRIP_NEW=null;} // one just made has no photos to wait for
   tripOpen=id;tripPhotos=[];renderTrips();
-  window.scrollTo(0,0);
-  API.get("/api/trips/"+id+"/photos").then(r=>{if(tripOpen!==id)return;tripPhotos=r.photos||[];renderTripPhotos();},()=>{});
+  window.scrollTo(0,0);tripLoad(id);
 }
+window.addEventListener("online",()=>{grpTried.clear();if(tripOpen&&TPH.st!=="ok")tripLoad(tripOpen);});
 /* BLIPR into a range trip: each shot fills the string's next empty box (or adds one). Works with the trip closed too. */
 let TRIP_HOOK=null;
 /* a second chronograph's velocities (2.55.29): x.shots2 sits beside x.shots, same places, null where it read nothing.
@@ -14583,7 +14610,7 @@ function newTrip(){
   const TL=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===T.id)||T,tp=TL.partId;
   const cs=window.RB_TRAJ&&RB_TRAJ.canSel?RB_TRAJ.canSel(T.id):"",cn=cs&&cans.some(c=>c.id===cs)?cs:""; // the profile's suppressor (2.43.8)
   const t={id:newId(),trajId:T.id,partId:tp&&parts.some(p=>p.id===tp)?tp:"",canId:cn,...gunBuild(TL.rifleId),date:todayISO(),place:prev?prev.place||"":"",distance:prev?prev.distance:null,rounds:null,temp:null,wind:"",avgVel:null,sd:null,notes:"",created:Date.now()};
-  trips.push(t);freshAdd(t,{list:()=>trips,open:()=>tripOpen===t.id,save:queueTrips});queueTrips();openTrip(t.id);
+  trips.push(t);freshAdd(t,{list:()=>trips,open:()=>tripOpen===t.id,save:queueTrips});queueTrips();TRIP_NEW=t.id;openTrip(t.id);
   setTimeout(()=>{const f=$("tp_place");if(f&&!f.value)f.focus();},50);
 }
 /* ---------- cold-bore shot: where the first shot of the day landed, from the aim point ---------- */
@@ -14607,6 +14634,7 @@ function coldShots(){const out=[];tripPhotos.forEach((p,pi)=>{const M=normMeasur
     v:Array.isArray(g.vel)&&num(g.vel[k])>0?num(g.vel[k]):null,dist:num(M.distance)>0?num(M.distance):null,aim:M.groups.length>1?(g.ai!=null?g.ai:gi)+1:null}));});});return out;}
 function renderColdPick(t){
   const box=$("coldPick");if(!box)return;const all=coldShots(),c=t.cold||{},sel=c.src?c.src.p+"|"+c.src.g+"|"+c.src.k:"";
+  if(!all.length&&TPH.st==="failed"&&!tripNone()){box.innerHTML='<p class="note">Your shots show up here once the trip\'s photos load.</p>';return;}
   if(!all.length){box.innerHTML='<p class="note">Your shots from a Live target on this trip show up here: tap the first one of the day to mark it as the cold-bore shot. Over many trips the gun\'s page shows whether the cold-bore shot wanders from your zero.</p>';return;}
   const every=box.dataset.all==="1",list=every?all:all.filter(x=>x.k===0||x.key===sel);
   const f=(v,a,b)=>Math.abs(v)<.005?"":U.s("in",Math.abs(v),2)+" "+(v>0?a:b);
@@ -14763,7 +14791,7 @@ function bindTtiles(root,t){root.querySelectorAll(".ttile>.sechead").forEach(b=>
 const ttSet=(k,h)=>{const e=$("tts_"+k);if(e)e.innerHTML=h;};
 const tripDetSum=t=>esc([t.date?fmtDate(t.date):"No date",String(t.place||"").trim(),num(t.distance)?U.s("yd",num(t.distance),0):""].filter(Boolean).join(" · "));
 const tripChronoSum=t=>{const all=(t.strings||[]).flatMap(x=>x.shots||[]),st=all.some(v=>num(v)>0)?stats({shots:all},null):null;return st?st.n+' shot'+(st.n===1?'':'s')+' · avg '+vS(st.avg)+' '+U.u("fps")+(st.n>1?' · SD '+sdS(st.sd)+' · ES '+esS(st.es):''):num(t.avgVel)>0?'avg '+vS(num(t.avgVel))+' '+U.u("fps")+(num(t.sd)!=null?' · SD '+sdS(num(t.sd)):'')+' (typed in)':'No shots yet';};
-const tripTgtSum=t=>{const s=t.sum||{},n=tripPhotos.filter(p=>!isTwin(p)).length;return (n?n+' target'+(n===1?'':'s'):'No targets yet')+(s.best?' · best '+esc(tripBestTxt(s.best)):'');};
+const tripTgtSum=t=>{const s=t.sum||{},n=TPH.st==="loading"||TPH.st==="failed"?num(s.photos)||0:tripPhotos.filter(p=>!isTwin(p)).length;return (n?n+' target'+(n===1?'':'s'):'No targets yet')+(s.best?' · best '+esc(tripBestTxt(s.best)):'');};
 const tripColdSum=t=>{const c=t.cold;if(!c||(!c.x&&!c.y))return 'Not filled in';const f=(v,a,b)=>Math.abs(v)<.005?"":U.s("in",Math.abs(v),2)+" "+(v>0?a:b);return [f(c.y,"high","low"),f(c.x,"right","left")].filter(Boolean).join(", ")||'On the aim point';};
 function renderTrips(){
   const root=$("tripsRoot");if(!root)return;
@@ -15042,7 +15070,7 @@ function renderTrips(){
           const r=await API.post("/api/trips/"+T2.id+"/photos",{data,w,h,caption:""});const ph=r&&r.photo;if(!ph)throw new Error("save");
           const txt=measureText(M2,null);await API.patch("/api/photos/"+ph.id,{measure:M2,caption:txt});Object.assign(ph,{measure:M2,caption:txt,w,h});
           if(T2.isNew){delete T2.isNew;trips.push(T2);}
-          if(T2===t)mine=ph;else{moveTripVel(t,T2,gs);went.push([T2,gs]);try{const r2=await API.get("/api/trips/"+T2.id+"/photos");T2.sum=tripSumFrom(r2.photos||[]);}catch(e){}}}
+          if(T2===t)mine=ph;else{moveTripVel(t,T2,gs);went.push([T2,gs]);try{const r2=await API.get("/api/trips/"+T2.id+"/photos");if(r2._off)throw 0;T2.sum=tripSumFrom(r2.photos||[]);}catch(e){T2.sum=Object.assign({},T2.sum,{part:1});}}}
         if(went.length){queueTrips();const nm=tj=>(((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===tj)||{}).name||"the other ammo";
           if(window.RB_NOTE)RB_NOTE(went.map(([T2,gs])=>"Aim"+(gs.length>1?"s ":" ")+gs.map(g=>(g.ai!=null?g.ai+1:"?")).join(", ")+" went to the range trip for "+nm(T2.trajId)+".").join(" "),false);}
         if(tripOpen===id){freshKeep(id);if(mine){tripPhotos.push(mine);renderTripPhotos();openViewer(mine.id,tripCtx(t));}else renderTrips();}}});});
@@ -15454,6 +15482,7 @@ function bindLogRanges(){
   draw();if(window.foldCard)foldCard(sec,"log_ranges");}
 function renderLog(){
   const root=$("logRoot");if(!root)return;
+  if(tripsLoaded&&!window.GUEST)grpBackfill(trips.slice(),()=>{if(!$("panel-log").hidden&&!logEditing())renderLog();});
   const all=logEntries(),yr=String(new Date().getFullYear());
   const PR=((window.RB_TRAJ&&RB_TRAJ.all())||[]);if(logProf&&!PR.some(x=>x.id===logProf))logProf="";
   const list=all.filter(e=>(logKind==="all"||e.kind===logKind)&&(!logGun||e.gun===logGun)&&(!logProf||(e.kind==="trip"&&e.trajId===logProf)));
@@ -15750,6 +15779,7 @@ async function refresh(first){
       const own=tripsLoaded?[]:trips.slice();setTrips(TR.data);tripsLoaded=true;
       const add=own.filter(t=>!trips.some(x=>x.id===t.id));if(add.length){trips=trips.concat(add);queueTrips();} // logged here before the list could load
       renderTrips();if(window.RB_TRAJ)RB_TRAJ.listChanged();canPing();}
+    if(tripOpen&&TPH.st!=="ok"&&TPH.st!=="loading")tripLoad(tripOpen);
     if(CP&&!compsDirty&&!compsEditing()){CP=SHOWN("components",CP);setComps(CP.data);try{buildDatalists();}catch(e){}
       // older saved bullets with no diameter: fill it in from a load that uses them
       let fixed=false;comps.bullets.forEach(c=>{if(num(c.caliber)!=null)return;for(const [id,L] of loads)if(L.bulletId===c.id){const d=num(L.bulletDia)!=null?num(L.bulletDia):guessDiaStrict(L);if(d){c.caliber=d;c.caliberUnit="in";fixed=true;}break;}});
@@ -15804,7 +15834,7 @@ window.RB_FRESH=(()=>{let last=0,busy=null;
       pass.add(t);t.click();setTimeout(()=>pass.delete(t),0);});},true);
   return {all,last:()=>last};})();
 window.addEventListener("rb-photo-id",e=>{const {tmp,id}=e.detail;photos.forEach(p=>{if(p.id===tmp)p.id=id;});if(tripPhotos.some(p=>p.id===tmp)){tripPhotos.forEach(p=>{if(p.id===tmp){p.id=id;p.url='/api/photos/'+id;}});const t=trips.find(x=>x.id===tripOpen);if(t)tripSummary(t);}meta.forEach(m=>{if(m.photoId===tmp)m.photoId=id;});if(viewerId===tmp)viewerId=id;});
-window.addEventListener("rb-synced",()=>{refresh();});
+window.addEventListener("rb-synced",()=>{grpTried.clear();refresh();});
 const firstLoad=refresh(true);
 function where(){return {rel:openId||null,trip:tripOpen||null,gun:rifleOpen||null,ammo:ammoOpen||null,gunArea,comp:compOpen?{kind:compKind,id:compOpen}:null,note:noteOpen||null};}
 function restore(w){return firstLoad.then(()=>{
@@ -16110,7 +16140,9 @@ const API={
     }catch(e){
       if(queueable){lastState="offline";return fakeReply(await enqueue(method,url,body));}
       if(method==="GET"&&!window.GUEST){const c=await OFF.get(url);if(c!==undefined){RB_NET.ok=false;const q=await OFF.queue();syncBadge(q.length,"offline");const o=await overlay(url,c);
-        if(o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:c.data});markWait(q,o);if(o)ASKED.set(o,n0);return o;}}
+        if(o&&DOC_RE.test(url))DOC_SRC.set(o,waits(q,url)?{}:{data:c.data});markWait(q,o);if(o)ASKED.set(o,n0);
+        if(o&&typeof o==="object")Object.defineProperty(o,"_off",{value:true,configurable:true}); // this device's copy, not the server's answer
+        return o;}}
       RB_NET.ok=false;
       const err=new Error("The server couldn't be reached. Check your connection and try again.");err.network=true;throw err;
     }
