@@ -130,6 +130,15 @@ html.keeplink,html.keeplink body{overscroll-behavior-y:none}
 .fieldmode .fmtbl tbody tr:nth-child(even) td{background:rgba(128,128,128,.13)!important}
 .fieldmode .fmtbl td.up{font-weight:700;color:#7ee0e8!important}
 .fieldmode.bright .fmtbl td.up{color:#003c80!important}
+/* Red Night (2.56.1): red on black like every other screen, also when Bright was left on */
+:root[data-palette="night"] .fieldmode{background:#070303;color:#ff8a80}
+:root[data-palette="night"] .fieldmode .fmtbl,:root[data-palette="night"] .fieldmode .fmtbl tr,:root[data-palette="night"] .fieldmode .fmtbl td,:root[data-palette="night"] .fieldmode .fmtbl th{color:#ff8a80!important}
+:root[data-palette="night"] .fieldmode .fmtbl td.up{color:#ff3b30!important}
+:root[data-palette="night"] .fieldmode .fmtbl td{border-bottom-color:#3a1512}
+:root[data-palette="night"] .fieldmode .fmtbl tbody tr:nth-child(even) td{background:rgba(255,59,48,.08)!important}
+:root[data-palette="night"] .fieldmode tr.zrow td{background:rgba(255,59,48,.2)!important}
+:root[data-palette="night"] .fieldmode .fmtbl tr.eff td{border-top-color:#ffb020}
+:root[data-palette="night"] #fmBright{display:none}
 .fmnote{font-size:calc(13px*var(--fs));opacity:.75;margin-top:14px}
 body.rbwait,body.rbwait *{cursor:progress!important}
 body.noscroll{overflow:hidden}
@@ -1495,7 +1504,8 @@ body.tripspage #trajBack{display:none!important}
 .triphead .backbtn{margin-bottom:6px}
 .triptitle{margin:2px 0 2px;font-size:calc(24px*var(--fs))}
 .tripprof{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--muted)}
-.tripprof .linkbtn{font-weight:600}
+.keptdet{margin:6px 0}.keptrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.keptrow>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.tripprof .linkbtn{font-weight:600;white-space:normal;max-width:100%;text-align:left;overflow-wrap:anywhere}
 .tripmove[hidden]{display:none}
 .tripmove select{width:auto;max-width:100%}
 .sgzoom{display:flex;align-items:center;gap:10px;max-width:440px;margin:10px auto 0;font-size:calc(14px*var(--fs))}
@@ -2082,6 +2092,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>Storage.</b> <a class=goto href=#go data-go=account:storage>More › Account › Storage</a> shows how much you've saved on the server: photos, documents, files and everything else. The admin can set a limit for each person. When yours is full, new pictures, files and imports are turned away with a note (delete some you don't need, then remove them for good under <b>Undelete</b>, or ask the admin for more room); everything else you change still saves.</p>
       <h3>Bring back something you deleted</h3>
       <p>After you delete something, <b>Undo</b> shows for a few seconds. After that it's in <a class=goto href=#go data-go=account:undelete>More › Account › Undelete</a> for 30 days, or as long as your admin has set. That covers loads (and ladders and groups in them), Shooting profiles, range trips, guns, optics and the rest of your gear, ammo, components, notes, training, photos, files and vault documents. Tap <b>Restore</b> to put one back. What was deleted with it comes back too: a profile with its trips, a trip with its photos. If you'd cleared it from something else (an optic from a gun, say), pick it there again.</p>
+      <p>Deleting a load, ladder, range trip or training session keeps the rounds you fired in the gun's round count, and in the barrel's, suppressor's, ammo's and brass lot's. Each of those pages lists them under <b>from deleted records</b>. If some were never fired, such as a duplicate, tap <b>Take off</b>. Restoring the record doesn't count them twice.</p>
       <p><b>Delete for good</b> removes one now, and frees its storage. The server's nightly backups can still hold a copy until those backups run out. Single shots, batches of loaded rounds and the brass brand list aren't kept in Undelete.</p>
       <p><b>For admins:</b> <a class=goto href=#go data-go=admin:settings>Admin › Settings › Undelete</a> sets how many days, from 1 to 90, for everyone. Fewer days removes anything older right away.</p>
       <p><b>For admins:</b> under <a class=goto href=#go data-go=admin:settings>Admin › Settings › Storage per person</a>, set how many MB each person can keep (blank is no limit), and tap <b>Save</b>. Under <b>Users</b>, each person's line shows what they're using; tap it, and <b>Storage limit</b> gives them the server's limit, <b>No limit</b>, or a limit of their own. The limit applies to admins too, so give yourself <b>No limit</b> if you need it.</p>
@@ -2103,7 +2114,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Pick or make a profile</h3>
       <p>A <b>profile</b> is one gun and the ammo you shoot in it, with its zero, scope and conditions: everything the calculator needs. (On Reloading, a load is still a load.) The <b>Shooting</b> tab (the trajectory calculator and your range trips) opens to a list of your profiles, grouped by gun: each gun has its own box with its name, cartridge and zeros at the top and its ammo under it, one profile each, named by the ammo. The pencil beside the gun's name changes its name (manufacturer, model or nickname), sight height and twist without leaving Shooting (<b>All of the gun's details</b> opens it on Gear &amp; Ranges). <b>+ Add ammo for this gun</b> at the bottom of the box makes another profile for it: you only pick the ammo, and that gun's zeros, conditions and suppressor are already filled in. Profiles with no gun picked are grouped by cartridge (long-range profiles are tagged, and so are profiles whose ammo is marked <b>Subsonic</b>). Each gun's box shows its first photo (or Range Book's drawing of that kind of gun). Tap the <b>star</b> on a gun to make it a favorite: favorite guns come first, under <b>★ Favorites</b>, and their ammo comes first on Home and when you start a range trip. It's the same star as on the gun in Gear &amp; Ranges. Put your favorites in your own order with the handle at their left (press and hold it on a phone, or drag it with a mouse). Under a gun, drag an ammo's handle to put the ammo in your order. The arrow at the right of a gun folds it down to just the gun; this device remembers which you folded. When a gun has more than one ammo, the one it's zeroed with is marked <b>Zero</b>. Each of the others has a <b>Zero ammo</b> card. It says which ammo the gun is zeroed with and at what distance (tap the ammo's name to open it, or <b>change</b> to pick another), and where this ammo hits at that distance, in inches. Pick one of three with its circle: the <b>ballistics estimate</b>, what your range trips <b>measured</b>, or <b>your numbers</b>, which you type after shooting it (typing picks them; <b>Fill in my numbers from this</b> copies the measured shift in to adjust). The estimate works like this: from the scope setting that zeroed the zero ammo, each other ammo leaves at the same angle, so a 1,900 fps load over a 950 fps zero at 100 yd shows about 14 inches high there, with its own path from that zero on the chart (the zero's curve), range table, dope card and reticle. Above the zero boxes, <b>Lock the zero</b> locks the zero your scope is set to: it can't be changed or picked away from until you unlock it, the other boxes stay free to compare, and the gun's other ammo show it locked: "Zeroed with" the zero ammo (tap its name to open it), and their box shows where that ammo crosses the line of sight from the gun's zero (its own zero). The measured shift comes from your range trips: on each day with aimed groups of both ammo at the zero distance (one target with <b>Ammo for this aim</b> in Live target does it), Range Book compares where their groups center. A gun's ammo share one zero: zeros 1 to 3, and which one the table uses, are the same on all of them, so changing them on one changes them on the others (the point-blank zero stays each ammo's own). An ammo whose zero had to change to match says so once on its Zero ammo card, with <b>Keep its own zero instead</b>. If you dial the scope for an ammo rather than holding off, turn on <b>This ammo has its own zero</b>: it keeps its own zero distances and nothing is added for the zero ammo. The chart, range table, dope card and reticle include it, and the list shows it beside the ammo. Range trips still belong to one gun and one ammo. Tap one to open it, and tap <b>‹ Profiles</b> to go back to the same place in the list. On a gun with more than one ammo, the menu at the top of a profile switches to another of its ammo without going back, staying at the same place on the page. A profile with a gun is a favorite when its gun is (<b>Add the gun to favorites</b> at the top of its inputs does the same as the gun's star). A profile with no gun picked keeps its own star, and those favorites are listed together and put in order by press and hold (or a mouse) and drag. To add your own, tap <b>+ New profile</b>. It starts blank: pick the gun and ammo (or type the numbers). Leave <b>Profile name</b> blank and it's named after the gun and ammo, like "Tikka T3x - Hornady 6.5 Creedmoor 143 gr ELD-X", and it follows if you change either; type a name to use your own. On the <b>Bullet path</b> card, <b>Short</b> charts to 200 yd, <b>Medium</b> to 400 yd and <b>Long</b> to 1,000 yd (and the range table to 2,000 yd). Your profiles are saved to your account. To remove a profile, open it and tap <b>Delete profile</b> at the very bottom (<b>Undo</b> brings it back). That works for the sample profile too, which also has <b>Reset to defaults</b> if you've changed it and want the original back.</p>
       <p>A new account's Shooting list starts with a single <b>SAMPLE · 6.5 Creedmoor</b> profile, and on a new Range Book the first account also gets a matching worked-up ladder on Reloading. They're made up to show how things fit together, and they're marked with a warning: don't load or shoot anything from them without checking a current load manual. Delete them whenever you like.</p>
-      <p>To take a profile off the list, open it, tap <b>More</b> at the bottom, then <b>Put away</b>. Its trips, photos and round counts are kept, and it moves to <b>Put away</b> at the bottom of the list, where you can bring it back (a new range trip on it does too). <b>Delete profile</b> asks first if it has range trips: put it away instead, move the trips to another profile, or delete them with it (they're in <b>Account › Undelete</b> for a while if you change your mind).</p>
+      <p>To take a profile off the list, open it, tap <b>More</b> at the bottom, then <b>Put away</b>. Its trips, photos and round counts are kept, and it moves to <b>Put away</b> at the bottom of the list, where you can bring it back (a new range trip on it does too). <b>Delete profile</b> asks first if it has range trips: put it away instead, move the trips to another profile, or delete them with it (they're in <b>Account › Undelete</b> for a while if you change your mind). The rounds on deleted trips still count toward the gun and ammo.</p>
       <h3>Fill in the fields</h3>
       <ul>
         <li><b>Gun</b> and <b>Ammunition</b> are picked when you make the profile, and then they're fixed, because its range trips count toward both. Tap either one to make a profile for a different gun or with different ammo, or <b>I picked the wrong gun</b> (or ammo) if it was set up wrong. If one is still blank, you can pick it here.</li>
@@ -6580,7 +6591,7 @@ function profWin(o){
 // a profile that was set up with the wrong gun or ammo: it, and what its trips say, put right
 function fixPair(L,what,v,part){const was=clone(L);let trips=null;
   if(what==="gun"){const others=gunProfs(v).some(x=>x!==L);putGun(L,v,part);if(others)["zeroAmmo","zlock","zoff"].forEach(k=>delete L[k]);ALIGNED.delete(L);if(window.RB_TRIPS&&RB_TRIPS.regun)trips=RB_TRIPS.regun(L.id,v,part);save();}
-  else{const mv=L.mvSrc!=="ammo"?L.mv:null;applyAmmo(v);if(num(mv)>0){L.mv=mv;delete L.mvSrc;}save();}
+  else{const own=L.mvSrc!=="ammo"&&num(L.mv)>0?{mv:L.mv,mvtemp:L.mvtemp,tsens:L.tsens}:null;applyAmmo(v);if(own){Object.keys(own).forEach(k=>{if(own[k]!=null)L[k]=own[k];});delete L.mvSrc;}save();}
   const again=()=>{fillInputs();try{scopeCols(L);}catch(e){}fillRifle();fillAmmo();trajHead();render();if(window.RB_TRIPS&&RB_TRIPS.changed)RB_TRIPS.changed();};again();
   if(window.RB_UNDO)RB_UNDO("Corrected the "+what,()=>{Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,was);ALIGNED.delete(L);if(trips)trips();save();if(state.cur===L.id&&TVIEW==="detail"&&!SCR)again();});}
 const PLOCK='<svg class="fixlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -6623,7 +6634,7 @@ function askDelete(L,I){const old=document.querySelector(".delwin");if(old)old.r
     (L.away?'':'<div class="delopt"><button class="btn primary" type="button" id="delAway">Put it away instead</button><p class="note">Takes the profile off your list and keeps everything on it. Bring it back any time from <b>Put away</b> at the bottom of the list.</p></div>')+
     (to.length?'<div class="delopt"><label for="delTo">Move the trips to</label><select id="delTo" class="fieldselect">'+to.map(x=>'<option value="'+escL(x.id)+'">'+escL(x.name||"Untitled profile")+'</option>').join("")+'</select><button class="btn" type="button" id="delMove">Move them, then delete the profile</button><p class="note" id="delMoveN"></p></div>':'')+
     '<div class="delopt"><button class="btn danger" type="button" id="delAll">Delete '+escL(list(["the profile"].concat(has)))+'</button><p class="note">'+
-      (I.rounds&&cnt.length?escL(pl(I.rounds,"round")+(I.rounds===1?" comes":" come")+" off "+cnt.join(" and "))+'. ':'')+'You can bring it all back '+escL(window.RB_TRASH_WHERE?RB_TRASH_WHERE():"in Account › Undelete")+'.</p></div></div>';
+      (I.rounds&&cnt.length?escL("The "+pl(I.rounds,"round")+(I.rounds===1?" stays":" stay")+" in "+cnt.join(" and "))+'. ':'')+'You can bring it all back '+escL(window.RB_TRASH_WHERE?RB_TRASH_WHERE():"in Account › Undelete")+'.</p></div></div>';
   document.body.appendChild(w);const from=document.activeElement,$q=q=>w.querySelector(q);
   const close=()=>{w.classList.remove("on");setTimeout(()=>w.remove(),180);try{from&&from.focus({preventScroll:true});}catch(e){}};
   w.addEventListener("click",ev=>{if(ev.target.closest("[data-dx]"))close();});
@@ -6637,7 +6648,7 @@ function askDelete(L,I){const old=document.querySelector(".delwin");if(old)old.r
     sel.addEventListener("change",say);say();
     $q("#delMove").addEventListener("click",()=>{const x=to.find(y=>y.id===sel.value);if(!x)return;w.remove();const back=RB_TRIPS.moveAll(L.id,x.id);
       profDelete(L,"Deleted "+(L.name||"the profile")+". Its trips moved to "+(x.name||"the other profile"),back);});}
-  $q("#delAll").addEventListener("click",()=>{w.remove();profDelete(L,"Deleted "+list([L.name||"the profile"].concat(has)),null,()=>{if(window.RB_TRIPS)RB_TRIPS.dropTraj(L.id);});});
+  $q("#delAll").addEventListener("click",()=>{w.remove();if(window.RB_TRIPS)RB_TRIPS.keepTraj(L.id);profDelete(L,"Deleted "+list([L.name||"the profile"].concat(has)),null,()=>{if(window.RB_TRIPS)RB_TRIPS.dropTraj(L.id);});});
   requestAnimationFrame(()=>{w.classList.add("on");$q(".infox").focus({preventScroll:true});});}
 $("delBtn").addEventListener("click",()=>{
   const L=cur();if(!shownProfs().some(x=>x.id!==L.id))return;
@@ -6783,7 +6794,7 @@ const pkNorm=t=>String(t||"").toLowerCase().replace(/(\d)\.(\d)/g,"$1$2").replac
 function fillAmmo(){
   if(!$("f_ammoBtn")||!AMMO)return;const L=cur(),a=L.ammoId&&AMMO.find(x=>x.id===L.ammoId);
   $("f_ammoLbl").innerHTML=a?escT(ammoName(a)):L.qcCat?escT(L.qcCat)+' <span class="none">(from the catalog)</span>':'<span class="none">None. Tap to pick ammunition</span>';
-  ["f_w","f_bc","f_bcm","f_cal","f_blen"].forEach(id=>{const el=$(id),fd=el&&el.closest(".field");if(fd)fd.hidden=!!a;});
+  const lacks=a?ammoLacks(a,L):null;["f_w","f_bc","f_bcm","f_cal","f_blen"].forEach(id=>{const el=$(id),fd=el&&el.closest(".field");if(fd)fd.hidden=!!a&&!lacks[id];});
   const info=$("f_ammoInfo");
   if(a){const rl=a.kind==="reload",v=num(a.measVel)||num(a.boxVel),f=(k,v2)=>v2?'<span><i>'+k+'</i>'+escT(v2)+'</span>':'';
     info.innerHTML='<div class="compcard ammoinfo"><div class="ccfacts">'+f("Type",rl?"Reloaded":"Factory")+(rl?'':f("Maker",[a.mfr,a.name].filter(Boolean).join(" ")))+f("Cartridge",a.cartridge)+
@@ -6793,6 +6804,8 @@ function fillAmmo(){
     $("f_ammoEdit").addEventListener("click",()=>{if(window.RB_OPEN_AMMO)RB_OPEN_AMMO(a.id,cur().id);});
   }else info.innerHTML="";
   const note=$("f_ammoNote");note.textContent=a?"The bullet details come from this ammo; change them on the Gear & Ranges tab (Edit). Muzzle velocity below starts from its velocity and is yours to adjust for this gun. Range trips here count down your rounds on hand.":"";note.hidden=!note.textContent;note.innerHTML=goLinks(escT(note.textContent));
+  {const no=a?[lacks.f_w?"bullet weight":"",lacks.f_bc?"BC":""].filter(Boolean):[];
+    if(no.length&&!SCR)note.innerHTML='<b>This ammo has no '+no.join(" or ")+'.</b> '+(lacks.f_w?'Enter the weight here':'If you know the BC, enter it here')+', or tap <b>Edit</b> to add it to the ammo for every profile that uses it.'+' '+note.innerHTML;}
   if(SCR)note.textContent=a?"The bullet details come from this ammo. Muzzle velocity below starts from its velocity; change it to match your gun.":"Pick your own ammo (factory or reloaded) or anything from the factory catalog, or type the numbers below. A catalog pick here only fills in its numbers; it isn't added to your Ammunition.";
   if(!$("ammoPick").hidden)drawAmmoPick();pairLocks();
 }
@@ -6845,18 +6858,26 @@ $("f_ammoQ").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagati
   if(e.key==="Enter"){e.preventDefault();const f=$("ammoPickList").querySelector("[data-pv]:not(.newammo)");if(f)f.click();}});
 document.addEventListener("click",e=>{const p=$("ammoPick");if(p&&!p.hidden&&!p.contains(e.target)&&!$("f_ammoBtn").contains(e.target))closeAmmoPick();});
 const ablen=a=>window.RB_AMMO_BLEN?RB_AMMO_BLEN(a):(num(a.blen)>0?num(a.blen):null);
+/* another ammo (2.56.1): the last one's bullet and velocity go. An ammo without a weight or a BC used to keep them, so the dope card
+   showed the old bullet at the new speed. Numbers typed before any ammo was picked stay. */
+function dropBullet(L){["w","mv","bc","cal","blen","tip"].forEach(k=>{L[k]=null;});L.bcm="G1";L.calUnit="in";["mvSrc","mvtemp","tsens"].forEach(k=>delete L[k]);}
+// what an ammo doesn't say about itself, so the profile asks for it
+const ammoLacks=(a,L)=>{const C=window.RB_CARTS&&RB_CARTS.find(a.cartridge),d=num(L.cal);
+  return {f_w:!(num(a.weight)>0),f_bc:!(num(a.bc)>0),f_bcm:!(num(a.bc)>0),f_cal:!(num(a.dia)>0)&&!(C&&C.d>0&&d>0&&Math.abs(C.d-d)<.002),f_blen:!(ablen(a)>0)&&num(L.blen)>0};};
 function applyAmmo(v){
-  if(v==="__newfac"){const L=cur();if(!window.RB_NEW_FACTORY_AMMO)return;L.mvSrc="ammo";const id=RB_NEW_FACTORY_AMMO(L.cart||"",L.id);L.ammoId=id;save();return;}
-  if(SCR&&v.startsWith("cat:")){const L=cur(),c=(window.RB_AMMO_CATALOG||[]).find(x=>x.item===v.slice(4)||x.alt&&x.alt.includes(v.slice(4)));delete L.ammoId;
-    if(c){L.qcCat=[c.mfr,c.line,c.cart,c.bullet].filter(Boolean).join(" ");if(c.w>0)L.w=c.w;if(c.v>0)L.mv=c.v;if(c.bc>0){L.bc=c.bc;L.bcm="G1";}if(c.dia>0){L.cal=c.dia;L.calUnit="in";}if(c.cart)L.cart=c.cart;fillInputs();}
+  if(v==="__newfac"){const L=cur();if(!window.RB_NEW_FACTORY_AMMO)return;if(L.ammoId||L.qcCat)dropBullet(L);L.mvSrc="ammo";const id=RB_NEW_FACTORY_AMMO(L.cart||"",L.id);L.ammoId=id;save();return;}
+  if(SCR&&v.startsWith("cat:")){const L=cur(),c=(window.RB_AMMO_CATALOG||[]).find(x=>x.item===v.slice(4)||x.alt&&x.alt.includes(v.slice(4)));if(c){if(L.ammoId||L.qcCat)dropBullet(L);delete L.ammoId;L.qcCat=[c.mfr,c.line,c.cart,c.bullet].filter(Boolean).join(" ");if(c.w>0)L.w=c.w;if(c.v>0)L.mv=c.v;if(c.bc>0){L.bc=c.bc;L.bcm="G1";}if(c.dia>0){L.cal=c.dia;L.calUnit="in";}if(c.cart)L.cart=c.cart;fillInputs();}
     save();fillAmmo();render();return;}
   if(v.startsWith("cat:")&&window.RB_ADD_CATALOG_AMMO)v=RB_ADD_CATALOG_AMMO(v.slice(4))||"";
-  const L=cur(),a=(AMMO||[]).find(x=>x.id===v);delete L.qcCat;
+  const L=cur(),a=(AMMO||[]).find(x=>x.id===v);if(a&&(L.ammoId||L.qcCat)&&L.ammoId!==a.id)dropBullet(L);delete L.qcCat;
   if(!a){delete L.ammoId;}
   else{L.ammoId=a.id;const mv=num(a.measVel)||num(a.boxVel);
     if(num(a.weight)>0)L.w=num(a.weight);if(mv>0){L.mv=mv;L.mvSrc="ammo";}if(num(a.bc)>0){L.bc=num(a.bc);L.bcm=a.bcm==="G7"?"G7":"G1";}
-    if(num(a.dia)>0){L.cal=num(a.dia);L.calUnit="in";}{const bl=ablen(a);if(bl>0)L.blen=bl;}if(a.cartridge&&!L.cart)L.cart=a.cartridge;fillInputs();}
-  save();fillAmmo();render();
+    if(num(a.dia)>0){L.cal=num(a.dia);L.calUnit="in";}{const bl=ablen(a);if(bl>0)L.blen=bl;}if(a.cartridge&&!L.cart)L.cart=a.cartridge;
+    if(!(num(L.cal)>0)&&window.RB_CARTS){const C=RB_CARTS.find(a.cartridge);if(C&&C.d>0){L.cal=C.d;L.calUnit="in";}}
+    fillInputs();}
+  save();fillAmmo();render();try{trajHead();}catch(e){}
+  if(a&&!SCR&&!(num(L.w)>0&&num(L.mv)>0))setInOpen(true);else if(!IN_OPEN)$("inSum").textContent=inSummary(L); // the boxes to fill in, or the folded card's new numbers
 }
 window.RB_PICK_AMMO=applyAmmo;
 // the load list again (its Subsonic tags come from the ammo and recipes)
@@ -7233,8 +7254,46 @@ function drawCompare(box){
   box.querySelectorAll("[data-cmpopen]").forEach(b=>b.addEventListener("click",()=>{const w=box.closest(".cmpwin");if(w)w.remove();openLoad(b.dataset.cmpopen);}));
 }
 /* ---------- rifles (own tab) ---------- */
+/* Rounds from deleted records (2.56.1). Deleting a recipe, ladder, range trip, profile or training session doesn't unfire its rounds, so
+   what it added to a gun, barrel, lower, upper, suppressor, ammo or brass lot is written down here, saved with the guns:
+   [{id, label, date, n | g:{group id: rounds}, gunId, partId, upperId, lowerId, canId, ammoId, lotId}]. The id says what it was: L_ a ladder,
+   B_ a batch, T_ a trip, S_ a training session. While the record itself is there (Undo, Undelete, an import), its entry isn't
+   counted, so nothing is ever counted twice. */
+let keptR=[],keptHad=false;
+function keepRec(e){if(!(e.n>0)&&!e.lotId&&!Object.keys(e.g||{}).length)return 0;["gunId","partId","upperId","lowerId","canId","ammoId","lotId"].forEach(k=>{if(!e[k])delete e[k];});
+  if(!e.gunId&&!e.partId&&!e.upperId&&!e.lowerId&&!e.canId&&!e.ammoId&&!e.lotId)return 0;
+  const i=keptR.findIndex(x=>x.id===e.id);if(i>=0)keptR[i]=e;else keptR.push(e);return e.n||0;}
+function keepLadder(L,lid,lad){const G=(L.groups||[]).filter(g=>lad?g.ladderId===lad.id:!(L.ladders||[]).some(l=>l.id===g.ladderId)),g={};let n=0,date="";
+  G.forEach(x=>{const f=firedN(x);if(f>0){g[x.id]=f;n+=f;if((x.date||"")>date)date=x.date;}});
+  const x=G[0]||{ladderId:lad&&lad.id},b=groupBuild(L,x),lg=lad&&lad.logged;
+  return keepRec({id:"L_"+(lad?lad.id:lid),label:(L.title||"Untitled load")+(lad?", "+ladderName(L,lad):""),date:date||(lad&&lad.tested)||"",n,g,gunId:L.rifleId,partId:groupPart(L,x),...b,lotId:lg&&lg.lotId});}
+function keepLoad(L,lid){if(!L||L.sample||!isMine(lid))return 0;let n=(L.ladders||[]).reduce((a,l)=>a+keepLadder(L,lid,l),0)+keepLadder(L,lid,null);
+  (L.batches||[]).forEach(b=>{if(b.lotId)keepRec({id:"B_"+b.id,label:(L.title||"Untitled load")+", batch of "+(b.n||0),date:b.date||"",n:0,lotId:b.lotId});});queueRifles();return n;}
+function keepTrip(t){const T=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===t.trajId)||{},b="upperId" in t||"lowerId" in t?{upperId:t.upperId,lowerId:t.lowerId}:gunBuild(T.rifleId);
+  const n=keepRec({id:"T_"+t.id,label:"Range trip"+(t.place?", "+t.place:""),date:t.date||"",n:num(t.rounds)||0,gunId:T.rifleId,partId:t.partId,...b,canId:t.canId,ammoId:T.ammoId});if(n)queueRifles();return n;}
+window.RB_KEEP_TRAIN=L=>{const n=L.reduce((a,u)=>a+keepRec({id:"S_"+u.id,label:"Training session",date:u.date||"",n:u.rounds,gunId:u.gunId,partId:u.partId,...gunBuild(u.gunId),canId:u.canId,ammoId:u.ammoId}),0);if(n)queueRifles();return n;};
+const keptSay=n=>n>0?". "+(n===1?"Its round still counts":"Its "+n.toLocaleString()+" rounds still count"):"";
+// what still counts: [{e, n, lot}]. Until Undo runs out, a deleted profile's trips are still there; they stopped counting for its gun and ammo
+function keptLive(){if(!keptR.length)return [];const gs=new Set(),ls=new Set(),bs=new Set(),ts=new Map(trips.map(t=>[t.id,t.trajId])),ps=new Set(((window.RB_TRAJ&&RB_TRAJ.all())||[]).map(x=>x.id));
+  loads.forEach(L=>{(L.groups||[]).forEach(g=>gs.add(g.id));(L.ladders||[]).forEach(l=>ls.add(l.id));(L.batches||[]).forEach(b=>bs.add(b.id));});
+  return keptR.map(e=>{const k=String(e.id||"").slice(0,2),x=String(e.id||"").slice(2);let n=num(e.n)||0,part=n,lot=0;
+    if(k==="L_"){n=part=Object.entries(e.g||{}).reduce((a,[id,v])=>a+(gs.has(id)?0:num(v)||0),0);lot=e.lotId&&!ls.has(x)?1:0;}
+    else if(k==="B_"){n=part=0;lot=bs.has(x)?0:1;}
+    else if(k==="T_"){if(ts.has(x)){part=0;if(!ps.size||ps.has(ts.get(x)))n=0;}}
+    else if(k==="S_"){if(window.RB_TRAIN&&RB_TRAIN.has&&RB_TRAIN.has(x))n=part=0;}
+    return {e,n,part,lot};}).filter(x=>x.n||x.part||x.lot);}
+// the kept rounds of one gun, part, suppressor or ammo; f: what to count by, from: a gun's barrel date, cl: last cleaned
+function keptFor(f,o){o=o||{};let n=0,since=0;const L=[];keptLive().forEach(x=>{if(!f(x.e))return;const d=x.e.date||"",k=o.part?x.part:x.n;if(!(k>0)||(o.from&&d&&d<o.from))return;n+=k;if(o.cl&&d>o.cl)since+=k;L.push({e:x.e,n:k});});return {n,since,L};}
+const keptOpen=new Set();
+function keptHtml(L,key,word){if(!L.length)return "";const n=L.reduce((a,x)=>a+x.n,0),w=word||["round","rounds"];
+  return '<details class="moredet keptdet" data-keptkey="'+esc(key)+'"'+(keptOpen.has(key)?' open':'')+'><summary>'+n.toLocaleString()+' '+(n===1?w[0]:w[1])+' from deleted records</summary><p class="note">Deleting a record keeps the rounds you fired. If some of these were never fired (a mistake or a duplicate), take them off.</p>'+
+    [...L].sort((a,b)=>String(b.e.date||"").localeCompare(String(a.e.date||""))).map(x=>'<div class="keptrow"><span>'+esc(x.e.label||"Deleted record")+(x.e.date?' <span class="note">'+esc(fmtDate(x.e.date))+'</span>':'')+'</span><b>'+x.n.toLocaleString()+'</b><button class="btn small edit-only" type="button" data-keptx="'+esc(x.e.id)+'">Take off</button></div>').join("")+'</details>';}
+document.addEventListener("toggle",ev=>{const d=ev.target;if(!d||!d.dataset||!d.dataset.keptkey)return;if(d.open)keptOpen.add(d.dataset.keptkey);else keptOpen.delete(d.dataset.keptkey);},true);
+document.addEventListener("click",ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest("[data-keptx]");if(!b)return;const i=keptR.findIndex(x=>x.id===b.dataset.keptx);if(i<0)return;const e=keptR[i];keptHad=true;keptR=keptR.filter(x=>x!==e);
+  const redraw=()=>{queueRifles();if(!$("panel-rifles").hidden)renderRifles();if($("compRoot")&&$("compRoot").offsetParent)renderComps();};redraw();
+  RB_UNDO("Took off "+(e.label||"a deleted record"),()=>{keptR.splice(Math.min(i,keptR.length),0,e);redraw();});});
 let riflesLoaded=false; // 2.43.26: nothing in Gear & Ranges is saved until its lists have loaded
-const riflesBody=()=>({data:{rows:JSON.parse(JSON.stringify(rifles)),scopes:JSON.parse(JSON.stringify(scopes)),parts:JSON.parse(JSON.stringify(parts)),cans:JSON.parse(JSON.stringify(cans)),inventory:JSON.parse(JSON.stringify(inv)),mags:JSON.parse(JSON.stringify(mags)),gnotes:JSON.parse(JSON.stringify(gnotes)),serialLock:SER.on}});
+const riflesBody=()=>({data:{rows:JSON.parse(JSON.stringify(rifles)),scopes:JSON.parse(JSON.stringify(scopes)),parts:JSON.parse(JSON.stringify(parts)),cans:JSON.parse(JSON.stringify(cans)),inventory:JSON.parse(JSON.stringify(inv)),mags:JSON.parse(JSON.stringify(mags)),gnotes:JSON.parse(JSON.stringify(gnotes)),...(keptR.length||keptHad?{kept:JSON.parse(JSON.stringify(keptR))}:{}),serialLock:SER.on}});
 function queueRifles(){
   if(!riflesLoaded&&!window.GUEST){if(window.console)console.warn("Not saving Gear & Ranges: it hasn't loaded yet.");return;}
   riflesDirty=true;riflesVer++;const my=riflesVer;
@@ -7471,8 +7530,9 @@ function partRounds(p){
   trips.forEach(t=>{if(!tripHit(t))return;const n=num(t.rounds)||0;if(!n)return;trip+=n;nTrips++;if(cl&&(t.date||"")>cl)since+=n;});
   loads.forEach((L,lid)=>{if(!isMine(lid))return;(L.groups||[]).forEach(g=>{if(!grpHit(L,g))return;const n=firedN(g);dev+=n;if(cl&&(g.date||"")>cl)since+=n;});});
   trainUse().forEach(u=>{if(!(p.kind==="barrel"?u.partId===p.id:gunBuild(u.gunId)[p.kind+"Id"]===p.id))return;train+=u.rounds;nTrain++;if(cl&&u.date>cl)since+=u.rounds;});
-  const base=num(p.roundsBase)||0,total=base+trip+dev+train,life=p.kind==="lower"?null:num(p.barrelLife),pct=life>0?total/life*100:null,every=num(p.cleanEvery);
-  return {base,trip,nTrips,dev,train,nTrain,total,life,pct,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};}
+  const K=keptFor(p.kind==="barrel"?e=>e.partId===p.id:e=>e[p.kind+"Id"]===p.id,{part:true,cl});since+=K.since;
+  const base=num(p.roundsBase)||0,total=base+trip+dev+train+K.n,life=p.kind==="lower"?null:num(p.barrelLife),pct=life>0?total/life*100:null,every=num(p.cleanEvery);
+  return {base,trip,nTrips,dev,train,nTrain,kept:K.L,total,life,pct,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};}
 function partsChanged(){syncBuilds();queueRifles();if(window.TRAJ_PARTS)TRAJ_PARTS(parts);if(window.TRAJ_RIFLES)TRAJ_RIFLES(rifles.map(gunSpec));}
 function newPart(kind,gid,linkTo){const g=rifles.find(r=>r.id===gid);const p={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:["lower","upper","barrel"].includes(kind)?kind:"barrel",mfr:"",model:"",notes:""};
   if(p.kind==="barrel")p.gunId=g?g.id:"";if(p.kind==="lower"){p.serial="";delete p.serialEnc;}else Object.assign(p,{cartridge:"",barrel:null,twist:null,sightHeight:null,scopeId:""});
@@ -7536,7 +7596,7 @@ function renderPart(root){
     let t='<div class="rcount"><b>'+rc.total.toLocaleString()+'</b><span>rounds on this '+W+'</span></div>';
     if(rc.life>0){t+='<div class="lifebar'+(rc.pct>=80?' warn':'')+'" role="img" aria-label="'+Math.round(rc.pct)+'% of barrel life used"><span style="width:'+Math.min(100,rc.pct).toFixed(1)+'%"></span></div><p class="note">'+Math.round(rc.pct)+'% of a '+rc.life.toLocaleString()+'-round barrel life · '+(rc.life-rc.total>0?'about '+(rc.life-rc.total).toLocaleString()+' left':'past its expected life')+'</p>';}
     const bits=[rc.base?rc.base.toLocaleString()+' before Range Book':'',rc.trip?rc.trip.toLocaleString()+' from '+rc.nTrips+' range trip'+(rc.nTrips===1?'':'s'):'',rc.dev?rc.dev.toLocaleString()+' from load development':'',rc.train?rc.train.toLocaleString()+' from '+rc.nTrain+' training session'+(rc.nTrain===1?'':'s'):''].filter(Boolean);
-    if(bits.length)t+='<p class="note">'+bits.join(' · ')+'</p>';
+    if(bits.length)t+='<p class="note">'+bits.join(' · ')+'</p>';t+=keptHtml(rc.kept,"p"+p.id);
     if(rc.since!=null)t+='<p class="'+(rc.due?'err':'note')+'">'+rc.since.toLocaleString()+' round'+(rc.since===1?'':'s')+' since cleaning on '+esc(fmtDate(p.cleaned))+(rc.due?' — due for cleaning.':'.')+'</p>';
     box.innerHTML=t;};
   drawRc();
@@ -7570,9 +7630,10 @@ function rifleRounds(r){
   trips.forEach(t=>{if(!tids.has(t.trajId))return;const d=t.date||"";if(from&&d&&d<from)return;const n=num(t.rounds)||0;if(!n)return;trip+=n;nTrips++;if(cl&&d>cl)since+=n;});
   loads.forEach((L,lid)=>{if(!isMine(lid)||L.rifleId!==r.id)return;(L.groups||[]).forEach(g=>{const d=g.date||"";if(from&&d&&d<from)return;const n=firedN(g);dev+=n;if(cl&&d>cl)since+=n;});});
   trainUse().forEach(u=>{if(u.gunId!==r.id)return;const d=u.date;if(from&&d&&d<from)return;train+=u.rounds;nTrain++;if(cl&&d>cl)since+=u.rounds;});
-  const base=num(r.roundsBase)||0,total=base+trip+dev+train,life=num(r.barrelLife);
+  const K=keptFor(e=>e.gunId===r.id,{from,cl});since+=K.since;
+  const base=num(r.roundsBase)||0,total=base+trip+dev+train+K.n,life=num(r.barrelLife);
   const pct=life>0?total/life*100:null,every=num(r.cleanEvery);
-  return {base,trip,nTrips,dev,train,nTrain,total,life,pct,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};
+  return {base,trip,nTrips,dev,train,nTrain,kept:K.L,total,life,pct,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};
 }
 /* ---------- factory ammo (Gear & Ranges tab): for people who shoot store-bought ammo ---------- */
 let ammo=[],ammoDirty=false,ammoSaving=Promise.resolve(),ammoVer=0,ammoOpen=null,gunArea="guns",ammoCat=false,ammoCatQ="";
@@ -7827,11 +7888,11 @@ function ammoUse(a){
   const T=(window.RB_TRAJ&&RB_TRAJ.all())||[],tids=new Set(T.filter(t=>t.ammoId===a.id).map(t=>t.id));
   let fired=0,velN=0,velSum=0;const loadsUsing=T.filter(t=>t.ammoId===a.id);
   trips.forEach(t=>{if(!tids.has(t.trajId))return;fired+=num(t.rounds)||0;const v=num(t.avgVel);if(v>0){velSum+=v;velN++;}});
-  let trained=0;trainUse().forEach(u=>{if(u.ammoId===a.id)trained+=u.rounds;});fired+=trained;
+  let trained=0;trainUse().forEach(u=>{if(u.ammoId===a.id)trained+=u.rounds;});fired+=trained;const K=keptFor(e=>e.ammoId===a.id);fired+=K.n;
   const bought=num(a.bought),onHand=bought!=null?bought-fired:null;
   let ppr=num(a.price)>0&&num(a.perBox)>0?num(a.price)/num(a.perBox):null;
   if(isReload(a)){ppr=num(a.cpr)>0?num(a.cpr):null;if(ppr==null&&(a.bulletId||a.powderId||a.primerId)){const rc=roundCost({bulletId:a.bulletId,powderId:a.powderId,primerId:a.primerId},num(a.charge),a.lotId);ppr=rc.total;}}
-  return {fired,trained,onHand,ppr,avgVel:velN?Math.round(velSum/velN):null,velN,loadsUsing,low:onHand!=null&&num(a.lowAt)!=null&&onHand<num(a.lowAt)};
+  return {fired,trained,kept:K.L,keptN:K.n,onHand,ppr,avgVel:velN?Math.round(velSum/velN):null,velN,loadsUsing,low:onHand!=null&&num(a.lowAt)!=null&&onHand<num(a.lowAt)};
 }
 // match what people typed as a cartridge ("308 win", "6.5 creed") to the catalog's caliber name (2.51: shared by + Add ammo and the Library)
 let AMMO_CAL_FN=null,AMMO_CAL_N=-1;
@@ -7933,7 +7994,7 @@ function renderAmmo(root){
   const draw=()=>{const u=ammoUse(a),box=$("ammoBox");
     let s='';
     if(u.onHand!=null)s+='<div class="rcount"><b>'+u.onHand.toLocaleString()+'</b><span>rounds on hand</span></div>'+(u.low?'<p class="err">Running low.</p>':'');
-    s+='<p class="note">'+[num(a.bought)!=null?num(a.bought).toLocaleString()+(RL?' loaded':' bought'):(RL?'Fill in <b>Rounds loaded</b> to keep count':'Fill in <b>Rounds bought</b> to keep count'),u.fired?u.fired.toLocaleString()+' fired'+(u.trained?(u.trained<u.fired?' ('+(u.fired-u.trained).toLocaleString()+' on range trips, '+u.trained.toLocaleString()+' in training)':' in training'):' on range trips'):'',u.ppr!=null?'$'+u.ppr.toFixed(2)+' a round':''].filter(Boolean).join(' · ')+'</p>';
+    s+='<p class="note">'+[num(a.bought)!=null?num(a.bought).toLocaleString()+(RL?' loaded':' bought'):(RL?'Fill in <b>Rounds loaded</b> to keep count':'Fill in <b>Rounds bought</b> to keep count'),u.fired?u.fired.toLocaleString()+' fired'+(u.keptN?'':u.trained?(u.trained<u.fired?' ('+(u.fired-u.trained).toLocaleString()+' on range trips, '+u.trained.toLocaleString()+' in training)':' in training'):' on range trips'):'',u.ppr!=null?'$'+u.ppr.toFixed(2)+' a round':''].filter(Boolean).join(' · ')+'</p>'+keptHtml(u.kept,"a"+a.id);
     if(u.avgVel){s+='<p class="note">Your range trips with this ammo average <b>'+U.s("fps",u.avgVel,0,true)+'</b> ('+u.velN+' trip'+(u.velN===1?'':'s')+').'+(Math.round(num(a.measVel)||0)!==u.avgVel?' <button class="btn small" id="ammoUseVel" type="button">Use as measured velocity</button>':'')+'</p>';}
     box.innerHTML=s;
     const uv=$("ammoUseVel");if(uv)uv.addEventListener("click",()=>{a.measVel=u.avgVel;$("af_measVel").value=u.avgVel;queueAmmo();draw();});
@@ -8176,7 +8237,7 @@ function renderRifles(){
     let h='<div class="rcount"><b>'+rc.total.toLocaleString()+'</b><span>rounds'+(r.barrelSince?' since the barrel was fitted':' on this gun')+'</span></div>';
     if(rc.life>0){const p=Math.min(100,rc.pct);h+='<div class="lifebar'+(rc.pct>=80?' warn':'')+'" role="img" aria-label="'+Math.round(rc.pct)+'% of barrel life used"><span style="width:'+p.toFixed(1)+'%"></span></div><p class="note">'+Math.round(rc.pct)+'% of a '+rc.life.toLocaleString()+'-round barrel life · '+(rc.life-rc.total>0?'about '+(rc.life-rc.total).toLocaleString()+' left':'past its expected life')+'</p>';}
     const parts=[rc.base?rc.base.toLocaleString()+' before Range Book':'',rc.trip?rc.trip.toLocaleString()+' from '+rc.nTrips+' range trip'+(rc.nTrips===1?'':'s'):'',rc.dev?rc.dev.toLocaleString()+' from load development':'',rc.train?rc.train.toLocaleString()+' from '+rc.nTrain+' training session'+(rc.nTrain===1?'':'s'):''].filter(Boolean);
-    if(parts.length)h+='<p class="note">'+parts.join(' · ')+'</p>';
+    if(parts.length)h+='<p class="note">'+parts.join(' · ')+'</p>';h+=keptHtml(rc.kept,"g"+r.id);
     if(rc.since!=null)h+='<p class="'+(rc.due?'err':'note')+'">'+rc.since.toLocaleString()+' round'+(rc.since===1?'':'s')+' since cleaning on '+esc(fmtDate(r.cleaned))+(rc.due?' — due for cleaning.':'.')+'</p>';
     box.innerHTML=h;};
   drawRc();
@@ -8648,7 +8709,8 @@ window.RB_GUNCANS=gid=>{const r=rifles.find(x=>x.id===gid);return r?gunCans(r).m
 function canRounds(c){const cl=c.cleaned||"";let trip=0,nTrips=0,since=0,train=0,nTrain=0;
   trips.forEach(t=>{if(t.canId!==c.id)return;const n=num(t.rounds)||0;if(!n)return;trip+=n;nTrips++;if(cl&&(t.date||"")>cl)since+=n;});
   trainUse().forEach(u=>{if(u.canId!==c.id)return;train+=u.rounds;nTrain++;if(cl&&u.date>cl)since+=u.rounds;});
-  const base=num(c.roundsBase)||0,every=num(c.cleanEvery);return {base,trip,nTrips,train,nTrain,total:base+trip+train,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};}
+  const K=keptFor(e=>e.canId===c.id,{part:true,cl});since+=K.since;
+  const base=num(c.roundsBase)||0,every=num(c.cleanEvery);return {base,trip,nTrips,train,nTrain,kept:K.L,total:base+trip+train+K.n,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};}
 // put a suppressor on a gun (it comes off any other gun), or take it off
 function mountCan(cid,gid){const g=rifles.find(x=>x.id===gid);if(g&&cid)setGunCan(g,cid,true);}
 /* ----- is a suppressor rated for the gun's cartridge? (2.40) -----
@@ -8832,7 +8894,7 @@ function renderCans(root){
   root.innerHTML=h;
   gearHead(canName(c),canFromGun&&rifles.some(r=>r.id===canFromGun)?"‹ "+(rifles.find(r=>r.id===canFromGun).name||"Gun"):"‹ Suppressors");
   const drawRc=()=>{const r2=canRounds(c),parts2=[r2.base?r2.base.toLocaleString()+" before Range Book":"",r2.trip?r2.trip.toLocaleString()+" from "+r2.nTrips+" range trip"+(r2.nTrips===1?"":"s"):"",r2.train?r2.train.toLocaleString()+" from "+r2.nTrain+" training session"+(r2.nTrain===1?"":"s"):""].filter(Boolean);
-    $("cnRc").innerHTML='<div class="rcount"><b>'+r2.total.toLocaleString()+'</b><span>rounds through it</span></div>'+(parts2.length?'<p class="note">'+parts2.join(" · ")+'</p>':'')+
+    $("cnRc").innerHTML='<div class="rcount"><b>'+r2.total.toLocaleString()+'</b><span>rounds through it</span></div>'+(parts2.length?'<p class="note">'+parts2.join(" · ")+'</p>':'')+keptHtml(r2.kept,"c"+c.id)+
       (r2.since!=null?'<p class="'+(r2.due?'err':'note')+'">'+r2.since.toLocaleString()+' round'+(r2.since===1?'':'s')+' since cleaning on '+esc(fmtDate(c.cleaned))+(r2.due?' — due for cleaning.':'.')+'</p>':'');};
   drawRc();bindPicField(c.id);
   // rated for: a cartridge or a family, checked against the gun it's on
@@ -9394,7 +9456,8 @@ function lowStock(){const out=[];["bullets","powders","primers","brass"].forEach
 // how many times a brass lot has been loaded: the starting count plus every batch logged with it
 function lotBatches(id){const out=[];loads.forEach((L,lid)=>{if(!isMine(lid))return;(L.batches||[]).forEach(b=>{if(b.lotId===id)out.push({L,lid,b});});
   (L.ladders||[]).forEach(l=>{const g=l.logged;if(g&&g.lotId===id)out.push({L,lid,b:{id:l.id,date:g.at,n:g.n,lotId:id,ladder:true}});});});return out;}
-function lotLoaded(c){return (num(c.firedBase)||0)+lotBatches(c.id).length;}
+const lotKept=id=>keptLive().filter(x=>x.lot&&x.e.lotId===id).map(x=>({e:x.e,n:1}));
+function lotLoaded(c){return (num(c.firedBase)||0)+lotBatches(c.id).length+lotKept(c.id).length;}
 const RECIPE_KEY={bullets:"bullet",powders:"powder",primers:"primer",brass:"case"};
 function queueComps(){
   compsDirty=true;compsVer++;const my=compsVer;
@@ -10165,7 +10228,7 @@ function renderComps(){
     });
     if(compKind==="bullets")h+='<p class="note wide" style="grid-column:1/-1;margin:0"><b>Caliber (as sold)</b> is the name on the box; <b>Actual diameter</b> is the real size.</p>';
     if(compKind==="brass"){const lb=lotBatches(c.id),n=lotLoaded(c);
-      h+='<p class="note wide" style="grid-column:1/-1;margin:0"><b>Loaded '+n+' time'+(n===1?'':'s')+'</b>'+(lb.length?' ('+lb.length+' from batches and ladder tests you logged on <a class=goto href=#go data-go=rel>Reloading</a>)':'')+'. Each time you log a batch of loaded rounds or a ladder test with this lot, the count goes up by one.</p>'+
+      h+='<p class="note wide" style="grid-column:1/-1;margin:0"><b>Loaded '+n+' time'+(n===1?'':'s')+'</b>'+(lb.length?' ('+lb.length+' from batches and ladder tests you logged on <a class=goto href=#go data-go=rel>Reloading</a>)':'')+'. Each time you log a batch of loaded rounds or a ladder test with this lot, the count goes up by one.</p>'+'<div class="wide" style="grid-column:1/-1">'+keptHtml(lotKept(c.id),"b"+c.id,["loading","loadings"])+'</div>'+
         '<div class="row wide" style="grid-column:1/-1"><button class="btn" type="button" id="lotAnneal">Annealed today</button><button class="btn" type="button" id="lotTrim">Trimmed today</button></div>';}
     else h+='<p class="note wide" style="grid-column:1/-1;margin:0">Fill in <b>On hand</b> to keep track of it. When you log a batch of loaded rounds on a load that uses this '+K.one+', the amount used comes out automatically.</p>';
     h+='</div></section>'+
@@ -12612,10 +12675,13 @@ function openLive(o){
     v.querySelectorAll("[data-sens]").forEach(b=>{b.classList.toggle("on",b.dataset.sens===sens);b.setAttribute("aria-pressed",b.dataset.sens===sens);});
     const m=$("lvMeter");if(m)m.lastChild.style.left="calc("+meterX(SENS[sens].pk)+"% - 1px)";}
   v.querySelectorAll("[data-sens]").forEach(b=>b.addEventListener("click",()=>setSens(b.dataset.sens)));setSens(sens);
+  let micAsk=0;
   async function micOn(){
+    const ask=++micAsk;
     try{
-      mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-      actx=new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+      const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(ask!==micAsk||!v.isConnected){st.getTracks().forEach(t=>t.stop());return;} // closed or switched off while the phone was still asking (2.56.1)
+      mic=st;actx=new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
       const src=actx.createMediaStreamSource(mic),an=actx.createAnalyser();an.fftSize=1024;src.connect(an);
       const buf=new Float32Array(an.fftSize),meter=$("lvMeter");meter.hidden=false;$("lvSens").hidden=false;
       micT=setInterval(()=>{
@@ -12629,9 +12695,9 @@ function openLive(o){
         else bg=bg*.97+Math.min(rms,bg*3)*.03;
         if(bg<.002)bg=.002;
       },20);
-    }catch(e){$("lvMic").checked=false;setStat(e&&e.name==="NotAllowedError"?"Microphone access was blocked. Allow it in your settings, or tap Shot after each shot.":"Couldn't start the microphone.","bad");}
+    }catch(e){if(ask!==micAsk||!v.isConnected)return;$("lvMic").checked=false;setStat(e&&e.name==="NotAllowedError"?"Microphone access was blocked. Allow it in your settings, or tap Shot after each shot.":"Couldn't start the microphone.","bad");}
   }
-  function micOff(){clearInterval(micT);micT=null;if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(actx)actx.close().catch(()=>{});actx=null;const m=$("lvMeter");if(m)m.hidden=true;const se=$("lvSens");if(se)se.hidden=true;}
+  function micOff(){micAsk++;clearInterval(micT);micT=null;if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(actx)actx.close().catch(()=>{});actx=null;const m=$("lvMeter");if(m)m.hidden=true;const se=$("lvSens");if(se)se.hidden=true;}
   $("lvMic").addEventListener("change",e=>{if(e.target.checked)micOn();else micOff();});
   /* ----- saving: one photo of the target with every aim point's group measured, the same as measuring a photo ----- */
   let exitAfter=false;
@@ -13026,10 +13092,13 @@ function openWatch(id,dev,host){
   }
   function hostStop(){clearTimeout(startT);micOff();}
   // this device's microphone, the same as on the phone
-  function micOff(){clearInterval(micT);micT=null;if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(actx)actx.close().catch(()=>{});actx=null;const m=$("whMeter");if(m)m.hidden=true;const se=$("whSens");if(se)se.hidden=true;}
+  let micAsk=0;
+  function micOff(){micAsk++;clearInterval(micT);micT=null;if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(actx)actx.close().catch(()=>{});actx=null;const m=$("whMeter");if(m)m.hidden=true;const se=$("whSens");if(se)se.hidden=true;}
   async function micOn(){
-    try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-      actx=new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+    const ask=++micAsk;
+    try{const ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(ask!==micAsk||!v.isConnected){ms.getTracks().forEach(t=>t.stop());return;}
+      mic=ms;actx=new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
       const src=actx.createMediaStreamSource(mic),an=actx.createAnalyser();an.fftSize=1024;src.connect(an);
       const buf=new Float32Array(an.fftSize),meter=$("whMeter");meter.hidden=false;$("whSens").hidden=false;let bg=.01,hold=0,lastBang=0;
       micT=setInterval(()=>{an.getFloatTimeDomainData(buf);let pk=0,ss=0;for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>pk)pk=a;ss+=a*a;}
@@ -13037,7 +13106,7 @@ function openWatch(id,dev,host){
         const S2=LIVE_SENS[sens],E=(st&&st.en)||{};
         if(pk>S2.pk&&rms>bg*S2.x&&now-lastBang>1500&&E.shot){lastBang=now;click("lvShot");$("wShot").disabled=true;setStat("Heard a shot. Looking for it…","busy");}
         else bg=bg*.97+Math.min(rms,bg*3)*.03;if(bg<.002)bg=.002;},20);}
-    catch(e){$("whMic").checked=false;setStat(e&&e.name==="NotAllowedError"?"Microphone access was blocked. Allow it in your settings, or tap Shot after each shot.":"Couldn't start the microphone.","bad");}
+    catch(e){if(ask!==micAsk||!v.isConnected)return;$("whMic").checked=false;setStat(e&&e.name==="NotAllowedError"?"Microphone access was blocked. Allow it in your settings, or tap Shot after each shot.":"Couldn't start the microphone.","bad");}
   }
   if(HO){
     try{const sv=localStorage.getItem("rangebook.livesens");if(LIVE_SENS[sv])sens=sv;}catch(e){}
@@ -13835,8 +13904,9 @@ function renderDetail(){
   $("relRoot").querySelectorAll("[data-ladel]").forEach(b=>b.addEventListener("click",()=>{
     const k=L.ladders.findIndex(l=>l.id===b.dataset.ladel);if(k<0)return;const lad=L.ladders[k],name=ladderName(L,lad),lid=openId;
     const gone=L.groups.map((g,i)=>[g,i]).filter(([g])=>g.ladderId===lad.id);
+    const kn=L.sample?0:keepLadder(L,openId,lad);if(kn||(lad.logged&&lad.logged.lotId))queueRifles();
     L.ladders.splice(k,1);L.groups=L.groups.filter(g=>g.ladderId!==lad.id);touched(true);
-    RB_UNDO("Deleted "+name+(gone.length?" ("+gone.length+" group"+(gone.length===1?"":"s")+")":""),()=>{const L2=loads.get(lid);if(!L2)return;
+    RB_UNDO("Deleted "+name+(gone.length?" ("+gone.length+" group"+(gone.length===1?"":"s")+")":"")+keptSay(kn),()=>{const L2=loads.get(lid);if(!L2)return;
       L2.ladders.splice(Math.min(k,L2.ladders.length),0,lad);gone.forEach(([g,i])=>L2.groups.splice(Math.min(i,L2.groups.length),0,g));
       if(openId===lid)touched(true);else queueSave(lid);});
   }));
@@ -13925,9 +13995,9 @@ function renderDetail(){
   }
   $("dupLoad").addEventListener("click",duplicateLoad);
   if(canEdit)$("delLoad").addEventListener("click",()=>{
-    const id=openId,keep=loads.get(id),km=meta.get(id);loads.delete(id);meta.delete(id);RB_LATER_DROP("load:"+id);delete ver[id];pendingDel.add(id);
+    const id=openId,keep=loads.get(id),km=meta.get(id),kn=keepLoad(keep,id);loads.delete(id);meta.delete(id);RB_LATER_DROP("load:"+id);delete ver[id];pendingDel.add(id);
     closeLoad();
-    RB_UNDO("Deleted "+(keep&&keep.title||"load"),()=>{pendingDel.delete(id);loads.set(id,keep);meta.set(id,km);queueSave(id);if(!openId)renderList();},
+    RB_UNDO("Deleted "+(keep&&keep.title||"load")+keptSay(kn),()=>{pendingDel.delete(id);loads.set(id,keep);meta.set(id,km);queueSave(id);if(!openId)renderList();},
       ()=>{(saving[id]||Promise.resolve()).then(()=>API.del("/api/loads/"+id)).catch(onWriteError).finally(()=>pendingDel.delete(id));});
   });
   refreshComputed();
@@ -15546,8 +15616,8 @@ function renderTrips(){
     RB_UNDO("Moved the trip to "+nm,()=>{back();queueTrips();RB_TRAJ.open(from);openTrip(t.id,F);});});
   const del=$("tripDel");
   del.addEventListener("click",()=>{
-    const i=trips.indexOf(t);if(window.RB_BTCHRONO)RB_BTCHRONO.detach("trip:"+t.id);trips=trips.filter(x=>x.id!==t.id);tripOpen=null;tripPhotos=[];queueTrips();renderTrips();
-    RB_UNDO("Deleted range trip"+(t.date?" from "+fmtDate(t.date):""),()=>{trips.splice(Math.min(i,trips.length),0,t);queueTrips();renderTrips();},()=>API.del("/api/trips/"+t.id+"/photos").catch(onWriteError));});
+    const kn=keepTrip(t),i=trips.indexOf(t);if(window.RB_BTCHRONO)RB_BTCHRONO.detach("trip:"+t.id);trips=trips.filter(x=>x.id!==t.id);tripOpen=null;tripPhotos=[];queueTrips();renderTrips();
+    RB_UNDO("Deleted range trip"+(t.date?" from "+fmtDate(t.date):"")+keptSay(kn),()=>{trips.splice(Math.min(i,trips.length),0,t);queueTrips();renderTrips();},()=>API.del("/api/trips/"+t.id+"/photos").catch(onWriteError));});
   // the answer goes to the trip it was asked for, even if you've opened another one since
   const wxGo=async()=>{
     const id=t.id,note=$("tripWxRep"),btn=$("tripWx"),hs=$("tripWxHr"),day=t.date,past=tripPast(t),hr=+hs.value,here=()=>tripOpen===id&&btn.isConnected,say=x=>{if(here())note.textContent=x;};btn.disabled=true;
@@ -15785,6 +15855,7 @@ window.RB_TRIPS={
   moveAll(from,to){const T=trips.filter(t=>t.trajId===from),back=T.map(t=>tripToProf(t,to));queueTrips();return ()=>{back.forEach(f=>f());queueTrips();};},
   // the profile was set up with the wrong gun: its trips' barrel, lower and upper go to the right one's
   regun(id,gid,part){const back=trips.filter(t=>t.trajId===id).map(t=>tripGun(t,gid,part));queueTrips();return ()=>{back.forEach(f=>f());queueTrips();};},
+  keepTraj(id){return trips.filter(t=>t.trajId===id).reduce((a,t)=>a+keepTrip(t),0);}, // before its profile goes: its rounds still count
   dropTraj(id){const gone=trips.filter(t=>t.trajId===id);if(!gone.length)return;gone.forEach(t=>API.del("/api/trips/"+t.id+"/photos").catch(()=>{}));trips=trips.filter(t=>t.trajId!==id);tripsClear=true;queueTrips();}
 };
 /* ---------- Testing (chronograph branch, 2.44.1): chronograph strings kept without a range trip ----------
@@ -16259,7 +16330,7 @@ async function refresh(first){
       if(window.RB_CARTS&&!window.GUEST){let ch=false;ammo.forEach(a=>{if(!a.cartridge)return;const c=RB_CARTS.canon(a.cartridge);if(c!==a.cartridge){a.cartridge=c;ch=true;}});if(fillFromCat())ch=true;if(ch)queueAmmo();}if(window.TRAJ_AMMO)TRAJ_AMMO(ammo);}
     await loadBoxes();
     if(!riflesDirty&&!riflesEditing()&&!gnBusy&&riflesVer===rv0&&!retUp&&!document.querySelector(".calwin")){R=SHOWN("rifles",R);rifles=R.data&&Array.isArray(R.data.rows)?R.data.rows:[];
-      if(!window.GUEST){let ch=false;rifles.forEach(r=>{if(r.mfr==null&&r.model==null){const sp=splitGunName(r.name);r.mfr=sp.mfr;r.model=sp.model;ch=true;}if(!r.type&&!r.typeChecked){const g=gunTypeGuess(r.cartridge);if(g){r.type=g;r.typeGuessed=true;}r.typeChecked=true;ch=true;}});if(ch)queueRifles();}scopes=R.data&&Array.isArray(R.data.scopes)?R.data.scopes:[];parts=R.data&&Array.isArray(R.data.parts)?R.data.parts:[];cans=R.data&&Array.isArray(R.data.cans)?R.data.cans:[];inv=R.data&&Array.isArray(R.data.inventory)?R.data.inventory:[];mags=R.data&&Array.isArray(R.data.mags)?R.data.mags:[];gnotes=R.data&&Array.isArray(R.data.gnotes)?R.data.gnotes:[];SER.on=!!(R.data&&R.data.serialLock);riflesLoaded=true;if(VLT.key)serAfterVault();if(window.TRAJ_PARTS)TRAJ_PARTS(parts);if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);renderRifles();}
+      if(!window.GUEST){let ch=false;rifles.forEach(r=>{if(r.mfr==null&&r.model==null){const sp=splitGunName(r.name);r.mfr=sp.mfr;r.model=sp.model;ch=true;}if(!r.type&&!r.typeChecked){const g=gunTypeGuess(r.cartridge);if(g){r.type=g;r.typeGuessed=true;}r.typeChecked=true;ch=true;}});if(ch)queueRifles();}scopes=R.data&&Array.isArray(R.data.scopes)?R.data.scopes:[];parts=R.data&&Array.isArray(R.data.parts)?R.data.parts:[];cans=R.data&&Array.isArray(R.data.cans)?R.data.cans:[];inv=R.data&&Array.isArray(R.data.inventory)?R.data.inventory:[];mags=R.data&&Array.isArray(R.data.mags)?R.data.mags:[];gnotes=R.data&&Array.isArray(R.data.gnotes)?R.data.gnotes:[];keptHad=!!(R.data&&Array.isArray(R.data.kept));keptR=keptHad?R.data.kept.filter(e=>e&&typeof e==="object"&&e.id):[];SER.on=!!(R.data&&R.data.serialLock);riflesLoaded=true;if(VLT.key)serAfterVault();if(window.TRAJ_PARTS)TRAJ_PARTS(parts);if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);renderRifles();}
     {let ch=false;rifles.forEach(r=>{if(r.canId&&!(r.canIds||[]).includes(r.canId)){r.canIds=(r.canIds||[]).concat(r.canId);ch=true;}
       // 2.43.13: a gun that already lists suppressors has a threaded barrel (its upper's, on a built gun)
       if((r.canIds||[]).length){const up=r.build&&parts.find(p=>p.id===r.build.upperId);if(r.build){if(up&&up.threaded===undefined){up.threaded=true;ch=true;}}else if(r.threaded===undefined){r.threaded=true;ch=true;}}});
@@ -17466,9 +17537,14 @@ function renderThemePicker(){
 /* ---- "go up a level": swipe in from the left edge on a phone or tablet, or the phone's own Back button/gesture ---- */
 let upAt=0;
 function canGoUp(){return !!upTarget();}
+// the pop-up on top, if one is open (2.56.1): Back closes it, not the page under it
+function topSheet(){const O=[...document.querySelectorAll(".infowrap")].filter(x=>!x.hidden&&x.getClientRects().length);if(!O.length)return null;
+  const z=x=>Number(getComputedStyle(x).zIndex)||0;return O.reduce((a,b)=>z(b)>=z(a)?b:a);}
 function upTarget(){
-  if($("measure"))return null; // measuring: leaving by accident would lose marks, so use its own Back button
   const vis=el=>el&&!el.hidden&&el.offsetParent!==null;
+  const sh=topSheet();if(sh)return sh.querySelector(".infox")||(sh.classList.contains("betawrap")?null:sh.querySelector(".infoback"))||{click(){}}; // one that has to be answered stays
+  for(const id of ["lvClose","wClose","cwClose"])if(vis($(id)))return $(id); // Live target's own Back, which asks about unsaved shots
+  if($("measure"))return null; // measuring: leaving by accident would lose marks, so use its own Back button
   if(vis($("vClose")))return $("vClose");
   if(vis($("fieldClose")))return $("fieldClose");
   const m=$("moreSheet");if(m&&!m.hidden)return $("moreBack");
@@ -17488,7 +17564,7 @@ function setupPullRefresh(){
   el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14M6 12l6 6 6-6"/></svg><span>Pull to refresh</span>';document.body.appendChild(el);
   const txt=el.querySelector("span"),GO=70;
   let sy=0,sx=0,on=false,dy=0,busy=false;
-  const blocked=t=>[...document.querySelectorAll(".fieldmode,.viewer,.moresheet")].some(x=>!x.hidden&&x.getClientRects().length)||
+  const blocked=t=>[...document.querySelectorAll(".fieldmode,.viewer,.moresheet,.infowrap,.tour")].some(x=>!x.hidden&&x.getClientRects().length)||
     (t&&t.closest&&t.closest(".chartbox,canvas,svg,textarea,select,input[type=range],.tablewrap,.ammopicklist,[data-nopull]"));
   const show=d=>{const p=Math.min(d,GO*1.4);el.style.transform="translate(-50%,"+(p-56)+"px)";el.style.opacity=String(Math.min(1,p/40));
     const ready=d>=GO;el.classList.toggle("ready",ready);txt.textContent=ready?"Release to refresh":"Pull to refresh";};
@@ -20511,8 +20587,10 @@ window.RB_CHTOOL=(function(){
     if(ctx.state!=="running")await ctx.resume();
     if(needMic&&!node){
       if(!window.isSecureContext||!navigator.mediaDevices)throw new Error("The microphone only works on the https:// address. Open Range Book through it, or use Dry fire (beeps only).");
-      try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
-      catch(e){throw new Error(e&&e.name==="NotAllowedError"?"Microphone access is blocked. Allow it for this site in your browser's settings, or use Dry fire (beeps only).":"Couldn't start the microphone.");}
+      {const c0=ctx;let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+        catch(e){throw new Error(e&&e.name==="NotAllowedError"?"Microphone access is blocked. Allow it for this site in your browser's settings, or use Dry fire (beeps only).":"Couldn't start the microphone.");}
+        if(ctx!==c0||!ctx){ms.getTracks().forEach(t=>t.stop());throw new Error("");} // the timer was closed while the phone was still asking
+        mic=ms;}
       const v=(document.querySelector('meta[name="rb-version"]')||{}).content||"";
       await ctx.audioWorklet.addModule("/shotwork.js"+(v&&v.indexOf("__")<0?"?v="+encodeURIComponent(v):""));
       src=ctx.createMediaStreamSource(mic);node=new AudioWorkletNode(ctx,"rb-shots",{numberOfInputs:1,numberOfOutputs:1});
@@ -20823,7 +20901,7 @@ window.RB_CHTOOL=(function(){
     if(p){$("tp_name").addEventListener("input",e=>{p.name=e.target.value;save();$("trTitle").textContent=p.name||"Unnamed profile";});
       $("tpNotesEd").addEventListener("click",()=>notesPop(p));
       bindGear(p,"tp",re=>{if(re)render();});
-      $("tpDel").addEventListener("click",()=>{const i=T.profiles.indexOf(p),gone=T.sessions.filter(s=>s.profileId===p.id);T.profiles.splice(i,1);T.sessions=T.sessions.filter(s=>s.profileId!==p.id);if(!T.sessions.length)clearNext.push("sessions");if(!T.profiles.length)clearNext.push("profiles");save();go2({view:"home"});
+      $("tpDel").addEventListener("click",()=>{const i=T.profiles.indexOf(p),gone=T.sessions.filter(s=>s.profileId===p.id);if(window.RB_KEEP_TRAIN)RB_KEEP_TRAIN(use().filter(u=>gone.some(s=>s.id===u.id)));T.profiles.splice(i,1);T.sessions=T.sessions.filter(s=>s.profileId!==p.id);if(!T.sessions.length)clearNext.push("sessions");if(!T.profiles.length)clearNext.push("profiles");save();go2({view:"home"});
         if(window.RB_UNDO)RB_UNDO("Deleted "+(p.name||"the profile")+(gone.length?" and its "+gone.length+" session"+(gone.length===1?"":"s"):""),()=>{T.profiles.splice(i,0,p);T.sessions=T.sessions.concat(gone);save();render();});});}
     {const t=$("tsGoToday");if(t)t.addEventListener("click",()=>go2({view:"session",sid:today.id}));}
     $("tsNew").addEventListener("click",()=>{const s=newSession(pid,true);go2({view:"session",sid:s.id});});
@@ -20903,7 +20981,7 @@ window.RB_CHTOOL=(function(){
     $("ts_extra").addEventListener("input",e=>{const v=num(e.target.value);s.extra=v>0?Math.round(v):null;save();});
     $("ts_extra").addEventListener("change",()=>render());
     if(p)bindGear(s,"ts",()=>render());
-    $("tsDel").addEventListener("click",()=>{const i=T.sessions.indexOf(s);T.sessions.splice(i,1);save();go2(s.profileId&&profOf(s.profileId)?{view:"profile",pid:s.profileId}:{view:"profile",pid:null});
+    $("tsDel").addEventListener("click",()=>{if(window.RB_KEEP_TRAIN)RB_KEEP_TRAIN(use().filter(u=>u.id===s.id));const i=T.sessions.indexOf(s);T.sessions.splice(i,1);save();go2(s.profileId&&profOf(s.profileId)?{view:"profile",pid:s.profileId}:{view:"profile",pid:null});
       if(window.RB_UNDO)RB_UNDO("Deleted the session",()=>{T.sessions.splice(i,0,s);save();render();});});
   }
   function renderTimer(root){const s=sessOf(V.sid);const d=V.drill?drillOf(V.drill):null;setHead(d?d.name:"Free run",fmtD(s.date));
@@ -20944,7 +21022,7 @@ window.RB_CHTOOL=(function(){
   }
   /* ----- what sessions fired, for the round counts elsewhere (guns, barrels, suppressors, ammo, Home) ----- */
   function use(){return T.sessions.filter(s=>s.profileId&&(s.gunId||s.ammoId||s.canId)).map(s=>({id:s.id,date:s.date||"",gunId:s.gunId||null,partId:s.partId||null,canId:s.canId||null,ammoId:s.ammoId||null,rounds:sessRounds(s)})).filter(u=>u.rounds>0);}
-  window.RB_TRAIN={show(){render();},home(){if(V.view==="timer")unmount("train");V={view:"home"};render();},setData(get){if(dirty||editing())return;setData(get());changed();const P=$("panel-train");if(P&&!P.hidden&&V.view!=="timer")render();},use,
+  window.RB_TRAIN={has:id=>T.sessions.some(s=>s.id===id),show(){render();},home(){if(V.view==="timer")unmount("train");V={view:"home"};render();},setData(get){if(dirty||editing())return;setData(get());changed();const P=$("panel-train");if(P&&!P.hidden&&V.view!=="timer")render();},use,
     leave(){if(V.view==="timer"){unmount("train");V={view:"session",sid:V.sid};}},
     // the view on screen, and back to it (Help's ‹ Back, 2.43.19)
     view(){return Object.assign({},V);},reopen(v){if(v&&v.view==="timer"&&sessOf(v.sid)){V=Object.assign({},v);render();}},_title(){if(V.view==="timer"){const d=V.drill?drillOf(V.drill):null;$("trTitle").textContent=d?d.name:"Free run";}},_data(){return T;},_v(){return V;}};

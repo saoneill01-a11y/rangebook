@@ -252,7 +252,7 @@ function ammoRows(d) {
   const trips = d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : [];
   return rows.map((a) => {
     const tids = new Set(calc.filter((c) => c.ammoId === a.id).map((c) => c.id));
-    const fired = trips.filter((t) => tids.has(t.trajId)).reduce((s, t) => s + (numv(t.rounds) || 0), 0);
+    const fired = trips.filter((t) => tids.has(t.trajId)).reduce((s, t) => s + (numv(t.rounds) || 0), 0) + [...trainX(d), ...keptX(d)].reduce((s, e) => s + (e.ammoId === a.id ? e.n : 0), 0);
     const bought = numv(a.bought);
     const rl = a.kind === "reload";
     return [rl ? "Reloaded" : "Factory", a.mfr || "", a.name || "", a.cartridge || "", a.bullet || "", numv(a.weight), a.bc != null ? { v: numv(a.bc), s: 4 } : null, a.bc != null ? (a.bcm === "G7" ? "G7" : "G1") : "", cv("fps", a.boxVel, 0), cv("fps", a.measVel, 0), bought, fired || null, bought != null ? bought - fired : null, numv(a.price), numv(a.perBox), a.lot || "", rl ? a.powder || "" : "", rl ? numv(a.charge) : null, rl ? a.primer || "" : "", rl ? a.brass || "" : "", a.notes || ""];
@@ -905,6 +905,21 @@ function reportTargets(pdf, photos, readPhoto, ACC, MUTED, sub) {
 }
 
 /* ---------- guns only (Guns & Ammo → Guns: insurance list, round counts, photos) ---------- */
+// what a ladder group fired: once it has a velocity or a size, every shot box counts, as in the app (firedN)
+const firedX = (g) => { const S = g.shots || [], v = S.filter((x) => Number(x) > 0).length; return v || numv(g.groupSize) > 0 ? Math.max(S.length, numv(g.shotCount) || 0) : 0; };
+// training sessions' rounds, as in the app
+const trainX = (d) => (d.training && Array.isArray(d.training.sessions) ? d.training.sessions : []).filter((s) => s && s.profileId).map((s) => ({ ...s, n: (s.runs || []).filter((r) => !r.dry).reduce((a, r) => a + (r.shots || []).length, 0) + (numv(s.extra) || 0) }));
+// rounds kept from deleted records (2.56.1): an entry counts only while its record is gone (see keptR in public/index.html)
+function keptX(d, part) {
+  const K = d.rifles && Array.isArray(d.rifles.kept) ? d.rifles.kept : []; if (!K.length) return [];
+  const gs = new Set(), ts = new Map((d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : []).map((t) => [t.id, t.trajId])), ss = new Set((d.training && Array.isArray(d.training.sessions) ? d.training.sessions : []).map((s) => s.id));
+  const ps = new Set((d.calc && Array.isArray(d.calc.loads) ? d.calc.loads : []).map((c) => c.id));
+  d.loads.forEach(({ data: L }) => (L.groups || []).forEach((g) => gs.add(g.id)));
+  return K.map((e) => { const k = String(e.id || "").slice(0, 2), x = String(e.id || "").slice(2); let n = numv(e.n) || 0;
+    if (k === "L_") n = Object.entries(e.g || {}).reduce((a, [id, v]) => a + (gs.has(id) ? 0 : numv(v) || 0), 0);
+    else if (k === "B_" || (k === "T_" && ts.has(x) && (part || ps.has(ts.get(x)))) || (k === "S_" && ss.has(x))) n = 0;
+    return { ...e, n }; }).filter((e) => e.n > 0);
+}
 function gunRounds(r, d) {
   const calc = d.calc && Array.isArray(d.calc.loads) ? d.calc.loads : [];
   const trips = d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : [];
@@ -912,8 +927,9 @@ function gunRounds(r, d) {
   const from = r.barrelSince || "", cl = r.cleaned || "";
   let trip = 0, dev = 0, since = 0;
   trips.forEach((t) => { if (!tids.has(t.trajId)) return; const dt = t.date || ""; if (from && dt && dt < from) return; const n = numv(t.rounds) || 0; trip += n; if (cl && dt > cl) since += n; });
-  d.loads.forEach(({ data: L }) => { if (L.rifleId !== r.id) return; (L.groups || []).forEach((g) => { const dt = g.date || ""; if (from && dt && dt < from) return; const n = (g.shots || []).filter((x) => Number(x) > 0).length; dev += n; if (cl && dt > cl) since += n; }); });
-  const base = numv(r.roundsBase) || 0, total = base + trip + dev, life = numv(r.barrelLife);
+  d.loads.forEach(({ data: L }) => { if (L.rifleId !== r.id) return; (L.groups || []).forEach((g) => { const dt = g.date || ""; if (from && dt && dt < from) return; const n = firedX(g); dev += n; if (cl && dt > cl) since += n; }); });
+  let more = 0; [...trainX(d), ...keptX(d)].forEach((e) => { if (e.gunId !== r.id) return; const dt = e.date || ""; if (from && dt && dt < from) return; more += e.n; if (cl && dt > cl) since += e.n; });
+  const base = numv(r.roundsBase) || 0, total = base + trip + dev + more, life = numv(r.barrelLife);
   return { base, trip, dev, total, life, pct: life > 0 ? Math.round((total / life) * 100) : null, since: cl ? since : null };
 }
 // lowers, uppers and barrels (2.15). A gun built from a lower and an upper takes the upper's specs and the lower's serial number.
@@ -936,20 +952,23 @@ function partRoundsX(p, d) {
   trips.forEach((t) => { if (p.kind === "barrel" ? t.partId !== p.id : tripB(t)[p.kind + "Id"] !== p.id) return; const n = numv(t.rounds) || 0; trip += n; if (cl && (t.date || "") > cl) since += n; });
   d.loads.forEach(({ data: L }) => { (L.groups || []).forEach((g) => { const lad = (L.ladders || []).find((l) => l.id === g.ladderId);
     const hit = p.kind === "barrel" ? (lad && "partId" in lad ? lad.partId : L.partId || "") === p.id : (lad && ("upperId" in lad || "lowerId" in lad) ? lad : build(L.rifleId))[p.kind + "Id"] === p.id;
-    if (!hit) return; const n = (g.shots || []).filter((x) => Number(x) > 0).length; dev += n; if (cl && (g.date || "") > cl) since += n; }); });
-  const base = numv(p.roundsBase) || 0, total = base + trip + dev, life = p.kind === "lower" ? null : numv(p.barrelLife);
+    if (!hit) return; const n = firedX(g); dev += n; if (cl && (g.date || "") > cl) since += n; }); });
+  let more = 0; const add = (e, hit) => { if (!hit) return; more += e.n; if (cl && (e.date || "") > cl) since += e.n; };
+  trainX(d).forEach((e) => add(e, p.kind === "barrel" ? e.partId === p.id : build(e.gunId)[p.kind + "Id"] === p.id));
+  keptX(d, true).forEach((e) => add(e, p.kind === "barrel" ? e.partId === p.id : e[p.kind + "Id"] === p.id));
+  const base = numv(p.roundsBase) || 0, total = base + trip + dev + more, life = p.kind === "lower" ? null : numv(p.barrelLife);
   return { total, life, pct: life > 0 ? Math.round((total / life) * 100) : null, since: cl ? since : null };
 }
 // suppressors and inventory (2.20), from the rifles doc
+const canRoundsX = (c, d) => (numv(c.roundsBase) || 0) + (d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : []).reduce((a, t) => a + (t.canId === c.id ? numv(t.rounds) || 0 : 0), 0) + [...trainX(d), ...keptX(d, true)].reduce((a, e) => a + (e.canId === c.id ? e.n : 0), 0);
 const canList = (d) => (d.rifles && Array.isArray(d.rifles.cans) ? d.rifles.cans : []);
 const gunsWithCan = (d, id) => (d.rifles && Array.isArray(d.rifles.rows) ? d.rifles.rows : []).filter((r) => r.canId === id || (Array.isArray(r.canIds) && r.canIds.includes(id)));
 const invList = (d) => (d.rifles && Array.isArray(d.rifles.inventory) ? d.rifles.inventory : []);
 function canSheet(d) {
-  const rows = d.rifles && Array.isArray(d.rifles.rows) ? d.rifles.rows : [], trips = d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : [];
+  const rows = d.rifles && Array.isArray(d.rifles.rows) ? d.rifles.rows : [];
   const nm = (c) => [c.mfr, c.model].filter(Boolean).join(" ") || "Unnamed suppressor";
   return { name: "Suppressors", rows: canList(d).slice().sort((a, b) => nm(a).localeCompare(nm(b), undefined, { numeric: true })).map((c) => {
-    const tr = trips.filter((t) => t.canId === c.id).reduce((a, t) => a + (numv(t.rounds) || 0), 0);
-    return [c.mfr || "", c.model || "", c.caliber || "", c.serial || "", c.approved || "", gunsWithCan(d, c.id).map((r) => r.name || "").join(", "), (numv(c.roundsBase) || 0) + tr, c.cleaned || "", c.notes || ""]; }),
+    return [c.mfr || "", c.model || "", c.caliber || "", c.serial || "", c.approved || "", gunsWithCan(d, c.id).map((r) => r.name || "").join(", "), canRoundsX(c, d), c.cleaned || "", c.notes || ""]; }),
     cols: [{ h: "Manufacturer", w: 16 }, { h: "Model", w: 22 }, { h: "Rated for", w: 18 }, { h: "Serial number", w: 18 }, { h: "Tax stamp approved", w: 14 }, { h: "On gun", w: 24 }, { h: "Rounds", w: 9 }, { h: "Last cleaned", w: 12 }, { h: "Notes", w: 40, s: 5 }] };
 }
 function invSheet(d) {
@@ -1021,7 +1040,7 @@ function gunsPdf(d, readPhoto) {
   const ids = new Set([...guns, ...optics, ...cans].map((r) => r.id)), photos = (d.gunPhotos || []).filter((p) => ids.has(p.rifle_id));
   const nPh = (id) => photos.filter((p) => p.rifle_id === id).length;
   const allRows = d.rifles && Array.isArray(d.rifles.rows) ? d.rifles.rows : [], trips = d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : [];
-  const canRounds = (c) => (numv(c.roundsBase) || 0) + trips.filter((t) => t.canId === c.id).reduce((a, t) => a + (numv(t.rounds) || 0), 0);
+  const canRounds = (c) => canRoundsX(c, d);
   const KIND = { dot: "Red dot", holo: "Holographic", prism: "Prism" }, dotK = (x) => x.kind === "dot" || x.kind === "holo", t2 = (v) => String(+(+v).toFixed(2));
   const opticBits = (x) => dotK(x) ? [numv(x.dot) ? t2(x.dot) + " MOA dot" : "", numv(x.ring) ? t2(x.ring) + " MOA ring" : "", numv(x.magnifier) ? numv(x.magnifier) + "x magnifier" : ""].filter(Boolean).join(", ")
     : [numv(x.magMin) && numv(x.magMax) ? numv(x.magMin) + "-" + numv(x.magMax) + "x" : numv(x.magMax) ? numv(x.magMax) + "x" : "", numv(x.obj) ? numv(x.obj) + " mm" : "", x.fp || "", x.unit === "mil" ? "MIL" : x.unit === "moa" ? "MOA" : ""].filter(Boolean).join(", ");

@@ -631,8 +631,11 @@ function putTimes(uid, key, times) {
 }
 // what to save for a PUT: this device's version merged with what the server has now
 function mergeSave(uid, timesKey, body, theirs, theirsAt) {
-  const mine = body.data ?? null, at = now();
+  let mine = body.data ?? null; const at = now();
   if (MERGE.badIds(mine)) throw new HttpError(400, "That has an ID Range Book didn't make, so it wasn't saved.");
+  // a page from before 2.56.1 doesn't know about the rounds kept from deleted records, and would leave them out: they stay
+  const sent = mine;
+  if (timesKey === "doc:rifles" && plainObj(mine) && plainObj(theirs) && Array.isArray(theirs.kept) && !("kept" in mine)) mine = { ...mine, kept: theirs.kept };
   const t0 = Number(body.t) > 0 ? Math.min(Number(body.t), at) : at; // when the change was made (a queued offline change sends its own time)
   const ct = body.times && typeof body.times === "object" ? body.times : null;
   if (ct && Object.keys(ct).length > 5000) throw new HttpError(400, "That save has too much edit history.");
@@ -660,7 +663,7 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   if (kept.length) console.warn(` Kept ${kept.join(", ")} in ${timesKey} for user ${uid}: a save would have dropped most of ${kept.length === 1 ? "it" : "them"}.`);
   const changed = MERGE.diffPaths(theirs, data);
   if (changed.length) { for (const p of changed) st[p] = tMine(p); putTimes(uid, timesKey, st); }
-  return { data, merged: !MERGE.eq(data, mine), kept };
+  return { data, merged: !MERGE.eq(data, sent), kept };
 }
 const plainObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 function putDoc(uid, key, data) {
@@ -782,11 +785,12 @@ async function api(req, res, url) {
     const ip = clientIp(req), key = ip + "|" + uname.toLowerCase(), ipKey = "li:" + ip;
     // 10 wrong passwords for one account from one address, or 30 for any accounts from one address, and it waits 15 minutes
     if (throttled(key) || throttled(ipKey, 30)) throw new HttpError(429, "Too many failed sign-ins. Wait 15 minutes and try again.");
+    noteFail(key); noteFail(ipKey); // counted before the slow password check, so a burst of guesses can't all start before the first is counted (2.56.1)
     // a username, or (2.54) the account's email address
     const u = q("SELECT * FROM users WHERE username=?").get(uname) || (uname.includes("@") ? q("SELECT * FROM users WHERE email=? COLLATE NOCASE").get(uname) : null);
     const ok = await verifyPasswordAsync(String(password || ""), u ? u.pass : DUMMY_HASH);
-    if (!u || !ok || u.disabled) { noteFail(key); noteFail(ipKey); throw new HttpError(401, u && ok && u.disabled ? "This account is turned off. Ask the admin to turn it back on." : "Wrong username or password."); }
-    fails.delete(key);
+    if (!u || !ok || u.disabled) { throw new HttpError(401, u && ok && u.disabled ? "This account is turned off. Ask the admin to turn it back on." : "Wrong username or password."); }
+    fails.delete(key); { const f = fails.get(ipKey); if (f && --f.n <= 0) fails.delete(ipKey); } // the right password: this one doesn't count
     q("UPDATE users SET last_login=? WHERE id=?").run(now(), u.id);
     createSession(req, res, u.id);
     return send(res, 200, { user: publicUser(u) });
