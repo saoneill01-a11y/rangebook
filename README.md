@@ -179,6 +179,8 @@ Running Range Book as a paid service for the public (sign-up, email and Stripe)?
 
 **Your own copy:** everyone can tap **Account → Download backup** for a .zip of everything in their account, photos included, and bring it back with **Account → Import** on this or any other Range Book. Import adds to the account and skips anything already there, so it never deletes or doubles anything. Excel exports can be imported too (without photos). To add guns, optics, lowers, uppers, barrels, magazines, factory ammo or components from your own spreadsheet, use **Account → Import from a spreadsheet** (there's a template to download). Admins can download any person's backup from the Admin page.
 
+**Deleted something by mistake?** What people delete stays in **Account → Undelete** for 30 days, where they can restore it or delete it for good. Admins can set that from 1 to 90 days under **Admin → Settings**. A backup you download doesn't include what's in Undelete.
+
 **The whole server:** everything is in your data folder: the database `rangebook.db` and the `photos` folder.
 
 **Automatic:** every night at 3 am (and when the container starts, if there isn't one for today yet), Range Book saves a full copy in `backups/<date>/` inside the data folder, with the database and the photos. The last 14 are kept. The **Admin** page shows the last backup and has a **Back up now** button. Photos in each backup are hard links, so they take almost no extra space.
@@ -224,7 +226,7 @@ Another admin can reset it from the Admin page (unless it's the super admin's ac
 - Passwords are stored as salted scrypt hashes, never in plain text.
 - After 10 wrong passwords for an account from one address, sign-in for it pauses for 15 minutes.
 - Resetting someone's password or turning their account off signs them out everywhere.
-- Deleting a user deletes their loads, profiles and photos. Turning an account off keeps everything and can be undone.
+- Deleting a user deletes their loads, profiles and photos. What they had in Undelete goes too. Turning an account off keeps everything and can be undone.
 - To report a security problem privately, see [SECURITY.md](SECURITY.md).
 - Everyone sees a safety and no-liability notice the first time they sign in. It isn't legal advice; if you open your server to the public, have someone qualified look it over.
 

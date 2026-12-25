@@ -18,6 +18,7 @@ const backupKit = require("./backup.js");
 const shareKit = require("./shares.js");
 const MERGE = require("./merge.js");
 const HOSTED_KIT = require("./hosted.js");
+const trashKit = require("./trash.js");
 
 /* ---------------- configuration ---------------- */
 const PORT = parseInt(process.env.PORT || "9090", 10);
@@ -255,7 +256,7 @@ function userUsage(uid) {
   b += q("SELECT COALESCE(SUM(LENGTH(CAST(data AS BLOB))),0) AS s FROM loads WHERE owner_id=?").get(uid).s || 0;
   b += q("SELECT COALESCE(SUM(LENGTH(CAST(data AS BLOB))),0) AS s FROM user_docs WHERE user_id=?").get(uid).s || 0;
   b += q("SELECT COALESCE(SUM(LENGTH(data)),0) AS s FROM shared_ammo WHERE owner_id=?").get(uid).s || 0;
-  return b;
+  return b + TRASH.bytes(uid); // deleted things still take room until they're removed for good
 }
 // everyone's storage at once, for the Admin page's list (2.54): one pass over each table instead of six lookups per person
 function allUsage() {
@@ -265,6 +266,7 @@ function allUsage() {
   for (const t of ["vault_docs", "gear_files"]) for (const r of q(`SELECT owner_id, SUM(size) AS s FROM ${t} GROUP BY owner_id`).all()) add(r.owner_id, r.s);
   for (const r of q("SELECT owner_id, SUM(LENGTH(CAST(data AS BLOB))) AS s FROM loads GROUP BY owner_id").all()) add(r.owner_id, r.s);
   for (const r of q("SELECT user_id, SUM(LENGTH(CAST(data AS BLOB))) AS s FROM user_docs GROUP BY user_id").all()) add(r.user_id, r.s);
+  for (const r of TRASH.allBytes()) add(r.owner_id, r.s);
   return out;
 }
 const serverQuotaMB = () => Math.max(0, Math.round(Number(getSetting("quotaMB", 0)) || 0));
@@ -284,7 +286,10 @@ function needRoom(user, add) {
   const lim = userLimit(user.id);
   if (lim == null) return;
   const used = userUsage(user.id);
-  if (used + add > lim) throw new HttpError(413, `There's no room for that. You've used ${fmtMB(used)} of your ${fmtMB(lim)} on this Range Book. Delete photos or files you don't need, or ask the admin for more room.`);
+  if (used + add > lim) {
+    const t = TRASH.bytes(user.id);
+    throw new HttpError(413, `There's no room for that. You've used ${fmtMB(used)} of your ${fmtMB(lim)} on this Range Book. ` + (t >= 0.05 * MB ? `${fmtMB(t)} of that is things you deleted: remove them for good in Account › Undelete, or ask the admin for more room.` : "Delete photos or files you don't need (then remove them for good in Account › Undelete), or ask the admin for more room."));
+  }
 }
 // Live target remote sessions (in memory): id -> { uid, device, frame, state, cmds, waiters, ... }
 const REMOTE = new Map();
@@ -513,7 +518,7 @@ function photoId(user, want) {
 // the name other people see: the nickname if there is one, else the display name, else the username
 const pubName = (r) => (r && ((r.nickname || "").trim() || r.display_name || r.username)) || "";
 const cleanNick = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
-const publicUser = (u) => ({ id: u.id, username: u.username, name: u.display_name || u.username, nickname: (u.nickname || "").trim(), isAdmin: !!u.is_admin, isSuper: !!u.is_admin && isSuper(u), mustChange: !!u.must_change, acceptedTerms: !!u.accepted_terms,
+const publicUser = (u) => ({ id: u.id, username: u.username, name: u.display_name || u.username, nickname: (u.nickname || "").trim(), isAdmin: !!u.is_admin, isSuper: !!u.is_admin && isSuper(u), trashDays: TRASH.days(), mustChange: !!u.must_change, acceptedTerms: !!u.accepted_terms,
   email: u.email || "", ...(HOSTED ? { hosted: true, emailVerified: !!u.email_verified || !!u.is_admin || !!u.free_account, account: HOSTED_KIT.accountState(u, HCFG) } : {}) });
 
 const SECURITY_HEADERS = {
@@ -651,6 +656,13 @@ function putDoc(uid, key, data) {
   q("INSERT INTO user_docs(user_id,key,data,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at")
     .run(uid, key, JSON.stringify(data), now());
 }
+
+/* ---------------- undelete (2.55.89, see trash.js) ---------------- */
+const TRASH = trashKit({ db, q, MERGE, HttpError, getDoc, putDoc, getTimes, putTimes, getSetting, PHOTO_DIR, SIZE_CACHE });
+const trashExpire = () => { try { TRASH.expire(); } catch (e) { console.error("Undelete:", e); } };
+trashExpire(); setInterval(trashExpire, 3600000).unref();
+// a spare copy being cleaned up (a note locked in the vault, a target moved or saved again), not something somebody deleted
+const isSpare = async (req, url) => url.searchParams.get("purge") === "1" || (await readJson(req, 65536)).purge === true;
 
 /* ---------------- export ---------------- */
 function collectUser(uid) {
@@ -869,7 +881,7 @@ async function api(req, res, url) {
   let m0;
 
   if (p === "/api/me" && method === "GET") return send(res, 200, { user: { ...publicUser(user), ...(proxyHint(req, user) ? { proxyHint: "cloudflare" } : {}) } });
-  if (p === "/api/me/storage" && method === "GET") return send(res, 200, { used: userUsage(user.id), limit: userLimit(user.id) });
+  if (p === "/api/me/storage" && method === "GET") return send(res, 200, { used: userUsage(user.id), limit: userLimit(user.id), trash: TRASH.bytes(user.id), trashDays: TRASH.days() });
   if (p === "/api/me/accept-terms" && method === "POST") { q("UPDATE users SET accepted_terms=? WHERE id=?").run(now(), user.id); user.accepted_terms = now(); return send(res, 200, { user: publicUser(user) }); }
   if (p === "/api/me/nickname" && method === "PUT") {
     if (user.username === "guest") throw new HttpError(400, "Guests can't set a nickname.");
@@ -914,7 +926,7 @@ async function api(req, res, url) {
     return send(res, 200, { user: publicUser(q("SELECT * FROM users WHERE id=?").get(user.id)) });
   }
   if (HOSTED && p === "/api/billing" && method === "GET") {
-    return send(res, 200, { account: HOSTED_KIT.accountState(user, HCFG), canPay: STRIPE.configured(), hasPortal: !!user.stripe_customer, prices: { month: HCFG.priceMonthLabel, year: HCFG.priceYearLabel }, used: userUsage(user.id), limit: userLimit(user.id) });
+    return send(res, 200, { account: HOSTED_KIT.accountState(user, HCFG), canPay: STRIPE.configured(), hasPortal: !!user.stripe_customer, prices: { month: HCFG.priceMonthLabel, year: HCFG.priceYearLabel }, used: userUsage(user.id), limit: userLimit(user.id), trash: TRASH.bytes(user.id), trashDays: TRASH.days() });
   }
   if (HOSTED && p === "/api/billing/checkout" && method === "POST") {
     const bb = await readJson(req), plan = bb.plan === "month" ? "month" : "year";
@@ -1010,7 +1022,7 @@ async function api(req, res, url) {
     if (method === "PUT") {
       const body = await readJson(req, 8 * 1024 * 1024), row = getDocRow(user.id, m[1]);
       const r = mergeSave(user.id, "doc:" + m[1], body, row ? row.data : null, row ? row.at : 0);
-      putDoc(user.id, m[1], r.data);
+      TRASH.saveDoc(user.id, m[1], row ? row.data : null, r.data);
       // merged with another device's changes: the result goes back, for this device's offline copy (2.55.82)
       return send(res, 200, { ok: true, merged: r.merged, ...(r.merged ? { data: r.data } : {}), ...(r.kept.length ? { kept: r.kept } : {}) });
     }
@@ -1049,16 +1061,16 @@ async function api(req, res, url) {
       let theirs = null;if (row) { try { theirs = JSON.parse(row.data); } catch {} }
       const r = mergeSave(user.id, "load:" + id, body, theirs, row ? row.updated_at : 0);
       const t = now();
-      if (row) q("UPDATE loads SET data=?, updated_at=? WHERE id=?").run(JSON.stringify(r.data), t, id);
-      else q("INSERT INTO loads(id,owner_id,data,created_at,updated_at) VALUES(?,?,?,?,?)").run(id, user.id, JSON.stringify(r.data), t, t);
+      TRASH.saveLoad(user.id, id, row ? theirs || {} : null, r.data, () => {
+        if (row) q("UPDATE loads SET data=?, updated_at=? WHERE id=?").run(JSON.stringify(r.data), t, id);
+        else q("INSERT INTO loads(id,owner_id,data,created_at,updated_at) VALUES(?,?,?,?,?)").run(id, user.id, JSON.stringify(r.data), t, t);
+      });
       return send(res, 200, { ok: true, updatedAt: t, merged: r.merged, ...(r.merged ? { data: r.data } : {}) });
     }
     if (method === "DELETE") {
       if (!row) return send(res, 200, { ok: true });
       if (row.owner_id !== user.id) throw new HttpError(403, "Only the owner can delete this load.");
-      deletePhotoFiles(q("SELECT file FROM photos WHERE load_id=?").all(id));
-      q("DELETE FROM loads WHERE id=?").run(id);
-      q("DELETE FROM edit_times WHERE user_id=? AND key=?").run(user.id, "load:" + id);
+      TRASH.dropLoad(user.id, q("SELECT * FROM loads WHERE id=?").get(id));
       return send(res, 200, { ok: true });
     }
   }
@@ -1188,7 +1200,8 @@ async function api(req, res, url) {
     const ph = q("SELECT * FROM box_photos WHERE id=?").get(m[1]);
     if (!ph) return send(res, 200, { ok: true });
     if (ph.owner_id !== user.id && !user.is_admin) throw new HttpError(403, "Only the person who added it or an admin can delete this photo.");
-    deletePhotoFiles([ph]); q("DELETE FROM box_photos WHERE id=?").run(ph.id);
+    // an admin taking down someone else's photo doesn't leave it in that person's Undelete
+    TRASH.dropFiles(ph.owner_id, "box_photos", [ph], ph.owner_id !== user.id);
     return send(res, 200, { ok: true });
   }
 
@@ -1213,14 +1226,12 @@ async function api(req, res, url) {
   }
   m = /^\/api\/gunphotos\/([A-Za-z0-9-]{1,80})$/.exec(p);
   if (m && method === "DELETE") {
-    const rows = q("SELECT file FROM gun_photos WHERE id=? AND owner_id=?").all(m[1], user.id);
-    deletePhotoFiles(rows); q("DELETE FROM gun_photos WHERE id=? AND owner_id=?").run(m[1], user.id);
+    TRASH.dropFiles(user.id, "gun_photos", q("SELECT * FROM gun_photos WHERE id=? AND owner_id=?").all(m[1], user.id), await isSpare(req, url));
     return send(res, 200, { ok: true });
   }
   m = /^\/api\/rifles\/([A-Za-z0-9_-]{1,80})\/photos$/.exec(p);
   if (m && method === "DELETE") {
-    const rows = q("SELECT file FROM gun_photos WHERE rifle_id=? AND owner_id=?").all(m[1], user.id);
-    deletePhotoFiles(rows); q("DELETE FROM gun_photos WHERE rifle_id=? AND owner_id=?").run(m[1], user.id);
+    TRASH.dropFiles(user.id, "gun_photos", q("SELECT * FROM gun_photos WHERE rifle_id=? AND owner_id=?").all(m[1], user.id), await isSpare(req, url));
     return send(res, 200, { ok: true });
   }
 
@@ -1270,8 +1281,7 @@ async function api(req, res, url) {
     return res.end(buf);
   }
   if (m && method === "DELETE") {
-    const rows = q("SELECT file FROM vault_docs WHERE id=? AND owner_id=?").all(m[1], user.id);
-    deletePhotoFiles(rows); q("DELETE FROM vault_docs WHERE id=? AND owner_id=?").run(m[1], user.id);
+    TRASH.dropFiles(user.id, "vault_docs", q("SELECT * FROM vault_docs WHERE id=? AND owner_id=?").all(m[1], user.id), await isSpare(req, url));
     return send(res, 200, { ok: true });
   }
 
@@ -1309,8 +1319,7 @@ async function api(req, res, url) {
     return res.end(buf);
   }
   if (m && method === "DELETE") {
-    const rows = q("SELECT file FROM gear_files WHERE id=? AND owner_id=?").all(m[1], user.id);
-    deletePhotoFiles(rows); q("DELETE FROM gear_files WHERE id=? AND owner_id=?").run(m[1], user.id);
+    TRASH.dropFiles(user.id, "gear_files", q("SELECT * FROM gear_files WHERE id=? AND owner_id=?").all(m[1], user.id), await isSpare(req, url));
     return send(res, 200, { ok: true });
   }
 
@@ -1346,8 +1355,7 @@ async function api(req, res, url) {
       return send(res, 200, { photo: { id: pid, caption: body.caption || "", w: body.w | 0 || null, h: body.h | 0 || null, measure: null, url: `/api/photos/${pid}` } });
     }
     if (method === "DELETE") {
-      const rows = q("SELECT file FROM trip_photos WHERE owner_id=? AND trip_id=?").all(user.id, tid);
-      deletePhotoFiles(rows); q("DELETE FROM trip_photos WHERE owner_id=? AND trip_id=?").run(user.id, tid);
+      TRASH.dropFiles(user.id, "trip_photos", q("SELECT * FROM trip_photos WHERE owner_id=? AND trip_id=?").all(user.id, tid), await isSpare(req, url));
       return send(res, 200, { ok: true });
     }
   }
@@ -1500,7 +1508,22 @@ async function api(req, res, url) {
       }
       return send(res, 200, { ok: true });
     }
-    if (method === "DELETE") { deletePhotoFiles([ph]); q(`DELETE FROM ${table} WHERE id=?`).run(ph.id); return send(res, 200, { ok: true }); }
+    if (method === "DELETE") { TRASH.dropFiles(user.id, table, [ph], await isSpare(req, url)); return send(res, 200, { ok: true }); }
+  }
+
+  /* ---- undelete (2.55.89): what you've deleted, to bring back or remove for good ---- */
+  if (p === "/api/trash" && method === "GET") { res.setHeader("Cache-Control", "no-store"); return send(res, 200, TRASH.list(user.id)); }
+  if (p === "/api/trash" && method === "DELETE") { TRASH.empty(user.id); return send(res, 200, TRASH.list(user.id)); }
+  m = /^\/api\/trash\/([0-9a-f-]{36})(?:\/(restore|photo))?$/.exec(p);
+  if (m) {
+    if (m[2] === "photo" && method === "GET") {
+      const fp = TRASH.photo(user.id, m[1]); if (!fp) throw new HttpError(404, "Photo not found.");
+      const ext = path.extname(fp).slice(1);
+      res.writeHead(200, { "Content-Type": ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg", "Cache-Control": "no-store", ...SECURITY_HEADERS });
+      return sendFile(fp, res);
+    }
+    if (m[2] === "restore" && method === "POST") { TRASH.restore(user.id, m[1]); return send(res, 200, TRASH.list(user.id)); }
+    if (!m[2] && method === "DELETE") { TRASH.remove(user.id, m[1]); return send(res, 200, TRASH.list(user.id)); }
   }
 
   /* ---- admin ---- */
@@ -1566,8 +1589,9 @@ async function api(req, res, url) {
     }}
     if (p === "/api/admin/settings") {
       if (method === "PUT") { const b = await readJson(req); if ("guestEnabled" in b) setSetting("guestEnabled", !!b.guestEnabled); if ("shareAmmo" in b) setSetting("shareAmmo", !!b.shareAmmo);
-        if ("quotaMB" in b) { const v = b.quotaMB === "" || b.quotaMB == null ? 0 : Number(b.quotaMB); if (!(v >= 0 && v <= 10000000)) throw new HttpError(400, "Enter a number of MB, or leave it blank for no limit."); setSetting("quotaMB", Math.round(v)); } }
-      return send(res, 200, { guestEnabled: !!getSetting("guestEnabled", false), shareAmmo: shareBoxPhotos(), quotaMB: serverQuotaMB() });
+        if ("quotaMB" in b) { const v = b.quotaMB === "" || b.quotaMB == null ? 0 : Number(b.quotaMB); if (!(v >= 0 && v <= 10000000)) throw new HttpError(400, "Enter a number of MB, or leave it blank for no limit."); setSetting("quotaMB", Math.round(v)); }
+        if ("trashDays" in b) { const v = Number(b.trashDays); if (!Number.isInteger(v) || v < TRASH.MIN_DAYS || v > TRASH.MAX_DAYS) throw new HttpError(400, `Enter a whole number of days, from ${TRASH.MIN_DAYS} to ${TRASH.MAX_DAYS}.`); setSetting("trashDays", v); TRASH.expire(); } }
+      return send(res, 200, { guestEnabled: !!getSetting("guestEnabled", false), shareAmmo: shareBoxPhotos(), quotaMB: serverQuotaMB(), trashDays: TRASH.days() });
     }
     if (p === "/api/admin/super" && method === "POST") {
       if (!isSuper(user)) throw new HttpError(403, "Only the super admin can hand that role on.");
@@ -1679,7 +1703,9 @@ function deleteAccount(id) {
   q("DELETE FROM box_photos WHERE " + privBox).run(id);
   q("UPDATE box_photos SET owner_id=NULL WHERE owner_id=?").run(id);
   q("UPDATE shared_ammo SET owner_id=NULL WHERE owner_id=?").run(id);
+  const trashed = TRASH.dropAccount(id);
   q("DELETE FROM users WHERE id=?").run(id);
+  deletePhotoFiles(trashed.map((file) => ({ file })));
 }
 
 /* ---------------- hosted Range Book (2.54) ---------------- */
