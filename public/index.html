@@ -6751,13 +6751,13 @@ const panel={rel:$("panel-rel")};
 
 /* ---------- state ---------- */
 let loads=new Map(), meta=new Map(), people=[], brass=[], rifles=[], openId=null, readOnly=false;
-let riflesDirty=false,riflesTimer=null,riflesSaving=Promise.resolve(),riflesVer=0;
+let riflesDirty=false,riflesSaving=Promise.resolve(),riflesVer=0;
 let photos=[], uploading=0, importMsg=null;
 const isMine=id=>{const m=meta.get(id);return !m||m.mine;};
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g,"");
 const personName=id=>{const p=people.find(x=>x.id===id);return p?p.name:"Unknown";};
-const ver={}, saving={}, timers={};
-let brassVer=0,brassSaving=Promise.resolve(),brassTimer=null,brassDirty=false;
+const ver={}, saving={};
+let brassVer=0,brassSaving=Promise.resolve(),brassDirty=false;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function blankComp(){return {type:"",mfr:""};}
 function newGroup(prev){
@@ -6940,23 +6940,21 @@ function queueSave(id){
   if(readOnly||!isMine(id))return;
   ver[id]=(ver[id]||0)+1;const my=ver[id];
   setSaveState("Saving…");
-  clearTimeout(timers[id]);
-  timers[id]=setTimeout(()=>{
-    saving[id]=(saving[id]||Promise.resolve()).then(()=>{
+  RB_LATER("load:"+id,"/api/loads/"+id,500,()=>{const L=loads.get(id);if(!L)return null;stampMade(L);return {data:clone(L)};},()=>{
+    return saving[id]=(saving[id]||Promise.resolve()).then(()=>{
       const L=loads.get(id);if(!L)return;stampMade(L);
       if(window.TRAJ_AMMO)TRAJ_AMMO(ammo); // a recipe's bullet length reaches Shooting profiles using its ammo
       return API.put("/api/loads/"+id,{data:clone(L)});
     }).then(r=>{if(ver[id]===my){delete ver[id];saveSay("saveState",r);RB_BAR.clear("load:"+id);}},e=>{delete ver[id];onWriteError(e,"load:"+id);saveSay("saveState",null);});
-  },500);
+  });
 }
 function queueBrass(){
   if(readOnly)return;
   brassDirty=true;brassVer++;const my=brassVer;
-  clearTimeout(brassTimer);
-  brassTimer=setTimeout(()=>{
-    brassSaving=brassSaving.then(()=>API.put("/api/doc/brass",{data:{rows:clone(brass)}}))
+  RB_LATER("brass","/api/doc/brass",600,()=>({data:{rows:clone(brass)}}),()=>{
+    return brassSaving=brassSaving.then(()=>API.put("/api/doc/brass",{data:{rows:clone(brass)}}))
       .then(()=>{if(brassVer===my){brassDirty=false;RB_BAR.clear("brass");}},e=>{brassDirty=false;onWriteError(e,"brass");});
-  },600);
+  });
 }
 
 /* ---------- list view ---------- */
@@ -7074,14 +7072,14 @@ function drawCompare(box){
 }
 /* ---------- rifles (own tab) ---------- */
 let riflesLoaded=false; // 2.43.26: nothing in Gear & Ranges is saved until its lists have loaded
+const riflesBody=()=>({data:{rows:JSON.parse(JSON.stringify(rifles)),scopes:JSON.parse(JSON.stringify(scopes)),parts:JSON.parse(JSON.stringify(parts)),cans:JSON.parse(JSON.stringify(cans)),inventory:JSON.parse(JSON.stringify(inv)),mags:JSON.parse(JSON.stringify(mags)),gnotes:JSON.parse(JSON.stringify(gnotes)),serialLock:SER.on}});
 function queueRifles(){
   if(!riflesLoaded&&!window.GUEST){if(window.console)console.warn("Not saving Gear & Ranges: it hasn't loaded yet.");return;}
   riflesDirty=true;riflesVer++;const my=riflesVer;
-  clearTimeout(riflesTimer);
-  riflesTimer=setTimeout(()=>{
-    riflesSaving=riflesSaving.then(()=>API.put("/api/doc/rifles",{data:{rows:JSON.parse(JSON.stringify(rifles)),scopes:JSON.parse(JSON.stringify(scopes)),parts:JSON.parse(JSON.stringify(parts)),cans:JSON.parse(JSON.stringify(cans)),inventory:JSON.parse(JSON.stringify(inv)),mags:JSON.parse(JSON.stringify(mags)),gnotes:JSON.parse(JSON.stringify(gnotes)),serialLock:SER.on}}))
+  RB_LATER("rifles","/api/doc/rifles",600,riflesBody,()=>{
+    return riflesSaving=riflesSaving.then(()=>API.put("/api/doc/rifles",riflesBody()))
       .then(r=>{if(riflesVer===my){riflesDirty=false;saveSay("rifleState",r);RB_BAR.clear("rifles");}},e=>{riflesDirty=false;onWriteError(e,"rifles");saveSay("rifleState",null);});
-  },600);
+  });
   const el=$("rifleState");if(el)el.textContent="Saving…";
 }
 function syncRifleIntoLoads(r){
@@ -7412,7 +7410,7 @@ function rifleRounds(r){
   return {base,trip,nTrips,dev,train,nTrain,total,life,pct,since:cl?since:null,due:!!(cl&&every>0&&since>=every)};
 }
 /* ---------- factory ammo (Gear & Ranges tab): for people who shoot store-bought ammo ---------- */
-let ammo=[],ammoDirty=false,ammoTimer=null,ammoSaving=Promise.resolve(),ammoVer=0,ammoOpen=null,gunArea="guns",ammoCat=false,ammoCatQ="";
+let ammo=[],ammoDirty=false,ammoSaving=Promise.resolve(),ammoVer=0,ammoOpen=null,gunArea="guns",ammoCat=false,ammoCatQ="";
 /* Popular factory loads, copied from each maker's own product pages (checked Oct 13, 2026). BC is the maker's G1 (and G7 where published).
    Hornady BCs are their Doppler-measured Mach 2.25 values. Handgun makers don't publish BCs, so those are left blank.
    Exception: Federal XM33C (50 BMG) velocity is from a dealer's copy of Federal's specs; its own page couldn't be reached.
@@ -7652,9 +7650,9 @@ function drawRelAdd(box,lid,done){
   draw();
 }
 function queueAmmo(){
-  ammoDirty=true;ammoVer++;const my=ammoVer;clearTimeout(ammoTimer);
-  ammoTimer=setTimeout(()=>{ammoSaving=ammoSaving.then(()=>API.put("/api/doc/ammo",{data:{rows:JSON.parse(JSON.stringify(ammo))}}))
-    .then(r=>{if(ammoVer===my){ammoDirty=false;saveSay("rifleState",r);RB_BAR.clear("ammo");}},e=>{ammoDirty=false;onWriteError(e,"ammo");saveSay("rifleState",null);});},600);
+  ammoDirty=true;ammoVer++;const my=ammoVer;
+  RB_LATER("ammo","/api/doc/ammo",600,()=>({data:{rows:JSON.parse(JSON.stringify(ammo))}}),()=>{return ammoSaving=ammoSaving.then(()=>API.put("/api/doc/ammo",{data:{rows:JSON.parse(JSON.stringify(ammo))}}))
+    .then(r=>{if(ammoVer===my){ammoDirty=false;saveSay("rifleState",r);RB_BAR.clear("ammo");}},e=>{ammoDirty=false;onWriteError(e,"ammo");saveSay("rifleState",null);});});
   const el=$("rifleState");if(el)el.textContent="Saving…";
   if(window.TRAJ_AMMO)TRAJ_AMMO(ammo);
 }
@@ -9173,7 +9171,7 @@ function renderScopes(root){
 }
 
 /* ---------- components: saved bullets, powders and primers (Components tab) ---------- */
-let comps={bullets:[],powders:[],primers:[],brass:[],cartridges:[]},compsDirty=false,compsTimer=null,compsSaving=Promise.resolve(),compsVer=0;
+let comps={bullets:[],powders:[],primers:[],brass:[],cartridges:[]},compsDirty=false,compsSaving=Promise.resolve(),compsVer=0;
 let compKind="bullets",compOpen=null,compReturn=null,compReturnAmmo=null;
 /* popular reloading powders: maker, name, kind (Ball = spherical; Extruded = stick). Pick one under Components → Powders, or let the recipe suggest it. */
 const POWDER_LIST=[["Hodgdon","H4350","Extruded"],["Hodgdon","H4831SC","Extruded"],["Hodgdon","H4831","Extruded"],["Hodgdon","H1000","Extruded"],["Hodgdon","Retumbo","Extruded"],["Hodgdon","H50BMG","Extruded"],["Hodgdon","Varget","Extruded"],["Hodgdon","H4895","Extruded"],["Hodgdon","H4198","Extruded"],["Hodgdon","H322","Extruded"],["Hodgdon","Benchmark","Extruded"],["Hodgdon","H4227","Extruded"],["Hodgdon","H335","Ball"],["Hodgdon","BL-C(2)","Ball"],["Hodgdon","H380","Ball"],["Hodgdon","H414","Ball"],["Hodgdon","US 869","Ball"],["Hodgdon","CFE 223","Ball"],["Hodgdon","CFE BLK","Ball"],["Hodgdon","CFE Pistol","Ball"],["Hodgdon","Superformance","Ball"],["Hodgdon","LEVERevolution","Ball"],["Hodgdon","H110","Ball"],["Hodgdon","Lil'Gun","Ball"],["Hodgdon","HS-6","Ball"],["Hodgdon","HP-38","Ball"],["Hodgdon","Titegroup","Flake"],["Hodgdon","Clays","Flake"],["Hodgdon","Universal","Flake"],["Hodgdon","Longshot","Flake"],["Hodgdon","Trail Boss","Flake"],["IMR","IMR 3031","Extruded"],["IMR","IMR 4064","Extruded"],["IMR","IMR 4166","Extruded"],["IMR","IMR 4198","Extruded"],["IMR","IMR 4227","Extruded"],["IMR","IMR 4320","Extruded"],["IMR","IMR 4350","Extruded"],["IMR","IMR 4451","Extruded"],["IMR","IMR 4831","Extruded"],["IMR","IMR 4895","Extruded"],["IMR","IMR 7828","Extruded"],["IMR","IMR 7977","Extruded"],["IMR","IMR 8133","Extruded"],["IMR","IMR 8208 XBR","Extruded"],["IMR","IMR Red","Flake"],["IMR","IMR Green","Flake"],["IMR","IMR Blue","Flake"],["IMR","IMR Target","Flake"],["IMR","IMR Unequal","Flake"],["Winchester","748","Ball"],["Winchester","760","Ball"],["Winchester","StaBALL 6.5","Ball"],["Winchester","StaBALL Match","Ball"],["Winchester","StaBALL HD","Ball"],["Winchester","296","Ball"],["Winchester","231","Ball"],["Winchester","244","Ball"],["Winchester","WST","Ball"],["Winchester","Super Handicap","Ball"],["Winchester","AutoComp","Ball"],["Alliant","Reloder 7","Extruded"],["Alliant","Reloder 10X","Extruded"],["Alliant","Reloder 15","Extruded"],["Alliant","Reloder TS 15.5","Extruded"],["Alliant","Reloder 16","Extruded"],["Alliant","Reloder 17","Extruded"],["Alliant","Reloder 19","Extruded"],["Alliant","Reloder 22","Extruded"],["Alliant","Reloder 23","Extruded"],["Alliant","Reloder 25","Extruded"],["Alliant","Reloder 26","Extruded"],["Alliant","Reloder 33","Extruded"],["Alliant","Reloder 50","Extruded"],["Alliant","AR-Comp","Extruded"],["Alliant","Power Pro 1200-R","Ball"],["Alliant","Power Pro 2000-MR","Ball"],["Alliant","Power Pro 4000-MR","Ball"],["Alliant","Power Pro 300-MP","Ball"],["Alliant","Power Pro Varmint","Ball"],["Alliant","2400","Extruded"],["Alliant","Bullseye","Flake"],["Alliant","Red Dot","Flake"],["Alliant","Green Dot","Flake"],["Alliant","Unique","Flake"],["Alliant","Herco","Flake"],["Alliant","Blue Dot","Flake"],["Alliant","Power Pistol","Flake"],["Alliant","Sport Pistol","Flake"],["Alliant","BE-86","Flake"],["Alliant","e3","Flake"],["Alliant","American Select","Flake"],["Alliant","20/28","Flake"],["Alliant","Steel","Flake"],["Alliant","360","Flake"],["Alliant","410","Flake"],["Accurate","2015","Extruded"],["Accurate","2495","Extruded"],["Accurate","4064","Extruded"],["Accurate","4350","Extruded"],["Accurate","5744","Extruded"],["Accurate","LT-30","Extruded"],["Accurate","LT-32","Extruded"],["Accurate","2200","Ball"],["Accurate","2230","Ball"],["Accurate","2460","Ball"],["Accurate","2520","Ball"],["Accurate","2700","Ball"],["Accurate","MagPro","Ball"],["Accurate","1680","Ball"],["Accurate","No. 2","Ball"],["Accurate","No. 5","Ball"],["Accurate","No. 7","Ball"],["Accurate","No. 9","Ball"],["Ramshot","TAC","Ball"],["Ramshot","Big Game","Ball"],["Ramshot","Hunter","Ball"],["Ramshot","Magnum","Ball"],["Ramshot","LRT","Ball"],["Ramshot","X-Terminator","Ball"],["Ramshot","Enforcer","Ball"],["Ramshot","Silhouette","Ball"],["Ramshot","True Blue","Ball"],["Ramshot","Zip","Ball"],["Ramshot","Competition","Ball"],["Vihtavuori","N110","Extruded"],["Vihtavuori","N120","Extruded"],["Vihtavuori","N130","Extruded"],["Vihtavuori","N133","Extruded"],["Vihtavuori","N135","Extruded"],["Vihtavuori","N140","Extruded"],["Vihtavuori","N150","Extruded"],["Vihtavuori","N160","Extruded"],["Vihtavuori","N165","Extruded"],["Vihtavuori","N170","Extruded"],["Vihtavuori","N540","Extruded"],["Vihtavuori","N550","Extruded"],["Vihtavuori","N555","Extruded"],["Vihtavuori","N560","Extruded"],["Vihtavuori","N565","Extruded"],["Vihtavuori","N570","Extruded"],["Vihtavuori","24N41","Extruded"],["Vihtavuori","20N29","Extruded"],["Vihtavuori","N310","Extruded"],["Vihtavuori","N320","Extruded"],["Vihtavuori","N330","Extruded"],["Vihtavuori","N340","Extruded"],["Vihtavuori","N350","Extruded"],["Vihtavuori","3N37","Extruded"],["Vihtavuori","3N38","Extruded"],["Norma","201","Extruded"],["Norma","203-B","Extruded"],["Norma","204","Extruded"],["Norma","URP","Extruded"],["Norma","MRP","Extruded"],["Norma","MRP-2","Extruded"],
@@ -9225,12 +9223,11 @@ function lotLoaded(c){return (num(c.firedBase)||0)+lotBatches(c.id).length;}
 const RECIPE_KEY={bullets:"bullet",powders:"powder",primers:"primer",brass:"case"};
 function queueComps(){
   compsDirty=true;compsVer++;const my=compsVer;
-  clearTimeout(compsTimer);
-  compsTimer=setTimeout(()=>{
+  RB_LATER("comps","/api/doc/components",600,()=>({data:JSON.parse(JSON.stringify(comps))}),()=>{
     if(window.TRAJ_AMMO)TRAJ_AMMO(ammo); // a saved bullet's length reaches Shooting profiles using it
-    compsSaving=compsSaving.then(()=>API.put("/api/doc/components",{data:JSON.parse(JSON.stringify(comps))}))
+    return compsSaving=compsSaving.then(()=>API.put("/api/doc/components",{data:JSON.parse(JSON.stringify(comps))}))
       .then(r=>{if(compsVer===my){compsDirty=false;saveSay("compState",r);RB_BAR.clear("comps");}},e=>{compsDirty=false;onWriteError(e,"comps");saveSay("compState",null);});
-  },600);
+  });
   const el=$("compState");if(el)el.textContent="Saving…";
 }
 function setComps(d){comps={bullets:[],powders:[],primers:[],brass:[],cartridges:[],...(d||{})};["bullets","powders","primers","brass","cartridges"].forEach(k=>{if(!Array.isArray(comps[k]))comps[k]=[];});
@@ -10041,11 +10038,11 @@ document.querySelectorAll("#compTabs [data-ck]").forEach(b=>b.addEventListener("
 document.getElementById("compHeadBack").addEventListener("click",()=>{compOpen=null;compAdding=false;renderComps();window.scrollTo(0,0);});
 
 /* ---------- reloading notes (Reloading → Notes): free-form notes that aren't about one load ---------- */
-let notes=[],notesDirty=false,notesTimer=null,notesSaving=Promise.resolve(),notesVer=0,noteOpen=null,notesQ="";
+let notes=[],notesDirty=false,notesSaving=Promise.resolve(),notesVer=0,noteOpen=null,notesQ="";
 function queueNotes(){
-  notesDirty=true;notesVer++;const my=notesVer;clearTimeout(notesTimer);
-  notesTimer=setTimeout(()=>{notesSaving=notesSaving.then(()=>API.put("/api/doc/notes",{data:{rows:JSON.parse(JSON.stringify(notes))}}))
-    .then(r=>{if(notesVer===my){notesDirty=false;saveSay("rnState",r);RB_BAR.clear("notes");}},e=>{notesDirty=false;onWriteError(e,"notes");saveSay("rnState",null);});},600);
+  notesDirty=true;notesVer++;const my=notesVer;
+  RB_LATER("notes","/api/doc/notes",600,()=>({data:{rows:JSON.parse(JSON.stringify(notes))}}),()=>{return notesSaving=notesSaving.then(()=>API.put("/api/doc/notes",{data:{rows:JSON.parse(JSON.stringify(notes))}}))
+    .then(r=>{if(notesVer===my){notesDirty=false;saveSay("rnState",r);RB_BAR.clear("notes");}},e=>{notesDirty=false;onWriteError(e,"notes");saveSay("rnState",null);});});
   const el=$("rnState");if(el)el.textContent="Saving…";
 }
 function notesEditing(){const a=document.activeElement,r=$("rnRoot");return !!(a&&r&&r.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName));}
@@ -13720,7 +13717,7 @@ function renderDetail(){
   }
   $("dupLoad").addEventListener("click",duplicateLoad);
   if(canEdit)$("delLoad").addEventListener("click",()=>{
-    const id=openId,keep=loads.get(id),km=meta.get(id);loads.delete(id);meta.delete(id);clearTimeout(timers[id]);delete ver[id];pendingDel.add(id);
+    const id=openId,keep=loads.get(id),km=meta.get(id);loads.delete(id);meta.delete(id);RB_LATER_DROP("load:"+id);delete ver[id];pendingDel.add(id);
     closeLoad();
     RB_UNDO("Deleted "+(keep&&keep.title||"load"),()=>{pendingDel.delete(id);loads.set(id,keep);meta.set(id,km);queueSave(id);if(!openId)renderList();},
       ()=>{(saving[id]||Promise.resolve()).then(()=>API.del("/api/loads/"+id)).catch(onWriteError).finally(()=>pendingDel.delete(id));});
@@ -14109,22 +14106,22 @@ let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>
 
 /* ---------- data from the server ---------- */
 /* ---------- range trips (shown on a Trajectory load): where, conditions, rounds, notes and target photos ---------- */
-let tripsClear=false; // the next save drops a lot of trips on purpose (a profile was deleted)
-let trips=[],tripsDirty=false,tripsTimer=null,tripsSaving=Promise.resolve(),tripsVer=0,tripsLoaded=false;
+let tripsSent=false,tripsClear=false; // the next save drops a lot of trips on purpose (a profile was deleted)
+let trips=[],tripsDirty=false,tripsSaving=Promise.resolve(),tripsVer=0,tripsLoaded=false;
 let tripOpen=null,tripTraj=null,tripPhotos=[],tripUploading=0;
 /* The open trip's photos (2.55.91): "loading", "ok" (just now from the server), "saved" (no signal: this device's copy, maybe an
    older one) or "failed" (couldn't load). TPH.sum is the trip's saved results when it was opened, and TPH.was the results of the
    photos that came. Until they're "ok", the saved results only change by what's changed here. */
 let TRIP_NEW=null,TPH={st:"ok",sum:null,was:null,ids:[]};
 function setTrips(d){trips=d&&Array.isArray(d.trips)?d.trips:[];}
-function tripsBody(){const b={data:{trips:JSON.parse(JSON.stringify(trips))}};if(tripsClear){b.clear=["trips"];tripsClear=false;}return b;}
+function tripsBody(){const b={data:{trips:JSON.parse(JSON.stringify(trips))}};if(tripsClear){b.clear=["trips"];tripsClear=false;tripsSent=true;}return b;}
 function queueTrips(){
   tripsDirty=true;tripsVer++;const my=tripsVer;
-  clearTimeout(tripsTimer);
-  tripsTimer=setTimeout(()=>{
-    tripsSaving=tripsSaving.then(()=>API.put("/api/doc/trips",tripsBody()))
-      .then(r=>{if(tripsVer===my){tripsDirty=false;saveSay("tripState",r);RB_BAR.clear("trips");}},e=>{tripsDirty=false;onWriteError(e,"trips");saveSay("tripState",null);});
-  },600);
+  // tripsSent: a save that empties the list on purpose, not answered yet, still says so if the page closes
+  RB_LATER("trips","/api/doc/trips",600,()=>Object.assign({data:{trips:JSON.parse(JSON.stringify(trips))}},tripsClear||tripsSent?{clear:["trips"]}:{}),()=>{
+    return tripsSaving=tripsSaving.then(()=>API.put("/api/doc/trips",tripsBody()))
+      .then(r=>{if(tripsVer===my){tripsDirty=false;saveSay("tripState",r);RB_BAR.clear("trips");}},e=>{tripsDirty=false;onWriteError(e,"trips");saveSay("tripState",null);}).then(()=>{tripsSent=false;});
+  });
   const el=$("tripState");if(el)el.textContent="Saving…";
   if(window.RB_TRAJ)RB_TRAJ.listChanged();
 }
@@ -15201,7 +15198,7 @@ function renderTrips(){
   if(pr)pr.addEventListener("click",()=>{
     // make sure the latest changes are on the server first, then open the PDF
     const ios=RB_IOS_PWA(),w=ios?null:window.open("about:blank","_blank");const url="/api/trips/"+encodeURIComponent(t.id)+"/report.pdf";
-    clearTimeout(tripsTimer);
+    RB_LATER_DROP("trips");
     tripsSaving=tripsSaving.then(()=>API.put("/api/doc/trips",tripsBody())).then(()=>{tripsDirty=false;const el=$("tripState");if(el)el.textContent="Saved";});
     tripsSaving.then(()=>{if(ios)RB_PDF(url,"RangeBook-trip-"+String(t.date||"").replace(/[^0-9-]/g,"")+".pdf");else if(w)w.location.href=url;else location.href=url;},e=>{if(w)w.close();onWriteError(e);});
   });
@@ -15442,7 +15439,7 @@ window.RB_TRIPS={
    {v:1, sessions:[{id, date, name, gunId, ammo, place, notes, created, updated,
                     strings:[{id, name, at, shots:[fps], ammoF, air:{tempF, rh, hpa, dAlt}}]}]} */
 window.RB_TESTING=(function(){
-  let D={v:1,sessions:[]},loaded=false,loading=null,dirty=0,saveT=null,saving=Promise.resolve(),open=null,msg="";
+  let D={v:1,sessions:[]},loaded=false,loading=null,dirty=0,saving=Promise.resolve(),open=null,msg="";
   const norm=d=>{const o={v:1,sessions:d&&Array.isArray(d.sessions)?d.sessions:[]};
     o.sessions=o.sessions.filter(s=>s&&s.id);o.sessions.forEach(s=>{if(!Array.isArray(s.strings))s.strings=[];});return o;};
   // what's on the server, plus any session made here before it loaded (so a save never drops the ones already there)
@@ -15452,11 +15449,11 @@ window.RB_TESTING=(function(){
       D=S2;loaded=true;}).catch(()=>{}).then(()=>{loading=null;});
     return loading;}
   const ready=()=>loaded?Promise.resolve():load(),again=()=>{if(!loaded||dirty)return Promise.resolve();loaded=false;return load();};
-  function save(){dirty++;const my=dirty;clearTimeout(saveT);state("Saving…");
+  function save(){dirty++;const my=dirty;state("Saving…");
     // not saved until the list has come from the server, so this device's copy can't replace one it hasn't seen
     if(!loaded){load().then(()=>{if(loaded)save();else state("Not saved yet: no connection. Keep Range Book open and it saves when it can.");});return;}
-    saveT=setTimeout(()=>{saving=saving.then(()=>API.put("/api/doc/testing",{data:JSON.parse(JSON.stringify(D))}))
-      .then(r=>{if(dirty===my){dirty=0;state(r&&r.queued?WAITING:"Saved");RB_BAR.clear("testing");}},e=>{dirty=0;state("Not saved");onWriteError(e,"testing");});},500);}
+    RB_LATER("testing","/api/doc/testing",500,()=>({data:JSON.parse(JSON.stringify(D))}),()=>{return saving=saving.then(()=>API.put("/api/doc/testing",{data:JSON.parse(JSON.stringify(D))}))
+      .then(r=>{if(dirty===my){dirty=0;state(r&&r.queued?WAITING:"Saved");RB_BAR.clear("testing");}},e=>{dirty=0;state("Not saved");onWriteError(e,"testing");});});}
   function state(t){msg=t;const e=$("tsState");if(e)e.textContent=t;}
   const sorted=()=>D.sessions.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.created||0)-(a.created||0));
   const gunName=id=>{const r=rifles.find(x=>x.id===id);return r?(r.name||"Unnamed gun"):"";};
@@ -16035,6 +16032,40 @@ const OFF=(()=>{
 })();
 // who this page is signed in as: the server refuses it if someone else has signed in on this device since (in another tab, say)
 window.RB_H=()=>window.RB_UID!=null&&!window.GUEST?{"X-RB-User":String(window.RB_UID)}:{};
+/* Saves that wait a moment after you type (2.55.96). RB_LATER(key,url,ms,body,send): send() runs after ms (again from the start
+   with each change) and settles once the save is answered; body() is what it would save right now, with nothing changed by
+   asking. Closing the page, or a phone putting it away, doesn't wait for any of that: whatever hasn't been answered yet is
+   written down at once in this browser (localStorage, the only thing a closing page can count on), and goes into the waiting
+   changes the next time this person opens Range Book here. Once a save is answered, its note is thrown away. */
+const LATER=new Map(),TABID=Math.random().toString(36).slice(2,9),NOTED=new Map();let LEFT=false;
+const noteKey=()=>"rb.last."+window.RB_UID+"."+TABID;
+function noteWrite(){try{if(NOTED.size)localStorage.setItem(noteKey(),JSON.stringify([...NOTED.values()]));else localStorage.removeItem(noteKey());return true;}catch(e){return false;}}
+window.RB_LATER=function(key,url,ms,body,send){let e=LATER.get(key);if(!e)LATER.set(key,e={key,n:0});clearTimeout(e.timer);e.n++;e.url=url;e.body=body;e.at=Date.now();
+  e.go=()=>{clearTimeout(e.timer);e.timer=null;const n=e.n,done=()=>{if(e.n!==n)return;if(LATER.get(key)===e)LATER.delete(key);if(NOTED.delete(e.url))noteWrite();};
+    let p;try{p=send();}catch(x){p=null;}Promise.resolve(p).then(done,done);};
+  e.timer=setTimeout(e.go,ms);};
+window.RB_LATER_DROP=key=>{const e=LATER.get(key);if(!e)return;clearTimeout(e.timer);LATER.delete(key);if(NOTED.delete(e.url))noteWrite();};
+// send everything that's waiting now, without the pause
+window.RB_LATER_GO=()=>{for(const e of [...LATER.values()])if(e.timer)e.go();};
+// the same, and wait for the answers (or max ms): before a reload the app does itself
+window.RB_SETTLE=async max=>{const t0=Date.now();RB_LATER_GO();await new Promise(r=>setTimeout(r,60));while((LATER.size||(window.RB_BUSY&&RB_BUSY()))&&Date.now()-t0<(max||8000))await new Promise(r=>setTimeout(r,60));};
+function leaving(){if(LEFT||window.GUEST||window.RB_UID==null||!LATER.size)return;
+  for(const e of LATER.values()){if(DOC_RE.test(e.url)&&!DOC_GOT.has(e.url))continue;let b=null;try{b=e.body();if(b&&b.data&&DOC_RE.test(e.url))b=docGone(e.url,b);}catch(x){b=null;}
+    if(b&&b.data)NOTED.set(e.url,{url:e.url,body:b,t:e.at});}
+  // too much for this browser to write down at once: the smaller ones at least
+  if(!noteWrite()){const all=[...NOTED.values()].sort((a,b)=>JSON.stringify(a).length-JSON.stringify(b).length);while(all.length){all.pop();try{localStorage.setItem(noteKey(),JSON.stringify(all));break;}catch(x){}}}
+  RB_LATER_GO();}
+window.addEventListener("pagehide",leaving);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")leaving();});
+// what was written down when this person last left, into the waiting changes; before anything is loaded, so it's on screen too
+async function lastBack(){if(window.RB_UID==null)return;const pre="rb.last."+window.RB_UID+".";let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(pre)&&k!==noteKey());}catch(e){return;}
+  const L=[];for(const k of ks){try{const a=JSON.parse(localStorage.getItem(k));if(Array.isArray(a))a.forEach(e=>{if(e&&MERGE_RE.test(e.url)&&e.body&&e.body.data)L.push(e);});}catch(e){}}
+  L.sort((a,b)=>a.t-b.t);let ok=true;
+  for(const e of L){lastState="wait";const base=baseOf(await verOf(e.url));
+    // changed here after that, and still waiting: that one already has it
+    const q=(await OFF.queue()).find(x=>x.method==="PUT"&&x.url===e.url&&!(x.body&&"base" in x.body));if(q&&q.t>=e.t)continue;
+    const w=await enqueue("PUT",e.url,base===undefined?Object.assign({},e.body,{base:null}):e.body,e.t);if(!w||!(await OFF.queue()).some(x=>x.url===e.url))ok=false;}
+  if(ok)for(const k of ks)try{localStorage.removeItem(k);}catch(e){}}
+function lastForget(){LEFT=true;LATER.clear();NOTED.clear();try{Object.keys(localStorage).filter(k=>k.startsWith("rb.last."+window.RB_UID+".")).forEach(k=>localStorage.removeItem(k));}catch(e){}}
 const NOQUEUE=/^\/api\/(login|logout|me|admin|public|export|vault|trash)/;
 /* ---------- merging saves from several devices (the server side is merge.js) ----------
    Every save of a document or recipe also sends the version what's on screen was made from: what this device last
@@ -16210,9 +16241,9 @@ async function flushQueue(force){
   })().finally(()=>{flushing=null;});
   return flushing;
 }
-async function enqueue(method,url,body){
+async function enqueue(method,url,body,at){
   const q=await OFF.queue();
-  const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
+  const e={method,url,body,t:at||Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
   if(MERGE_RE.test(url)&&(method==="DELETE"||(method==="PUT"&&body&&("data" in body)&&!("base" in body))))SAVED.set(url,{n:++saveNo,data:method==="DELETE"?undefined:JSON.parse(JSON.stringify(body.data)),wait:true});
   if(method==="POST"&&(/\/photos$/.test(url)||url==="/api/live")){e.tmp=tmpId();}
   if(method==="PUT"){const same=q.find(x=>x.method==="PUT"&&x.url===url&&!(x.body&&"base" in x.body));
@@ -16676,9 +16707,10 @@ function changePasswordScreen(user){
   $("cpForm").addEventListener("submit",async e=>{e.preventDefault();if(await submitPassword("cp")){const r=await API.get("/api/me");route(r.user);}});
 }
 async function signOut(){
+  await RB_SETTLE(4000); // something typed just now is saved, or counted below
   const left=(await OFF.queue()).length+(await OFF.refused()).filter(e=>!e.grp).length;
   if(left&&!confirmSignOut){confirmSignOut=true;const b=document.getElementById("moreSignOutLbl");if(b)b.textContent="Tap again: "+left+" unsynced change"+(left===1?"":"s")+" will be lost";const s2=document.getElementById("signOut");if(s2)s2.textContent="Tap again to lose "+left+" unsynced";return;}
-  try{await API.post("/api/logout");}catch(e){}await OFF.clear();VERS={};
+  try{await API.post("/api/logout");}catch(e){}await OFF.clear();VERS={};lastForget();
   try{localStorage.removeItem("rb.vaultOffline");indexedDB.deleteDatabase("rangebook-vault");}catch(e){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
   location.reload();}
@@ -17061,8 +17093,7 @@ function setupPullRefresh(){
     if(keep()){try{await Promise.all([RB_SNAPR.refresh(),new Promise(r=>setTimeout(r,700))]);}catch(e){}
       txt.textContent="Up to date";el.classList.remove("busy");await new Promise(r=>setTimeout(r,700));busy=false;hide();return;}
     try{if(window.RB_UNDO_FLUSH)RB_UNDO_FLUSH();}catch(e){}
-    await new Promise(r=>setTimeout(r,1000));                              // the app saves typing after a short pause (under a second)
-    const t0=Date.now();while(window.RB_BUSY&&RB_BUSY()&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,150));
+    await Promise.all([RB_SETTLE(8000),new Promise(r=>setTimeout(r,500))]);  // anything just typed is saved first
     location.reload();
   }
 }
@@ -17133,7 +17164,7 @@ const RUN_VER=(()=>{const m=document.querySelector('meta[name="rb-version"]'),v=
 let UPD_VER=null,updChecked=0;
 let updDismissed=null;
 function showUpdReady(){if(!UPD_VER||updDismissed===UPD_VER)return;$("updText").innerHTML='A new version of Range Book (<b>'+esc(UPD_VER)+'</b>) is ready.';$("updReload").hidden=false;$("updSee").hidden=true;$("updBanner").hidden=false;}
-function reloadForUpdate(){try{if(window.RB_UNDO_FLUSH)RB_UNDO_FLUSH();}catch(e){}setTimeout(()=>location.reload(),150);}
+function reloadForUpdate(){try{if(window.RB_UNDO_FLUSH)RB_UNDO_FLUSH();}catch(e){}const b=$("updReload");if(b){b.disabled=true;b.textContent="Saving…";}RB_SETTLE(8000).then(()=>location.reload());}
 let updRetry=null,updFails=0;
 async function checkUpdate(resume){
   if(!RUN_VER||!navigator.onLine)return;const now=Date.now();if(!resume&&now-updChecked<50000)return;updChecked=now;
@@ -17181,7 +17212,7 @@ function setupImport(){
     out.innerHTML='<div class="banner" role="status"><p style="margin:0 0 6px"><b>'+(any?'Imported':'Nothing new to import')+'</b> from '+esc(f.name)+(R.from&&R.from.name?' ('+esc(R.from.name)+(R.made?', '+esc(fmtRelDate(String(R.made).slice(0,10))):'')+')':'')+'.</p>'+
       (lines.length?'<ul style="margin:0;padding-left:20px">'+lines.join("")+'</ul>':'')+(R.kind==="excel"?'<p class="note" style="margin:6px 0 0">Excel files don\'t carry photos. Use a backup file to bring photos along.</p>':'')+
       (any?'<div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="impReload">Show my imported data</button></div>':'')+'</div>';
-    const b=$("impReload");if(b)b.addEventListener("click",()=>location.reload());
+    const b=$("impReload");if(b)b.addEventListener("click",()=>RB_SETTLE(4000).then(()=>location.reload()));
   });
 }
 async function loadChangelog(){
@@ -17265,6 +17296,7 @@ async function startApp(user,api){
   document.querySelectorAll("#themeCamo [data-camo]").forEach(b=>b.addEventListener("click",()=>applyTheme(Object.assign({},THEME,{camo:b.dataset.camo}),true)));
   document.querySelectorAll("#textSize [data-fs]").forEach(b=>b.addEventListener("click",()=>applyTheme(Object.assign({},THEME,{fs:b.dataset.fs}),true)));
   // two more tries when the server answers with an error (it may be restarting) or can't be reached
+  if(!GUEST)await lastBack();
   const getFirst=async url=>{for(let i=0;;i++){try{return await A.get(url);}catch(e){if(GUEST||i>1||(e.status&&e.status<500&&e.status!==408&&e.status!==429))return null;await new Promise(r=>setTimeout(r,i?1800:600));}}};
   // the account's preferences (theme, units) arrive with the calculator data, so the app starts in the right units
   let calc=null;{const [pr,cr]=await Promise.all([GUEST?Promise.resolve(null):getFirst("/api/doc/prefs"),getFirst("/api/doc/calc")]);docShown("/api/doc/prefs",pr);docShown("/api/doc/calc",cr);window.RB_CALC_MISSING=!GUEST&&!cr;
@@ -17309,8 +17341,8 @@ async function startApp(user,api){
   if(GUEST)calc=calc&&Array.isArray(calc.loads)&&calc.loads.length?calc:{guestFresh:true};
   // one save at a time, each a snapshot, like the other lists: with two on their way over a slow signal the older could land
   // last, and what was typed meanwhile counted as saved (2.55.82). RB_CALC_PENDING stays on until the newest save is done.
-  let saveT=null,saveN=0,savingC=Promise.resolve();
-  window.startTraj(calc,state=>{clearTimeout(saveT);window.RB_CALC_PENDING=true;const my=++saveN;saveT=setTimeout(()=>{savingC=savingC.then(()=>A.put("/api/doc/calc",{data:JSON.parse(JSON.stringify(state))})).then(()=>{if(window.RB_BAR)RB_BAR.clear("calc");},e=>{if(window.onWriteError)onWriteError(e,"calc");}).finally(()=>{if(my===saveN)window.RB_CALC_PENDING=false;});},800);});
+  let saveN=0,savingC=Promise.resolve();
+  window.startTraj(calc,state=>{window.RB_CALC_PENDING=true;const my=++saveN;RB_LATER("calc","/api/doc/calc",800,()=>({data:JSON.parse(JSON.stringify(state))}),()=>{return savingC=savingC.then(()=>A.put("/api/doc/calc",{data:JSON.parse(JSON.stringify(state))})).then(()=>{if(window.RB_BAR)RB_BAR.clear("calc");},e=>{if(window.onWriteError)onWriteError(e,"calc");}).finally(()=>{if(my===saveN)window.RB_CALC_PENDING=false;});});});
   REL=window.startReloading(A,user,showTab);
   // How to Use: every section folds (remembered on this device); the jump links and What's new open a folded one
   if(window.foldAll){foldAll($("panel-help"),"help");foldAll($("panel-account"),"acct");}
@@ -17355,10 +17387,7 @@ window.RB_PREFS_PEEK=async k=>{const url="/api/doc/prefs";if(GUEST||!DOC_GOT.has
     const j=await r.json(),v=await verOf(url);if(!j||!j.data||await wait())return null;
     for(const w of ["sent","seen"])if(rbPlain(v[w])){if(j.data[k]===undefined)delete v[w][k];else v[w][k]=JSON.parse(JSON.stringify(j.data[k]));}
     return {v:j.data[k]};}catch(e){return null;}};
-{let pt=null;const go=()=>{clearTimeout(pt);pt=null;if(!GUEST)API.put("/api/doc/prefs",{data:prefsData()}).catch(()=>{});};
-  window.RB_PREFS_SAVE=()=>{clearTimeout(pt);pt=setTimeout(go,300);};
-  // leaving the page with a change still waiting: send it now
-  window.addEventListener("pagehide",()=>{if(pt)go();});document.addEventListener("visibilitychange",()=>{if(document.hidden&&pt)go();});}
+window.RB_PREFS_SAVE=()=>{if(!GUEST)RB_LATER("prefs","/api/doc/prefs",300,()=>({data:prefsData()}),()=>API.put("/api/doc/prefs",{data:prefsData()}));};
 function betaNotice(then){
   const v=appVersion();let local=null;try{local=localStorage.getItem("rangebook.betaSeen");}catch(e){}
   // shown once ever (2.46): after that, only the small "updated to" note says a new version arrived
@@ -19984,7 +20013,7 @@ window.RB_CHTOOL=(function(){
     {id:"b-draw",name:"Draw to first shot",shots:1,dist:7,par:1.5,how:"One shot from the holster: a clean, quick draw."}];
   /* ----- the data ----- */
   const blank=()=>({v:2,drills:[],par:{},profiles:[],sessions:[]});
-  let T=blank(),loaded=false,loading=null,saveT=null,saving=Promise.resolve(),dirty=0;
+  let T=blank(),loaded=false,loading=null,saving=Promise.resolve(),dirty=0;
   function norm(d){const o=blank();if(!d||typeof d!=="object")return o;
     o.drills=Array.isArray(d.drills)?d.drills:[];o.par=d.par&&typeof d.par==="object"?d.par:{};
     o.profiles=Array.isArray(d.profiles)?d.profiles:[];o.sessions=Array.isArray(d.sessions)?d.sessions:[];
@@ -20020,8 +20049,8 @@ window.RB_CHTOOL=(function(){
   const saveData=()=>{const d=JSON.parse(JSON.stringify(T));if(FRESH.size){d.sessions=d.sessions.filter(x=>!freshSame(x));
       d.profiles=d.profiles.filter(x=>!freshSame(x)||d.sessions.some(q=>q.profileId===x.id));d.drills=d.drills.filter(x=>!freshSame(x)||d.sessions.some(q=>q.runs.some(r=>r.drill===x.id)));}
     return d;};
-  let clearNext=[]; // lists this save empties on purpose (the server keeps a list a save would empty otherwise)
-  function save(){dirty++;const my=dirty;clearTimeout(saveT);saveT=setTimeout(()=>{const clear=clearNext;clearNext=[];saving=saving.then(()=>API.put("/api/doc/training",clear.length?{data:saveData(),clear}:{data:saveData()})).then(()=>{if(dirty===my){dirty=0;if(window.RB_BAR)RB_BAR.clear("training");}},e=>{dirty=0;if(window.onWriteError)onWriteError(e,"training");});},400);changed();}
+  let clearSent=[],clearNext=[]; // lists this save empties on purpose (the server keeps a list a save would empty otherwise)
+  function save(){dirty++;const my=dirty;RB_LATER("training","/api/doc/training",400,()=>{const c=[...new Set(clearNext.concat(clearSent))];return c.length?{data:saveData(),clear:c}:{data:saveData()};},()=>{const clear=clearNext;clearNext=[];clearSent=clear;return saving=saving.then(()=>API.put("/api/doc/training",clear.length?{data:saveData(),clear}:{data:saveData()})).then(()=>{if(dirty===my){dirty=0;if(window.RB_BAR)RB_BAR.clear("training");}},e=>{dirty=0;if(window.onWriteError)onWriteError(e,"training");}).then(()=>{clearSent=[];});});changed();}
   const editing=()=>{const a=document.activeElement,r=$("trRoot");return !!(a&&r&&r.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));};
   const drills=()=>BUILT.map(b=>Object.assign({},b,{par:T.par[b.id]!==undefined?T.par[b.id]:b.par,built:true})).concat(T.drills.map(d=>Object.assign({},d)));
   const drillOf=id=>drills().find(d=>d.id===id)||null;
