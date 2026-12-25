@@ -1344,6 +1344,7 @@ body.tripspage #trajJump{display:none!important}
 .cmpwrap{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .cmppick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .delwin .delopt{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:stretch}.delwin .delopt .note{margin:0}.delwin .delopt .btn{white-space:normal}.awaylist{margin-top:16px}
+.pwbox.fixed{background:var(--sunk);cursor:pointer}.fixlock{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none;color:var(--muted)}.fixcart{display:inline-flex;align-items:center;gap:5px}.fixcart .fixlock{width:15px;height:15px}.fixedin{background:var(--sunk)}.fixpan{margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:10px}.fixpan[hidden]{display:none}.fixpan p{margin:0}.fixpan .btn{white-space:normal}.madewarn p{margin:0 0 8px}
 .trlist{margin:8px 0 12px}.trrow{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.trpic{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:var(--sunk)}.trtxt{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.trtxt .note:empty{display:none}.trrow .row{margin:0}
 .cmpwin .infosheet{max-width:640px;max-height:90vh;overflow-y:auto}
 @media(max-width:560px){.cmppick{grid-template-columns:1fr}}
@@ -2221,6 +2222,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Develop and Load</h3>
       <p>Each load has two views, switched at the top. <b>Develop</b> is for working it up: the recipe, ladder tests, ladder planner, summary, charts and target photos. <b>Load</b> is the finished load as a load sheet you can't edit: the charge and powder, bullet, primer, brass, trim length, COAL, bullet diameter, your manual's max and the gun, with the velocity and best group at that charge, <b>+ Profile</b>, and <b>Loaded rounds</b> for logging batches. To change anything on it, go back to Develop.</p>
       <p>When your groups show what works, tap <b>Lock and Load</b> next to that charge in the Summary (it also locks the load), or use <b>Create the load</b> at the bottom of Develop. A charge over your max, or one where you noted pressure signs (or anything above it), is never picked for you, and using one takes a second tap. That charge becomes the <b>working charge</b>: the load opens on <b>Load</b> from then on, and the charge is filled in for you when you log a batch, add the load to your ammo, work out the cost per round or send it to the calculator. To pick another, use <b>Ready to load it?</b> on Develop again.</p>
+      <p><b>A recipe with results keeps its parts.</b> Once you've entered a shot or a group size, logged a batch, or taken a ladder's components out of inventory, the cartridge, bullet, powder and primer are fixed. Tap one to make a <b>new recipe</b> with a different one (this one stays as it is), or <b>Fix a mistake</b> if it was entered wrong from the start; the recipe notes what it said before. Brass can still be changed. If a part ever doesn't match what a ladder or batch was made with, the recipe says so in red, with a button to put it back.</p>
       <p>Turn on <b>Locked</b> (on Develop) once a load is done. That locks the whole Develop page (recipe, groups, photos, sharing) except <b>Ready to load it?</b>, which moves to the top of the page so you can still pick a different working charge. A locked load can't be deleted, updating a component under Components leaves it alone, and you can still log batches on Load. Turn <b>Locked</b> off to make changes.</p>
       <p>In the recipe, the <b>bullet, primer, powder and brass</b> each have their own section with one box. Tap it to search or open a maker, with yours first; bullets are the ones that fit the cartridge. <b>Not listed? Type it yourself</b> is at the bottom of the list. A different powder or bullet clears the max charge, since it was for the old one. A saved bullet's weight, length, diameter and BC come from Components, so you change them in one place (then tap <b>Update</b> there).</p>
       <h3>Finding your way around a load</h3>
@@ -6941,7 +6943,7 @@ function queueSave(id){
   clearTimeout(timers[id]);
   timers[id]=setTimeout(()=>{
     saving[id]=(saving[id]||Promise.resolve()).then(()=>{
-      const L=loads.get(id);if(!L)return;
+      const L=loads.get(id);if(!L)return;stampMade(L);
       if(window.TRAJ_AMMO)TRAJ_AMMO(ammo); // a recipe's bullet length reaches Shooting profiles using its ammo
       return API.put("/api/loads/"+id,{data:clone(L)});
     }).then(r=>{if(ver[id]===my){delete ver[id];saveSay("saveState",r);RB_BAR.clear("load:"+id);}},e=>{delete ver[id];onWriteError(e,"load:"+id);saveSay("saveState",null);});
@@ -6986,7 +6988,7 @@ function renderList(){
       gs.forEach((g,i)=>{const mo=groupMoa(g);if(mo!=null&&(!best||mo<best.v))best={v:mo,g,i};const st=stats(g,L);if(st&&st.n>=3&&(!bestSd||st.sd<bestSd.sd))bestSd={sd:st.sd,g,i};});
       const bestTxt=[best?'<b>'+best.v.toFixed(2)+' MOA</b> at '+esc(gName(best.g,best.i)+chargeTag(L,best.g.charge)):'',bestSd?'<b>SD '+bestSd.sd.toFixed(1)+'</b> at '+esc(gName(bestSd.g,bestSd.i)+chargeTag(L,bestSd.g.charge)):''].filter(Boolean).join(' · ');
       const thumb=(m.photoUrl||m.photoId)?'<img alt="" loading="lazy" src="'+esc(m.photoUrl||("/api/photos/"+m.photoId))+'">':'<img alt="" loading="lazy" class="gph gearph" src="/img/gear/ammo-reload.jpg">';
-      return '<button class="loaditem withthumb" type="button" data-open="'+esc(id)+'"><span class="lthumb">'+thumb+'</span><span class="ltext"><span class="t">'+esc(L.title||"Untitled load")+(L.sample?' <span class="chip warnchip">Sample data</span>':'')+(L.subsonic?' <span class="chip subchip">Subsonic</span>':'')+(recipeMismatch(L)?' <span class="chip warnchip">Check cartridge</span>':'')+'</span>'+
+      return '<button class="loaditem withthumb" type="button" data-open="'+esc(id)+'"><span class="lthumb">'+thumb+'</span><span class="ltext"><span class="t">'+esc(L.title||"Untitled load")+(L.sample?' <span class="chip warnchip">Sample data</span>':'')+(L.subsonic?' <span class="chip subchip">Subsonic</span>':'')+(recipeMismatch(L)?' <span class="chip warnchip">Check cartridge</span>':'')+(recipeChanged(L)?' <span class="chip warnchip">Recipe changed</span>':'')+'</span>'+
         (comp?'<span class="d">'+esc(comp)+'</span>':'')+
         (bestTxt?'<span class="best">Best: '+bestTxt+'</span>':'')+
         '<span class="m">'+gs.length+' group'+(gs.length===1?'':'s')+' · '+shot.length+' with velocities'+(dates.length?' · last '+esc(fmtDate(dates[dates.length-1])):'')+tag+'</span></span></button>';
@@ -9266,17 +9268,21 @@ function compDiff(kind,c,L){
   return [...new Set(out)];
 }
 // copy a component's details into every load (and reloaded-ammo entry) linked to it; returns how many changed
-function pushComp(kind,c){
-  let nl=0,na=0;
-  loads.forEach((L,lid)=>{if(!isMine(lid)||L.locked||L[CK[kind].idKey]!==c.id)return;if(!compDiff(kind,c,L).length)return;applyComp(kind,c,L);queueSave(lid);nl++;});
+// ones with results keep what they were made with (kept), unless you say it was only entered wrong (force)
+function pushComp(kind,c,force){
+  let nl=0,na=0,kept=0;
+  loads.forEach((L,lid)=>{if(!isMine(lid)||L.locked||L[CK[kind].idKey]!==c.id)return;if(!compDiff(kind,c,L).length)return;
+    if(partChanges(kind,c,L)){if(!force){kept++;return;}const T=clone(L);applyComp(kind,c,T);fixPart(lid,RECIPE_KEY[kind],T);nl++;return;}applyComp(kind,c,L);queueSave(lid);nl++;});
   const aKey=kind==="brass"?"lotId":CK[kind].idKey;
   ammo.forEach(a=>{if(!isReload(a)||a.locked||a[aKey]!==c.id)return;const o={};
     if(kind==="bullets"){o.bullet=[c.mfr,c.name].filter(Boolean).join(" ");if(c.weight!=null)o.weight=num(c.weight);if(c.bc!=null){o.bc=num(c.bc);o.bcm=c.bcm==="G7"?"G7":"G1";}if(c.caliber!=null)o.dia=num(c.caliber);}
     else if(kind==="brass")o.brass=CK.brass.label(c);
     else o[RECIPE_KEY[kind]]=[c.mfr,c.name].filter(Boolean).join(" ");
+    const id=["bullet","weight","dia","powder","primer"].some(k=>k in o&&a[k]!=null&&a[k]!==""&&lc(a[k])!==lc(o[k]));
+    if(id&&num(a.bought)>0&&!force)return; // rounds already made say what they were made with
     if(Object.keys(o).some(k=>a[k]!==o[k])){Object.assign(a,o);na++;}});
   if(na)queueAmmo();
-  return {nl,na};
+  return {nl,na,kept};
 }
 /* ---------- The built-in lists (2.41): what each one holds, and your fixes to them ----------
    Tools › Library shows each list; tap an entry to see it all or fix something. Your fixes are kept with your Components as
@@ -9715,6 +9721,84 @@ function bindPickBox(id,k,o){const S=PB[k],btn=$(id),pop=$(id+"_pop");if(!btn||!
   pop.addEventListener("click",e=>{if(e.target.closest(".pwall")){all=!all;drawList();pop.querySelector(".pwlist").scrollTop=0;return;}
     const m=e.target.closest("[data-pwm]");if(m){open=open===m.dataset.pwm?null:m.dataset.pwm;drawList();const b=[...pop.querySelectorAll("[data-pwm]")].find(b=>b.dataset.pwm===m.dataset.pwm);if(b){b.focus({preventScroll:true});if(open){const L=pop.querySelector(".pwlist");L.scrollTop=0;L.scrollTop=b.offsetTop;}}return;}
     const b=e.target.closest("[data-pw]");if(b)pick(+b.dataset.pw);});}
+/* ---------- parts are fixed once a recipe has results (2.55.95) ----------
+   A shot, a measured group, a logged batch or a ladder's rounds loaded: from then on the cartridge, bullet, powder and primer
+   can't be changed by a stray tap, or by editing a saved part. Tapping one offers a new recipe with a different one, or fixing
+   a mistake (noted on the recipe: L.fixes). Brass can still change. Each ladder and batch also remembers what it was made with
+   (made), so a change from somewhere else (a page that hasn't been reloaded) is caught, and can be put back. */
+const FIXK=["cartridge","bullet","powder","primer"];
+const partTxt=(L,k)=>k==="cartridge"?String(L.cartridge||"").trim():k==="bullet"?(compText(L.bullet)?bulletName(L):""):compText(L[k]);
+const hasRes=g=>(g.shots||[]).some(x=>Number(x)>0)||num(g.groupSize)>0;
+const ladUsed=(L,l)=>!!l.logged||(L.groups||[]).some(g=>g.ladderId===l.id&&hasRes(g));
+function partsUsed(L){const lads=(L.ladders||[]).filter(l=>ladUsed(L,l)).length,loose=!lads&&(L.groups||[]).some(hasRes)?1:0,bat=(L.batches||[]).length;return {lads:lads||loose,bat,n:lads+loose+bat};}
+const partFixed=(L,k)=>FIXK.includes(k)&&!!partTxt(L,k)&&partsUsed(L).n>0;
+const usedTxt=(u,am)=>{const a=[u.lads?u.lads+" ladder"+(u.lads===1?"":"s"):"",u.bat?u.bat+" batch"+(u.bat===1?"":"es"):"",am?am+" ammo entr"+(am===1?"y":"ies"):""].filter(Boolean);return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||"";};
+const partNames=p=>({mfr:String(p&&p.mfr||""),type:String(p&&p.type||"")});
+const madeOf=L=>({cartridge:String(L.cartridge||""),bullet:partNames(L.bullet),bulletGrains:num(L.bulletGrains),powder:partNames(L.powder),primer:partNames(L.primer)});
+function samePart(k,a,b){if(k==="cartridge"){const c=x=>lc(window.RB_CARTS?RB_CARTS.canon(String(x.cartridge||"").trim()):x.cartridge);return c(a)===c(b);}
+  const A=a[k]||{},B=b[k]||{};if(powderKey(A.mfr,A.type)!==powderKey(B.mfr,B.type))return false;
+  const x=num(a.bulletGrains),y=num(b.bulletGrains);return k!=="bullet"||x==null||y==null||x===y;}
+// before each save: what every ladder with results, and every batch, was made with (once; a blank is filled in later)
+function stampMade(L){const now=madeOf(L);(L.ladders||[]).filter(l=>ladUsed(L,l)).concat(L.batches||[]).forEach(x=>{if(!x.made){x.made=clone(now);return;}
+  FIXK.forEach(k=>{if(!partTxt(x.made,k)&&partTxt(now,k)){x.made[k]=clone(now[k]);if(k==="bullet")x.made.bulletGrains=now.bulletGrains;}});});}
+// parts that aren't what a ladder or batch was made with: [{k, made, who}]
+function madeDiff(L){const out=[];FIXK.forEach(k=>{if(!partTxt(L,k))return;const bad=x=>x.made&&partTxt(x.made,k)&&!samePart(k,x.made,L),l=(L.ladders||[]).find(x=>ladUsed(L,x)&&bad(x)),b=!l&&(L.batches||[]).find(bad),x=l||b;
+  if(x)out.push({k,made:x.made,who:l?ladderName(L,l):"The batch from "+(fmtDate(b.date)||"earlier")});});return out;}
+const madeMsg=(L,d)=>'<b>The '+d.k+' was changed.</b> '+esc(d.who)+' was made with <b>'+esc(partTxt(d.made,d.k))+'</b>, but this recipe now says <b>'+esc(partTxt(L,d.k))+'</b>. Don\'t load from it until that\'s sorted out.';
+// put part k of one recipe (or of what a ladder was made with) into another
+function copyPart(k,from,to){if(k==="cartridge"){to.cartridge=from.cartridge||"";return;}
+  if(k==="bullet"){if("bc" in from||"bulletId" in from)BUL_KEYS.forEach(q=>{to[q]=from[q]===undefined?null:clone(from[q]);});else{to.bullet=clone(from.bullet);if(num(from.bulletGrains)!=null)to.bulletGrains=num(from.bulletGrains);}}
+  else to[k]=clone(from[k]);
+  const kind=PB[k].kind,ik=CK[kind].idKey,c=(from[ik]&&comps[kind].find(x=>x.id===from[ik]))||findComp(kind,to);if(c&&compMatches(kind,c,to))to[ik]=c.id;else delete to[ik];}
+// the max and working charge don't belong to a different cartridge at all; for a powder or bullet, see chargeStale
+function partStale(k,L,was){if(k==="cartridge"){delete L.maxCharge;delete L.workCharge;delete L.prevMax;return "cleared";}return chargeStale(L,was);}
+// would this saved part change what the recipe says it was made with? (a new BC or length doesn't)
+function partChanges(kind,c,L){const k=RECIPE_KEY[kind];if(!FIXK.includes(k)||!partFixed(L,k))return false;const T=clone(L);applyComp(kind,c,T);
+  return !samePart(k,T,L)||(k==="bullet"&&num(L.bulletDia)>0&&num(T.bulletDia)>0&&Math.abs(num(L.bulletDia)-num(T.bulletDia))>.0006);}
+/* A mistake put right: the recipe, what its ladders and batches say, and its ammo; and a note of what it said before.
+   Returns what puts it all back. */
+function fixPart(id,k,T){const L=loads.get(id),was=clone(L),from=partTxt(L,k),o=madeOf(L),am=[];copyPart(k,T,L);const ch=partStale(k,L,was),to=partTxt(L,k),now=madeOf(L);
+  (L.ladders||[]).concat(L.batches||[]).forEach(x=>{if(x.made&&samePart(k,x.made,o)){x.made[k]=clone(now[k]);if(k==="bullet")x.made.bulletGrains=now.bulletGrains;}});
+  ammo.forEach(a=>{if(!isReload(a)||a.loadId!==id)return;const w=k==="bullet"?compText(was.bullet):from;if(lc(a[k])!==lc(w))return;am.push([a.id,clone(a)]);
+    if(k==="bullet")Object.assign(a,{bullet:compText(L.bullet),weight:num(L.bulletGrains),bc:num(L.bc),bcm:L.bcm==="G7"?"G7":"G1",dia:num(L.bulletDia),blen:num(L.blen),bulletId:L.bulletId||null});
+    else if(k==="cartridge")a.cartridge=L.cartridge;else{a[k]=to;a[k+"Id"]=L[k+"Id"]||null;}});
+  L.fixes=(L.fixes||[]).concat({id:newId(),at:todayStr(),k,from,to});queueSave(id);if(am.length)queueAmmo();
+  return {ch,back(){loads.set(id,was);queueSave(id);am.forEach(([aid,a])=>{const i=ammo.findIndex(x=>x.id===aid);if(i>=0)ammo[i]=a;});if(am.length)queueAmmo();if(openId===id)renderDetail();}};}
+const LOCK_I='<svg class="fixlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function fixBoxHtml(k,L){const S=PB[k],sub=S.sub(L),t=partTxt(L,k);return '<button class="pwbox fixed" type="button" id="fx_'+k+'" data-fix="'+k+'" aria-expanded="false" aria-controls="fxp_'+k+'" aria-label="'+S.lab+': '+esc(t)+'. Fixed, because this recipe has results. Change it"><span class="pwt"><b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+LOCK_I+'</button><div class="fixpan" id="fxp_'+k+'" hidden></div>';}
+const fixesHtml=(L,k)=>(L.fixes||[]).filter(f=>f&&f.k===k).map(f=>'<p class="note">Corrected '+esc(fmtDate(f.at))+': it said '+esc(f.from)+'.</p>').join("");
+function fixPanel(k){const id=openId,L=loads.get(id),p=$("fxp_"+k),btn=$("fx_"+k);if(!L||!p)return;if(!p.hidden){p.hidden=true;p.innerHTML="";btn.setAttribute("aria-expanded","false");return;}
+  btn.setAttribute("aria-expanded","true");p.hidden=false;let mode="new",typed=false,T=clone(L);const u=partsUsed(L),cur=partTxt(L,k),box="nx_"+k;
+  const ok=()=>!!partTxt(T,k)&&!samePart(k,T,L),sync=()=>{const g=$("fx_go");if(!g)return;g.disabled=!ok();g.textContent=mode==="new"?(ok()?"Make a new recipe with "+partTxt(T,k):"Make a new recipe"):(ok()?"Correct it to "+partTxt(T,k):"Correct it");};
+  const draw=()=>{const am=ammo.filter(a=>isReload(a)&&a.loadId===id).length;
+    p.innerHTML='<p>This recipe has '+usedTxt(u)+' made with <b>'+esc(cur)+'</b>, so its '+k+' is fixed.</p>'+
+      '<div class="segtabs" role="radiogroup" aria-label="What to do">'+[["new","New recipe"],["fix","Fix a mistake"]].map(([v,t])=>'<button type="button" role="radio" data-fxm="'+v+'" aria-checked="'+(v===mode)+'" aria-selected="'+(v===mode)+'">'+t+'</button>').join("")+'</div>'+
+      '<p class="note">'+(mode==="new"?'Copies this recipe without its groups, batches or working charge, so you can work it up again. This one stays exactly as it is.'
+        :'Only if it was entered wrong from the start. What it says for '+usedTxt(u,am)+' changes too, from <b>'+esc(cur)+'</b> to the new one. If you really changed '+k+'s, make a new recipe instead.')+'</p>'+
+      '<span class="lbl">'+(mode==="new"?'The different '+k:'What was really used')+'</span>'+
+      (k==="cartridge"?'<input id="fx_cart" class="text" type="text" autocomplete="off" aria-label="Cartridge" value="'+esc(samePart(k,T,L)?"":T.cartridge||"")+'">'
+        :pickBoxHtml(box,k,samePart(k,T,L)?Object.assign({},T,{[k]:blankComp(),bulletGrains:null,bc:null,blen:null,[CK[PB[k].kind].idKey]:null}):T,true)+
+         (typed?'<div class="pair'+(k==="bullet"?' three':'')+'">'+field("fx_mfr","Maker",T[k].mfr,"text")+field("fx_type",k==="bullet"?"Name":PB[k].lab,T[k].type,"text")+(k==="bullet"?field("fx_gr","Weight (gr)",T.bulletGrains,"number"):'')+'</div>':''))+
+      '<div class="row"><button class="btn '+(mode==="new"?'primary':'danger')+'" type="button" id="fx_go"></button><button class="btn" type="button" id="fx_no">Cancel</button></div>';
+    p.querySelectorAll("[data-fxm]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.fxm;draw();p.querySelector('[data-fxm="'+mode+'"]').focus();}));
+    if(k==="cartridge"){const c=$("fx_cart");c.addEventListener("input",()=>{T.cartridge=c.value;sync();});RB_CARTS.picker(c,{extra:()=>comps.cartridges||[],onPick:()=>{T.cartridge=c.value;sync();}});}
+    else{bindPickBox(box,k,{cur:()=>T,pick:x=>{typed=false;pickInto(k,T,x);draw();const g=$("fx_go");if(g)g.focus({preventScroll:true});},own:()=>{typed=true;T=clone(L);T[k]=blankComp();delete T[CK[PB[k].kind].idKey];if(k==="bullet")BUL_KEYS.forEach(q=>{if(q!=="bullet"&&q!=="bulletDia"&&q!=="bulletDiaUnit")T[q]=null;});draw();$("fx_mfr").focus();}});
+      if(typed){[["fx_mfr","mfr"],["fx_type","type"]].forEach(([i,q])=>$(i).addEventListener("input",()=>{T[k][q]=$(i).value;sync();}));if($("fx_gr"))$("fx_gr").addEventListener("input",()=>{T.bulletGrains=num($("fx_gr").value);sync();});}}
+    $("fx_no").addEventListener("click",()=>{fixPanel(k);btn.focus();});
+    $("fx_go").addEventListener("click",()=>{if(!ok())return;if(k==="cartridge")rememberCartridge(T.cartridge);
+      if(mode==="new"){makeDuplicate(null,null,N=>{const was=clone(N);copyPart(k,T,N);partStale(k,N,was);if(k==="cartridge"){N.caseLength=null;N.coal=null;}return partTxt(N,k);});return;}
+      arm($("fx_go"),"fx"+k+id,"Tap again: change what it was made with",()=>{const f=fixPart(id,k,T);renderDetail();if(window.RB_UNDO)RB_UNDO("Corrected the "+k+(f.ch==="cleared"?"; max charge cleared":""),f.back);});});
+    sync();};
+  draw();}
+// the first result goes in while the page is open: the boxes above become fixed without redrawing what you're typing in
+function lockParts(L){if(!isMine(openId)||L.locked)return;FIXK.forEach(k=>{if($("fx_"+k)||!partFixed(L,k))return;const sec=k==="cartridge"?$("ld_cartridge"):$("bw_"+k);if(!sec)return;
+  const g=k==="cartridge"?sec:sec.closest(".csec");if(g===document.activeElement||g.contains(document.activeElement))return;
+  if(k==="cartridge")$("ld_cartFix").innerHTML=cartFixHtml(L);else{sec.innerHTML=fixBoxHtml(k,L);$("bo_"+k).hidden=true;delete PBOWN[k];}bindFix(L,k);});
+  const n=$("fixNote");if(n)n.hidden=!FIXK.some(k=>$("fx_"+k));}
+const cartFixHtml=L=>'<button class="linkbtn fixcart" type="button" id="fx_cartridge" data-fix="cartridge" aria-expanded="false" aria-controls="fxp_cartridge">'+LOCK_I+'Fixed. Change…</button><div class="fixpan" id="fxp_cartridge" hidden></div>';
+function bindFix(L,k){const b=$("fx_"+k);if(!b)return;b.addEventListener("click",()=>fixPanel(k));
+  if(k==="cartridge"){const c=$("ld_cartridge");if(c){c.readOnly=true;c.classList.add("fixedin");}}
+  if(k==="bullet"){if(num(L.bulletGrains)>0&&$("ld_bulletGrains"))$("ld_bulletGrains").disabled=true;if(num(L.bulletDia)>0)["ld_bdia","ld_bdia_u"].forEach(i=>{if($(i))$(i).disabled=true;});}}
 /* A different powder or bullet: the max and working charge belong to the old ones, so they're cleared, and kept beside the
    box (prevMax) until you type the new max. Going back to what they were for brings them back. */
 function chargeStale(L,was){const was0=compText(was.powder),now0=compText(L.powder),bw=num(was.bulletGrains),nw=num(L.bulletGrains),b0=compText(was.bullet),b1=compText(L.bullet);
@@ -9734,7 +9818,7 @@ function compPickHtml(kind,L,mine){
   if(!canSave&&!(mine&&diff.length))return ""; // the box has your saved ones in it
   return '<div class="pickrow">'+
     (canSave?'<button class="linkbtn edit-only" type="button" id="save_'+kind+'">Save to Components</button>':'')+'</div>'+
-    (mine&&diff.length?'<p class="note compstale edit-only">The saved '+CK[kind].one+' has different details ('+esc(diff.join(", "))+'). <button class="linkbtn" type="button" id="upd_'+kind+'">Update this recipe</button></p>':'');
+    (mine&&diff.length&&c&&partChanges(kind,c,L)?'<p class="note compstale edit-only">The saved '+CK[kind].one+' now says '+esc(CK[kind].label(c))+'. This recipe keeps what its results were made with.</p>':mine&&diff.length?'<p class="note compstale edit-only">The saved '+CK[kind].one+' has different details ('+esc(diff.join(", "))+'). <button class="linkbtn" type="button" id="upd_'+kind+'">Update this recipe</button></p>':'');
 }
 function bindCompPick(kind,L,touchedFn){
   const up=$("upd_"+kind);
@@ -9938,11 +10022,13 @@ function renderComps(){
   // loads that still have this component's old details, and a button to bring them up to date
   let syncMsg="";
   function drawSync(){const box=$("compSync");if(!box)return;const kind=compKind;
-    const stale=usedBy(c.id).filter(([lid,L])=>!L.locked&&compDiff(kind,c,L).length),lockedOld=usedBy(c.id).filter(([lid,L])=>L.locked&&compDiff(kind,c,L).length).length;
-    root.querySelectorAll("[data-cstale]").forEach(s=>{const L=loads.get(s.dataset.cstale),d=L?compDiff(kind,c,L):[];s.innerHTML=d.length?(L.locked?'Locked: keeps the old '+esc(d.join(", ")):'<span class="lowtag">Has the old '+esc(d.join(", "))+'</span>'):'Up to date';});
+    const old=usedBy(c.id).filter(([lid,L])=>!L.locked&&compDiff(kind,c,L).length),fixd=old.filter(([lid,L])=>partChanges(kind,c,L)),stale=old.filter(x=>!fixd.includes(x)),lockedOld=usedBy(c.id).filter(([lid,L])=>L.locked&&compDiff(kind,c,L).length).length;
+    root.querySelectorAll("[data-cstale]").forEach(s=>{const L=loads.get(s.dataset.cstale),d=L?compDiff(kind,c,L):[];s.innerHTML=d.length?(L.locked||partChanges(kind,c,L)?(L.locked?'Locked':'Has results')+': keeps the old '+esc(d.join(", ")):'<span class="lowtag">Has the old '+esc(d.join(", "))+'</span>'):'Up to date';});
     const na=ammo.filter(a=>isReload(a)&&a[K.idKey]===c.id).length;
     box.innerHTML=stale.length?'<p class="note">'+stale.length+' load'+(stale.length===1?' still has':'s still have')+' this '+K.one+'\'s old details.</p><div class="row"><button class="btn primary" type="button" id="compPush">Update '+(stale.length===1?'that load':'all '+stale.length+' loads')+'</button></div>'
       :'<p class="note">'+(syncMsg||(lockedOld?'The other loads are up to date. Locked loads keep their old details; unlock one to update it.':'Every load using this '+K.one+' has its current details.'))+(na&&!syncMsg?' Reloaded ammo made from them gets updated along with them.':'')+'</p>';
+    if(fixd.length)box.innerHTML+='<p class="note">'+(fixd.length===1?'1 load with results keeps':fixd.length+' loads with results keep')+' what '+(fixd.length===1?'it was':'they were')+' made with. If this '+K.one+' was only entered wrong, and it\'s the same '+K.one+', you can correct '+(fixd.length===1?'it':'them')+' too.</p><div class="row"><button class="btn danger" type="button" id="compFix">It was entered wrong: correct '+(fixd.length===1?'that load':'those '+fixd.length+' loads')+'</button></div>';
+    {const fb=$("compFix");if(fb)fb.addEventListener("click",()=>arm(fb,"cf"+c.id,"Tap again: change what they were made with",()=>{const r=pushComp(kind,c,true);syncMsg="Corrected "+r.nl+" load"+(r.nl===1?"":"s")+(r.na?" and "+r.na+" reloaded ammo entr"+(r.na===1?"y":"ies"):"")+".";drawSync();if(window.RB_REL_REDRAW)RB_REL_REDRAW();}));}
     const pb=$("compPush");if(pb)pb.addEventListener("click",()=>{const r=pushComp(kind,c);syncMsg="Updated "+r.nl+" load"+(r.nl===1?"":"s")+(r.na?" and "+r.na+" reloaded ammo entr"+(r.na===1?"y":"ies"):"")+".";drawSync();if(window.RB_REL_REDRAW)RB_REL_REDRAW();});}
   drawSync();
   [["lotAnneal","annealed"],["lotTrim","trimmed"]].forEach(([id,k])=>{const b=$(id);if(b)b.addEventListener("click",()=>{const d=new Date(),v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");c[k]=v;const el=$("cf_"+k);if(el)el.value=v;queueComps();});});
@@ -10054,6 +10140,7 @@ function costText(rc){
 }
 /* ---------- ammo box labels for a batch of loaded rounds: printed 3.5 × 2 in (business-card size), as many as you need ---------- */
 function labelHtml(L,b){
+  if(b.made)L=Object.assign({},L,{bullet:b.made.bullet,bulletGrains:b.made.bulletGrains,powder:b.made.powder,primer:b.made.primer,cartridge:b.made.cartridge}); // what these rounds were made with
   const lot=b.lotId&&(comps.brass||[]).find(c=>c.id===b.lotId);
   const bt=compText(L.bullet),g=L.bulletGrains,bullet=g&&!new RegExp("\\b"+g+"\\s*gr","i").test(bt)?(bt+" "+g+" gr").trim():bt;
   const ch=num(b.charge),opt=ch>0?chargeOptions(L).find(o=>sameCharge(o.c,ch)):null;
@@ -10188,9 +10275,9 @@ function bindBatches(L){
       took.push(kind==="powders"?U.s("lb",amt,U.m("lb")?3:2)+" of powder":amt.toLocaleString()+" "+kind);
     });
     let invMsg="";
-    {const inv=ammo.filter(a=>isReload(a)&&a.loadId===id);const m=ch>0?inv.find(a=>Math.abs((num(a.charge)||0)-ch)<0.001):null;
+    {const inv=ammo.filter(a=>isReload(a)&&a.loadId===id);const at=ch>0?inv.filter(a=>Math.abs((num(a.charge)||0)-ch)<0.001):[],same=a=>["bullet","powder","primer"].every(k=>lc(a[k])===lc(compText(L[k])))&&(num(a.weight)==null||num(L.bulletGrains)==null||num(a.weight)===num(L.bulletGrains)),m=at.find(same)||null; // never in with rounds made from something else (2.55.95)
       if(m){m.bought=(num(m.bought)||0)+n;b.ammoId=m.id;queueAmmo();const u=ammoUse(m);invMsg=" Added to your ammo inventory ("+(u.onHand!=null?u.onHand.toLocaleString():n)+" on hand at "+ch+" gr).";}
-      else if(ch>0){const a={id:newAmmoId(),...reloadFromRecipe(L,id,ch,b.lotId),bought:n};ammo.push(a);b.ammoId=a.id;queueAmmo();invMsg=" Added them to your ammo inventory as a new entry at "+ch+" gr.";}}
+      else if(ch>0){const a={id:newAmmoId(),...reloadFromRecipe(L,id,ch,b.lotId),bought:n};ammo.push(a);b.ammoId=a.id;queueAmmo();const d=at[0]&&["powder","bullet","primer"].find(k=>lc(at[0][k])!==lc(compText(L[k])));invMsg=" Added them to your ammo inventory as a new entry at "+ch+" gr"+(d?", because the one already there "+(at[0][d]?"was made with "+at[0][d]:"doesn't say its "+d):"")+".";}}
     L.batches=L.batches||[];L.batches.push(b);queueSave(id);if(b.ded.length)queueComps();
     $("bt_n").value="";draw();
     const low=lowStock().map(x=>x.label+" ("+x.left+" left)");
@@ -13108,16 +13195,16 @@ function drawDup(box){
   $("dp_cancel").addEventListener("click",()=>{box.hidden=true;});
   $("dp_go").addEventListener("click",()=>{const p=$("dp_powders").value,b=$("dp_bullets").value;makeDuplicate(p&&p!==src.powderId?p:null,b&&b!==src.bulletId?b:null);});
 }
-function makeDuplicate(powderId,bulletId){
+function makeDuplicate(powderId,bulletId,swap){
   const src=loads.get(openId);if(!src)return;
   const id=newId();meta.set(id,{mine:true,sharedWith:[]});
   const L=clone(src);L.order=Date.now();L.groups=[newGroup(src.groups&&src.groups[src.groups.length-1])];
   {const lad=newLadder({loaded:todayStr()});L.ladders=[lad];L.groups[0].ladderId=lad.id;syncLadder(L,lad);}
-  delete L.batches;delete L.workCharge;delete L.locked;delete L.sample;
-  const changed=[];
+  delete L.batches;delete L.workCharge;delete L.locked;delete L.sample;delete L.fixes;
+  const changed=[];if(swap){changed.push(swap(L));L.groups[0].charge=null;}
   if(powderId){const c=comps.powders.find(x=>x.id===powderId);if(c){applyComp("powders",c,L);changed.push(c.name||CK.powders.label(c));L.groups[0].charge=null;}}
   if(bulletId){const c=comps.bullets.find(x=>x.id===bulletId);if(c){applyComp("bullets",c,L);changed.push(CK.bullets.label(c));}}
-  if(changed.length)chargeStale(L,src);
+  if(changed.length&&!swap)chargeStale(L,src);
   L.title=(src.sample?String(src.title||"").replace(/^SAMPLE\s*·\s*/,""):(src.title||"Load"))+(changed.length?" ("+changed.join(", ")+")":" (copy)");
   loads.set(id,L);queueSave(id);relView[id]="develop";openLoad(id);
 }
@@ -13134,6 +13221,7 @@ const withSonic=(html,btn)=>html.replace('<input','<div class="cartrow"><input')
 function bindSonic(id,get,set){const b=$(id);if(!b||b.disabled)return;b.addEventListener("click",()=>{const on=!get();set(on);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Subsonic":"Supersonic";});}
 // under a recipe's cartridge: its bullet and SAAMI maximums, and anything that doesn't fit (bullet, case length, COAL, gun)
 function recipeMismatch(L){return !!recipeFit(L).err;}
+const recipeChanged=L=>madeDiff(L).length>0;
 /* Does this recipe fit the gun as it will be fired: with the barrel picked (partId, or the recipe's own), or a built gun's
    upper? Gives {err} or {note} as HTML, or neither. (2.55.86: the recipe page looked only at the gun's own cartridge.) */
 function recipeFit(L,partId){const g0=window.RB_CARTS&&L.cartridge&&rifles.find(r=>r.id===L.rifleId);if(!g0)return {};
@@ -13143,7 +13231,7 @@ function recipeFit(L,partId){const g0=window.RB_CARTS&&L.cartridge&&rifles.find(
   if(!f.ok)return {err:f.msg.replace("this load is","this recipe is")+on};
   return f.caution&&f.note?{note:'<b>Check first:</b> '+esc(f.note)+on}:{};}
 // the same warning where you load: the Load sheet, Ready to load it?, Log batch, and over a folded recipe
-function recipeWarn(L){const e=recipeFit(L).err;document.querySelectorAll("#relRoot .cartwarn").forEach(x=>{x.innerHTML=e||"";x.hidden=!e||(x.id==="cartTop"&&$("recipeBody")&&!$("recipeBody").hidden);});}
+function recipeWarn(L){const e=madeDiff(L).map(d=>madeMsg(L,d)).concat(recipeFit(L).err||[]).join("<br>");document.querySelectorAll("#relRoot .cartwarn").forEach(x=>{x.innerHTML=e||"";x.hidden=!e||(x.id==="cartTop"&&$("recipeBody")&&!$("recipeBody").hidden);});}
 const CARTWARN='<p class="err cartwarn" role="alert" hidden></p>';
 /* Is this charge safe to load, going by the recipe? {over, press, err (HTML), tag (a few plain words)}. Pressure signs count
    at the charge they were noted at and at anything above it; a case-head measurement alone isn't one. (2.55.87) */
@@ -13227,10 +13315,12 @@ function renderDetail(){
   if(DEV)h+='<p class="err cartwarn o0" id="cartTop" role="alert" hidden></p>';
   h+='<section class="card collapsible o1" aria-label="Recipe" id="secRecipe"'+(DEV?'':' hidden')+'><button class="sechead" type="button" id="recipeToggle" aria-expanded="'+(ropen?"true":"false")+'" aria-controls="recipeBody"><h2>Recipe</h2><span class="secsum" id="recipeSum">'+esc(recipeSummary(L))+'</span><span class="chev" aria-hidden="true"></span></button><div class="secbody" id="recipeBody"'+(ropen?'':' hidden')+'><div class="grid">';
   h+=field("ld_title","Load name",L.title,"text"," wide");
-  h+=withSonic(field("ld_cartridge","Cartridge",L.cartridge,"text"," wide"),sonicBtn("ld_sonic",!!L.subsonic,!canEdit))+'<div class="field wide cartinfo" id="ld_cartNote" aria-live="polite"></div>';
+  if(canEdit)h+='<p class="note wide field" id="fixNote"'+(FIXK.some(k=>partFixed(L,k))?'':' hidden')+'>This recipe has results, so its cartridge, bullet, powder and primer are fixed. Tap one to start a new recipe with a different one, or to fix a mistake.</p>';
+  madeDiff(L).forEach(d=>{h+='<div class="field wide madewarn" role="alert"><p class="err">'+madeMsg(L,d)+'</p>'+(canEdit?'<button class="btn small" type="button" data-madeback="'+d.k+'">Put '+esc(partTxt(d.made,d.k))+' back</button>':'')+'</div>';});
+  h+=withSonic(field("ld_cartridge","Cartridge",L.cartridge,"text"," wide"),sonicBtn("ld_sonic",!!L.subsonic,!canEdit))+'<div class="field wide" id="ld_cartFix">'+(canEdit&&partFixed(L,"cartridge")?cartFixHtml(L):'')+fixesHtml(L,"cartridge")+'</div><div class="field wide cartinfo" id="ld_cartNote" aria-live="polite"></div>';
   COMPS.forEach(([k,lab])=>{
-    const c=L[k]||blankComp(),ckind=PB[k].kind,saved=linkedComp(ckind,L),own=canEdit&&PBOWN[k]===openId;
-    h+='<div class="comp csec" role="group" aria-labelledby="bl_'+k+'"><span class="lbl" id="bl_'+k+'">'+lab+'</span>'+pickBoxHtml("bx_"+k,k,L,canEdit)+
+    const c=L[k]||blankComp(),ckind=PB[k].kind,saved=linkedComp(ckind,L),fx=canEdit&&partFixed(L,k),own=canEdit&&!fx&&PBOWN[k]===openId;
+    h+='<div class="comp csec" role="group" aria-labelledby="bl_'+k+'"><span class="lbl" id="bl_'+k+'">'+lab+'</span><div id="bw_'+k+'">'+(fx?fixBoxHtml(k,L):pickBoxHtml("bx_"+k,k,L,canEdit))+'</div>'+fixesHtml(L,k)+
       '<div id="bo_'+k+'"'+(own?'':' hidden')+'><div class="pair">'+field("ld_"+k+"_mfr","Maker",c.mfr,"text")+field("ld_"+k+"_type",k==="powder"||k==="primer"?lab:"Name",c.type,"text")+'</div></div>'+
       '<div id="pw_'+ckind+'">'+compPickHtml(ckind,L,canEdit)+'</div>';
     if(k==="bullet"){const nm=compText(L.bullet),dt=own||BDET===openId||(nm?!(num(L.bulletGrains)>0):[L.bulletGrains,L.bc,L.blen].some(v=>num(v)>0));
@@ -13388,7 +13478,7 @@ function renderDetail(){
   buildDatalists();
   [["ld_cartridge","dl_cart"],["ld_bullet_mfr","dl_bullet_mfr"],["ld_bullet_type","dl_bullet_type"],["ld_powder_mfr","dl_powder_mfr"],["ld_powder_type","dl_powder_type"],["ld_primer_mfr","dl_primer_mfr"],["ld_primer_type","dl_primer_type"],["ld_case_mfr","dl_case_mfr"],["ld_case_type","dl_case_type"]].forEach(([id,dl])=>{const el=$(id);if(el)el.setAttribute("list",dl);});
   if(canEdit)["bullets","powders","primers","brass"].forEach(k=>bindCompPick(k,L,touched));
-  {const ce=$("ld_cartridge");if(ce&&canEdit)RB_CARTS.picker(ce,{extra:()=>comps.cartridges||[],onPick:c=>{if(c&&!(num(L.bulletDia)>0)){L.bulletDia=c.d;L.bulletDiaUnit="in";const bd=$("ld_bdia"),bu=$("ld_bdia_u");if(bd){if(bu)bu.value="in";bd.value=DIA.show(c.d,"in");}touched();}recipeCartNote(L);}});}
+  {const ce=$("ld_cartridge");if(ce&&canEdit&&!partFixed(L,"cartridge"))RB_CARTS.picker(ce,{extra:()=>comps.cartridges||[],onPick:c=>{if(c&&!(num(L.bulletDia)>0)){L.bulletDia=c.d;L.bulletDiaUnit="in";const bd=$("ld_bdia"),bu=$("ld_bdia_u");if(bd){if(bu)bu.value="in";bd.value=DIA.show(c.d,"in");}touched();}recipeCartNote(L);}});}
   {const lc=$("ld_caseLength");if(lc)lc.addEventListener("input",()=>setTimeout(()=>recipeCartNote(L),0));const lr=$("ld_rifle");if(lr)lr.addEventListener("change",()=>setTimeout(()=>recipeCartNote(L),0));}
   recipeCartNote(L);
   bindTop("ld_bulletGrains",v=>L.bulletGrains=num(v));
@@ -13408,13 +13498,16 @@ function renderDetail(){
   bindTop("ld_caseLength",v=>L.caseLength=U.read($("ld_caseLength"),"dim",L.caseLength));
   bindTop("ld_coal",v=>{L.coal=U.read($("ld_coal"),"dim",L.coal);recipeCartNote(L);});
   bindTop("ld_maxCharge",v=>{L.maxCharge=num(v);if(L.maxCharge>0&&L.prevMax){delete L.prevMax;const w=$("pwWasBox");if(w)w.innerHTML="";}});
+  if(canEdit){FIXK.forEach(k=>bindFix(L,k));
+    $("relRoot").querySelectorAll("[data-madeback]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.madeback,d=madeDiff(L).find(x=>x.k===k);if(!d)return;const id=openId,was=clone(L);copyPart(k,d.made,L);const ch=partStale(k,L,was);touched(true);
+      if(window.RB_UNDO)RB_UNDO(partTxt(d.made,k)+" is back"+(ch==="cleared"?". Enter the max again":""),()=>{loads.set(id,was);queueSave(id);if(openId===id)renderDetail();});}));}
   if(canEdit){
     const KEEP=[...BUL_KEYS,"bulletId","primer","primerId","powder","powderId","case","brassLotId","caseLength","maxCharge","workCharge","prevMax"];
     const snap=()=>JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,L[k]]))));
     const undoPart=(label,was)=>{const id=openId;if(window.RB_UNDO)RB_UNDO(label,()=>{const X=loads.get(id);if(!X)return;KEEP.forEach(k=>{if(was[k]===undefined)delete X[k];else X[k]=was[k];});Object.keys(PBOWN).forEach(k=>{delete PBOWN[k];});queueSave(id);if(openId===id)renderDetail();});};
     const said=(k,ch)=>ch==="cleared"?"New "+PB[k].lab.toLowerCase()+": max charge cleared":ch==="back"?"Max charge is back":PB[k].lab+" changed";
     COMPS.forEach(([k])=>{
-      bindPickBox("bx_"+k,k,{cur:()=>L,pick:x=>{const was=snap(),old=PB[k].name(L);pickInto(k,L,x);delete PBOWN[k];const ch=chargeStale(L,was);touched(true);if(k==="bullet")recipeCartNote(L);if(ch||(old&&old!==PB[k].name(L)))undoPart(said(k,ch),was);},
+      bindPickBox("bx_"+k,k,{cur:()=>L,pick:x=>{if(partFixed(L,k)){touched(true);return;}const was=snap(),old=PB[k].name(L);pickInto(k,L,x);delete PBOWN[k];const ch=chargeStale(L,was);touched(true);if(k==="bullet")recipeCartNote(L);if(ch||(old&&old!==PB[k].name(L)))undoPart(said(k,ch),was);},
         own:()=>{PBOWN[k]=openId;$("bo_"+k).hidden=false;if(k==="bullet"){$("bdBox").hidden=false;$("bdBtn").textContent="Hide weight, BC and size";$("bdBtn").setAttribute("aria-expanded","true");}$("ld_"+k+"_mfr").focus();}});});
     // typed in: the old max goes when you leave the boxes, not at the first letter
     ["bo_powder","bo_bullet","bdBox"].forEach(bid=>{let was=null;const ob=$(bid),k=bid==="bo_powder"?"powder":"bullet";ob.addEventListener("input",()=>{if(!was)was=snap();},true); // before the letter goes in
@@ -13866,7 +13959,7 @@ function visibleGroups(L){
 function shownLadder(L){const lads=L.ladders||[];if(lads.length<2||relLad[openId]==="all")return null;return lads.find(l=>l.id===relLad[openId])||lads[lads.length-1];}
 function refreshComputed(){
   const L=loads.get(openId);if(!L)return;
-  chargeWarn(L);
+  chargeWarn(L);lockParts(L);
   const show=shownLadder(L),many=(L.ladders||[]).length>1;
   ["ladPick","ladPick2"].forEach(id=>{const el=$(id);if(!el)return;el.hidden=!many;if(!many)return;
     const comb=!!relComb[openId];
