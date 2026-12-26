@@ -1241,19 +1241,26 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
 #relJumpSlot>.jump{position:static;margin:0}
 /* Shooting: the links scroll sideways on a phone; the load's name stays pinned at the right end */
 /* Shooting and Reloading: the links scroll sideways on a phone; the load's name stays pinned at the right end */
-.jump.pinname{overflow:visible}
-.jump.pinname .jumplinks{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:1 1 0;min-width:0}
+/* beside the name while they all fit; else the name goes on a line above them and they wrap (wrap-reverse puts the second line on top).
+   On a phone another row would take too much of the screen, so they stay on one that slides, with arrows for what's out of sight (jumpMore) */
+.jump.pinname{overflow:visible;flex-wrap:wrap-reverse;row-gap:4px}
+.jump.pinname .jumplinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;max-width:100%}
+.jmore{display:none}
 .jump.pinname .jumplinks::-webkit-scrollbar{display:none}
 .jump.pinname .savestate{margin-left:0;padding-left:8px;font-size:calc(12px*var(--fs))}
 .jump.pinname .jumpname{flex:0 0 auto;max-width:64%;margin-left:auto;padding:6px 2px 6px 10px;font-family:var(--display);font-weight:700;font-size:calc(19px*var(--fs));line-height:1.2;letter-spacing:.02em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid var(--line)}
 @media (min-width:900px){.jump.pinname .jumpname{font-size:calc(22px*var(--fs))}}
 /* phones: the name has its own line, so the buttons get the whole width (2.56.10) */
-@media (max-width:600px){.jump.pinname{flex-wrap:wrap;row-gap:4px}.jump.pinname .jumpname{order:-2;flex:1 1 0;min-width:0;max-width:none;margin:0;padding:0;border:0;font-size:calc(17px*var(--fs))}.jump.pinname .savestate{order:-1}.jump.pinname .jumplinks{flex:1 0 100%}}
+@media (max-width:600px){.jump.pinname{flex-wrap:wrap;row-gap:4px}.jump.pinname .jumpname{order:-2;flex:1 1 0;min-width:0;max-width:none;margin:0;padding:0;border:0;font-size:calc(17px*var(--fs))}.jump.pinname .savestate{order:-1}.jump.pinname .jumplinks{flex:1 0 100%;flex-wrap:nowrap}
+  .jmore{position:absolute;bottom:0;z-index:2;width:44px;height:calc(100% - var(--jm,0px));min-height:44px;max-height:50px;padding:0;border:0;color:var(--accent);cursor:pointer;align-items:center}
+  .jmore span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font:700 20px/1 var(--body)}
+  .jump.jr>.jmore.r,.jump.jl>.jmore.l{display:flex}.jmore.r{right:0;justify-content:flex-end;background:linear-gradient(90deg,transparent,var(--bg) 45%)}.jmore.l{left:0;justify-content:flex-start;background:linear-gradient(270deg,transparent,var(--bg) 45%)}}
 .helpnav{margin:0 0 4px}
 
 /* collapsible recipe */
 .sechead{display:flex;align-items:center;gap:6px 12px;width:100%;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;flex-wrap:wrap}
 .sechead h2{flex:none}
+@media (max-width:480px){.sechead h2{flex:0 1 auto;max-width:calc(100% - 30px)}} /* a long title wraps instead of running off the card */
 .secsum{order:3;flex:1 1 100%;min-width:0;font-size:calc(13px*var(--fs));color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sechead[aria-expanded="true"] .secsum{display:none}.ttile .secsum.keep,.sechead[aria-expanded="true"] .secsum.keep{display:block;-webkit-line-clamp:unset;color:var(--fg);margin-top:4px}.secsum.keep .tzlab{display:block;font-size:calc(13px*var(--fs));color:var(--muted)}.secsum.keep .tzbig{display:block;margin:2px 0 0}
 .chev{margin-left:auto;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px}
@@ -1281,6 +1288,7 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
   .ladcard .grid.ladtop{grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:start}.ladgun{grid-column:auto}
   #recipeBody .comp .pair.three{grid-template-columns:repeat(2,minmax(0,1fr))}#recipeBody .comp .pair.three>:last-child{grid-column:1/-1}#recipeBody .comp .pair:has(>:only-child){grid-template-columns:minmax(0,1fr)}
   #recipeBody textarea{min-height:66px}
+  #secBatches .bt4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(9.6em,1.3fr)}
   #recipeBody .comp>[id^="bw_"]{position:relative}#recipeBody .comp .pwpop{position:absolute;z-index:30;top:100%;left:0;width:max(100%,340px);margin:4px 0 0}#recipeBody #bw_case .pwpop{left:auto;right:0}
   #bdBox:not([hidden]){display:flex;flex-direction:column;gap:8px}
   .tcols .col{display:flex}
@@ -1333,6 +1341,7 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
 /* Look (2.50): light or dark, background and text size as picture tiles, like the themes */
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 @media (max-width:760px){.pickgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:350px){table.dope th,table.dope td,#tbl th,#tbl td{font-size:calc(12px*var(--fsn));padding-inline:2px}.sumtbl tbody tr:nth-child(n) td:not(.gname):not(.act){font-size:calc(12px*var(--fsn))}.pickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pickgrid .themebtn:disabled{opacity:.45;cursor:default}
 .pv{display:flex;position:relative;height:50px;border-radius:6px;border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
 .pvlight,.pvauto,.pvdark{--pvl:#fff;--pva:var(--accent)}
@@ -1426,7 +1435,8 @@ body.tripspage #trajJump{display:none!important}
 .tripsess{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:10px;margin-bottom:14px;
   /* stays at the top while the trip scrolls under it, just below the Range Book bar (and the tabs on a wide screen) (2.47.46) */
   position:sticky;top:calc(var(--jtop,52px) + 6px);z-index:15;box-shadow:0 -12px 0 var(--bg),0 6px 14px rgba(0,0,0,.14)}
-@media (max-width:560px){.tripsess{gap:5px;padding:6px}.tripsess .sbtn{padding:7px 3px}.tripsess .sbtn b{font-size:calc(13px*var(--fs));letter-spacing:.02em}.tripsess .sbtn span{font-size:calc(10.5px*var(--fs))}}
+@media (max-width:560px){.tripsess{gap:5px;padding:6px}.tripsess .sbtn{padding:7px 3px}.tripsess .sbtn b{font-size:calc(13px*var(--fsn));letter-spacing:.02em}.tripsess .sbtn span{font-size:calc(10.5px*var(--fsn))}}
+@media (max-width:350px){.tripsess{gap:4px;padding:4px}.tripsess .sbtn{padding:7px 1px}.tripsess .sbtn b{font-size:calc(11.5px*var(--fsn));letter-spacing:0}}
 .sbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);border-radius:10px;padding:10px 6px;min-width:0;cursor:pointer;font:inherit;text-align:center}
 .sbtn b{font-family:var(--head,inherit);text-transform:uppercase;letter-spacing:.05em;font-size:calc(17px*var(--fs))}
 .sbtn span{font-size:calc(12px*var(--fs));color:var(--muted);max-width:100%;overflow-wrap:anywhere}
@@ -1686,6 +1696,11 @@ textarea.notebody{min-height:260px;line-height:1.5;font-size:calc(16px*var(--fs)
 .specrow.key b{font-size:calc(16px*var(--fs))}
 .spechead{font-size:calc(18px*var(--fs));margin:2px 0 8px}.spechead .big{font-size:calc(26px*var(--fs));font-weight:800;color:var(--accent)}
 .spec{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 10px;font-size:calc(15px*var(--fs))}
+.canload{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 12px;background:var(--sunk);display:flex;flex-direction:column;gap:8px}.canload h3{margin:0;font-size:calc(15px*var(--fs))}.canload .note{margin:0}
+.clhead{font-size:calc(15px*var(--fs));line-height:1.35}.clhead b{font-size:calc(26px*var(--fs));font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.clrows{display:flex;flex-direction:column}.clrow{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}.cll{color:var(--muted)}.cla small{display:block;color:var(--muted);font-size:.86em;overflow-wrap:anywhere}
+.clh{grid-template-columns:5.37em minmax(0,1fr) auto;border-top:0;padding:0 0 2px;color:var(--muted);font-size:calc(12px*var(--fs))}.clh+.clrow{border-top-color:color-mix(in srgb,var(--fg) 30%,var(--line))}
+.cln{font-family:var(--mono);font-weight:600;padding:1px 7px;border-radius:6px}.clrow.first .cln{background:var(--accent);color:var(--accent-fg)}
 .specrow{display:contents}.specrow span{color:var(--muted)}
 .chip.workchip{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .areatabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:-2px 0 2px;overflow-x:auto;scrollbar-width:none}
@@ -2366,7 +2381,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Reloading notes</h3>
       <p><a class=goto href=#go data-go=rnotes>Reloading › Notes</a> is for anything that isn't about one load: die and press settings, what to order, ideas to try, a powder that's back in stock. Tap <b>+ New note</b>, give it a title if you like (otherwise its first line is the title) and type. It saves as you go. Pin a note to keep it at the top, search them from the box above the list, and delete one from the bottom of the note (with an <b>Undo</b>). Notes are private and are included when you export your data.</p>
       <h3>Develop and Load</h3>
-      <p>Each load has two views, switched at the top. <b>Develop</b> is for working it up: the recipe, ladder tests, ladder planner, summary, charts and target photos. <b>Load</b> is the finished load as a load sheet you can't edit: the charge and powder, bullet, primer, brass, trim length, COAL, bullet diameter, your manual's max and the gun, with the velocity and best group at that charge, <b>+ Profile</b>, and <b>Loaded rounds</b> for logging batches. To change anything on it, go back to Develop.</p>
+      <p>Each load has two views, switched at the top. <b>Develop</b> is for working it up: the recipe, ladder tests, ladder planner, summary, charts and target photos. <b>Load</b> is the finished load as a load sheet you can't edit: the charge and powder, bullet, primer, brass, trim length, COAL, bullet diameter, your manual's max and the gun, with the velocity and best group at that charge, <b>How many can I load?</b> (from the bullets, powder, primers and brass you have on hand under <b>Components</b>, and which runs out first), <b>+ Profile</b>, and <b>Loaded rounds</b> for logging batches. To change anything on it, go back to Develop.</p>
       <p>When your groups show what works, tap <b>Lock and Load</b> next to that charge in the Summary (it also locks the load), or use <b>Create the load</b> at the bottom of Develop. A charge over your max, or one where you noted pressure signs (or anything above it), is never picked for you, and using one takes a second tap. That charge becomes the <b>working charge</b>: the load opens on <b>Load</b> from then on, and the charge is filled in for you when you log a batch, add the load to your ammo, work out the cost per round or send it to the calculator. To pick another, use <b>Ready to load it?</b> on Develop again.</p>
       <p><b>A recipe with a ladder or batch keeps its parts.</b> As soon as a ladder has a charge weight in it (<b>Create ladder</b> fills them in), or you log a batch, the cartridge, bullet, powder and primer are fixed. Tap one to make a <b>new recipe</b> with a different one (this one stays as it is), or <b>Fix a mistake</b> if it was entered wrong from the start; the recipe notes what it said before. Brass can still be changed. If a part ever doesn't match what a ladder or batch was made with, the recipe says so in red, with a button to put it back.</p>
       <p>Turn on <b>Locked</b> (on Develop) once a load is done. That locks the whole Develop page (recipe, groups, photos, sharing) except <b>Ready to load it?</b>, which moves to the top of the page so you can still pick a different working charge. A locked load can't be deleted, updating a component under Components leaves it alone, and you can still log batches on Load. Turn <b>Locked</b> off to make changes.</p>
@@ -9844,6 +9859,28 @@ const leftT=(kind,v)=>v<0?fmtQty(kind,-v)+" short":fmtQty(kind,v)+" left";
 const stockOf=(kind,L)=>findComp(kind,L);
 function shortOf(L,n,lb){if(!(n>0))return [];return [["bullets",n],["primers",n],["powders",lb]].map(([kind,need])=>{const c=need>0?stockOf(kind,L):null,have=c?num(c.onHand):null;
   return have!=null&&need-have>(kind==="powders"?.0005:0)?{kind,c,have,need}:null;}).filter(Boolean);}
+/* How many can I load? (2.56.24) On the Load sheet, at its working charge: rounds from each part on hand, and the one that runs out first.
+   A brass lot's count is all its cases, so the ones loaded and not fired yet come off: in ammo made with that lot, and in ladders taken
+   out of inventory. With no lot picked in the recipe, it's every lot of that cartridge. n: null when there's nothing entered to go by */
+function brassFree(lots){const ids=new Set(lots.map(c=>c.id));let used=0;
+  ammo.forEach(a=>{if(isReload(a)&&ids.has(a.lotId))used+=Math.max(0,num(ammoUse(a).onHand)||0);});
+  loads.forEach((X,id)=>{if(isMine(id))(X.ladders||[]).forEach(l=>{if(l.logged&&ids.has(l.logged.lotId))used+=Math.max(0,(num(l.logged.n)||0)-ladderGroups(X,l).reduce((a,g)=>a+firedN(g),0));});});
+  const C=lots.filter(c=>num(c.onHand)!=null);return C.length?{have:C.reduce((a,c)=>a+num(c.onHand),0),used}:null;}
+function canLoad(L,ch){const out=[["bullets","Bullets"],["powders","Powder"],["primers","Primers"]].map(([kind,lab])=>{const c=stockOf(kind,L),have=c?num(c.onHand):null;
+    return {kind,lab,c,name:c?CK[kind].label(c):"",have,amt:have==null?"":have<0?leftT(kind,have):fmtQty(kind,have),n:have==null?null:kind==="powders"?(ch>0?Math.floor(Math.max(0,have)*7000/ch+1e-6):null):Math.max(0,Math.floor(have))};});
+  const pick=L.brassLotId&&(comps.brass||[]).find(c=>c.id===L.brassLotId),lots=pick?[pick]:L.cartridge?(comps.brass||[]).filter(c=>c.cartridge&&sameCart(c.cartridge,L.cartridge)):[],B=lots.length?brassFree(lots):null;
+  out.push({kind:"brass",lab:"Brass",c:pick||(lots.length===1?lots[0]:null),name:lots.length===1?CK.brass.label(lots[0]):lots.length?lots.length+" lots of "+L.cartridge:"",have:B?B.have:null,
+    amt:B?Math.round(B.have).toLocaleString()+" case"+(Math.round(B.have)===1?"":"s")+(B.used>0?", "+Math.round(B.used).toLocaleString()+" already loaded":""):"",n:B?Math.max(0,Math.floor(B.have-B.used)):null});
+  const K=out.filter(x=>x.n!=null),max=K.length?Math.min(...K.map(x=>x.n)):null;return {rows:out,max,first:max==null?[]:K.filter(x=>x.n===max),missing:out.filter(x=>x.n==null)};}
+const capT=s=>s.charAt(0).toUpperCase()+s.slice(1),andT=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function drawCanLoad(L){const box=$("canLoad");if(!box||!L)return;const R=canLoad(L,num(L.workCharge)),low=x=>x.lab.toLowerCase(),one=a=>a.length===1&&/^(powder|brass)$/.test(low(a[0])),all=!R.missing.length;
+  box.innerHTML='<h3>How many can I load?</h3>'+(R.max==null?'<p class="note">Enter what you have on hand under Components, and this shows how many rounds you can load and what runs out first.</p>':
+    '<div class="clhead"><b>'+(all?'':'Up to ')+R.max.toLocaleString()+'</b> <span>round'+(R.max===1?'':'s')+(R.max>0?'. '+esc(capT(andT(R.first.map(low))))+(one(R.first)?' runs':' run')+' out first.':'. You\'re out of '+esc(andT(R.first.map(low)))+'.')+'</span></div>')+
+    '<div class="clrows">'+(R.max==null?'':'<div class="clrow clh"><span></span><span>On hand</span><span>Rounds</span></div>')+R.rows.map(x=>'<div class="clrow'+(R.first.includes(x)?' first':'')+'"><span class="cll">'+x.lab+'</span><span class="cla">'+(x.n==null?'<span class="note">Not counted</span>':esc(x.amt))+(x.name?'<small>'+esc(x.name)+'</small>':'')+'</span>'+
+      (x.n==null?'<button class="linkbtn" type="button" data-clgo="'+x.kind+'" data-clid="'+esc(x.c?x.c.id:"")+'">'+(x.c?'Enter how many':'Add it')+'</button>':'<b class="cln">'+x.n.toLocaleString()+'</b>')+'</div>').join("")+'</div>'+
+    (R.max!=null&&!all?'<p class="note">'+esc(capT(andT(R.missing.map(low))))+(one(R.missing)?' isn\'t':' aren\'t')+' counted, so it could be fewer.</p>':'');
+  box.querySelectorAll("[data-clgo]").forEach(b=>b.addEventListener("click",()=>{compReturn=openId;compReturnAmmo=null;compKind=b.dataset.clgo;compOpen=b.dataset.clid||null;showTab("brass");renderComps();window.scrollTo(0,0);
+    const f=compOpen&&$("cf_onHand");if(f)f.focus({preventScroll:false});}));}
 const amtT=(kind,v)=>kind==="powders"?U.s("lb",v,3):Math.round(v).toLocaleString();
 const shortHtml=(S,what)=>!S.length?"":'<b>Not enough on hand.</b> '+S.map(x=>'This '+what+' uses <b>'+amtT(x.kind,x.need)+'</b> '+(x.kind==="powders"?'of ':'')+esc(CK[x.kind].label(x.c))+(x.kind==="powders"?'':' '+x.kind)+', and you have '+(x.have>0?amtT(x.kind,x.have):'none left')+'.').join(" ")+' If they\'re already loaded, go ahead, then check On hand under Components: a purchase may be missing, or something was logged twice.';
 const shortTag=S=>S.length?"Short on "+S.map(x=>x.kind==="powders"?"powder":x.kind).join(" and "):"";
@@ -10883,7 +10920,7 @@ function bindBatches(L){
   {const wc=num(L.workCharge);if(wc>0)$("bt_charge").value=wc;else if(last&&last.charge!=null&&!chargeFit(L,last.charge).err)$("bt_charge").value=last.charge;}
   $("bt_date").value=today();
   if(!$("bt_charge").value){const lc=loadCharge(L);if(lc&&!chargeFit(L,lc).err)$("bt_charge").value=lc;}
-  const drawInv=()=>{const box=$("invList");if(!box)return;const inv=ammo.filter(a=>isReload(a)&&a.loadId===id).sort((x,y)=>(num(x.charge)||0)-(num(y.charge)||0));
+  const drawInv=()=>{drawCanLoad(L);const box=$("invList");if(!box)return;const inv=ammo.filter(a=>isReload(a)&&a.loadId===id).sort((x,y)=>(num(x.charge)||0)-(num(y.charge)||0));
     box.innerHTML=inv.length?'<div class="invsum">'+inv.map(a=>{const u=ammoUse(a);return '<button type="button" data-invopen="'+esc(a.id)+'"><span><span class="big">'+(u.onHand!=null?u.onHand.toLocaleString():'–')+'</span> rounds on hand'+(num(a.charge)!=null?' at <b>'+num(a.charge)+' gr</b>':'')+(u.low?' <span class="lowtag">Low</span>':'')+'</span><span class="note">'+(u.ppr!=null?'$'+u.ppr.toFixed(2)+'/round · ':'')+'Open ›</span></button>';}).join("")+'</div>':'<p class="note">No loaded rounds yet. Log a batch below and they\'ll show up here and under <a class=goto href=#go data-go=rifles:ammo>Gear &amp; Ranges › Ammo</a>.</p>';
     box.querySelectorAll("[data-invopen]").forEach(b=>b.addEventListener("click",()=>{gunArea="ammo";ammoOpen=b.dataset.invopen;showTab("rifles");renderRifles();window.scrollTo(0,0);}));};
   drawInv();
@@ -14044,6 +14081,7 @@ function renderDetail(){
         row("Manual max",num(L.maxCharge)?num(L.maxCharge)+" gr":"Not entered")+
         row(gnm.length>1?"Guns":"Gun",gnm.join(", "))+'</div>'+
         (st?'<div class="stats"><span>Avg <b>'+U.s("fps",st.avgT,0,true)+'</b></span><span>SD <b>'+sdS(st.sd)+'</b></span><span>ES <b>'+esS(st.es)+'</b></span><span><b>'+st.n+'</b> shots</span>'+(ws.best?'<span>Best group <b>'+ws.best.moa.toFixed(2)+' MOA</b>'+(ws.best.dist?' at '+U.s("yd",ws.best.dist,0):'')+'</span>':'')+'</div>':'<p class="note">No velocities recorded at '+wc+' gr yet.</p>')+
+        (mine?'<div class="canload" id="canLoad"></div>':'')+
         (st&&!samp?'<div class="row"><button class="btn primary" type="button" id="wkCalc">+ Profile</button></div>':'')+
         (samp?'':'<p class="note">This sheet can\'t be edited. To change the load, go to <button class="linkbtn" type="button" data-rview="develop">Develop</button>'+(locked?', turn off <b>Locked</b>,':'')+' and change the recipe there, or pick a different charge in <b>Ready to load it?</b></p>');
     }else{
@@ -14127,7 +14165,7 @@ function renderDetail(){
   $("relRoot").classList.toggle("ro",!canEdit);
   if(!canEdit)$("relRoot").querySelectorAll("input,textarea,select").forEach(el=>{if(el.id==="photoIn"||el.id==="ldLock"||el.closest("#secBatches,#shareSec,#secMake"))return;el.disabled=true;});
   renderShare();
-  if(mine)bindBatches(L);
+  drawCanLoad(L);if(mine)bindBatches(L);
 
   // bindings
   $("relRoot").querySelectorAll("[data-rview]").forEach(b=>b.addEventListener("click",()=>{relView[openId]=b.dataset.rview;renderDetail();window.scrollTo(0,0);}));
@@ -14139,6 +14177,7 @@ function renderDetail(){
   {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr",(L.groups||[]).filter(g=>sameCharge(num(g.charge),w.c)&&firedN(g)>0).map(g=>groupLad(L,g)));});}
   $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);recipeWarn(L);});
   {const tc=$("toComps");if(tc)tc.addEventListener("click",e=>{e.preventDefault();compReturn=openId;compReturnAmmo=null;compOpen=null;showTab("brass");renderComps();window.scrollTo(0,0);});}
+  {const n=$("relJumpSlot").querySelector(".jump");if(n&&window.RB_JUMPMORE)RB_JUMPMORE(n);}
   $("relJumpSlot").querySelectorAll(".jump a:not(.jumpout)").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const id=a.getAttribute("href").slice(1);
     if(id==="secRecipe"&&!recipeOpen[openId])$("recipeToggle").click();const t=$(id);const fb=t&&t.querySelector(":scope>.sechead[aria-expanded='false']");if(fb&&fb.id!=="recipeToggle")fb.click();if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));
   $("relRoot").querySelectorAll("[data-ladview]").forEach(b=>b.addEventListener("click",()=>{if(LADV===b.dataset.ladview)return;const id=b.closest(".ladcard").id,y=b.getBoundingClientRect().top;
@@ -16877,6 +16916,7 @@ async function refresh(first){
       renderComps();}
     if(AM&&!ammoDirty&&!ammoEditing()){AM=SHOWN("ammo",AM);ammo=AM.data&&Array.isArray(AM.data.rows)?AM.data.rows:[];
       if(window.RB_CARTS&&!window.GUEST){let ch=false;ammo.forEach(a=>{if(!a.cartridge)return;const c=RB_CARTS.canon(a.cartridge);if(c!==a.cartridge){a.cartridge=c;ch=true;}});if(fillFromCat())ch=true;if(ch)queueAmmo();}if(window.TRAJ_AMMO)TRAJ_AMMO(ammo);}
+    if(openId&&loads.has(openId))drawCanLoad(loads.get(openId));
     await loadBoxes();
     if(!riflesDirty&&!riflesEditing()&&!gnBusy&&riflesVer===rv0&&!retUp&&!document.querySelector(".calwin")){R=SHOWN("rifles",R);rifles=R.data&&Array.isArray(R.data.rows)?R.data.rows:[];
       if(!window.GUEST){let ch=false;rifles.forEach(r=>{if(r.mfr==null&&r.model==null){const sp=splitGunName(r.name);r.mfr=sp.mfr;r.model=sp.model;ch=true;}if(!r.type&&!r.typeChecked){const g=gunTypeGuess(r.cartridge);if(g){r.type=g;r.typeGuessed=true;}r.typeChecked=true;ch=true;}});if(ch)queueRifles();}scopes=R.data&&Array.isArray(R.data.scopes)?R.data.scopes:[];parts=R.data&&Array.isArray(R.data.parts)?R.data.parts:[];cans=R.data&&Array.isArray(R.data.cans)?R.data.cans:[];inv=R.data&&Array.isArray(R.data.inventory)?R.data.inventory:[];mags=R.data&&Array.isArray(R.data.mags)?R.data.mags:[];gnotes=R.data&&Array.isArray(R.data.gnotes)?R.data.gnotes:[];keptHad=!!(R.data&&Array.isArray(R.data.kept));keptR=keptHad?R.data.kept.filter(e=>e&&typeof e==="object"&&e.id):[];SER.on=!!(R.data&&R.data.serialLock);riflesLoaded=true;if(VLT.key)serAfterVault();if(window.TRAJ_PARTS)TRAJ_PARTS(parts);if(window.TRAJ_SCOPES)TRAJ_SCOPES(scopes);renderRifles();}
@@ -17874,7 +17914,7 @@ const INFO={
   "@Range trips":{t:"Range trips",b:"A log of each day you shot this profile. Tap <b>+ New range trip</b> and fill in what you like: distance, rounds, weather, chronograph strings, target photos and the cold-bore shot. Rounds fired count toward the gun's round count and come off your ammo.",h:"Range trips"},
   "@Range trip":{t:"Range trip",b:"<b>Connect Athlon</b>, <b>Live target</b>, <b>Dope now</b> and <b>Report</b> are in the bar at the top, which stays there as you scroll. <b>Dope now</b> gives your clicks and hold at the trip's distance and weather. Fill in what you like about the day (<b>Get weather</b> fills in the temperature and wind), and pick the <b>Suppressor</b> if you used one. On the Chronograph card (under <b>More</b> once the trip has shots), <b>Import chronograph file</b> reads your chronograph's export, or tap <b>+ Type in shots</b>. Add target photos with <b>+ Target photo</b> on the Targets card and tap one to measure it, or use <b>Live target</b> on a spotting scope. With two or more measured groups, <b>All groups together</b> puts them on one target. With a suppressor picked, mark each group and chronograph string <b>On</b> or <b>Off</b> to see how it moves your point of impact and speed. <b>Cold-bore shot</b> records where your first shot landed, and sunrise and sunset for the trip's date show with the weather. <b>Report</b>, in the buttons at the top, makes a PDF of the day.",h:"Range trips"},
   secBatches:{t:"Loaded rounds",b:"Log each batch you load: how many rounds, the charge, the brass lot and the date. It takes the bullets, primers and powder out of your Components and adds the rounds to your ammo. <b>Remove</b> on a batch puts them back, and <b>Label</b> prints box labels.",h:"Inventory"},
-  secLoad:{t:"Load sheet",b:"The finished load at its working charge, to read at the press. It can't be edited here; switch to <b>Develop</b> to change anything. <b>+ Profile</b> makes a Shooting profile from it.",h:"Develop and Load"},
+  secLoad:{t:"Load sheet",b:"The finished load at its working charge, to read at the press. It can't be edited here; switch to <b>Develop</b> to change anything. <b>How many can I load?</b> goes by what's on hand under Components: the part that runs out first is highlighted. Cases already loaded and not fired yet don't count. <b>+ Profile</b> makes a Shooting profile from it.",h:"Develop and Load"},
   secRecipe:{t:"Recipe",b:"The load's components and measurements. Pick the bullet, powder, primer and brass from your Components (the shaded box above each) to fill in their details, or type them in. Enter your manual's <b>Max charge</b> so groups at or over it are flagged.",h:"Add a load"},
   secGroups:{t:"Ladder tests",b:"Each ladder is one batch you loaded and shot, with a group per charge. <b>Ladder shot with</b> is its gun, and its rounds count toward it. <b>Plan a new ladder</b> makes the groups for you; then type the velocities or tap <b>Import chronograph file</b>. Add target photos or use <b>Live target</b> to measure the groups, and tap <b>Pressure signs</b> (behind the arrow on its row, or on its card) if you saw any. A velocity that's way off from the rest of its string (a misread or a typo) turns red with a note. Import reads RangeCraft .xlsx, Garmin ShotView .csv/.xlsx, MagnetoSpeed .csv and LabRadar Report.csv (pick several LabRadar files at once). A file with several strings fills the group you tapped, then the next empty groups, adding groups if it runs out.",h:"Ladder tests"},
   secMake:{t:"Ready to load it?",b:"When a charge shoots well, pick it here to make it the working charge. The load then opens on its <b>Load</b> sheet, and that charge is filled in when you log a batch. Turn on <b>Locked</b> once the load is done so nothing changes by accident.",h:"Develop and Load"},
@@ -18163,6 +18203,14 @@ function renderThemePicker(){
   // the light and dark pictures use the chosen theme's colors
   {const t=THEMES.find(x=>x[0]===THEME.palette)||THEMES[0];document.querySelectorAll("#themeMode .pv").forEach(v=>{v.style.setProperty("--pvl",t[3]);v.style.setProperty("--pva",t[4]);});}
 }
+/* the arrows on a phone's row of jump buttons: there when some are out of sight, and a tap slides to them (2.56.24) */
+window.RB_JUMPMORE=nav=>{const J=nav&&nav.querySelector(".jumplinks");if(!J||nav.querySelector(".jmore"))return;
+  const mk=(c,tx,d)=>{const b=document.createElement("button");b.type="button";b.className="jmore "+c;b.tabIndex=-1;b.setAttribute("aria-hidden","true");b.innerHTML="<span>"+tx+"</span>";
+    b.addEventListener("click",()=>J.scrollBy({left:d*Math.max(120,J.clientWidth*.7),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));nav.appendChild(b);};
+  mk("l","‹",-1);mk("r","›",1);
+  const upd=()=>{const over=J.scrollWidth>J.clientWidth+4;nav.classList.toggle("jr",over&&J.scrollLeft<J.scrollWidth-J.clientWidth-6);nav.classList.toggle("jl",over&&J.scrollLeft>6);};
+  J.addEventListener("scroll",upd,{passive:true});if(window.ResizeObserver)new ResizeObserver(upd).observe(J);upd();requestAnimationFrame(upd);};
+{const n=document.getElementById("trajJump");if(n)RB_JUMPMORE(n);}
 /* ---- "go up a level": swipe in from the left edge on a phone or tablet, or the phone's own Back button/gesture ---- */
 let upAt=0;
 function canGoUp(){return !!upTarget();}
