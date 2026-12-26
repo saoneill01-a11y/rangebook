@@ -25,7 +25,7 @@ Free software under the [GNU AGPL-3.0](#license).
 
 <sub>Screenshots use made-up data, including the built-in SAMPLE load.</sub>
 
-> **Safety first.** Range Book is a notebook and a calculator, not a load manual. A new install comes with a made-up **SAMPLE** 6.5 Creedmoor load to show how things work. Its numbers aren't real load data. Always work from a current published load manual for your exact components.
+> **Safety first.** Range Book is a notebook and a calculator, not a load manual. A new install comes with a made-up, locked **SAMPLE** 6.5 Creedmoor load to show how things work. Its numbers aren't real load data. Always work from a current published load manual for your exact components.
 
 ## What it does
 

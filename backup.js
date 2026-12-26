@@ -18,6 +18,13 @@ const crypto = require("node:crypto");
 const os = require("node:os");
 const deflate = require("node:util").promisify(zlib.deflateRaw);
 const { badIds } = require("./merge.js");
+/* The sample load as a new Range Book makes it (2.56.12). Untouched, it's locked in the app and isn't anyone's work; one that was
+   changed, before it was locked, is. sampleSig in public/index.html is the same list; what's compared is the recipe and the shots. */
+const sampleSig = (L) => { const n = (v) => (v === "" || v == null || !isFinite(Number(v)) ? null : Number(v)), t = (v) => String(v == null ? "" : v).trim(), c = (x) => t(x && x.mfr) + "|" + t(x && x.type);
+  return JSON.stringify([t(L.title), t(L.cartridge), !!L.subsonic, c(L.bullet), c(L.powder), c(L.primer), c(L.case), n(L.bulletGrains), n(L.bc), n(L.maxCharge), n(L.workCharge), n(L.coal), n(L.caseLength), t(L.rifleId), (L.ladders || []).length, (L.batches || []).length,
+    (L.groups || []).map((g) => [n(g.charge), n(g.groupSize), t(g.label), (g.shots || []).map(n)])]); };
+const SAMPLE = (() => { try { return sampleSig(JSON.parse(fs.readFileSync(path.join(__dirname, "seed", "initial.json"), "utf8")).loads[0].data); } catch { return ""; } })();
+const untouchedSample = (L) => !!(L && typeof L === "object" && L.sample && sampleSig(L) === SAMPLE);
 
 const DOC_KEYS = ["calc", "brass", "rifles", "components", "prefs", "trips", "ammo", "notes", "training", "testing"];
 const DATA_SHEET = "RangeBook data";
@@ -346,7 +353,7 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     // another account on this server), an id made from this account and the original one, so importing the same file
     // again finds it and skips it instead of making a second copy
     const alias = (id) => "i" + crypto.createHash("sha256").update(uid + ":" + id).digest("hex").slice(0, 31);
-    const freeId = (table, id) => {
+    const freeId = (table, id, work) => {
       if (!id) return { id: crypto.randomUUID(), skip: false };
       // photos of every kind are looked up by id in one place, so an id used by any of them counts as taken (2.54)
       const PH = ["photos", "trip_photos", "gun_photos", "box_photos"];
@@ -355,6 +362,8 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
         const r = q(`SELECT owner_id FROM ${table} WHERE id=?`).get(cand);
         if (!r && elsewhere(cand)) continue;
         if (!r) return { id: cand, skip: false };
+        // this account's own untouched sample load has the same id as the one someone built their load on: bring theirs in beside it (2.56.12)
+        if (r.owner_id === uid && work && cand === id && untouchedSample(JSON.parse(q("SELECT data FROM loads WHERE id=?").get(cand).data))) continue;
         if (r.owner_id === uid) return { id: cand, skip: true };
       }
       return { id: crypto.randomUUID(), skip: false };
@@ -364,7 +373,7 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
     try {
       for (const L of d.loads) {
         if (!L || !L.data || typeof L.data !== "object") continue;
-        const { id, skip } = freeId("loads", L.id);
+        const { id, skip } = freeId("loads", L.id, !untouchedSample(L.data));
         if (skip) { res.loads.skipped++; loadMap.set(L.id, id); continue; }
         q("INSERT INTO loads(id,owner_id,data,created_at,updated_at) VALUES(?,?,?,?,?)").run(id, uid, JSON.stringify(L.data), L.created || t, t);
         loadMap.set(L.id, id); res.loads.added++;
@@ -442,5 +451,6 @@ module.exports = function makeBackup({ q, db, PHOTO_DIR, getDoc, putDoc, now, AP
   return { backupFiles, dataSheetRows, importInto, DATA_SHEET };
 };
 module.exports.unzip = unzip;
+module.exports.sampleSig = sampleSig;
 module.exports.readDataSheet = readDataSheet;
 module.exports.readSheets = readSheets;

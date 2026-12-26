@@ -87,6 +87,10 @@ CREATE TABLE IF NOT EXISTS sessions(
   created_at INTEGER NOT NULL,
   expires INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS deletes_done(
+  id TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS signed_out(
   token_hash TEXT PRIMARY KEY,
   expires INTEGER NOT NULL
@@ -522,7 +526,7 @@ function getUser(req, res) {
   row.token_hash = h;
   return row;
 }
-setInterval(() => { try { q("DELETE FROM sessions WHERE expires<?").run(now()); q("DELETE FROM signed_out WHERE expires<?").run(now()); } catch {} }, 3600000).unref();
+setInterval(() => { try { q("DELETE FROM sessions WHERE expires<?").run(now()); q("DELETE FROM signed_out WHERE expires<?").run(now()); q("DELETE FROM deletes_done WHERE at<?").run(now() - 180 * 86400000); } catch {} }, 3600000).unref();
 // failed sign-ins older than the 15-minute window are dropped every 10 minutes, so the map can't grow without end
 setInterval(() => { const t = now(); for (const [k, f] of fails) if (t - f.first > 15 * 60000) fails.delete(k); }, 600000).unref();
 
@@ -1008,6 +1012,13 @@ async function api(req, res, url) {
   // the page is still someone else's: another person has signed in on this device since it opened (2.55.92)
   if (otherPerson(req, user)) throw new HttpError(401, "Someone else has signed in on this device. Sign in again to carry on.");
   let m0;
+  /* a delete that may be sent twice (2.56.12: once as the page closes, and again when it's next opened, if no answer came back)
+     carries its own number and is done once: what's been brought back since isn't deleted again */
+  if (method === "DELETE" && /^[0-9a-f-]{36}$/.test(req.headers["x-rb-once"] || "")) {
+    const once = user.id + ":" + req.headers["x-rb-once"];
+    if (q("SELECT 1 AS x FROM deletes_done WHERE id=?").get(once)) return send(res, 200, { ok: true, already: true });
+    res.on("finish", () => { if (res.statusCode < 300 || res.statusCode === 404) try { q("INSERT OR IGNORE INTO deletes_done(id,at) VALUES(?,?)").run(once, now()); } catch {} });
+  }
 
   if (p === "/api/me" && method === "GET") return send(res, 200, { user: { ...publicUser(user), ...(proxyHint(req, user) ? { proxyHint: "cloudflare" } : {}) } });
   if (p === "/api/me/storage" && method === "GET") return send(res, 200, { used: userUsage(user.id), limit: userLimit(user.id), trash: TRASH.bytes(user.id), trashDays: TRASH.days() });
@@ -2121,6 +2132,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/healthz") return send(res, 200, "ok");
     if (url.pathname.startsWith("/api/")) {
       for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+      res.setHeader("X-RB-Time", String(now())); // so a device whose clock is wrong can put right when its offline changes were made (2.56.12)
       return await api(req, res, url);
     }
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "Method not allowed");
