@@ -139,14 +139,16 @@ html.keeplink,html.keeplink body{overscroll-behavior-y:none}
 .dnmode{display:flex;gap:8px;margin:4px 0 14px}.dnmode[hidden]{display:none}
 .dnmode button{flex:1;min-height:48px;border:1px solid var(--fmln);background:var(--fmsk);color:inherit;border-radius:10px;font:inherit;font-weight:600;font-size:calc(15px*var(--fs));cursor:pointer;padding:6px}
 .dnmode button[aria-checked="true"]{border:2px solid var(--fmup);color:var(--fmup)}
-.dnclock{position:relative;width:min(calc(340px*var(--fmz,1)),100%);aspect-ratio:1;margin:0 auto}
+/* (2.56.17) --dnck: side by side, dnBar shrinks the clock so the wind − and + fit on the screen */
+.dnclock{position:relative;width:min(calc(340px*var(--fmz,1)),100%,var(--dnck,100%));aspect-ratio:1;margin:0 auto}
 /* (2.56.7) the reticle in the middle, in Dope now's colors */
 .dnret{position:absolute;inset:14.5%;border-radius:50%;overflow:hidden;--sunk:var(--fmret);--fg:var(--fmink);--line:var(--fmln)}
 .dnret svg{width:100%;height:100%;max-width:none;margin:0;display:block}
 .dnclock button{position:absolute;transform:translate(-50%,-50%);width:12.5%;aspect-ratio:1;min-width:34px;border-radius:50%;border:1px solid var(--fmln);background:var(--fmsk);color:inherit;font:inherit;font-weight:700;font-size:calc(16px*var(--fmz,1));cursor:pointer;padding:0}
 .dnclock button[aria-checked="true"]{background:var(--fmaim);border-color:var(--fmaim);color:var(--fmbg)}
 .dnclock button:focus-visible,.dnmode button:focus-visible,.fieldmode .fmtbl tbody tr:focus-visible{outline:3px solid var(--fmup);outline-offset:2px}
-.dnwrow{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+/* (2.56.17) as wide as the clock, so − and + sit by the wind they change */
+.dnwrow{display:flex;align-items:center;gap:10px;margin:8px auto 14px;max-width:calc(340px*var(--fmz,1))}
 .dnwtxt{flex:1;text-align:center;font-size:calc(17px*var(--fmz,1));font-weight:600;margin:0}
 .fmtbl{width:100%;border-collapse:collapse;margin-top:10px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:calc(24px*var(--fmz,1))}
 .fmtbl th{font-family:var(--body);font-size:calc(14px*var(--fs));font-weight:600;text-align:right;padding:6px 8px;opacity:.85;position:static;background:none;color:inherit;border-bottom:2px solid currentColor;line-height:1.2}
@@ -6383,7 +6385,12 @@ function dnWind(mph,clock){
 }
 function dnSet(x){if(!DN)return;DN.x=x;const L=cur();L.ret=Object.assign({},L.ret||{},{dist:x});save();render();dnDraw();}
 // the table's headings stay under the bar at the top
-function dnBar(){const v=$("fieldMode"),b=v&&v.querySelector(".fmbar");if(b)v.style.setProperty("--fmbar",b.offsetHeight+"px");}
+function dnBar(){const v=$("fieldMode"),b=v&&v.querySelector(".fmbar");if(!b)return;v.style.setProperty("--fmbar",b.offsetHeight+"px");
+  // (2.56.17) side by side (an iPad turned sideways, a computer): make the clock small enough that the wind row fits without scrolling
+  const t=v.querySelector(".dntop"),c=v.querySelector(".dnclock");if(!t||!c)return;
+  if(!matchMedia("(min-width:900px)").matches){v.style.removeProperty("--dnck");return;}
+  const cs=getComputedStyle(v),room=v.clientHeight-parseFloat(cs.paddingTop)-8-b.offsetHeight-(t.offsetHeight-c.offsetHeight);
+  v.style.setProperty("--dnck",Math.max(220,Math.floor(room))+"px");}
 function dnDraw(){
   const v=$("fieldMode"),D=DOPE;if(!v||!DN||!D||!D.at)return;
   if(DN.x>D.lim)DN.x=D.lim;
