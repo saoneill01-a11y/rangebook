@@ -191,7 +191,7 @@ body.noscroll{overflow:hidden}
 .toggle{display:flex;align-items:center;gap:8px;font-size:calc(14px*var(--fs));cursor:pointer}
 .toggle input{width:20px;height:20px;accent-color:var(--accent)}
 .err{color:var(--warn);font-size:calc(14px*var(--fs));font-weight:500}
-.cx .cl{display:block;white-space:nowrap}.cx .ck{display:inline-block;min-width:3.2em;color:var(--muted)}
+.cx .cl{display:block;overflow-wrap:anywhere}.cx .cl.kv{display:flex;align-items:baseline}.cx .cl.kv>span:last-child{min-width:0}.cx .nb{white-space:nowrap}.cx .ck{flex:none;min-width:3.2em;color:var(--muted)}
 .zin{display:inline-flex;align-items:center;gap:0;margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .crossh{margin:16px 0 8px;font-size:calc(15px*var(--fs))}
@@ -204,7 +204,7 @@ body.noscroll{overflow:hidden}
 .zeronote{margin:-2px 0 8px;font-size:calc(14px*var(--fs));color:var(--muted)}.zeronote b{color:var(--fg)}.zeronote .zdot{vertical-align:-1px;margin-right:4px}
 .cxh input[type=number]{width:3.7em;padding:5px 4px;text-align:center;-moz-appearance:textfield}
 .cxh input::-webkit-inner-spin-button,.cxh input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.cross .cx .v{font-size:calc(13px*var(--fs))}.cross .cx .ck{min-width:2.6em;padding-right:.35em}
+.cross .cx .v{font-size:calc(13px*var(--fs));font-family:var(--body)}.cross .cx .ck{min-width:2.6em;padding-right:.35em}.cross .cx,.cross .zin,.cross .zin input{min-width:0}
 @media(max-width:430px){.cross .cx{padding:8px 7px}.cross .cx .v{font-size:calc(12px*var(--fs))}.cross .cx .ck{min-width:2.5em}}
 .cx .v .note{font-family:var(--sans,inherit);font-size:calc(13px*var(--fs))}
 .cx.off .cxh input[type=radio]{opacity:.35}
@@ -5821,7 +5821,8 @@ function render(){
     for(let x=0;x<=S.last;x++){const y=path(x,z);if(y>=-0.001){if(near==null)near=x;far=x;}if(!apex||y>apex.y)apex={x,y};}
     if(!apex||apex.y<0.05)apex=null; // the path never rises above the line of sight
     cr.push({near,far,z,apex});
-    $("cxv"+i).innerHTML=(i===3?'<span class="cl pbfor">Point-blank, '+U.s("in",PBR.size,1)+' target</span>':'')+'<span class="cl"><span class="ck">Near</span>'+U.s("yd",near,0)+'</span><span class="cl"><span class="ck">Far</span>'+(far>=MR?"&gt;"+U.s("yd",MR,0):U.s("yd",far,0))+'</span>'+(apex?'<span class="cl"><span class="ck">Top</span>+'+U.s("in",apex.y,1)+' @ '+U.s("yd",apex.x,0)+'</span>':'')+(i===3?'<span class="cl"><span class="ck">Max</span>'+(PBR.beyond?'&gt;'+U.s("yd",PBR.lim,0):U.s("yd",PBR.far,0))+'</span>':'');
+    const kv=(k,v)=>'<span class="cl kv"><span class="ck">'+k+'</span><span>'+v+'</span></span>';
+    $("cxv"+i).innerHTML=(i===3?'<span class="cl pbfor">Point-blank, '+U.s("in",PBR.size,1)+' target</span>':'')+(near==null?'':kv("Near",U.s("yd",near,0))+kv("Far",far>=MR?"&gt;"+U.s("yd",MR,0):U.s("yd",far,0)))+(apex?kv("Top",'<span class="nb">+'+U.s("in",apex.y,1)+'</span> <span class="nb">@ '+U.s("yd",apex.x,0)+'</span>'):'')+(i===3?kv("Max",PBR.beyond?'&gt;'+U.s("yd",PBR.lim,0):U.s("yd",PBR.far,0)):'');
   });
   $("pbZ").textContent=PBR?U.s("yd",PBR.z,0):"—";
   {const ai=Math.round(L.adj||0)-1;for(let i=0;i<4;i++){const on=ai===i;$("zsel"+i).checked=on;$("cx"+i).classList.toggle("sel",on);$("cx"+i).classList.toggle("off",zs[i]==null);}}
