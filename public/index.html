@@ -752,7 +752,8 @@ table.dope.rgtbl{table-layout:auto}.rgtbl td,.rgtbl th{white-space:nowrap}
 .dopecombo{display:grid;gap:16px;align-items:start}
 /* phones (2.45.6): the reticle shows under the dope card instead of only in a sheet after tapping a distance */
 @media(max-width:760px){.dopecombo .retpane{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--sunk);min-width:0}.retpane .retwrap{grid-template-columns:1fr}.retpane .retsvg{max-width:300px;margin:0 auto}}
-@media(min-width:761px){.dopecombo{grid-template-columns:auto minmax(0,1fr)}.dopecombo .retpane{display:block;position:sticky;top:var(--stick,110px);border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--sunk);min-width:280px}
+/* side by side where the card has room for both, else the reticle goes under (2.56.15: it ran off the card at some widths, an iPad's too) */
+@media(min-width:761px){.dopecombo{display:flex;flex-wrap:wrap}.dopecombo .dopecard{flex:1 1 385px;min-width:0}.dopecombo .retpane{flex:1 1 225px;display:block;position:sticky;top:var(--stick,110px);border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--sunk);min-width:0}
   .retpane .retwrap{grid-template-columns:1fr}.retpane .retsvg{max-width:300px;margin:0 auto}}
 #dopeCard table.dope tbody tr[data-dx]{cursor:pointer}
 tr.zrow td{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;font-weight:600}
@@ -1379,7 +1380,7 @@ body.tripspage #trajJump{display:none!important}
 .sbtn.bton,.sbtn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .sbtn.bton span,.sbtn.on span{color:var(--accent-fg);opacity:.85}
 .sbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#tripDopeSlot .dopecombo{grid-template-columns:minmax(0,1fr)}#tripDopeSlot .dopecombo .retpane{min-width:0;position:static}
+#tripDopeSlot .dopecombo{display:grid;grid-template-columns:minmax(0,1fr)}#tripDopeSlot .dopecombo .retpane{min-width:0;position:static}
 #tripChronoMsg{margin:-6px 0 0}#tripChronoMsg:empty{display:none}
 .coldpick{display:flex;flex-wrap:wrap;gap:6px}.coldshot{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}.coldshot span{font-size:calc(12px*var(--fs));color:var(--muted)}.coldshot.on span{color:inherit}
 .tmore{margin-top:4px}.tmore>summary{cursor:pointer;color:var(--muted);font-size:calc(13px*var(--fs));list-style:revert}.tmore>.row{margin-top:8px}
@@ -2492,7 +2493,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>Tick <b>Lock in the vault</b> to encrypt a note: its title, text, pictures and files are locked on your device with your vault passphrase before they're saved, and its pictures and files move into the vault. Nobody can read it without the passphrase, not even the server's admin. Until you unlock the vault, the list just shows <b>Locked note</b> and searching skips it. Untick it to take the note back out of the vault (Range Book asks first). Pictures and files on a note that isn't locked are private to you but not encrypted.</p>
       <h3>Document vault</h3>
       <p>Suppressors, guns and inventory items have a <b>Documents</b> card for papers like a tax stamp, a receipt or a manual (PDFs or pictures, up to 20 MB). The first time, tap <b>Set up the vault</b> and choose a vault passphrase. It isn't your sign-in password: use something long you don't use anywhere else, like four or five random words. Every document is locked (encrypted) on your phone or computer with that passphrase before it's uploaded, so the server only ever holds scrambled data. Nobody can open your documents without the passphrase: not the person who runs this server, not an admin (even one who resets your password), not someone with your backup file, and not Range Book's maker. <b>That also means a forgotten passphrase can't be recovered</b>, and neither can the documents, so keep the originals somewhere too.</p>
-      <p>To see or add documents, tap <b>Unlock</b> and type the passphrase. On a computer <b>Open</b> shows the document in a new tab; on a phone it unlocks it, then a second tap opens the share sheet to view, print or save it. The vault locks itself after 15 minutes, when you tap <b>Lock</b>, or when you close Range Book. <a class=goto href=#go data-go=account:vault>Account › Document vault</a> shows how many documents you have and lets you change the passphrase (your documents stay as they are). Your backup file includes the vault, still locked: restoring it brings the documents back, and they open with the same passphrase. One caution: whoever controls the server could, in theory, change Range Book's code to capture a passphrase as it's typed, so only use the vault on a Range Book run by someone you trust.</p>
+      <p>To see or add documents, tap <b>Unlock</b> and type the passphrase. On a computer <b>Open</b> shows the document in a new tab; on a phone it unlocks it, then a second tap opens the share sheet to view, print or save it. The vault locks itself after 15 minutes, when you tap <b>Lock</b>, or when you close Range Book. <a class=goto href=#go data-go=account:vault>Account › Document vault</a> shows how many documents you have and lets you change the passphrase, which also asks for the password you sign in with (your documents stay as they are). Your backup file includes the vault, still locked: restoring it brings the documents back, and they open with the same passphrase. One caution: whoever controls the server could, in theory, change Range Book's code to capture a passphrase as it's typed, so only use the vault on a Range Book run by someone you trust.</p>
       <p><b>Lock serial numbers:</b> in <a class=goto href=#go data-go=account:vault>More › Account › Document vault</a>, tap <b>Lock serial numbers in the vault</b> to encrypt the serial number of every gun, lower, optic, suppressor and inventory item with your vault passphrase. They show only while the vault is unlocked (searching by serial works only then too), and a serial you type while it's locked is locked the next time you unlock it. <b>Export Excel</b> and <b>Export PDF</b> ask for your passphrase and put the serial numbers in the file, so an insurance list still has them. Backups keep them locked. If you forget the passphrase, the serial numbers are lost. <b>Unlock serial numbers</b> turns it off.</p>
       <p><b>With no signal:</b> in <a class=goto href=#go data-go=account:vault>More › Account › Document vault</a>, turn on <b>Keep on this device for offline use</b> on each phone or tablet you want it on. That device then keeps a copy of your vault, still locked with your passphrase, and updates it whenever you open the vault with a signal. With no signal, the Documents cards say they're using that copy: unlock with your passphrase as usual and open your documents. Adding or deleting documents still needs a signal. Turn the switch off to remove the copy; signing out removes it too.</p>
           </details>
@@ -5435,8 +5436,8 @@ function gunQuick(rid){const Q=window.RB_GUN_QUICK,g=Q&&Q.get(rid);if(!g)return;
   const esc1=e=>{if(e.key==="Escape")close();},close=()=>{w.remove();document.removeEventListener("keydown",esc1);};document.addEventListener("keydown",esc1);
   w.querySelectorAll("[data-gqx]").forEach(b=>b.addEventListener("click",close));
   $("gqAll").addEventListener("click",()=>{close();if(window.RB_OPEN_GUN)RB_OPEN_GUN(rid);});
-  $("gqSave").addEventListener("click",()=>{const rd=id=>{const v=num($(id).value);return v>0?U.from("in",v):null;};
-    Q.set(rid,{mfr:$("gqMfr").value,model:$("gqModel").value,nick:$("gqNick").value,sh:rd("gqSh"),tw:(()=>{const v=num($("gqTw").value);return v>0?U.from("dim",v):null;})()});close();if(TVIEW==="list")fillSelect();});
+  $("gqSave").addEventListener("click",()=>{const rd=(id,k)=>{const v=num(U.read($(id),k,null));return v>0?v:null;}; // a box you didn't touch keeps its exact number (2.56.15)
+    Q.set(rid,{mfr:$("gqMfr").value,model:$("gqModel").value,nick:$("gqNick").value,sh:rd("gqSh","in"),tw:rd("gqTw","dim")});close();if(TVIEW==="list")fillSelect();});
   setTimeout(()=>{try{$("gqMfr").focus();}catch(e){}},50);}
 // the ammo part of a profile's name, for a row under its gun
 function ammoLabel(L){if(L.nameAuto){const g=(()=>{try{const r=rifleOf(L);return (r&&r.name)||L.rifleName||"";}catch(e){return L.rifleName||"";}})(),n=L.name||"";
@@ -6764,8 +6765,10 @@ function openPair(L){if(L.away&&window.RB_TRAJ)RB_TRAJ.bringBack(L.id);openTraj(
 function putGun(L,gid,part){delete L.partId;["rifleId","rifleName","_rifleSh","_rifleTw"].forEach(k=>delete L[k]);if(!gid)return;L.rifleId=gid;if(part!==undefined)L.partId=part;
   const r=rifleOf(L);L.rifleName=r?r.name||"":"";const rs=r?num(r.sightHeight):null,tw=r?num(r.twist):null;if(rs>0){L.sh=rs;L._rifleSh=rs;}if(tw>0){L.twist=tw;L._rifleTw=tw;}
   if(r&&r.cartridge)L.cart=window.RB_CARTS?RB_CARTS.canon(r.cartridge):r.cartridge;}
+// a new profile's zeros: 50, 100 and 200, in yards or meters (2.56.15)
+const zStart=()=>[50,100,200].map(v=>U.metric?Math.round(U.from("yd",v)*1000)/1000:v).concat([null]);
 function makeProfile(gid,part,av){
-  sweepNewProf();const L=freshScratch(),src=gid?zeroAmmoOf(gid):null;Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,nameAuto:true,name:"New profile",temp:59,alt:0,z:[50,100,200,null],adj:2});
+  sweepNewProf();const L=freshScratch(),src=gid?zeroAmmoOf(gid):null;Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,nameAuto:true,name:"New profile",temp:59,alt:0,z:zStart(),adj:2});
   // the gun's side of things (zeros, conditions, suppressor, chart length) comes from its zero ammo
   if(src)["z","zpb","adj","temp","alt","wind","step","stepM","lr","rng","angle","cor","canSel","canZero","dope","ret","sg","wbr"].forEach(k=>{if(src[k]!==undefined)L[k]=clone(src[k]);});
   if(src&&!(num((rifleOf({rifleId:gid,partId:part})||{}).sightHeight)>0)&&num(src.sh)!=null)L.sh=src.sh;
@@ -6913,7 +6916,7 @@ document.addEventListener("focusout",()=>{if(rtWait)setTimeout(()=>{if(rtWait&&!
 window.TRAJ_ADD=function(spec){
   {const d=pairOf(spec.rifleId,spec.ammoId,spec.partId);if(d){openPair(d);return;}}
   const src=cur()||{},gz=spec.rifleId?zeroAmmoOf(spec.rifleId):null,L=freshScratch();
-  Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,lr:false,temp:59,alt:0,z:[50,100,200,null],zpb:1,adj:2});if(spec.sample)L.sample=true;
+  Object.assign(L,{id:"u"+Date.now().toString(36),builtin:false,lr:false,temp:59,alt:0,z:zStart(),zpb:1,adj:2});if(spec.sample)L.sample=true;
   ["temp","alt","wind","wclock","step","stepM","rng","wbr"].forEach(k=>{if(src[k]!=null)L[k]=clone(src[k]);});
   if(gz){["canSel","canZero","dope","ret"].forEach(k=>{if(gz[k]!=null)L[k]=clone(gz[k]);});
     if(!gz.ownZero&&Array.isArray(gz.z)){L.z=[gz.z[0]??null,gz.z[1]??null,gz.z[2]??null,null];if(num(gz.adj)>0)L.adj=gz.adj;}}
@@ -7163,7 +7166,8 @@ const FIELD_U={boxVel:["fps",0,0],measVel:["fps",0,0],testBarrel:["dim",0,2],ble
 const POWDER_U={onHand:["lb",3,3],lowAt:["lb",3,3],priceQty:["lb",3,3]};
 const GUN_U={barrel:["dim",0,2],twist:["dim",1,2],sightHeight:["in",2,3]};
 // velocities, SD/ES (also velocities) and energy, shown in the account's units
-const vS=v=>U.n("fps",v,0).toLocaleString(),sdS=v=>(+U.to("fps",v)).toFixed(1),esS=v=>String(Math.round(U.to("fps",v))),eS=v=>U.n("ftlb",v,0).toLocaleString();
+// velocities in m/s keep a tenth (2.56.15): a whole one is over 3 fps
+const velTenth=()=>U.m("fps")?1:0,vS=v=>{const x=U.n("fps",v,velTenth());return x===""?"":velTenth()?(+x).toLocaleString(undefined,{minimumFractionDigits:1}):x.toLocaleString();},sdS=v=>(+U.to("fps",v)).toFixed(1),esS=v=>(+U.to("fps",v)).toFixed(velTenth()),eS=v=>U.n("ftlb",v,0).toLocaleString();
 const unitLabel=(lab,kind)=>lab.replace(/\((in|fps|yd|°F|lb|mph)\)/,"("+U.u(kind)+")").replace(/\bmany lb\b/,"many "+U.u(kind)).replace(/__ in\)/,"__ "+U.u(kind)+")");
 // after a form is drawn: put each unit field's value in the account's units and fix its label
 function unitize(prefix,obj,map){Object.keys(map).forEach(k=>{const el=document.getElementById(prefix+k);if(!el||el.tagName!=="INPUT")return;const [kind,dm,di]=map[k];U.fill(el,kind,obj[k],dm,di);
@@ -7215,7 +7219,7 @@ function stats(g,L){
   // worked out from the shots as they are and rounded once, so a string reads the same on every screen (2.56.10; it used to drop the decimals)
   const sh=(g.shots||[]).map(Number).filter(x=>isFinite(x)&&x>0);
   if(!sh.length)return null;
-  const n=sh.length,avg=sh.reduce((a,b)=>a+b,0)/n,avgT=Math.round(avg);
+  const n=sh.length,avg=sh.reduce((a,b)=>a+b,0)/n,avgT=U.m("fps")?Math.round(avg*10)/10:Math.round(avg); // a tenth of an fps when it shows in m/s
   const sd=Math.round(Math.sqrt(sh.reduce((a,b)=>a+(b-avg)*(b-avg),0)/n)*10)/10;
   const es=Math.round((Math.max(...sh)-Math.min(...sh))*10)/10;
   // load development uses the recipe's bullet weight for every group
@@ -8780,19 +8784,19 @@ function vAsk(mode){return new Promise(res=>{
     (mode==="setup"?'<p class="note wide" style="margin:0">Documents in the vault are locked on this device with a passphrase before they\'re uploaded. Nobody can open them without it: not the person who runs this server, not an admin, and not Range Book. Use something long that you don\'t use anywhere else, like four or five random words.</p>'+pw("vP1","Vault passphrase","new-password")+pw("vP2","Type it again","new-password")+
       '<label class="toggle wide"><input type="checkbox" id="vOk"> I understand: if I forget this passphrase, my vault documents can\'t be recovered by anyone. I\'ll keep the originals somewhere else too.</label>'
     :mode==="unlock"?pw("vP1","Vault passphrase","current-password")
-    :pw("vP0","Current passphrase","current-password")+pw("vP1","New passphrase","new-password")+pw("vP2","Type the new one again","new-password"))+
+    :pw("vP0","Current passphrase","off")+pw("vP1","New passphrase","new-password")+pw("vP2","Type the new one again","new-password")+pw("vPA","Your Range Book password","current-password")+'<p class="note wide" style="margin:0">The password you sign in with, so nobody else holding your unlocked phone can lock you out of your documents.</p>')+
     '</div><p class="err" id="vErr" hidden></p><div class="row" style="margin-top:10px"><button class="btn primary" type="submit" id="vGo">'+(mode==="unlock"?"Unlock":mode==="setup"?"Set up the vault":"Change it")+'</button><button class="btn" type="button" data-vx>Cancel</button></div></form></div>';
   document.body.appendChild(sh);requestAnimationFrame(()=>{sh.classList.add("on");const f=sh.querySelector("input");if(f)f.focus();});
   const done=v=>{sh.classList.remove("on");setTimeout(()=>sh.remove(),180);res(v);};
   sh.addEventListener("click",e=>{if(e.target.closest("[data-vx]"))done(null);});
   sh.addEventListener("keydown",e=>{if(e.key==="Escape")done(null);});
   const err=t=>{const e=$("vErr");e.textContent=t;e.hidden=!t;};
-  $("vForm").addEventListener("submit",async e=>{e.preventDefault();const p1=$("vP1").value,p2=$("vP2")?$("vP2").value:p1,p0=$("vP0")?$("vP0").value:null;
+  $("vForm").addEventListener("submit",async e=>{e.preventDefault();const p1=$("vP1").value,p2=$("vP2")?$("vP2").value:p1,p0=$("vP0")?$("vP0").value:null,pa=$("vPA")?$("vPA").value:null;
     if(mode!=="unlock"){if(p1.length<10)return err("Use at least 10 characters. A few random words is easiest to remember.");if(p1!==p2)return err("The two passphrases don't match.");}
     if(mode==="setup"&&!$("vOk").checked)return err("Tick the box to show you understand the passphrase can't be recovered.");
-    if(!p1)return err("Type the passphrase.");
+    if(!p1)return err("Type the passphrase.");if(mode==="change"&&!pa)return err("Enter your Range Book password too.");
     const b=$("vGo");b.disabled=true;b.textContent="Working…";err("");
-    const r=await sh._check({p0,p1}).catch(x=>x&&x.message||"Something went wrong.");
+    const r=await sh._check({p0,p1,pa}).catch(x=>x&&x.message||"Something went wrong.");
     if(r===true)done(true);else{b.disabled=false;b.textContent=mode==="unlock"?"Unlock":mode==="setup"?"Set up the vault":"Change it";err(r);}});
   sh._check=async()=>true;VLT.sheet=sh;
 });}
@@ -8805,8 +8809,8 @@ async function vUnlock(){await vLoad();if(!VLT.cfg)return vSetup();
   const p=vAsk("unlock");VLT.sheet._check=async({p1})=>{const raw=await vUnwrap(VLT.cfg,p1);if(!raw)return "That passphrase doesn't open this vault.";VLT.key=await vImport(raw);raw.fill(0);await vNames();vTouch();return true;};
   if(await p)vRedraw();}
 async function vChange(){await vLoad(true);if(!VLT.cfg)return vSetup();
-  const p=vAsk("change");VLT.sheet._check=async({p0,p1})=>{const raw=await vUnwrap(VLT.cfg,p0);if(!raw)return "The current passphrase isn't right.";
-    const cfg=await vWrap(raw,p1);await vFetch("/api/vault/key",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:cfg,replace:true})});
+  const p=vAsk("change");VLT.sheet._check=async({p0,p1,pa})=>{const raw=await vUnwrap(VLT.cfg,p0);if(!raw)return "The current passphrase isn't right.";
+    const cfg=await vWrap(raw,p1);await vFetch("/api/vault/key",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:cfg,replace:true,password:pa})});
     VLT.cfg=cfg;VLT.key=await vImport(raw);raw.fill(0);await vNames();vTouch();return true;};
   if(await p){vRedraw();vSay("Vault passphrase changed. Use the new one from now on.");}}
 // one document into the vault: gives back its entry once the server has all of it, or throws
@@ -10619,23 +10623,26 @@ function unitCost(kind,c){
 const money=v=>v==null?"":v<1?"$"+v.toFixed(v<0.1?3:2):"$"+v.toFixed(2);
 function loadCharge(L){if(num(L.workCharge)>0)return num(L.workCharge);const B=L.batches||[];for(let i=B.length-1;i>=0;i--)if(num(B[i].charge)>0)return num(B[i].charge);
   const G=(L.groups||[]).filter(g=>num(g.charge)>0);return G.length?num(G[G.length-1].charge):null;}
+// why there's no cost: no price at all, or a price without how many it was for (2.56.15)
+const noCost=c=>num(c.price)>0?" (enter how many the price was for)":" (no price)";
 // {total, parts:[[name,cost,extra]], missing:[names]}; total is null when nothing has a price
 function roundCost(L,charge,lotId){
   const parts=[],missing=[];
   [["bullets","bullet"],["powders","powder"],["primers","primer"]].forEach(([k,nm])=>{
     const c=stockOf(k,L);
     if(!c){missing.push(nm+" (pick a saved one in the recipe)");return;}
-    const u=unitCost(k,c);if(u==null){missing.push(nm+" (no price)");return;}
+    const u=unitCost(k,c);if(u==null){missing.push(nm+noCost(c));return;}
     if(k==="powders"){if(!(charge>0)){missing.push("powder (enter the charge)");return;}parts.push([nm,u*charge,"at "+charge+" gr"]);}
     else parts.push([nm,u]);
   });
   const lot=lotId&&(comps.brass||[]).find(x=>x.id===lotId);
-  if(lot){const u=unitCost("brass",lot);if(u!=null)parts.push(["brass",u,"spread over "+(num(lot.spread)>0?num(lot.spread):5)+" loadings"]);else missing.push("brass (no price)");}
+  if(lot){const u=unitCost("brass",lot);if(u!=null)parts.push(["brass",u,"spread over "+(num(lot.spread)>0?num(lot.spread):5)+" loadings"]);else missing.push("brass"+noCost(lot));}
   const total=parts.length?parts.reduce((a,p)=>a+p[1],0):null;
   return {total,parts,missing};
 }
 function costText(rc){
-  if(rc.total==null)return 'Add prices under Components to see the cost per round.';
+  if(rc.total==null){const H=rc.missing.filter(m=>/how many/.test(m)).map(m=>m.split(" (")[0]);
+    return H.length?'To see the cost per round, enter how many the price was for under Components: '+esc(H.join(", "))+'.':'Add prices under Components to see the cost per round.';}
   return '<b>Cost per round: '+money(rc.total)+'</b> ('+rc.parts.map(p=>p[0]+' '+money(p[1])+(p[2]?' '+esc(p[2]):'')).join(", ")+')'+
     ' · '+money(rc.total*20)+' per 20, '+money(rc.total*100)+' per 100.'+(rc.missing.length?' Not counted: '+esc(rc.missing.join(", "))+'.':'');
 }
@@ -13658,7 +13665,7 @@ function vZoom(v,p,C,pid){
   function shotMenu({k,j}){
     const t=M.groups[k],was={groups:M.groups.map(x=>({groupId:x.groupId,size:x.size}))},v0=Array.isArray(t.vel)&&t.vel[j]>0?t.vel[j]:null;let bar=v.querySelector(".vshot");if(bar)bar.remove();
     bar=document.createElement("div");bar.className="vbar vshot";
-    bar.innerHTML='<b>Shot '+(j+1)+(v0?' · '+esc(U.s("fps",v0,0)):'')+'</b><input id="vsV" type="number" inputmode="decimal" step="any" placeholder="Velocity ('+esc(U.u("fps"))+')" value="'+(v0?Math.round(U.n("fps",v0,0)):'')+'" style="flex:0 1 150px"><button class="btn" id="vsSave" type="button">Save velocity</button><button class="btn danger" id="vsDel" type="button">Delete shot</button><button class="btn" id="vsX" type="button">Cancel</button>';
+    bar.innerHTML='<b>Shot '+(j+1)+(v0?' · '+esc(U.s("fps",v0,0)):'')+'</b><input id="vsV" type="number" inputmode="decimal" step="any" placeholder="Velocity ('+esc(U.u("fps"))+')" value="'+(v0?U.n("fps",v0,velTenth()):'')+'" style="flex:0 1 150px"><button class="btn" id="vsSave" type="button">Save velocity</button><button class="btn danger" id="vsDel" type="button">Delete shot</button><button class="btn" id="vsX" type="button">Cancel</button>';
     wrap.after(bar);
     const done=()=>{const L=C.L,txt0=measureText(p.measure,L);const r=computeGroup(M,t,W,H),f=x=>x!=null?+x.toFixed(3):null;
       Object.assign(t,{n:t.shots.length,size:f(r.size),moa:f(r.moa),mr:f(r.mr),dx:f(r.dx),dy:f(r.dy)});
@@ -13951,7 +13958,7 @@ function renderDetail(){
         field("g_"+g.id+"_label","Label (optional)",g.label,"text")+'</div>';
       h+='<div class="shots" data-shotset="'+esc(g.id)+'">';
       (g.shots||[]).forEach((v,j)=>{
-        h+='<div class="shot" data-k="'+j+'"><label for="s_'+esc(g.id)+'_'+j+'">'+(j+1)+'</label><input id="s_'+esc(g.id)+'_'+j+'" data-g="'+esc(g.id)+'" data-s="'+j+'" type="number" inputmode="numeric" step="1" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",v,0)))+'"></div>';
+        h+='<div class="shot" data-k="'+j+'"><label for="s_'+esc(g.id)+'_'+j+'">'+(j+1)+'</label><input id="s_'+esc(g.id)+'_'+j+'" data-g="'+esc(g.id)+'" data-s="'+j+'" type="number" inputmode="'+(velTenth()?'decimal':'numeric')+'" step="'+(velTenth()?'any':'1')+'" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",v,velTenth())))+'"></div>';
       });
       // 2.46: + Shot and the numbers stay out; the rest of a group's buttons are under More, the pressure signs behind one line
       h+='</div>'+shotPickBar(g.id)+'<div class="row"><button class="btn edit-only" type="button" data-addshot="'+esc(g.id)+'">+ Shot</button><div class="stats" id="st_'+esc(g.id)+'"></div></div><div class="sbs" id="sb_'+esc(g.id)+'"></div>'+pressHtml(g,canEdit)+
@@ -14099,8 +14106,8 @@ function renderDetail(){
     bindTop("g_"+g.id+"_groupSize",v=>{const nv=U.read($("g_"+g.id+"_groupSize"),"in",g.groupSize);if(nv!==g.groupSize){delete g.meanRadius;delete g.poaX;delete g.poaY;}g.groupSize=nv;});
   });
   $("relRoot").querySelectorAll("[data-s]").forEach(inp=>{
-    inp.addEventListener("input",()=>{const g=L.groups.find(x=>x.id===inp.dataset.g),n=num(inp.value);g.shots[+inp.dataset.s]=n==null?null:Math.round(U.from("fps",n));touched();});
-    inp.addEventListener("change",()=>{const n=num(inp.value);if(n!=null&&String(Math.round(n))!==inp.value)inp.value=Math.round(n);});
+    inp.addEventListener("input",()=>{const g=L.groups.find(x=>x.id===inp.dataset.g),n=num(inp.value);g.shots[+inp.dataset.s]=n==null?null:velTenth()?Math.round(U.from("fps",n)*10)/10:Math.round(U.from("fps",n));touched();});
+    inp.addEventListener("change",()=>{const n=num(inp.value),p=velTenth()?10:1,r=n==null?null:Math.round(n*p)/p;if(r!=null&&String(r)!==inp.value)inp.value=r;});
     inp.addEventListener("keydown",e=>{
       if(e.key!=="Enter")return;e.preventDefault();
       const g=L.groups.find(x=>x.id===inp.dataset.g),j=+inp.dataset.s;
@@ -14671,8 +14678,8 @@ function drawChargeChart(){
   if(mx>0&&mx>=c0-0.5&&mx<=c1+(c1-c0)*0.25+0.5){c0=Math.min(c0,mx);c1=Math.max(c1,mx);}
   const padC=Math.max((c1-c0)*0.08,0.1);c0-=padC;c1+=padC;
   let lo=Infinity,hi=-Infinity;pts.forEach(o=>{lo=Math.min(lo,o.s.avg-o.s.sd);hi=Math.max(hi,o.s.avg+o.s.sd);});
-  const span=Math.max(hi-lo,20),ys=[5,10,20,25,50,100,200,250,500],st=ys.find(v=>span/v<=6)||1000;
-  const y0=Math.floor((lo-span*0.12)/st)*st,y1=Math.ceil((hi+span*0.15)/st)*st;
+  const kf=U.to("fps",1),span=Math.max(hi-lo,20)*kf,ys=[2,5,10,20,25,50,100,200,250,500].slice(kf<1?0:1),st=ys.find(v=>span/v<=6)||1000; // the scale in the units you use (2.56.15); kf: 1 fps in them
+  const u0=Math.floor((lo*kf-span*0.12)/st)*st,u1=Math.ceil((hi*kf+span*0.15)/st)*st,y0=u0/kf,y1=u1/kf;
   const W=Math.max(300,Math.round(box.clientWidth||600)),H=Math.round(Math.min(420,Math.max(260,W*0.55)));
   const moaPts=pts.map(o=>({o,v:moaOf(o.g)})).filter(q=>q.v!=null);
   const m={l:46,r:moaPts.length?58:14,t:16,b:38},pw=W-m.l-m.r,ph=H-m.t-m.b;
@@ -14683,10 +14690,10 @@ function drawChargeChart(){
   const xs=[0.05,0.1,0.2,0.25,0.5,1,2,5,10].find(v=>(c1-c0)/v<=Math.max(3,pw/55))||10;
   let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average velocity for each charge weight">';
   s+='<rect x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'" fill="var(--surface)" stroke="var(--line)"/>';
-  for(let y=y0;y<=y1+1e-9;y+=st)s+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="var(--line)"/><text x="'+(m.l-5)+'" y="'+(Y(y)+3.5)+'" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+y+'</text>';
+  for(let y=u0;y<=u1+1e-9;y+=st)s+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(y/kf)+'" y2="'+Y(y/kf)+'" stroke="var(--line)"/><text x="'+(m.l-5)+'" y="'+(Y(y/kf)+3.5)+'" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+y+'</text>';
   for(let c=Math.ceil(c0/xs-1e-9)*xs;c<=c1+1e-9;c+=xs){const cc=Math.round(c*100)/100;s+='<line x1="'+X(cc)+'" x2="'+X(cc)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph+4)+'" stroke="var(--muted)"/><text x="'+X(cc)+'" y="'+(m.t+ph+16)+'" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+cc+'</text>';}
   s+='<text x="'+(m.l+pw/2)+'" y="'+(H-3)+'" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">Charge (gr)</text>';
-  s+='<text transform="translate(11,'+(m.t+ph/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">Avg FPS</text>';
+  s+='<text transform="translate(11,'+(m.t+ph/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">Avg '+(U.m("fps")?"m/s":"FPS")+'</text>';
   const MC="var(--moa)";
   if(moaPts.length){
     for(let v=0;v<=mTop+1e-9;v+=mSt){const vv=Math.round(v*100)/100;s+='<text x="'+(m.l+pw+5)+'" y="'+(YM(vv)+3.5)+'" font-size="10.5" font-family="var(--mono)" fill="'+MC+'">'+vv+'</text>';}
@@ -14711,7 +14718,7 @@ function drawChargeChart(){
     {const pl=pressList(o.g);if(pl.length){const ty=Math.min(m.t+ph-3,Y(o.s.avg-o.s.sd)+17);
       s+='<g><title>'+esc(gName(o.g,o.i)+": "+pl.join(", "))+'</title><path d="M'+x+' '+(ty-11)+'L'+(x+7)+' '+ty+'L'+(x-7)+' '+ty+'Z" fill="var(--warn)"/><text x="'+x+'" y="'+(ty-2)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">!</text></g>';}}
     s+='<circle cx="'+x+'" cy="'+Y(o.s.avg)+'" r="4.5" fill="'+col+'" stroke="var(--surface)" stroke-width="1.5"><title>'+esc(gName(o.g,o.i))+': '+U.s("fps",o.s.avgT,0,true)+', SD '+sdS(o.s.sd)+'</title></circle>';
-    if(showLabels)s+='<text x="'+x+'" y="'+(Y(o.s.avg+o.s.sd)-6)+'" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--fg)">'+o.s.avgT+'</text>';
+    if(showLabels)s+='<text x="'+x+'" y="'+(Y(o.s.avg+o.s.sd)-6)+'" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--fg)">'+U.n("fps",o.s.avgT,0)+'</text>';
   });
   const anyP=pts.some(o=>pressList(o.g).length);
   s+='</svg><p class="note">Dots: average velocity. Bars: ± 1 SD.'+(anyP?' ! = pressure signs.':'')+(moaPts.length?' Diamonds: group MOA.':'')+'</p>';
@@ -14726,31 +14733,31 @@ function drawChargeChart(){
 
 function drawShotChart(){
   const L=loads.get(openId),box=$("shotChart");if(!L||!box)return;
-  const gs=visibleGroups(L).map(({g,i})=>({g,i,v:(g.shots||[]).map(x=>(x==null||!(x>0))?null:Math.round(Number(x)))})).filter(o=>o.v.some(x=>x!=null));
+  const gs=visibleGroups(L).map(({g,i})=>({g,i,v:(g.shots||[]).map(x=>(x==null||!(x>0))?null:velTenth()?Number(x):Math.round(Number(x)))})).filter(o=>o.v.some(x=>x!=null));
   $("shotLegend").innerHTML=gs.map(o=>'<span><span class="zdot" style="background:'+COLORS[o.i%COLORS.length]+'"></span>'+esc(gName(o.g,o.i))+'</span>').join("");
   if(!gs.length){box.innerHTML='<p class="note">The chart appears once a group has shot velocities.</p>';return;}
   const W=Math.max(300,Math.round(box.clientWidth||600)),H=Math.round(Math.min(420,Math.max(260,W*0.55)));
   const m={l:46,r:12,t:10,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
   let lo=Infinity,hi=-Infinity,nmax=1;
   gs.forEach(o=>{o.v.forEach((x,j)=>{if(x!=null){lo=Math.min(lo,x);hi=Math.max(hi,x);nmax=Math.max(nmax,j+1);}});});
-  const span=Math.max(hi-lo,20),steps=[5,10,20,25,50,100,200,250,500];
+  const kf=U.to("fps",1),span=Math.max(hi-lo,20)*kf,steps=[2,5,10,20,25,50,100,200,250,500].slice(kf<1?0:1);
   let st=steps.find(s=>span/s<=6)||1000;
-  const y0=Math.floor((lo-span*0.08)/st)*st,y1=Math.ceil((hi+span*0.08)/st)*st;
+  const u0=Math.floor((lo*kf-span*0.08)/st)*st,u1=Math.ceil((hi*kf+span*0.08)/st)*st,y0=u0/kf,y1=u1/kf;
   const X=j=>m.l+(nmax===1?pw/2:(j/(nmax-1))*pw),Y=y=>m.t+(y1-y)/(y1-y0)*ph;
   let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Velocity of each shot by group">';
   s+='<rect x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'" fill="var(--surface)" stroke="var(--line)"/>';
-  for(let y=y0;y<=y1+1e-9;y+=st){s+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="var(--line)"/><text x="'+(m.l-5)+'" y="'+(Y(y)+3.5)+'" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+y+'</text>';}
+  for(let y=u0;y<=u1+1e-9;y+=st){s+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(y/kf)+'" y2="'+Y(y/kf)+'" stroke="var(--line)"/><text x="'+(m.l-5)+'" y="'+(Y(y/kf)+3.5)+'" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+y+'</text>';}
   const xe=nmax>16?Math.ceil(nmax/12):1;
   for(let j=0;j<nmax;j++){if(j%xe===0||j===nmax-1)s+='<text x="'+X(j)+'" y="'+(m.t+ph+15)+'" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+(j+1)+'</text>';}
   s+='<text x="'+(m.l+pw/2)+'" y="'+(H-3)+'" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">Shot</text>';
-  s+='<text transform="translate(11,'+(m.t+ph/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">FPS</text>';
+  s+='<text transform="translate(11,'+(m.t+ph/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">'+(U.m("fps")?"m/s":"FPS")+'</text>';
   gs.forEach(o=>{
     const col=COLORS[o.i%COLORS.length],st2=stats(o.g,L);
     if(st2)s+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(st2.avg)+'" y2="'+Y(st2.avg)+'" stroke="'+col+'" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/>';
     let d="",pen=false;
     o.v.forEach((x,j)=>{if(x==null){pen=false;return;}d+=(pen?"L":"M")+X(j).toFixed(1)+" "+Y(x).toFixed(1);pen=true;});
     s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/>';
-    o.v.forEach((x,j)=>{if(x!=null)s+='<circle cx="'+X(j).toFixed(1)+'" cy="'+Y(x).toFixed(1)+'" r="3" fill="'+col+'"><title>'+esc(gName(o.g,o.i))+', shot '+(j+1)+': '+U.s("fps",x,0)+'</title></circle>';});
+    o.v.forEach((x,j)=>{if(x!=null)s+='<circle cx="'+X(j).toFixed(1)+'" cy="'+Y(x).toFixed(1)+'" r="3" fill="'+col+'"><title>'+esc(gName(o.g,o.i))+', shot '+(j+1)+': '+U.s("fps",x,velTenth())+'</title></circle>';});
   });
   s+='</svg><p class="note">Dashed lines show each group\'s average.</p>';
   box.innerHTML=s;
@@ -15425,7 +15432,7 @@ let TRIP_HOOK=null;
    Only the main column (x.shots) counts anywhere else: averages, shot matching, exports. */
 function put2(x,k,v){x.shots2=Array.isArray(x.shots2)?x.shots2:[];while(x.shots2.length<k)x.shots2.push(null);x.shots2[k]=Math.round(v*10)/10;
   if(!x.chrono2&&window.RB_BTCHRONO)x.chrono2=RB_BTCHRONO.name2();}
-const VD=()=>window.RB_BTCHRONO&&RB_BTCHRONO.dec?RB_BTCHRONO.dec():0;
+const VD=()=>U.m("fps")?1:window.RB_BTCHRONO&&RB_BTCHRONO.dec?RB_BTCHRONO.dec():0;
 const cut2=(x,ks)=>Array.isArray(x.shots2)?removeShots(x.shots2,ks):[];
 const back2=(x,g)=>{if(g&&g.length&&Array.isArray(x.shots2))restoreShots(x.shots2,g);};
 function tripChronoSink(tid,sid){
@@ -15853,7 +15860,7 @@ function renderTrips(){
         (t.canId?'<span class="note strcan">Suppressor</span><div class="segtabs small" role="radiogroup" aria-label="Suppressor on this string">'+[[1,"On"],[0,"Off"]].map(([v,tx])=>'<button type="button" role="radio" data-scan="'+i+'" data-v="'+v+'" aria-checked="'+(canOnS(t,x)===!!v)+'" aria-selected="'+(canOnS(t,x)===!!v)+'">'+tx+'</button>').join("")+'</div>':'')+
         '<button class="btn small" type="button" data-btstr="'+i+'" data-btkey="trip:'+esc(t.id)+':'+esc(x.id)+'" data-bt0="" data-bt1="Send shots here" data-bt2="Shots go here" hidden>Send shots here</button><button class="btn small danger" type="button" data-sdel="'+i+'" aria-label="Remove this string">Remove</button></div>'+
         '<div class="tstrstats" id="tss_'+esc(x.id)+'">'+strStats(x)+'</div>'+
-        '<div class="shots" data-shotset="'+esc(x.id)+'">'+(x.shots||[]).map((v,k)=>'<div class="shot" data-k="'+k+'"><label for="ts_'+esc(x.id)+'_'+k+'">'+(k+1)+'</label><input id="ts_'+esc(x.id)+'_'+k+'" data-ts="'+i+'" data-k="'+k+'" type="number" inputmode="numeric" step="1" enterkeyhint="next" placeholder="'+(v==null&&Array.isArray(x.shots2)&&x.shots2[k]!=null?'—':U.u("fps"))+'" value="'+(v==null?"":esc(U.n("fps",Number(v),VD())))+'"></div>').join("")+'</div>'+
+        '<div class="shots" data-shotset="'+esc(x.id)+'">'+(x.shots||[]).map((v,k)=>'<div class="shot" data-k="'+k+'"><label for="ts_'+esc(x.id)+'_'+k+'">'+(k+1)+'</label><input id="ts_'+esc(x.id)+'_'+k+'" data-ts="'+i+'" data-k="'+k+'" type="number" inputmode="'+(U.m("fps")?'decimal':'numeric')+'" step="'+(U.m("fps")?'any':'1')+'" enterkeyhint="next" placeholder="'+(v==null&&Array.isArray(x.shots2)&&x.shots2[k]!=null?'—':U.u("fps"))+'" value="'+(v==null?"":esc(U.n("fps",Number(v),VD())))+'"></div>').join("")+'</div>'+
         shotPickBar(x.id)+cmp2(x)+
         (x.chrono?'':'<div class="row"><button class="btn" type="button" data-taddshot="'+i+'">+ Shot</button></div>')+'</div>';});
     h+='<p class="note">Tap a velocity to fix it; empty it to delete that shot.</p><p class="note tssloose" id="tssLoose" hidden></p>';
@@ -16339,7 +16346,7 @@ window.RB_TESTING=(function(){
       const when=x.at?new Date(x.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
       const info=[when,x.ammoF!=null?"ammo "+U.s("F",x.ammoF,0):"",airTxt(x.air)].filter(Boolean).join(" · ");
       h+='<h3>'+esc(x.name||"String "+(i+1))+'</h3>'+(info?'<p class="note">'+esc(info)+'</p>':'')+
-        (sh.length?'<div class="shots">'+sh.map((v,k)=>'<div class="shot"><label for="tss_'+i+'_'+k+'">'+(k+1)+'</label><input id="tss_'+i+'_'+k+'" type="number" readonly value="'+esc(U.n("fps",v,0))+'"></div>').join("")+'</div>':'<p class="note">No shots.</p>')+
+        (sh.length?'<div class="shots">'+sh.map((v,k)=>'<div class="shot"><label for="tss_'+i+'_'+k+'">'+(k+1)+'</label><input id="tss_'+i+'_'+k+'" type="number" readonly value="'+esc(U.n("fps",v,U.m("fps")?1:0))+'"></div>').join("")+'</div>':'<p class="note">No shots.</p>')+
         (q?'<div class="stats"><span>Avg <b>'+esc(fpsS(q.avg))+'</b></span>'+(q.n>1?'<span>SD <b>'+esc(sdS(q.sd))+'</b></span><span>ES <b>'+esc(fpsS(q.es))+'</b></span>':'')+'<span>Low <b>'+esc(fpsS(Math.min(...sh)))+'</b></span><span>High <b>'+esc(fpsS(Math.max(...sh)))+'</b></span><span><b>'+q.n+'</b> shots</span></div>':'')+
         '<div class="row"><button class="linkbtn" type="button" data-tsdel="'+i+'">Remove this string</button></div>';});
     h+='<div class="row"><button class="btn" type="button" id="tsCopy"'+(all.length?'':' disabled')+'>Copy velocities</button><button class="btn" type="button" id="tsDel">Delete testing session</button></div>'+
@@ -16352,7 +16359,7 @@ window.RB_TESTING=(function(){
     root.querySelectorAll("[data-tsdel]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.tsdel,x=s.strings[i];if(!x)return;
       s.strings.splice(i,1);s.updated=Date.now();save();draw();
       if(window.RB_UNDO)RB_UNDO("Removed "+(x.name||"string"),()=>{s.strings.splice(Math.min(i,s.strings.length),0,x);s.updated=Date.now();save();draw();});}));
-    $("tsCopy").addEventListener("click",()=>{const t=s.strings.map(x=>(x.name||"String")+"\n"+(x.shots||[]).map(v=>U.n("fps",v,0)).join("\n")).join("\n\n");
+    $("tsCopy").addEventListener("click",()=>{const t=s.strings.map(x=>(x.name||"String")+"\n"+(x.shots||[]).map(v=>U.n("fps",v,U.m("fps")?1:0)).join("\n")).join("\n\n");
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>state("Copied "+all.length+" velocities."),()=>state("Couldn't copy here."));});
     $("tsDel").addEventListener("click",()=>{const i=D.sessions.indexOf(s);if(i<0)return;D.sessions.splice(i,1);open=null;save();draw();
       if(window.RB_UNDO)RB_UNDO("Deleted testing session",()=>{D.sessions.splice(Math.min(i,D.sessions.length),0,s);save();open=s.id;draw();});});

@@ -1415,6 +1415,8 @@ async function api(req, res, url) {
     const had = q("SELECT 1 AS x FROM vault_keys WHERE owner_id=?").get(user.id);
     // replacing a key is only for a new passphrase on the same vault; the browser sends the key it unlocked with
     if (had && !body.replace) throw new HttpError(409, "There's already a vault on this account.");
+    // the server can't tell whether a new key still opens the documents, so it takes more than a phone left signed in (2.56.15)
+    if (had) checkPassword(user, body.password, "That isn't your Range Book password.");
     q("INSERT INTO vault_keys(owner_id,data,updated_at) VALUES(?,?,?) ON CONFLICT(owner_id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at")
       .run(user.id, JSON.stringify({ v: 1, salt: k.salt, iter: k.iter, iv: k.iv, ct: k.ct }), now());
     return send(res, 200, { ok: true });
