@@ -1546,6 +1546,7 @@ body.tripspage #trajBack{display:none!important}
 .triphead .backbtn{margin-bottom:6px}
 .triptitle{margin:2px 0 2px;font-size:calc(24px*var(--fs))}
 .tripprof{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--muted)}
+.devrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.devrow:first-child{border-top:0}.devrow>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.devrow .note{display:block;margin:2px 0 0}
 .keptdet{margin:6px 0}.keptrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.keptrow>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .tripprof .linkbtn{font-weight:600;white-space:normal;max-width:100%;text-align:left;overflow-wrap:anywhere}
 .tripmove[hidden]{display:none}
@@ -2113,6 +2114,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div class="hquick"><ul><li><b>Shooting</b> holds a profile for each gun and its ammo: drops, wind and your dope card.</li><li>On <b>Home</b>, <b>Start a range trip</b> picks the gun and ammo and opens a range trip with today's weather.</li><li><b>Reloading</b> is for working up loads: the recipe, ladder tests and the rounds you load.</li><li><b>Gear &amp; Ranges</b> keeps your guns, optics, suppressors, ammo, inventory and the places you shoot.</li><li>Settings (units, theme, text size, layout, backups) are in <b>Account</b>, at the top right (<b>More</b> on a phone).</li><li>It works without a signal at the range, and catches up when you're back online.</li></ul></div>
       <details class="hmore"><summary>Learn more about Getting started</summary>      <h3>Signing in</h3>
       <p>The admin makes your account and gives you a temporary password. The first time you sign in you'll choose your own. To change it later, tap <b>More</b> at the bottom right, then <b>Account</b> (on a computer, <b>Account</b> is at the top right). Want a different name shown (on shared loads, box photos and the greeting on Home)? Ask the admin; they can change it with <b>Edit name</b> on the Admin page.</p>
+      <p>To see where you're signed in, go to <a class=goto href=#go data-go=account:devices>More › Account</a> and tap <b>See devices</b>. <b>Sign out</b> next to one signs it out, and <b>Sign out everywhere else</b> leaves only the device you're holding. A device you sign out this way also clears the copy of your data it keeps for use with no signal, the next time it opens Range Book with a signal. Until then, a lost phone with no signal can still show that copy, so lock or erase the phone itself too (Find My on an iPhone, Find Hub on Android). Changes still waiting on it are kept there and save when you sign in on it again. If someone may know your password, change it as well: that also signs out every other device.</p>
       <h3>Units, colors, text size and the tab bar</h3>
       <p>To choose what name other people here see on things you share (factory ammo, box photos, reloading loads, Shooting profiles and range trips), type a <b>Nickname</b> in <a class=goto href=#go data-go=account:nickname>More › Account</a> and tap <b>Save</b>. It also greets you on Home. Leave it blank to use your name. Nobody can pick a name someone else here already goes by, and admins still see your real name next to it (and can clear a nickname that shouldn't be there).</p>
       <p>To use metric, go to <a class=goto href=#go data-go=account:units>More › Account › Units</a> and tap <b>Metric</b> (or <b>Imperial</b>). <b>Custom</b> lets you pick each kind on its own, like meters for distance with °F and fps: distance, drop and group sizes, cartridge sizes, velocity, energy, temperature, wind, altitude and air pressure, and bulk powder, then tap <b>Use these units</b>. Tap <b>(i)</b> on a row to see what it changes. With Metric, distances show in meters, velocities in m/s, bullet drop, drift and group sizes in centimeters, cartridge sizes (COAL, case and bullet length, twist, barrel) in millimeters, energy in joules, temperatures in °C, wind in km/h, altitude in meters and bulk powder in kilograms. Bullet weights and powder charges stay in grains. Nothing you've saved changes, only how it's shown, so you can switch back and forth. The setting follows your account to your other devices, and the Excel and PDF exports and printed targets use it too. In metric, the range table and dope card step in whole meters, the wind brackets are 10, 20 and 30 km/h, and a zero typed in meters stays that many meters. A zero you set in yards shows its metric equivalent (100 yd shows as 91 m). The help on this page uses imperial units.</p>
@@ -2760,6 +2762,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div class="acrow" id="acNick"><div class="aclbl"><b>Nickname</b><span class="note">What everyone else here sees on things you share: factory ammo, box photos, reloading loads, Shooting profiles and range trips. Leave it blank to use your name.</span><span class="savestate" id="nickState"></span></div><div class="acq"><input id="nickIn" class="text" type="text" maxlength="30" placeholder="Optional" aria-label="Nickname" autocomplete="off" spellcheck="false"><button class="btn" type="button" id="nickSave">Save</button></div></div>
       <div class="acrow" id="acEmail" hidden><div class="aclbl"><b>Email</b><span class="note" id="acEmailTxt"></span></div><button class="btn" type="button" id="acEmailBtn">Change email</button></div>
       <div class="acrow" id="acctAdmin" hidden><div class="aclbl"><b>Admin</b><span class="note">Add people, reset passwords, settings and backups.</span></div><button class="btn primary" type="button" id="acAdmin">Open Admin</button></div>
+      <div class="acrow" id="acDevices"><div class="aclbl"><b>Signed-in devices</b><span class="note">Lost a phone, or signed in on someone else's computer? Sign it out from here.</span></div><button class="btn" type="button" id="acDevBtn">See devices</button></div>
       <p class="note ok" id="acPwOk" hidden>Password changed. Your other devices will need to sign in again.</p>
       <div class="acblk" id="acUnits"><h3 class="acsub">Units</h3>
         <div class="segtabs unitseg" id="unitSeg" role="radiogroup" aria-label="Units"><button type="button" role="radio" data-uset="imperial">Imperial</button><button type="button" role="radio" data-uset="metric">Metric</button><button type="button" role="radio" data-uset="custom">Custom</button></div>
@@ -2815,6 +2818,9 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <div class="field"><label for="dl_pw">Type your password to confirm</label><input id="dl_pw" class="text" type="password" autocomplete="current-password"></div>
       <p class="err" id="dl_err" hidden></p><button class="btn danger" type="submit" id="dl_go">Delete everything</button></form></div></div>
     <div class="infowrap" id="pwSheet" data-sheet hidden><div class="infoback" data-sclose></div><div class="infosheet" role="dialog" aria-modal="true" aria-labelledby="pwT"><div class="infohead"><h2 id="pwT">Change password</h2><button class="infox" type="button" data-sclose aria-label="Close">✕</button></div><form id="acctForm" novalidate></form></div></div>
+    <div class="infowrap" id="devSheet" data-sheet hidden><div class="infoback" data-sclose></div><div class="infosheet" role="dialog" aria-modal="true" aria-labelledby="dvT"><div class="infohead"><h2 id="dvT">Signed-in devices</h2><button class="infox" type="button" data-sclose aria-label="Close">✕</button></div>
+      <div id="devList" aria-live="polite"></div><p class="err" id="devErr" role="alert" hidden></p><div class="row"><button class="btn danger" type="button" id="devAll" hidden>Sign out everywhere else</button></div>
+      <p class="note">A device you sign out clears the copy it keeps for use with no signal, the next time it opens Range Book with a signal. Changes still waiting there aren't lost. If someone may know your password, change it too.</p></div></div>
   </div>
   <div class="panel" id="panel-sheetimp" role="tabpanel" hidden>
     <header class="phead"><button class="backbtn" id="sheetBack" type="button">‹ Account</button><h1>Import from a spreadsheet</h1><p class="sub">Add your guns, optics, lowers, uppers, barrels, magazines, factory ammo and components from Excel, Numbers or Google Sheets.</p></header>
@@ -16783,6 +16789,13 @@ const OFF=(()=>{
     async clear(){try{const pre=me()==null?null:me()+"|";
       await tx("cache","readwrite",s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(k==="/api/me"||(pre&&String(k).startsWith(pre)))s.delete(k);});});
       await tx("queue","readwrite",s=>{const r=s.getAll();r.onsuccess=()=>r.result.forEach(e=>{if(mineQ(e)||(e.who==null&&me()!=null))s.delete(e.k);});});}catch(e){}},
+    /* this device was signed out from another one (2.56.11): the saved copies go, the vault's and the photos' too. Changes still
+       waiting stay for when that person signs in here again, with what they need to be merged properly. */
+    async wipe(){try{const q=await tx("queue","readonly",s=>s.getAll()),need=new Set((q||[]).filter(e=>e.who!=null).map(e=>e.who+"|rb-vers"));
+      try{Object.keys(localStorage).forEach(k=>{const m=/^rb\.last\.(\d+)\./.exec(k);if(m)need.add(m[1]+"|rb-vers");});}catch(e){}
+      await tx("cache","readwrite",s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{k=String(k);if(k==="/api/me"||(!DEV.test(k)&&!need.has(k)))s.delete(k);});});}catch(e){}
+      try{localStorage.removeItem("rb.vaultOffline");indexedDB.deleteDatabase("rangebook-vault");}catch(e){}
+      try{if(window.caches)await caches.delete("rb-photos-v1");}catch(e){}},
     // someone signed in: other people's saved copies go, except what their waiting changes need to be merged properly
     async only(){try{if(me()==null)return;const own=me()+"|",q=await tx("queue","readonly",s=>s.getAll()),need=new Set((q||[]).filter(e=>e.who!=null).map(e=>e.who+"|rb-vers"));
       await tx("cache","readwrite",s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{k=String(k);if(!DEV.test(k)&&!k.startsWith(own)&&!need.has(k))s.delete(k);});});}catch(e){}},
@@ -16796,7 +16809,9 @@ const OFF=(()=>{
   };
 })();
 // who this page is signed in as: the server refuses it if someone else has signed in on this device since (in another tab, say)
-window.RB_H=()=>window.RB_UID!=null&&!window.GUEST?{"X-RB-User":String(window.RB_UID)}:{};
+// an iPad's Safari says it's a Mac, so the page says it's an iPad (for Account › Signed-in devices)
+const PAD=/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?{"X-RB-Pad":"1"}:{};
+window.RB_H=()=>window.RB_UID!=null&&!window.GUEST?{"X-RB-User":String(window.RB_UID),...PAD}:{};
 /* Saves that wait a moment after you type (2.55.96). RB_LATER(key,url,ms,body,send): send() runs after ms (again from the start
    with each change) and settles once the save is answered; body() is what it would save right now, with nothing changed by
    asking. Closing the page, or a phone putting it away, doesn't wait for any of that: whatever hasn't been answered yet is
@@ -17149,7 +17164,9 @@ const API={
       if(v==="refused"&&keep&&r.status!==402){const e={method,url,body,t:Date.now(),rev:1};if(window.RB_UID!=null)e.who=window.RB_UID;
         if(upload)e.tmp=tmpId();else if(body&&("data" in body)&&wire&&wire.base!==undefined){e.times={};rbDiffPaths(wire.base,body.data).forEach(p=>{e.times[p]=e.t;});}
         await setAside(e,r,j,wire);if(window.RB_REFNAME)kept=RB_REFNAME(e);}}
-    if(!r.ok&&!(r.status===304&&tag)){const err=new Error((j&&j.error)||("The server answered with error "+r.status+"."));err.status=r.status;if(kept)err.kept=kept;throw err;}
+    // only as the page opens: one that's in use still has things to put in the queue, and reloads first
+    if(r.status===401&&j&&j.signedOut&&!window.GUEST&&window.RB_UID==null)await OFF.wipe();
+    if(!r.ok&&!(r.status===304&&tag)){const err=new Error((j&&j.error)||("The server answered with error "+r.status+"."));err.status=r.status;if(j&&j.signedOut)err.signedOut=true;if(kept)err.kept=kept;throw err;}
     RB_NET.ok=true;
     if(method==="PUT"||method==="DELETE")await keepSaved(method,url,body,j);
     if(method==="PUT"&&!window.GUEST&&MERGE_RE.test(url)&&body&&("data" in body)&&!("base" in body)){await setSent(url,body.data);
@@ -17719,7 +17736,7 @@ function helpGo(topic){
    "rnotes", "targets", "account"…), "rifles:<area>", "brass:<kind>", "tools:<tool>", "account:<card>", "admin:<card>", "help:<topic>"
    (underscores for spaces; "#id" or an h3's text), or "tour"; "#elementId" after it scrolls to that part. */
 // a tile by its aria-label, or "#id" for a part of a tile (2.50: Units, Text size, Phone tab bar, Export and Import sit inside bigger tiles)
-const GO_CARD={nickname:"#acNick",backup:"#acExport",export:"#acExport",import:"#importCard",units:"#acUnits",storage:"#acctStorage",theme:"Look",look:"Look",text:"#acText",tabs:"#acTabs",feedback:"Feedback",vault:"Document vault",undelete:"Undelete",password:"Account",account:"Account",adduser:"Users",users:"Users",settings:"Settings",layout:"Layout",admin:"#acctAdmin"};
+const GO_CARD={nickname:"#acNick",backup:"#acExport",export:"#acExport",import:"#importCard",units:"#acUnits",storage:"#acctStorage",theme:"Look",look:"Look",text:"#acText",tabs:"#acTabs",feedback:"Feedback",vault:"Document vault",undelete:"Undelete",devices:"#acDevices",password:"Account",account:"Account",adduser:"Users",users:"Users",settings:"Settings",layout:"Layout",admin:"#acctAdmin"};
 function flashEl(el){if(!el)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{el.scrollIntoView({block:"start",behavior:"smooth"});const f=el.querySelector("h2")||el;
   clearTimeout(f._hft);f.classList.remove("hflash");void f.offsetWidth;f.classList.add("hflash");f._hft=setTimeout(()=>f.classList.remove("hflash"),2200);}));}
 /* A BC is never 2 or more (the biggest .50 BMG match bullets are about 1.05), so 351 or 23 in any BC box was meant as
@@ -18120,9 +18137,19 @@ async function startApp(user,api){
   $("more-admin").hidden=!user.isAdmin;
   if(GUEST){$("signOut").textContent="Exit guest mode";$("acctBtn").hidden=true;$("guestBanner").hidden=false;$("more-account").hidden=true;$("moreSignOutLbl").textContent="Exit guest mode";}
   // Account › Change password: a popup (2.50)
-  $("acctForm").innerHTML=passwordForm("ac",false)+'<div class="row"><button class="btn primary" type="submit">Change password</button><button class="btn" type="button" data-sclose>Cancel</button></div>';
+  $("acctForm").innerHTML=passwordForm("ac",false)+'<p class="note">Your other devices are signed out.</p><div class="row"><button class="btn primary" type="submit">Change password</button><button class="btn" type="button" data-sclose>Cancel</button></div>';
   $("acPwBtn").addEventListener("click",()=>{["ac_cur","ac_new","ac_rep"].forEach(i=>$(i).value="");$("ac_err").hidden=true;$("acPwOk").hidden=true;RB_SHEET.open($("pwSheet"),"#ac_cur");});
   $("acctForm").addEventListener("submit",async e=>{e.preventDefault();if(await submitPassword("ac")){["ac_cur","ac_new","ac_rep"].forEach(i=>$(i).value="");RB_SHEET.close($("pwSheet"));$("acPwOk").hidden=false;}});
+  // Account › Signed-in devices (2.56.11): a popup, so a long list doesn't push the page down
+  $("acDevices").hidden=GUEST;
+  if(!GUEST){const box=$("devList"),err=$("devErr"),all=$("devAll");
+    const day=t=>{const d=new Date(t),n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),is=x=>d.toDateString()===x.toDateString();return is(n)?"today":is(y)?"yesterday":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});};
+    const draw=L=>{all.hidden=L.length<2;box.innerHTML=L.map(d=>'<div class="devrow"><span><b>'+esc(d.device||"Unknown device")+'</b>'+(d.current?' <span class="chip">This device</span>':'')+'<span class="note">'+(d.current?"":d.seen?"Last used "+day(d.seen)+" · ":"")+'Signed in '+day(d.signedIn)+'</span></span>'+(d.current?'':'<button class="btn" type="button" data-devout="'+esc(d.id)+'" aria-label="Sign out '+esc(d.device||"this device")+', signed in '+day(d.signedIn)+'">Sign out</button>')+'</div>').join("")+(L.length<2?'<p class="note">You\'re not signed in anywhere else.</p>':'');};
+    const go=async(b,url)=>{b.disabled=true;err.hidden=true;try{draw((await API.del(url)).devices);const x=$("devSheet").querySelector(".infox");if(x)x.focus();}catch(e){err.hidden=false;err.textContent=e.message;}b.disabled=false;};
+    $("acDevBtn").addEventListener("click",async()=>{err.hidden=true;all.hidden=true;box.innerHTML='<p class="note">Loading…</p>';RB_SHEET.open($("devSheet"));
+      try{const r=await API.get("/api/me/devices");if(r._off)throw new Error("The server couldn't be reached. Check your connection and try again.");draw(r.devices);}catch(e){box.innerHTML="";err.hidden=false;err.textContent=e.message;}});
+    box.addEventListener("click",e=>{const b=e.target.closest("[data-devout]");if(b)go(b,"/api/me/devices/"+b.dataset.devout);});
+    all.addEventListener("click",()=>go(all,"/api/me/devices"));}
   $("acctWho").textContent=user.name+" ("+user.username+")"+(user.isAdmin?" · admin":"");
   $("acName").textContent=user.name||user.username;$("acUser").textContent="Signed in as "+(user.hosted&&user.email?user.email:user.username)+(user.isAdmin?" · admin":"");
   setupHostedAccount(user);
@@ -18759,7 +18786,7 @@ async function loadAdmin(){
   else OFF.adopt().then(()=>vt?API.post("/api/verify",{token:vt}).then(()=>null,e=>e.message):null).then(vmsg=>
     API.get("/api/me").then(r=>{route(r.user);if(vmsg&&r.user&&r.user.hosted&&!r.user.emailVerified)verifyScreen(r.user,vmsg);
       if(bl&&r.user&&r.user.hosted&&!r.user.mustChange&&r.user.emailVerified!==false){setTimeout(()=>{RB_GO("account");setTimeout(drawSubscription,bl==="done"?2500:300);},300);}},
-      e=>{if(e.status===401||e.status===403)loginScreen(vt?(vmsg||"Your email is confirmed. Sign in to carry on."):undefined);else loginScreen(e.message);}));
+      e=>{if(e.status===401||e.status===403)loginScreen(vt?(vmsg||"Your email is confirmed. Sign in to carry on."):e.signedOut?e.message:undefined);else loginScreen(e.message);}));
 }
 })();
 </script>

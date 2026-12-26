@@ -12,6 +12,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const zlib = require("node:zlib");
+const net = require("node:net");
 const { DatabaseSync } = require("node:sqlite");
 const { Readable } = require("node:stream"), { pipeline } = require("node:stream/promises");
 const { exportXlsx, exportPdf, targetPdf, tripReportPdf, gunsXlsx, gunsPdf, buildXlsx, zipStream, zipSize, crcOf } = require("./export.js");
@@ -84,6 +85,10 @@ CREATE TABLE IF NOT EXISTS sessions(
   token_hash TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS signed_out(
+  token_hash TEXT PRIMARY KEY,
   expires INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS loads(
@@ -201,6 +206,10 @@ if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "accepted_terms"
 if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "quota_mb")) db.exec("ALTER TABLE users ADD COLUMN quota_mb INTEGER");
 // a nickname each person can choose (2.51): what everyone else here sees on things they share; blank uses their name
 if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "nickname")) db.exec("ALTER TABLE users ADD COLUMN nickname TEXT");
+/* each sign-in's device and when it was last used (2.56.11), for Account › Signed-in devices. signed_out holds the ones signed
+   out from another device, until their cookie would have run out: the page there clears its offline copy when it hears so. */
+{ const have = new Set(q("PRAGMA table_info(sessions)").all().map((c) => c.name));
+  for (const [c, t] of [["device", "TEXT"], ["seen", "INTEGER"]]) if (!have.has(c)) db.exec(`ALTER TABLE sessions ADD COLUMN ${c} ${t}`); }
 /* email and billing (2.54): an email address for sign-in and password resets (any Range Book can store one; a hosted one
    needs it), and on a hosted Range Book the free trial and the Stripe subscription. Self-hosted accounts leave them empty. */
 {
@@ -454,11 +463,43 @@ function viaHttps(req) {
 function cookieHeader(req, value, maxAgeSec) {
   return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${COOKIE_SECURE && viaHttps(req) ? "; Secure" : ""}`;
 }
+// what to call a device, from what its browser says it is. An iPad's Safari says it's a Mac, so the page says so itself (X-RB-Pad).
+function deviceName(req, was) {
+  const ua = String(req.headers["user-agent"] || "").slice(0, 400);
+  const br = /\bEdg(e|A|iOS)?\//.test(ua) ? "Edge" : /\bOPR\/|\bOPiOS\//.test(ua) ? "Opera" : /SamsungBrowser\//.test(ua) ? "Samsung Internet" : /\bFirefox\/|\bFxiOS\//.test(ua) ? "Firefox" :
+    /\bCriOS\/|\bChrome\/|\bHeadlessChrome\//.test(ua) ? "Chrome" : /\bVersion\/[\d.]+.*Safari\//.test(ua) ? "Safari" : "";
+  const name = (os) => os + (br ? " · " + br : "");
+  if (/iPhone|iPod/.test(ua)) return name("iPhone");
+  if (/iPad/.test(ua)) return name("iPad");
+  if (/Macintosh/.test(ua)) return name(req.headers["x-rb-pad"] || was === name("iPad") ? "iPad" : "Mac");
+  if (/Android/.test(ua)) return name(/Mobile/.test(ua) ? "Android phone" : "Android tablet");
+  return name(/CrOS/.test(ua) ? "Chromebook" : /Windows/.test(ua) ? "Windows computer" : /Linux|X11/.test(ua) ? "Linux computer" : "Unknown device");
+}
 function createSession(req, res, userId) {
   const token = crypto.randomBytes(32).toString("base64url");
   const ms = SESSION_DAYS * 86400000;
-  q("INSERT INTO sessions(token_hash,user_id,created_at,expires) VALUES(?,?,?,?)").run(sha(token), userId, now(), now() + ms);
+  const old = parseCookies(req)[COOKIE]; // signing in again here takes the place of this browser's last sign-in, so it isn't listed twice
+  if (old) q("DELETE FROM sessions WHERE token_hash=?").run(sha(old));
+  q("INSERT INTO sessions(token_hash,user_id,created_at,expires,device,seen) VALUES(?,?,?,?,?,?)").run(sha(token), userId, now(), now() + ms, deviceName(req), now());
   res.setHeader("Set-Cookie", cookieHeader(req, token, Math.floor(ms / 1000)));
+}
+/* Signed out from another device (2.56.11), all of an account's sign-ins or just the ones in "only", but never "keep": each is
+   remembered, so a lost phone clears what it has saved the next time it reaches the server. */
+function signOutDevices(userId, keep, only) {
+  let n = 0;
+  for (const s of q("SELECT token_hash, expires FROM sessions WHERE user_id=?").all(userId)) {
+    if (s.token_hash === keep || (only && sessionId(s.token_hash) !== only)) continue;
+    q("INSERT OR REPLACE INTO signed_out(token_hash,expires) VALUES(?,?)").run(s.token_hash, s.expires);
+    q("DELETE FROM sessions WHERE token_hash=?").run(s.token_hash); n++;
+  }
+  return n;
+}
+const sessionId = (tokenHash) => sha("device:" + tokenHash).slice(0, 24); // what the page calls a sign-in: no use for signing in
+function wasSignedOut(req) { const t = parseCookies(req)[COOKIE]; return !!(t && q("SELECT 1 AS x FROM signed_out WHERE token_hash=? AND expires>?").get(sha(t), now())); }
+function deviceList(user) {
+  return q("SELECT token_hash, created_at, device, seen FROM sessions WHERE user_id=? AND expires>? ORDER BY COALESCE(seen, created_at) DESC").all(user.id, now())
+    .map((s) => ({ id: sessionId(s.token_hash), current: s.token_hash === user.token_hash, device: s.device || "", signedIn: s.created_at, seen: s.seen || null }))
+    .sort((a, b) => b.current - a.current);
 }
 // the page says who it's signed in as (X-RB-User); older pages don't
 const otherPerson = (req, user) => { const w = req.headers["x-rb-user"]; return !!(user && w && String(w) !== String(user.id)); };
@@ -466,7 +507,7 @@ function getUser(req, res) {
   const token = parseCookies(req)[COOKIE];
   if (!token) return null;
   const h = sha(token);
-  const row = q(`SELECT s.expires, u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).get(h);
+  const row = q(`SELECT s.expires, s.device AS sess_device, s.seen AS sess_seen, u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).get(h);
   if (!row) return null;
   if (row.expires < now() || row.disabled) { q("DELETE FROM sessions WHERE token_hash=?").run(h); return null; }
   // slide the expiry forward when more than a day has passed
@@ -475,10 +516,13 @@ function getUser(req, res) {
     q("UPDATE sessions SET expires=? WHERE token_hash=?").run(now() + ms, h);
     res.setHeader("Set-Cookie", cookieHeader(req, token, Math.floor(ms / 1000)));
   }
+  // which device this is, and that it's in use (written at most once an hour)
+  const dn = deviceName(req, row.sess_device);
+  if (dn !== row.sess_device || now() - (row.sess_seen || 0) > 3600000) q("UPDATE sessions SET device=?, seen=? WHERE token_hash=?").run(dn, now(), h);
   row.token_hash = h;
   return row;
 }
-setInterval(() => { try { q("DELETE FROM sessions WHERE expires<?").run(now()); } catch {} }, 3600000).unref();
+setInterval(() => { try { q("DELETE FROM sessions WHERE expires<?").run(now()); q("DELETE FROM signed_out WHERE expires<?").run(now()); } catch {} }, 3600000).unref();
 // failed sign-ins older than the 15-minute window are dropped every 10 minutes, so the map can't grow without end
 setInterval(() => { const t = now(); for (const [k, f] of fails) if (t - f.first > 15 * 60000) fails.delete(k); }, 600000).unref();
 
@@ -502,6 +546,17 @@ function proxyHint(req, user) {
   if (!req.headers["cf-ray"] || !req.headers["cf-connecting-ip"]) return false;
   if (!proxyHintLogged) { proxyHintLogged = true; console.log(" Range Book: this server is reached through Cloudflare. Change TRUST_PROXY from true to cloudflare in your Docker or Unraid settings and restart, so sign-in limits see each visitor's real address."); }
   return true;
+}
+/* The address a limit counts by (2.56.11). A home or phone on IPv6 has a whole block of addresses (a /64) and can use a new
+   one for every try, so the block counts as one. An IPv4 address written the IPv6 way is that IPv4 address. */
+function ipBlock(ip, bits = 64) {
+  const s = String(ip).split("%")[0];
+  if (!net.isIPv6(s)) return ip;
+  const v4 = /^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(s), hex = v4 ? v4[1] + ((+v4[2] << 8) | +v4[3]).toString(16) + ":" + ((+v4[4] << 8) | +v4[5]).toString(16) : s;
+  const [a, b] = hex.split("::"), A = a ? a.split(":") : [], B = b ? b.split(":") : [];
+  const g = (b === undefined ? A : [...A, ...Array(8 - A.length - B.length).fill("0"), ...B]).map((x) => parseInt(x, 16));
+  if (g.slice(0, 5).every((x) => !x) && g[5] === 0xffff) return [g[6] >> 8, g[6] & 255, g[7] >> 8, g[7] & 255].join(".");
+  return g.slice(0, bits / 16).map((x) => x.toString(16)).join(":") + "::/" + bits;
 }
 function throttled(key, max = 10) {
   const f = fails.get(key);
@@ -833,15 +888,17 @@ async function api(req, res, url) {
   if (p === "/api/login" && method === "POST") {
     const { username, password } = await readJson(req);
     const uname = String(username || "").trim().slice(0, 120); // usernames are at most 40 and emails 120; keeps the throttle key small
-    const ip = clientIp(req), key = ip + "|" + uname.toLowerCase(), ipKey = "li:" + ip;
+    const ip = ipBlock(clientIp(req)), key = ip + "|" + uname.toLowerCase(), ipKey = "li:" + ip;
+    // some connections get 65,536 of those IPv6 blocks (a /48): 20 for one account from all of them together
+    const wideKey = "lw:" + ipBlock(clientIp(req), 48) + "|" + uname.toLowerCase();
     // 10 wrong passwords for one account from one address, or 30 for any accounts from one address, and it waits 15 minutes
-    if (throttled(key) || throttled(ipKey, 30)) throw new HttpError(429, "Too many failed sign-ins. Wait 15 minutes and try again.");
-    noteFail(key); noteFail(ipKey); // counted before the slow password check, so a burst of guesses can't all start before the first is counted (2.56.1)
+    if (throttled(key) || throttled(ipKey, 30) || throttled(wideKey, 20)) throw new HttpError(429, "Too many failed sign-ins. Wait 15 minutes and try again.");
+    noteFail(key); noteFail(ipKey); noteFail(wideKey); // counted before the slow password check, so a burst of guesses can't all start before the first is counted (2.56.1)
     // a username, or (2.54) the account's email address
     const u = q("SELECT * FROM users WHERE username=?").get(uname) || (uname.includes("@") ? q("SELECT * FROM users WHERE email=? COLLATE NOCASE").get(uname) : null);
     const ok = await verifyPasswordAsync(String(password || ""), u ? u.pass : DUMMY_HASH);
     if (!u || !ok || u.disabled) { throw new HttpError(401, u && ok && u.disabled ? "This account is turned off. Ask the admin to turn it back on." : "Wrong username or password."); }
-    fails.delete(key); { const f = fails.get(ipKey); if (f && --f.n <= 0) fails.delete(ipKey); } // the right password: this one doesn't count
+    fails.delete(key); fails.delete(wideKey); { const f = fails.get(ipKey); if (f && --f.n <= 0) fails.delete(ipKey); } // the right password: this one doesn't count
     q("UPDATE users SET last_login=? WHERE id=?").run(now(), u.id);
     createSession(req, res, u.id);
     return send(res, 200, { user: publicUser(u) });
@@ -855,7 +912,7 @@ async function api(req, res, url) {
 
   /* ---- hosted (2.54): sign up, confirm your email, forgot password. Not there on a self-hosted Range Book. ---- */
   if (HOSTED && p === "/api/signup" && method === "POST") {
-    const ip = clientIp(req), fk = "su:" + ip;
+    const ip = ipBlock(clientIp(req)), fk = "su:" + ip;
     if (throttled(fk)) throw new HttpError(429, "Too many new accounts from here. Try again in 15 minutes.");
     const b = await readJson(req);
     const email = cleanEmail(b.email);
@@ -884,7 +941,7 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true });
   }
   if (HOSTED && p === "/api/forgot" && method === "POST") {
-    const ip = clientIp(req), fk = "fp:" + ip;
+    const ip = ipBlock(clientIp(req)), fk = "fp:" + ip;
     if (throttled(fk)) throw new HttpError(429, "Too many tries. Wait 15 minutes and try again.");
     noteFail(fk);
     const email = cleanEmail((await readJson(req)).email);
@@ -904,7 +961,7 @@ async function api(req, res, url) {
     const u = useToken(b.token, "reset");
     if (!u) throw new HttpError(400, "That link has expired or was already used. Ask for a new one with Forgot password.");
     q("UPDATE users SET pass=?, must_change=0, email_verified=1, unconfirmed_signup=NULL WHERE id=?").run(hashPassword(String(b.password)), u.id);
-    q("DELETE FROM sessions WHERE user_id=?").run(u.id);
+    signOutDevices(u.id);
     dropTokens(u.id); nameIsEmail(u);
     createSession(req, res, u.id);
     return send(res, 200, { user: publicUser(q("SELECT * FROM users WHERE id=?").get(u.id)) });
@@ -933,7 +990,7 @@ async function api(req, res, url) {
   /* ---- the whole site for a scheduled download (2.42.10): another computer (a home server) fetches the site backup with
      the backup key in an "Authorization: Bearer" header instead of signing in. Only a hash of the key is kept. ---- */
   if (p === "/api/backup/site.tar.gz" && (method === "GET" || method === "HEAD")) {
-    const ip = clientIp(req), fk = "bk:" + ip;
+    const ip = clientIp(req), fk = "bk:" + ipBlock(ip);
     if (throttled(fk)) throw new HttpError(429, "Too many wrong keys. Try again in 15 minutes.");
     const k = getSetting("backupKey", null), auth = String(req.headers.authorization || "");
     const tok = /^Bearer\s+/i.test(auth) ? auth.replace(/^Bearer\s+/i, "").trim() : "";
@@ -946,6 +1003,7 @@ async function api(req, res, url) {
   }
 
   const user = getUser(req, res);
+  if (!user && wasSignedOut(req)) return send(res, 401, { error: "This device was signed out from another device. Sign in again to carry on.", signedOut: true });
   if (!user) throw new HttpError(401, "Please sign in.");
   // the page is still someone else's: another person has signed in on this device since it opened (2.55.92)
   if (otherPerson(req, user)) throw new HttpError(401, "Someone else has signed in on this device. Sign in again to carry on.");
@@ -975,8 +1033,16 @@ async function api(req, res, url) {
     if (next === current) throw new HttpError(400, "Choose a password different from the current one.");
     q("UPDATE users SET pass=?, must_change=0 WHERE id=?").run(hashPassword(next), user.id);
     dropTokens(user.id);
-    q("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").run(user.id, user.token_hash);
+    signOutDevices(user.id, user.token_hash);
     return send(res, 200, { ok: true });
+  }
+  /* ---- the devices signed in to this account (2.56.11): see them, sign one out, or all but this one ---- */
+  if (p === "/api/me/devices" && method === "GET") { res.setHeader("Cache-Control", "no-store"); return send(res, 200, { devices: deviceList(user) }); }
+  if (p === "/api/me/devices" && method === "DELETE") { const n = signOutDevices(user.id, user.token_hash); return send(res, 200, { out: n, devices: deviceList(user) }); }
+  m0 = /^\/api\/me\/devices\/([0-9a-f]{24})$/.exec(p);
+  if (m0 && method === "DELETE") {
+    if (m0[1] === sessionId(user.token_hash)) throw new HttpError(400, "That's this device. Use Sign out instead.");
+    const n = signOutDevices(user.id, user.token_hash, m0[1]); return send(res, 200, { out: n, devices: deviceList(user) });
   }
   /* ---- hosted (2.54): your subscription, and deleting your own account ---- */
   if (HOSTED && p === "/api/me/verify/resend" && method === "POST") {
@@ -2118,9 +2184,15 @@ function decryptSiteBackup(buf, pass) {
   try { return Buffer.concat([d.update(buf.subarray(34, buf.length - 16)), d.final()]); }
   catch { throw new HttpError(422, "That passphrase doesn't open this backup (or the file is damaged). Check it and tap Restore again."); }
 }
+// sign-ins and emailed links stay out of backup copies (2.56.11), so putting one back can't bring an old sign-in back to life
+const NO_BACKUP = ["sessions", "signed_out", "email_tokens"];
+function dropSignIns(file) {
+  try { const d = new DatabaseSync(file); try { for (const t of NO_BACKUP) d.exec(`DELETE FROM "${t}"`); } finally { d.close(); } }
+  catch (e) { console.error("Leaving sign-ins out of a backup: " + (e.message || e)); } // the backup itself is fine, and restoring it here skips them anyway
+}
 function sendSiteBackup(res) {
   const tmp = path.join(DATA_DIR, ".site-" + process.pid + "-" + Date.now() + ".db");
-  db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
+  db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`); dropSignIns(tmp);
   const day = localDate(), names = fs.readdirSync(PHOTO_DIR).filter((n) => !n.startsWith("."));
   const info = Buffer.from(JSON.stringify({ app: "Range Book", kind: "site-backup", format: 1, version: APP_VERSION, created: new Date().toISOString(),
     users: q("SELECT COUNT(*) AS n FROM users").get().n, files: names.length }, null, 2));
@@ -2208,7 +2280,7 @@ function siteRestore(dir, user, pass) {
     try {
       for (const t of TABLES()) {
         db.exec(`DELETE FROM main."${t}"`);
-        if (!theirs.has(t)) continue;
+        if (!theirs.has(t) || NO_BACKUP.includes(t)) continue; // everyone signs in again (2.56.11)
         const mine = db.prepare(`PRAGMA main.table_info("${t}")`).all().map((c) => c.name), have = new Set(db.prepare(`PRAGMA bk.table_info("${t}")`).all().map((c) => c.name));
         const cols = mine.filter((c) => have.has(c)).map((c) => `"${c}"`).join(",");
         if (cols) db.exec(`INSERT INTO main."${t}"(${cols}) SELECT ${cols} FROM bk."${t}"`);
@@ -2244,7 +2316,7 @@ function makeBackup() {
   try {
     fs.rmSync(tmp, { recursive: true, force: true });
     fs.mkdirSync(path.join(tmp, "photos"), { recursive: true });
-    db.exec(`VACUUM INTO '${path.join(tmp, "rangebook.db").replace(/'/g, "''")}'`);
+    db.exec(`VACUUM INTO '${path.join(tmp, "rangebook.db").replace(/'/g, "''")}'`); dropSignIns(path.join(tmp, "rangebook.db"));
     for (const f of fs.readdirSync(PHOTO_DIR)) {
       const src = path.join(PHOTO_DIR, f), dst = path.join(tmp, "photos", f);
       try { fs.linkSync(src, dst); } catch { fs.copyFileSync(src, dst); }
