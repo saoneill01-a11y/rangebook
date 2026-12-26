@@ -369,21 +369,21 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 /* a ladder as a table (2.56.19): one row per charge, with the same boxes the cards have. Narrow, a row takes two lines; the sizes are
    in em of the table's own text, so a bigger text size changes to two lines sooner */
 .ladview{flex:none;align-self:flex-start;width:min(100%,220px)}
-.ltab{container-type:inline-size;font-size:calc(14px*var(--fs));border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.lhead{display:none;color:var(--muted);font-size:.86em;padding:7px 8px 7px 12px;text-align:center}
-.lrow{border-top:1px solid var(--line);border-left:5px solid var(--gc,var(--accent));padding:7px 7px 8px;scroll-margin:90px}
-.lhead+.lrow{border-top-left-radius:9px;border-top:0}.lrow:last-child{border-bottom-left-radius:9px}
-.lrow.btlive{outline-offset:-2px}
-.lmain{display:grid;grid-template-columns:4.4em minmax(0,1fr) 3.5em;gap:6px 4px;align-items:center}
+.ltab{container-type:inline-size;font-size:calc(14px*var(--fs));display:grid;gap:9px}
+.lhead{display:none;color:var(--muted);font-size:.86em;padding:0 8px 0 12px;margin-bottom:-4px;text-align:center}
+.lrow{border:2.5px solid var(--gc,var(--accent));border-left-width:8px;border-radius:11px;background:var(--surface);padding:6px 5px 7px 4px;scroll-margin:90px;min-width:0}
+.lrow.btlive{outline-width:3px;outline-offset:1px;border-radius:11px}
+.lmain{display:grid;grid-template-columns:4.3em minmax(0,1fr) 3.65em;gap:6px 4px;align-items:center}
 .lmain>*{min-width:0}.lmain label{margin:0}
 .lchg{grid-area:1/1}.lst{grid-area:1/2}.lmore{grid-area:1/3}.lmain>.shots{grid-area:2/1/3/3}.lgsz{grid-area:2/3}.lmain>.flynote{grid-column:1/-1;grid-row:4;margin:2px 0 0}.lmain>.flynote::before{display:none}
 .ltab .shots{max-width:none;gap:4px 3px;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr))}.ltab .shot{position:relative}
 .ltab .lmain input{width:100%;min-width:0;padding:8px 0;border:1px solid var(--line);background:var(--sunk);color:var(--fg);text-align:center;font-family:var(--mono);font-size:calc(16px*var(--fs));letter-spacing:-.03em;border-radius:6px;-moz-appearance:textfield;appearance:textfield}
 .ltab .lmain input::-webkit-outer-spin-button,.ltab .lmain input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.ltab .lmain input:focus{background:var(--input);border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}.ltab .lchg input{font-weight:700;color:var(--gc)}.ltab .lgsz input{border-style:dashed}
+.ltab .lmain input:focus{background:var(--input);border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}.ltab .lchg input{font-weight:700;color:var(--gc)}.ltab .lgsz input{border:2px solid color-mix(in srgb,var(--fg) 72%,var(--sunk))}
 .ltab .lchg label,.ltab .lgsz label,.ltab:not(.num) .shot>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.lchg,.lgsz{position:relative}
-.lst{display:grid;grid-template-columns:minmax(max-content,1.5fr) minmax(max-content,.95fr) minmax(max-content,.85fr) minmax(max-content,1.15fr);max-width:22em;gap:0 5px;padding:0 4px 0 6px;font-variant-numeric:tabular-nums}
-.lst span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.lst i{font-style:normal;font-size:.79em;color:var(--muted)}.lst b{font-family:var(--mono);font-weight:500;font-size:.93em}.lst b.best{color:var(--accent);font-weight:700}
+.lst{display:grid;grid-template-columns:minmax(max-content,1.5fr) minmax(max-content,.95fr) minmax(max-content,.85fr) minmax(max-content,1.15fr);max-width:22em;gap:0 8px;padding:0 4px 0 6px;font-variant-numeric:tabular-nums}
+.lst span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.lst i{font-style:normal;font-size:.79em;color:var(--muted)}.lst b{font-family:var(--mono);font-weight:500;font-size:.93em}.lst b.best{background:var(--accent);color:var(--accent-fg);font-weight:700;border-radius:5px;padding:1px 3px;margin:0 -3px;width:fit-content}
+.lmain.dec>.lst{column-gap:5px}
 .lmore{display:flex;align-items:center;justify-content:center;height:40px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:8px}.lmore:focus-visible{outline:2px solid var(--accent)}
 .lmore .chev{margin:0}.lmore[aria-expanded="true"] .chev{transform:rotate(-135deg)}
 .lflags{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;font-size:.93em;color:var(--muted)}.lflags[hidden]{display:none}.lflags .chip{margin:0}
@@ -393,8 +393,8 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 @container (max-width:20.4em){.lmain>.shots{grid-area:2/1/3/4;grid-template-columns:repeat(auto-fill,minmax(var(--sw,2.8em),1fr))}.lmain>.lgsz{grid-area:3/1/4/4;display:flex;align-items:center;gap:8px}.ltab .lmain>.lgsz label{position:static;width:auto;height:auto;clip:auto;color:var(--muted);font-size:.93em}.ltab .lmain>.lgsz input{width:5em;flex:none}.lmain{grid-template-columns:4.2em minmax(0,1fr) 2.7em}}
 @container (max-width:25.5em){.lmain.dec>.shots{grid-area:2/1/3/4;grid-template-columns:repeat(auto-fill,minmax(var(--sw,2.8em),1fr))}.lmain.dec>.lgsz{grid-area:3/1/4/4;display:flex;align-items:center;gap:8px}.ltab .lmain.dec>.lgsz label{position:static;width:auto;height:auto;clip:auto;color:var(--muted);font-size:.93em}.ltab .lmain.dec>.lgsz input{width:5em;flex:none}.lmain.dec{grid-template-columns:4.2em minmax(0,1fr) 2.7em}}
 @container (max-width:19em){.lmain>.lst,.lmain.dec>.lst{grid-area:2/1/3/4;padding:0 2px}.lmain>.shots,.lmain.dec>.shots{grid-area:3/1/4/4}.lmain>.lgsz,.lmain.dec>.lgsz{grid-area:4/1/5/4}.lmain>.flynote{grid-row:5}}
-@container (min-width:50em){.lhead+.lrow{border-top:1px solid var(--line);border-top-left-radius:0}.lhead,.lmain{display:grid;grid-template-columns:5em minmax(0,1fr) 4.4em 14.6em 2.6em;gap:6px 8px;align-items:center}
-  .lrow{padding:5px 8px 5px 7px}.lchg,.lmain>.shots,.lgsz,.lst,.lmore{grid-area:auto}.lmain>.flynote{grid-row:2}.ltab .shots,.lhead .lhs{gap:4px}.ltab .lgsz input{border-style:solid}
+@container (min-width:50em){.lhead,.lmain{display:grid;grid-template-columns:5em minmax(0,1fr) 4.4em 14.6em 2.6em;gap:6px 8px;align-items:center}
+  .lrow{padding:5px 5.5px 5px 4px}.lchg,.lmain>.shots,.lgsz,.lst,.lmore{grid-area:auto}.lmain>.flynote{grid-row:2}.ltab .shots,.lhead .lhs{gap:4px}
   .lst,.lhead .lhv{display:grid;grid-template-columns:4.4em 3em 3em 3em;gap:0 .4em;padding:0;text-align:right;justify-content:start;max-width:none}.lst span{display:block}.lst i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lst span{position:relative}.lst b{font-size:1em}
   .lhead .lhv{font-size:1.16em;grid-template-columns:4.4em 3em 3em 3em}.lhead .lhv span{font-size:.86em}.lhead .lhs{display:grid;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr))}.lhead{grid-template-columns:5.8em minmax(0,1fr) 5.1em 17em 3em}
   .ldet{padding-left:2px}}
@@ -419,6 +419,7 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 .ladbody[hidden]{display:none}
 .ladcard .grid.ladtop{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:600px){.ladcard .grid.ladtop{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ladgun{grid-column:1/-1}.ladgun .pwbox{min-height:42px;padding-block:7px}.ladgun .pwbox .pwt{display:block}.ladgun small{margin-left:4px}.ladgun .fitwarn{color:var(--warn)}.ladbody>p[id^="lgw_"]{margin:-4px 0 0}
 .ladphotos{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ladphotos .thumb{width:64px;height:64px}
 .ladphotos .lbl{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600;width:100%}
@@ -1260,7 +1261,7 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
 #inBody{margin-top:10px}
 /* columns: one on phones, two on big screens */
 .cols,.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.relcols .col{display:contents}.relcols .col.off{display:none}.rcl,.rcr,.rcg{display:contents}
+.relcols .col{display:contents}.relcols .col.off{display:none}.rcl,.rcr{display:contents}
 .tcols .col{display:contents}.tarrrow{margin:10px 2px 0}
 .o0{order:0}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}
 @media (min-width:1100px){
@@ -1269,11 +1270,12 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
   .relcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .relcols .col{display:flex}.relcols .col.off{display:none}.relcols .colT{grid-column:1/-1}
   .jumplinks a[href="#secRecipe"]{order:-2}.jumplinks a[href="#secGroups"]{order:-1}
-  /* the recipe side by side: name and cartridge, the four components, then COAL, gun and notes */
+  /* the recipe side by side: name and cartridge, the four components, then COAL and notes */
   #recipeBody>.grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px;align-items:start}
-  .rcl,.rcr,.rcg{display:flex;flex-direction:column;gap:8px;min-width:0}.rcl,.rcr,#recipeBody>.grid>.rcg~.field{grid-column:span 6}.rcl>.note.wide{margin:0}
-  #recipeBody>.grid>.comp{grid-column:span 3;align-self:stretch;margin:0;min-width:0}#recipeBody>.grid>.comp+.field{grid-column:span 2}.rcg{grid-column:span 4}
+  .rcl,.rcr{display:flex;flex-direction:column;gap:8px;min-width:0}.rcl,.rcr{grid-column:span 6}.rcl>.note.wide{margin:0}
+  #recipeBody>.grid>.comp{grid-column:span 3;align-self:stretch;margin:0;min-width:0}#recipeBody>.grid>.comp+.field{grid-column:span 3}#recipeBody>.grid>.comp+.field+.field{grid-column:span 9}
   :root[data-fs="xl"] #recipeBody>.grid>.comp{grid-column:span 6}
+  .ladcard .grid.ladtop{grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:start}.ladgun{grid-column:auto}
   #recipeBody .comp .pair.three{grid-template-columns:repeat(2,minmax(0,1fr))}#recipeBody .comp .pair.three>:last-child{grid-column:1/-1}#recipeBody .comp .pair:has(>:only-child){grid-template-columns:minmax(0,1fr)}
   #recipeBody textarea{min-height:66px}
   #recipeBody .comp>[id^="bw_"]{position:relative}#recipeBody .comp .pwpop{position:absolute;z-index:30;top:100%;left:0;width:max(100%,340px);margin:4px 0 0}#recipeBody #bw_case .pwpop{left:auto;right:0}
@@ -1444,7 +1446,7 @@ body.tripspage #trajJump{display:none!important}
 .cmppick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .delwin .delopt{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:stretch}.delwin .delopt .note{margin:0}.delwin .delopt .btn{white-space:normal}.awaylist{margin-top:16px}
 .pwbox.fixed{background:var(--sunk);cursor:pointer}.fixlock{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none;color:var(--muted)}.fixcart{display:inline-flex;align-items:center;gap:5px}.fixcart .fixlock{width:15px;height:15px}.fixedin{background:var(--sunk)}.fixpan{margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:10px}.fixpan[hidden]{display:none}.fixpan p{margin:0}.fixpan .btn{white-space:normal}.madewarn p{margin:0 0 8px}
-.ammobtn.fixed{cursor:pointer}.ammobtn.fixed::after{display:none}.pairwin .infosheet{max-height:92vh}.pairwin #pairB{display:flex;flex-direction:column;gap:12px}.pairwin .ammopicklist{max-height:46vh;border:1px solid var(--line);border-radius:10px;padding:6px}.pairpick{display:flex;flex-direction:column;gap:6px}.pairpick .lbl{font-weight:600}.pairpick input{width:100%}.pairsel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}.pairsel span{min-width:0;overflow-wrap:anywhere}.pairsel small{display:block;color:var(--muted);font-size:calc(12.5px*var(--fs))}.pairwin p{margin:0}.pairgo{margin:0}
+.ammobtn.fixed{cursor:pointer}.ammobtn.fixed::after{display:none}.pairwin .infosheet{max-height:92vh}.pairwin #pairB{display:flex;flex-direction:column;gap:12px}.pairwin .ammopicklist{max-height:46vh;border:1px solid var(--line);border-radius:10px;padding:6px}.pairpick{display:flex;flex-direction:column;gap:6px}.pairpick .lbl{font-weight:600}.pairpick input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--fg);font:inherit;font-size:calc(16px*var(--fs))}.pairsel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}.pairsel span{min-width:0;overflow-wrap:anywhere}.pairsel small{display:block;color:var(--muted);font-size:calc(12.5px*var(--fs))}.pairwin p{margin:0}.pairgo{margin:0}
 .shortw{flex:1 1 100%;margin:6px 0}.shortw[hidden]{display:none}
 .rdsuse[hidden]{display:none}.wxrow #tripWxHr{width:auto;margin-left:8px}.wxrow #tripWxHr[hidden]{display:none}
 .holdline{line-height:1.45}.holdline[hidden]{display:none}.distask .infosheet{display:flex;flex-direction:column;gap:12px;max-width:440px}.distask .infosheet p{margin:0}.distask #daW{display:flex;flex-direction:column;gap:6px}.distask #daW[hidden]{display:none}.distask .lbl{font-weight:600}.distask #daD{font-size:calc(22px*var(--fs))}
@@ -2343,9 +2345,9 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <ol>
         <li>On <a class=goto href=#go data-go=rel>Reloading</a>, tap <b>+ New load</b>. Enter the cartridge, pick the gun, and pick the bullet, powder, primer and brass from your Components (anything not saved yet can be typed into the recipe afterward). Add the <b>Max charge</b> from your load manual, then tap <b>Create and plan a ladder</b> to go straight to the ladder planner, or <b>Create</b>. For a subsonic load, tap <b>Supersonic</b> next to the recipe's <b>Cartridge</b> afterward; it changes to <b>Subsonic</b>.</li>
         <li>Any group at the max charge gets an <b>At max</b> tag, and any group over it gets a red <b>Over max</b> warning.</li>
-        <li>Check the <b>Gun</b> you shot it in; you can change it in the recipe (add guns on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a> first).</li>
+        <li>Check the gun you shot it in under <b>Ladder shot with</b>, at the top of the ladder; tap it to pick another (add guns on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a> first).</li>
         <li>Under <b>Ladder tests</b>, tap <b>+ Add group</b> in a ladder for each charge weight you test and enter the charge (or let the ladder planner make them all).</li>
-        <li>Type each shot's FPS. A ladder is a <b>Table</b> with a row for each charge: its shots, group size, average, SD, ES and MOA, which fill in as you type. Press Enter to go to the next box, then the group size, then the next charge. The arrow at the end of a row has its label, pressure signs, <b>+ Shot</b>, <b>− Shot</b> and the rest. Tap <b>Cards</b> above it for a card for each charge instead, where Enter on the last box adds a shot; this device remembers which you like. Groups start with 5 boxes. To get rid of some, say if you only fired 4 or a reading is bad, tap the row's arrow (<b>More</b> on a card), then <b>− Shot</b>, tap each shot you want gone (they turn red and crossed out), then tap <b>Delete</b>. The shots after them move up, and <b>Undo</b> puts them back. A box left blank isn't counted either. Range trips work the same way.</li>
+        <li>Type each shot's FPS. A ladder is a <b>Table</b> with a row for each charge: its shots, group size, average, SD, ES and MOA, which fill in as you type. Press Enter to go to the next box, then the group size, then the next charge. The lowest SD, ES and MOA in the ladder are highlighted (a charge needs at least 3 shots for SD and ES). The arrow at the end of a row has its label, pressure signs, <b>+ Shot</b>, <b>− Shot</b> and the rest. Tap <b>Cards</b> above it for a card for each charge instead, where Enter on the last box adds a shot; this device remembers which you like. Groups start with 5 boxes. To get rid of some, say if you only fired 4 or a reading is bad, tap the row's arrow (<b>More</b> on a card), then <b>− Shot</b>, tap each shot you want gone (they turn red and crossed out), then tap <b>Delete</b>. The shots after them move up, and <b>Undo</b> puts them back. A box left blank isn't counted either. Range trips work the same way.</li>
         <li>Enter each group's size in <b>Group size</b> (center to center of the two widest holes), or measure it from a target photo (below). The <b>Distance</b> is entered once at the top of the ladder. The MOA is worked out for you, so groups shot at different distances can be compared.</li>
       </ol>
       <h3>Reference</h3>
@@ -2378,7 +2380,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><a class=goto href=#go data-go=brass>Reloading › Components</a> keeps the components you use: bullets (maker, name, the caliber as sold like 38 Special or 30 cal, the actual diameter like .357 used for the math, weight, BC, BC type, length), powders, primers and brass lots. Tap <b>+ Add bullet</b> (or powder, or primer) to open the list Range Book knows, the same way <b>+ Add optic</b> works: a search box at the top, the list in tiles grouped by maker (bullets by caliber, primers by size), and <b>+ Enter a … yourself</b> for one that isn't listed. Ones you've already saved aren't shown again. <b>Add the … from my loads</b> fills the list from recipes you've already entered. Powders: about 270 from 13 makers, including Hodgdon, IMR, Winchester, Alliant, Accurate, Ramshot, Vihtavuori, Norma and Shooters World (type a name, maker or kind, like "h4350" or "alliant ball"); picking one fills in the maker, name and kind (ball, extruded or flake) for you. Primers: 46 from CCI, Federal, Winchester, Remington, Fiocchi and Murom, with their size. Bullets: about 1,000 from Berger, Hornady, Sierra, Nosler, Barnes, Speer, Lapua, Berry's, X-Treme and CamPro, grouped by caliber. The plated and cast ones show the cartridge they're sold for, so "380 100" or "9mm plated" finds them. Search with the caliber, weight and type, like "6.5 147 eld", "30 175 smk" or "berger hybrid" (nicknames such as SMK, TMK, ELDM, ABLR and LRHT work). Picking one fills in the maker, line, caliber, diameter, weight, BC (G7 when the maker publishes one, otherwise G1) and length, and its notes say where the numbers came from. Makers change their BCs from time to time, so check them against your box. Berry's, X-Treme and most CamPro handgun bullets have no published BC; type one in if you need it for the calculator. The same names are suggested as you type a powder into a recipe, and a listed name fills in its maker. If you change a saved bullet, powder or primer later (a corrected BC, a new name), its <b>Loads</b> card marks the loads that still have the old details; tap <b>Update</b> to copy the new details into them, along with any reloaded ammo made from them. A recipe that's out of date also shows <b>Update this recipe</b> under that component. Inside a load, the <b>Components ›</b> button at the right end of the shortcut bar takes you straight to Components, with a <b>‹ Back to</b> button to return to that load. The recipe's <b>Brass</b> can be picked from your saved brass lots the same way; it fills in the brass and its case length (add a <b>Case length</b> to the lot under Components), and makes that lot the default when you log a batch. COAL stays with each load, since it depends on the bullet and seating depth.</p>
       <p>In a recipe, pick a saved component from the shaded box above the Bullet, Primer or Powder fields; it fills in the details for you (for a bullet: weight, BC, length and diameter too). You can still type everything by hand. If you type one that isn't saved yet, a <b>Save to Components</b> button appears so you can keep it for next time. Cartridges you type are remembered too, and the cartridge and maker boxes suggest what you've used before as you type.</p>
       <h3>Ladder tests</h3>
-      <p>A load's groups live in <b>Ladder tests</b>. Each ladder (Ladder 1, Ladder 2 and so on) is one batch you loaded and shot, kept separate from the others. At the top of each ladder are its <b>Loaded date</b>, <b>Tested date</b>, <b>Temperature (°F)</b> and <b>Distance</b>, entered once for the whole ladder. Each ladder can have its own distance, and every group in it uses that distance for its MOA. Under them are its groups, one per charge, then its target photos. Inside a ladder, <b>+ Add group</b> adds another charge, and <b>Import chronograph file as new group</b> brings in velocities as new groups in that ladder. <b>Delete ladder</b> removes the ladder and its groups (with an <b>Undo</b>). Tap a ladder's title to fold it down to its title and summary line, and tap again to open it; each phone or computer remembers which ones you folded.</p>
+      <p>A load's groups live in <b>Ladder tests</b>. Each ladder (Ladder 1, Ladder 2 and so on) is one batch you loaded and shot, kept separate from the others. At the top of each ladder is the gun it was <b>shot with</b>: each ladder can have its own, and its rounds count toward that gun. A new ladder starts with the same one as the last. Next to it are its <b>Loaded date</b>, <b>Tested date</b>, <b>Temperature (°F)</b> and <b>Distance</b>, entered once for the whole ladder. Each ladder can have its own distance, and every group in it uses that distance for its MOA. Under them are its groups, one per charge, then its target photos. Inside a ladder, <b>+ Add group</b> adds another charge, and <b>Import chronograph file as new group</b> brings in velocities as new groups in that ladder. <b>Delete ladder</b> removes the ladder and its groups (with an <b>Undo</b>). Tap a ladder's title to fold it down to its title and summary line, and tap again to open it; each phone or computer remembers which ones you folded.</p>
       <p>Once you've loaded a ladder, tap <b>Take components out of inventory</b> under its dates. It works like logging a batch: one round for each shot box at each charge, so it takes that many bullets and primers, plus the powder for every charge, out of your Components. Pick the <b>Brass lot</b> you used and that lot's load count goes up by one. The ladder then shows what it took. <b>Put them back</b> undoes it, say if you change the ladder and want to log it again. Ladder rounds aren't added to your ammo inventory, since you shoot them for the test. Deleting a ladder doesn't change your inventory, so tap <b>Put them back</b> first if you never loaded it.</p>
       <p>To start another ladder, tap <b>Plan a new ladder</b> at the bottom of Ladder tests, or <b>+ Empty ladder</b> to set up the groups yourself. Your first ladder stays as it was. When a load has more than one ladder, the <b>Summary</b> and <b>Velocity by charge</b> show one ladder at a time (the newest to start); pick another, or <b>All ladders</b>, from <b>Showing</b> at the top of them. Tap <b>Combine matching charges</b> to see each charge once, with every shot at that charge from all your ladders pooled: the average velocity, SD and ES come from all of them, and the group is the average of the groups you measured at that charge. Your ladders and their shots aren't changed; tap it again to go back.</p>
       <h3>Plan a ladder test</h3>
@@ -2447,7 +2449,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Shot by shot: which shots were fast or slow</h3>
       <p>When you shoot a ladder with <b>Live target</b>, it remembers the order of the holes. Once that group has its chronograph velocities (typed in or imported, in the order you fired), the group shows <b>Shot by shot</b>: each shot's velocity next to where it hit, and a small chart of height against velocity. It tells you whether faster shots hit higher (or lower), and by how much per 10 fps, so you can see how much of your up-and-down spread comes from velocity. If a hole or a velocity is missing the pairs shift, so check that the chronograph caught every shot. Editing the marks in <b>Measure groups</b> keeps the order.</p>
       <h3>Use a load in the calculator</h3>
-      <p>In a load's <b>Summary</b>, tap <b>+ Profile</b> on a group and pick the gun (or <b>No gun</b>). It makes a new Shooting profile with that bullet weight, average velocity, the ballistic coefficient from the recipe, and the sight height of the gun you picked. Anything missing, fill in on <a class=goto href=#go data-go=traj>Shooting</a>.</p>
+      <p>In a load's <b>Summary</b>, tap <b>+ Profile</b> on a group. It asks <b>Which gun?</b>, with the one the ladder was shot with already picked; choose another one, or <b>No gun</b>, then <b>Create profile</b>. It makes a new Shooting profile with that bullet weight, average velocity, the ballistic coefficient from the recipe, and the sight height of the gun you picked. Anything missing, fill in on <a class=goto href=#go data-go=traj>Shooting</a>.</p>
       <h3>Other tools</h3>
       <ul>
         <li><b>Duplicate recipe</b> copies a load without its shots, batches or working charge, handy for a retest. Pick a different powder or bullet there to start working up a variation.</li>
@@ -2494,7 +2496,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>Range Book knows about 115 rifle, handgun and rimfire cartridges. Wherever you enter a cartridge (a gun, a reloading recipe, factory or reloaded ammo, a Shooting profile), start typing any name for it, like <b>3006</b>, <b>308 Win</b>, <b>7.62 NATO</b> or <b>6.5 CM</b>, and pick it from the list. It's saved under its standard name (30-06 Springfield, 308 Winchester and so on), so loads group together, and the bullet diameter fills in if it's empty. Under the box you'll see the bullet it takes and the SAAMI (or C.I.P.) maximum case length and overall length. A cartridge that isn't in the list (a wildcat, say) can still be typed in; just enter the bullet diameter yourself. Cartridges you'd already typed with another name for a listed one were switched to its standard name.</p>
       <p><b>Warnings:</b> Range Book checks that things fit, and warns you (it doesn't stop you) when they don't:</p>
       <ul>
-        <li>A Shooting profile whose ammo isn't right for its gun gets a warning at the top and a <b>Check cartridge</b> tag in the list. So does a reloading recipe whose gun is chambered for something else.</li>
+        <li>A Shooting profile whose ammo isn't right for its gun gets a warning at the top and a <b>Check cartridge</b> tag in the list. So does a reloading recipe with a ladder shot in a gun that's chambered for something else.</li>
         <li>Some ammo is safe in another chamber but not the other way around, and Range Book knows which: 38 Special in a 357 Magnum, 223 Remington in a 5.56 NATO (both in a 223 Wylde), 44 Special in a 44 Magnum, 45 Colt in a 454 Casull or 460 S&amp;W, 32 H&amp;R and 32 S&amp;W Long in a 327 Federal, 22 Short and Long in a 22 LR, 280 Remington in a 280 Ackley Improved, and others. The reverse (357 Magnum in a 38 Special gun, 5.56 in a 223-only gun) is flagged as dangerous, and so is 300 Blackout with a 5.56/.223 gun. Ammo whose bullet is bigger than the barrel's bore (8mm Mauser in a 30-06, say) is flagged as dangerous too.</li>
         <li>A few combinations get a <b>Check first</b> note instead of a block: 308 Winchester and 7.62x51mm NATO (check your gun's manual), 9mm NATO in a 9mm Luger gun (SAAMI lists it as unsafe because it's loaded hotter, but many makers allow it), and <b>+P</b> or <b>+P+</b> ammo, which is only for guns their maker rates for it. Type +P with the cartridge (38 Special +P) and Range Book keeps it.</li>
         <li>A bullet whose diameter doesn't match the cartridge (a .308" bullet in a 7.62x39, say), a case length over the maximum, and a COAL longer than the SAAMI maximum (common when seating close to the lands, so make sure it fits your magazine and chamber).</li>
@@ -6885,6 +6887,33 @@ function profWin(o){
   // a mouse starts typing right away; on a phone the keyboard would cover the list
   const focus1=()=>{const i=$q("input[type=search]");if(i&&matchMedia("(pointer:fine)").matches)i.focus();else $q(".infox").focus({preventScroll:true});};
   draw();requestAnimationFrame(()=>{w.classList.add("on");focus1();});}
+/* Which gun? (2.56.21) The same list as the New profile window, for a ladder and for + Profile. o: {title, top:{lab,name,sub}, cart, gun, part,
+   name, mark, go}. With go there's a button to press; without, a tap on a gun is enough, unless it has barrels to pick from. */
+window.RB_PICKGUN=(o,done)=>{
+  document.querySelectorAll(".pairwin").forEach(x=>x.remove());
+  let g=o.gun,p=o.part,q="";const from=document.activeElement,w=document.createElement("div"),$q=s=>w.querySelector(s),bars=()=>g?PARTS.filter(x=>x.kind==="barrel"&&x.gunId===g):[];w.className="infowrap pairwin";
+  w.innerHTML='<div class="infoback" data-px></div><div class="infosheet" role="dialog" aria-modal="true" aria-labelledby="pairT"><div class="infohead"><h2 id="pairT">'+escT(o.title)+'</h2><button class="infox" type="button" data-px aria-label="Close">✕</button></div><div id="pairB">'+
+    (o.top?'<div class="pairsel"><span><small>'+escT(o.top.lab)+'</small><b>'+escT(o.top.name)+'</b>'+(o.top.sub?'<small>'+escT(o.top.sub)+'</small>':'')+'</span></div>':'')+
+    '<div class="pairpick"><span class="lbl">Which gun?</span><input type="search" id="pair_g" placeholder="Search: name, maker, cartridge…" autocomplete="off" aria-label="Which gun?"><div class="ammopicklist" id="pairL_g" role="listbox" aria-label="Which gun?"></div></div><div id="pairX"></div></div></div>';
+  document.body.appendChild(w);
+  const close=()=>{w.classList.remove("on");setTimeout(()=>w.remove(),180);try{from&&from.focus({preventScroll:true});}catch(e){}},ok=()=>g!==undefined&&(!bars().length||p!==undefined),fin=()=>{if(!ok())return;close();done(g,bars().length?p:"");};
+  const list=()=>{const b=$q("#pairL_g");b.innerHTML=rifListHtml({rifleId:g===undefined?"?":g,ammoId:null,cart:o.cart||""},q,true);
+    if(o.gun&&!q.trim()){const m=[...b.querySelectorAll("[data-gv]")].find(x=>x.dataset.gv===o.gun);if(m){b.prepend(m);if(o.mark){let s=m.querySelector("small");if(!s){s=document.createElement("small");m.appendChild(s);}s.append((s.textContent?" · ":"")+o.mark);}}}
+    if(!o.go){const n=b.querySelector('[data-gv=""] small');if(n)n.textContent="Its rounds don't count toward a gun";}
+    b.querySelectorAll("[data-gv]").forEach(x=>{x.setAttribute("aria-selected",String(x.dataset.gv===g));x.addEventListener("click",()=>{if(x.dataset.gv!==g){g=x.dataset.gv;p=undefined;}if(!o.go&&!bars().length){fin();return;}const y=b.scrollTop;list();b.scrollTop=y;extra();
+      const f=$q("#pair_p");if(f&&p===undefined)f.focus({preventScroll:true});});});};
+  const extra=()=>{const b=bars(),r=g?rifleOf({rifleId:g,partId:p}):null;let h="";
+    if(b.length)h+='<div class="field"><label for="pair_p">Barrel</label><select id="pair_p" class="fieldselect">'+(p===undefined?'<option value="__ask" selected>Pick one…</option>':'')+'<option value=""'+(p===""?' selected':'')+'>The gun as it is</option>'+b.map(x=>'<option value="'+escT(x.id)+'"'+(p===x.id?' selected':'')+'>'+escT(partNm(x))+'</option>').join("")+'</select></div>';
+    if(r&&r.cartridge&&o.cart&&window.RB_CARTS){const f=RB_CARTS.fits(r.cartridge,o.cart);if(!f.ok)h+='<p class="err" role="alert">'+f.msg+'</p>';else if(f.caution&&f.note)h+='<p class="note"><b>Check first:</b> '+escT(f.note)+'</p>';}
+    if(o.go||b.length)h+='<div class="row pairgo"><button class="btn primary" type="button" id="pairGo"'+(ok()?'':' disabled')+'>'+escT(o.go||"Use this gun")+'</button><button class="btn" type="button" data-px>Cancel</button></div>';
+    $q("#pairX").innerHTML=h;const s=$q("#pair_p");if(s)s.addEventListener("change",()=>{if(s.value==="__ask")return;p=s.value;extra();$q("#pair_p").focus({preventScroll:true});});const go=$q("#pairGo");if(go)go.addEventListener("click",fin);};
+  w.addEventListener("click",e=>{if(e.target.closest("[data-px]"))close();});
+  w.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close();}
+    if(e.key==="Tab"){const F=[...w.querySelectorAll("button,select,input")].filter(x=>!x.disabled&&x.offsetParent),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+    if(e.key==="Enter"&&e.target.type==="search"){e.preventDefault();const f=$q("#pairL_g [data-gv]");if(f&&q.trim())f.click();}});
+  $q("#pair_g").addEventListener("input",e=>{q=e.target.value;list();});
+  if(bars().length&&p!==undefined&&p&&!bars().some(x=>x.id===p))p=undefined;list();extra();
+  requestAnimationFrame(()=>{w.classList.add("on");const i=$q("#pair_g");if(matchMedia("(pointer:fine)").matches)i.focus();else $q(".infox").focus({preventScroll:true});});};
 // a profile that was set up with the wrong gun or ammo: it, and what its trips say, put right
 function fixPair(L,what,v,part){const was=clone(L);let trips=null;
   if(what==="gun"){const others=gunProfs(v).some(x=>x!==L);putGun(L,v,part);if(others)["zeroAmmo","zlock","zoff"].forEach(k=>delete L[k]);ALIGNED.delete(L);if(window.RB_TRIPS&&RB_TRIPS.regun)trips=RB_TRIPS.regun(L.id,v,part);save();}
@@ -7329,6 +7358,10 @@ function pressHtml(g,canEdit){
     '<label class="pexp">Case head expansion ('+U.u("dim")+')<input type="number" inputmode="decimal" step="any" id="ghx_'+esc(g.id)+'" placeholder="optional"'+(canEdit?'':' disabled')+'></label></div></details>';
 }
 
+// Ladder shot with: the gun, and its barrel when it has others. A tap opens the list of guns
+function ladGunHtml(L,lad,can){const id=ladGun(L,lad),nm=ladGunName(L,lad),g=rifles.find(x=>x.id===id),ps=id?partsOf(id):[],pt=ladPart(L,lad),p=parts.find(x=>x.id===pt),eg=g&&effGun(g,p&&p.gunId===id?p:null),
+  ask=can&&ps.length>0&&!("partId" in lad)&&L.partId===undefined,sub=[eg&&eg.cartridge||"",p?partName(p):pt?"another barrel":""].filter(Boolean).join(" · "),inn='<span class="pwt"><b>'+esc(nm||(can?"Pick a gun":"No gun"))+'</b>'+(sub?' <small>'+esc(sub)+'</small>':'')+(ask?' <small class="fitwarn">Which barrel?</small>':'')+'</span>',lid=esc(lad.id);
+  return '<div class="field ladgun"><label for="lg_'+lid+'">Ladder shot with</label>'+(can?'<button class="pwbox'+(nm?'':' none')+'" type="button" id="lg_'+lid+'" aria-haspopup="dialog">'+inn+'<span class="chev" aria-hidden="true"></span></button>':'<div class="pwbox ro'+(nm?'':' none')+'" id="lg_'+lid+'">'+inn+'</div>')+'</div>';}
 /* one charge as a row of the ladder table (2.56.19): the ids and data- names are the cards', so typing, saving, the chronograph,
    Undo and − Shot are the same code. What's used less is behind the arrow; warnings and the label stay on the row (rowFlags). */
 const shotBoxes=(g,tab)=>(g.shots||[]).map((v,j)=>'<div class="shot" data-k="'+j+'"><label for="s_'+esc(g.id)+'_'+j+'">'+(tab?'<span class="sr">Shot </span>':'')+(j+1)+'</label><input id="s_'+esc(g.id)+'_'+j+'" data-g="'+esc(g.id)+'" data-s="'+j+'" type="number" inputmode="'+(velTenth()?'decimal':'numeric')+'" step="'+(velTenth()?'any':'1')+'" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",v,velTenth())))+'"></div>').join("");
@@ -7497,8 +7530,8 @@ function renderList(){
   let h='<div class="card"><div class="row"><button class="btn primary" id="relNew" type="button">+ New load</button>'+(cmpPairs()?'<button class="btn" id="relCmp" type="button" aria-haspopup="dialog">Compare loads</button>':'')+'</div><div id="newLoadBox" hidden></div>';
   if(!groups.size)h+='<p class="note">No loads yet. Tap <b>+ New load</b> to add your first recipe.</p>';
   // what the search box also looks through, beyond what's printed on the card (2.56.10)
-  const loadFind=L=>{const r=rifles.find(x=>x.id===L.rifleId),p=L.partId&&parts.find(x=>x.id===L.partId);
-    return [r?[r.nick,r.name,r.mfr,r.model].join(" "):L.rifleName,p?partName(p):"",compText(L.bullet),compText(L.powder),compText(L.primer),compText(L.case),...(L.groups||[]).map(g=>g.label),L.notes].filter(Boolean).join(" · ");};
+  const loadFind=L=>{const gs=((L.ladders||[]).length?L.ladders:[null]).map(l=>{const r=rifles.find(x=>x.id===ladGun(L,l)),p=parts.find(x=>x.id===ladPart(L,l));return [r?[r.nick,r.name,r.mfr,r.model].join(" "):ladGunName(L,l),p?partName(p):""].join(" ");});
+    return [...new Set(gs),compText(L.bullet),compText(L.powder),compText(L.primer),compText(L.case),...(L.groups||[]).map(g=>g.label),L.notes].filter(Boolean).join(" · ");};
   const item=(id,L)=>{
       const gs=L.groups||[];const shot=gs.filter(g=>stats(g,L));
       const dates=gs.map(g=>g.date).filter(Boolean).sort();
@@ -7607,7 +7640,7 @@ function keepRec(e){if(!(e.n>0)&&!e.lotId&&!Object.keys(e.g||{}).length)return 0
 function keepLadder(L,lid,lad){const G=(L.groups||[]).filter(g=>lad?g.ladderId===lad.id:!(L.ladders||[]).some(l=>l.id===g.ladderId)),g={};let n=0,date="";
   G.forEach(x=>{const f=firedN(x);if(f>0){g[x.id]=f;n+=f;if((x.date||"")>date)date=x.date;}});
   const x=G[0]||{ladderId:lad&&lad.id},b=groupBuild(L,x),lg=lad&&lad.logged;
-  return keepRec({id:"L_"+(lad?lad.id:lid),label:(L.title||"Untitled load")+(lad?", "+ladderName(L,lad):""),date:date||(lad&&lad.tested)||"",n,g,gunId:L.rifleId,partId:groupPart(L,x),...b,lotId:lg&&lg.lotId});}
+  return keepRec({id:"L_"+(lad?lad.id:lid),label:(L.title||"Untitled load")+(lad?", "+ladderName(L,lad):""),date:date||(lad&&lad.tested)||"",n,g,gunId:groupGun(L,x),partId:groupPart(L,x),...b,lotId:lg&&lg.lotId});}
 function keepLoad(L,lid){if(!L||L.sample||!isMine(lid))return 0;let n=(L.ladders||[]).reduce((a,l)=>a+keepLadder(L,lid,l),0)+keepLadder(L,lid,null);
   (L.batches||[]).forEach(b=>{if(b.lotId)keepRec({id:"B_"+b.id,label:(L.title||"Untitled load")+", batch of "+(b.n||0),date:b.date||"",n:0,lotId:b.lotId});});queueRifles();return n;}
 function keepTrip(t){const T=((window.RB_TRAJ&&RB_TRAJ.all())||[]).find(x=>x.id===t.trajId)||{},b="upperId" in t||"lowerId" in t?{upperId:t.upperId,lowerId:t.lowerId}:gunBuild(T.rifleId);
@@ -7646,7 +7679,8 @@ function queueRifles(){
 }
 function syncRifleIntoLoads(r){
   if(window.TRAJ_RIFLES)window.TRAJ_RIFLES(rifles.map(gunSpec));
-  loads.forEach((L,id)=>{if(isMine(id)&&L.rifleId===r.id){const sh=num(recipeGun(L).sightHeight);if(L.rifleName!==(r.name||"")||L.rifleSh!==sh){L.rifleName=r.name||"";L.rifleSh=sh;queueSave(id);}}});
+  loads.forEach((L,id)=>{if(isMine(id)&&L.rifleId===r.id){const sh=num(recipeGun(L).sightHeight);if(L.rifleName!==(r.name||"")||L.rifleSh!==sh){L.rifleName=r.name||"";L.rifleSh=sh;queueSave(id);}}
+    if(isMine(id))(L.ladders||[]).forEach(l=>{if(l.rifleId===r.id&&l.rifleName!==(r.name||"")){l.rifleName=r.name||"";queueSave(id);}});});
 }
 function riflesEditing(){const a=document.activeElement;return a&&$("riflesRoot").contains(a)&&/INPUT|TEXTAREA/.test(a.tagName);}
 let rifleOpen=null;
@@ -7857,8 +7891,25 @@ function effGun(g,p){g=gunSpec(g);if(!g||!p)return g;const o=Object.assign({},g)
   o.partId=p.id;o.partName=partName(p);o.name=(g.name||"Unnamed gun")+" · "+partName(p);return o;}
 const recipeGun=L=>{const g=rifles.find(r=>r.id===L.rifleId);const p=g&&L.partId&&parts.find(x=>x.id===L.partId&&x.kind==="barrel"&&x.gunId===g.id);return effGun(g,p);};
 const gunBuild=gid=>{const g=gid&&rifles.find(r=>r.id===gid);return g&&g.build?{upperId:g.build.upperId||"",lowerId:g.build.lowerId||""}:{upperId:"",lowerId:""};};
-const groupPart=(L,g)=>{const lad=(L.ladders||[]).find(l=>l.id===g.ladderId);return lad&&("partId" in lad)?lad.partId:(L.partId||"");};
-const groupBuild=(L,g)=>{const lad=(L.ladders||[]).find(l=>l.id===g.ladderId);return lad&&("upperId" in lad||"lowerId" in lad)?{upperId:lad.upperId||"",lowerId:lad.lowerId||""}:gunBuild(L.rifleId);};
+/* The gun a ladder was shot with (2.56.21): lad.rifleId, "" for none. A ladder without one uses the recipe's (L.rifleId), where the gun was
+   picked before. L.rifleId stays: it's the newest ladder's gun, for older pages, a copy of the recipe and the next ladder. */
+const ladGun=(L,lad)=>lad&&("rifleId" in lad)?lad.rifleId||"":L.rifleId||"";
+const ladPart=(L,lad)=>lad&&("partId" in lad)?lad.partId||"":lad&&("rifleId" in lad)?"":L.partId||"";
+const groupLad=(L,g)=>(L.ladders||[]).find(l=>l.id===g.ladderId);
+const groupGun=(L,g)=>ladGun(L,groupLad(L,g));
+const loadGuns=L=>[...new Set(((L.ladders||[]).length?L.ladders.map(l=>ladGun(L,l)):[L.rifleId]).filter(Boolean))];
+const ladGunName=(L,lad)=>{const id=ladGun(L,lad);if(!id)return "";const g=rifles.find(r=>r.id===id);return g?g.name||"Unnamed gun":(lad&&("rifleId" in lad)?lad.rifleName:L.rifleName)||"Gun";};
+// what a new ladder starts with: the newest one's gun and barrel
+const nextGun=L=>{const lad=(L.ladders||[])[(L.ladders||[]).length-1],id=ladGun(L,lad),o={rifleId:id,partId:ladPart(L,lad),...gunBuild(id)};if(id)o.rifleName=ladGunName(L,lad);return o;};
+// another gun (or barrel) for one ladder. The others are written down first, so they keep the gun they had
+function setLadGun(L,lad,gid,part){
+  (L.ladders||[]).forEach(l=>{if("rifleId" in l)return;const id=L.rifleId||"";if(id)l.rifleName=ladGunName(L,l);l.rifleId=id;if(!("partId" in l))l.partId=L.partId||"";
+    if(!("upperId" in l||"lowerId" in l)&&ladderGroups(L,l).some(g=>firedN(g)>0))Object.assign(l,gunBuild(id));});
+  const g=gid&&rifles.find(x=>x.id===gid);lad.rifleId=gid||"";lad.partId=part||"";if(gid)lad.rifleName=g?g.name||"":lad.rifleName||"";else delete lad.rifleName;Object.assign(lad,gunBuild(gid));
+  const last=L.ladders[L.ladders.length-1];if(!last.rifleId){["rifleId","rifleName","rifleSh","partId"].forEach(k=>delete L[k]);return;}
+  L.rifleId=last.rifleId;L.partId=last.partId||"";const eg=recipeGun(L);L.rifleName=eg?eg.name||"":last.rifleName||"";L.rifleSh=eg?num(eg.sightHeight):null;}
+const groupPart=(L,g)=>ladPart(L,groupLad(L,g));
+const groupBuild=(L,g)=>{const lad=groupLad(L,g);return lad&&("upperId" in lad||"lowerId" in lad)?{upperId:lad.upperId||"",lowerId:lad.lowerId||""}:gunBuild(ladGun(L,lad));};
 /* rounds a ladder group put through the gun (2.56.0): once it has a velocity or a group size it's been shot, and every shot box counts,
    also the ones the chronograph missed. (Before, only boxes with a velocity counted.) */
 const firedN=g=>{const S=g.shots||[],v=S.filter(x=>Number(x)>0).length;return v||num(g.groupSize)>0?Math.max(S.length,num(g.shotCount)||0):0;};
@@ -7969,7 +8020,7 @@ function rifleRounds(r){
   const from=r.barrelSince||"",cl=r.cleaned||"";
   let trip=0,nTrips=0,dev=0,since=0,train=0,nTrain=0;
   trips.forEach(t=>{if(!tids.has(t.trajId))return;const d=t.date||"";if(from&&d&&d<from)return;const n=num(t.rounds)||0;if(!n)return;trip+=n;nTrips++;if(cl&&d>cl)since+=n;});
-  loads.forEach((L,lid)=>{if(!isMine(lid)||L.rifleId!==r.id)return;(L.groups||[]).forEach(g=>{const d=g.date||"";if(from&&d&&d<from)return;const n=firedN(g);dev+=n;if(cl&&d>cl)since+=n;});});
+  loads.forEach((L,lid)=>{if(!isMine(lid))return;(L.groups||[]).forEach(g=>{if(groupGun(L,g)!==r.id)return;const d=g.date||"";if(from&&d&&d<from)return;const n=firedN(g);dev+=n;if(cl&&d>cl)since+=n;});});
   trainUse().forEach(u=>{if(u.gunId!==r.id)return;const d=u.date;if(from&&d&&d<from)return;train+=u.rounds;nTrain++;if(cl&&d>cl)since+=u.rounds;});
   const K=keptFor(e=>e.gunId===r.id,{from,cl});since+=K.since;
   const base=num(r.roundsBase)||0,total=base+trip+dev+train+K.n,life=num(r.barrelLife);
@@ -8429,14 +8480,14 @@ function renderRifles(){
     if(a1){const T=retTraj(ammoReturnTraj);gearHead(ammoLabel(a1),T?"‹ Profile":"‹ Ammo");}else if(!ammoAdding)gearHead(null);
     return;
   }
-  const usedBy=id=>[...loads.entries()].filter(([lid,L])=>isMine(lid)&&L.rifleId===id);
+  const usedBy=id=>[...loads.entries()].filter(([lid,L])=>isMine(lid)&&loadGuns(L).includes(id));
   if(rifleOpen&&!rifles.some(r=>r.id===rifleOpen))rifleOpen=null;
   if(partOpen&&!parts.some(p=>p.id===partOpen))partOpen=null;
   if(partOpen){renderPart(root);return;}
   let h;
   if(!rifleOpen){
     h='<section class="card" aria-label="Guns list"><div class="row"><button class="btn primary" id="rifleAdd" type="button">+ Add gun</button><span class="savestate" id="rifleState"></span></div>';
-    if(!rifles.length)h+='<p class="note">No guns yet. Add one, then pick it in a load\'s recipe or a Shooting profile.</p>';
+    if(!rifles.length)h+='<p class="note">No guns yet. Add one, then pick it on a load\'s ladder or for a Shooting profile.</p>';
     else{
       // favorites (the star on each gun) come first, in their own group (2.18.5)
       const groups=[["__fav","★ Favorites"]].concat(GUN_TYPES.map(([k,,pl])=>[k,pl]),[["","Type not set"]]);
@@ -13656,7 +13707,7 @@ function liveForLadder(lid){
   // (2.55.46) a chronograph connected here (or from Live target's own Connect buttons) fills the charge of the aim point being shot
   let curG=null;const toHere=()=>{if(lad)ladderAttach(id,lad,curG);};
   {const C=window.RB_BTCHRONO;if(C&&C.state()!=="off")toHere();}
-  startLive({title:(L.title||"Load")+(lad?" · "+ladderName(L,lad):""),groups:gs,dist:num(d0)||null,gun:L.rifleId||"-",dia:guessDia(L),
+  startLive({title:(L.title||"Load")+(lad?" · "+ladderName(L,lad):""),groups:gs,dist:num(d0)||null,gun:ladGun(L,lad)||"-",dia:guessDia(L),
     chrono:async()=>toHere(),
     aimGroup(g){curG=g||null;const C=window.RB_BTCHRONO;if(g&&C&&C.state()!=="off"&&String(C.sinkKey()||"").startsWith("lad:"+id+":"))toHere();},
     async save(data,w,h,M){
@@ -13767,7 +13818,7 @@ function compSelect(id,kind,lab,sel){const list=[...(comps[kind]||[])].sort((a,b
 function drawNewLoad(box){
   buildDatalists();
   box.innerHTML='<div class="reladd"><div class="grid">'+field("nl_cart","Cartridge","","text")+
-    '<div class="field"><label for="nl_gun">Gun</label><select id="nl_gun" class="fieldselect"><option value="">No gun</option>'+RB_GUNOPTS(rifles,null,esc)+'</select></div>'+
+    '<div class="field"><label for="nl_gun">Gun for the first ladder</label><select id="nl_gun" class="fieldselect"><option value="">No gun</option>'+RB_GUNOPTS(rifles,null,esc)+'</select></div>'+
     COMPS.map(([k,lab])=>'<div class="field nwpart"><span class="lbl">'+lab+'</span><div id="nw_'+k+'"></div></div>').join("")+
     field("nl_max","Max charge from your manual (gr)","","number")+field("nl_title","Load name (optional)","","text")+'</div>'+
     '<p class="note"><b>Create and plan a ladder</b> opens the ladder planner, starting from your max charge.</p>'+
@@ -13842,18 +13893,21 @@ function sonicBtn(id,on,dis,title){return '<button type="button" class="btn soni
 const withSonic=(html,btn)=>html.replace('<input','<div class="cartrow"><input').replace(/<\/div>$/,btn+'</div></div>');
 function bindSonic(id,get,set){const b=$(id);if(!b||b.disabled)return;b.addEventListener("click",()=>{const on=!get();set(on);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Subsonic":"Supersonic";});}
 // under a recipe's cartridge: its bullet and SAAMI maximums, and anything that doesn't fit (bullet, case length, COAL, gun)
-function recipeMismatch(L){return !!recipeFit(L).err;}
+const ladFits=L=>((L.ladders||[]).length?L.ladders:[null]).map(l=>Object.assign({lad:l},recipeFit(L,l)));
+function recipeMismatch(L){return ladFits(L).some(f=>f.err);}
 const recipeChanged=L=>madeDiff(L).length>0;
-/* Does this recipe fit the gun as it will be fired: with the barrel picked (partId, or the recipe's own), or a built gun's
+/* Does this recipe fit the gun a ladder is shot with, as it will be fired: with the barrel picked, or a built gun's
    upper? Gives {err} or {note} as HTML, or neither. (2.55.86: the recipe page looked only at the gun's own cartridge.) */
-function recipeFit(L,partId){const g0=window.RB_CARTS&&L.cartridge&&rifles.find(r=>r.id===L.rifleId);if(!g0)return {};
-  const id=partId===undefined?L.partId:partId,p=id&&parts.find(x=>x.id===id&&x.kind==="barrel"&&x.gunId===g0.id),up=!p&&g0.build&&partById(g0.build.upperId),g=effGun(g0,p);if(!g||!g.cartridge)return {};
+function recipeFit(L,lad){const g0=window.RB_CARTS&&L.cartridge&&rifles.find(r=>r.id===ladGun(L,lad));if(!g0)return {};
+  const id=ladPart(L,lad),p=id&&parts.find(x=>x.id===id&&x.kind==="barrel"&&x.gunId===g0.id),up=!p&&g0.build&&partById(g0.build.upperId),g=effGun(g0,p);if(!g||!g.cartridge)return {};
   const f=RB_CARTS.fits(g.cartridge,L.cartridge),x=p||up,nm=x?[x.mfr,x.model].map(v=>String(v||"").trim()).filter(Boolean).join(" "):"",w=p?"barrel":"upper",
     on=x?' That\'s with the '+(nm?'<b>'+esc(nm)+'</b>'+(new RegExp(w+"$","i").test(nm)?'':' '+w):p?'barrel you picked':'upper on it')+'.':'';
   if(!f.ok)return {err:f.msg.replace("this load is","this recipe is")+on};
   return f.caution&&f.note?{note:'<b>Check first:</b> '+esc(f.note)+on}:{};}
-// the same warning where you load: the Load sheet, Ready to load it?, Log batch, and over a folded recipe
-function recipeWarn(L){const e=madeDiff(L).map(d=>madeMsg(L,d)).concat(recipeFit(L).err||[]).join("<br>");document.querySelectorAll("#relRoot .cartwarn").forEach(x=>{x.innerHTML=e||"";x.hidden=!e||(x.id==="cartTop"&&$("recipeBody")&&!$("recipeBody").hidden);});}
+// the same warning where you load: the Load sheet, Ready to load it?, Log batch, and over a folded recipe or ladder. A gun's own is on its ladder
+function recipeWarn(L){const made=madeDiff(L).map(d=>madeMsg(L,d)),F=ladFits(L).filter(f=>f.err),open=$("recipeBody")&&!$("recipeBody").hidden,set=(x,a)=>{const e=[...new Set(a)].join("<br>");x.innerHTML=e;x.hidden=!e;};
+  document.querySelectorAll("#relRoot .cartwarn").forEach(x=>set(x,x.id==="cartTop"?(open?[]:made).concat(F.filter(f=>!f.lad||LADFOLD[f.lad.id]).map(f=>f.err)):made.concat(F.map(f=>f.err))));
+  ladFits(L).forEach(f=>{const x=f.lad&&$("lgw_"+f.lad.id);if(!x)return;x.className=f.err?"err":"note";x.innerHTML=f.err||f.note||"";x.hidden=!x.innerHTML;});}
 const CARTWARN='<p class="err cartwarn" role="alert" hidden></p>';
 /* Is this charge safe to load, going by the recipe? {over, press, err (HTML), tag (a few plain words)}. Pressure signs count
    at the charge they were noted at and at anything above it; a case-head measurement alone isn't one. (2.55.87) */
@@ -13882,7 +13936,6 @@ function recipeCartNote(L){recipeWarn(L);const box=$("ld_cartNote");if(!box||!wi
   if(C){const bd=num(L.bulletDia);if(bd>0&&!RB_CARTS.diaOk(C.n,bd))out.push('<span class="err">The bullet\'s diameter ('+esc(DIA.label(bd,L.bulletDiaUnit))+') doesn\'t match '+esc(C.n)+', which takes '+RB_CARTS.dtxt(C.d)+'" bullets.</span>');
     const cl=num(L.caseLength);if(cl>0&&C.cl&&cl>C.cl+.0005)out.push('<span class="err">Case length '+dim(cl)+' is over the maximum of '+dim(C.cl)+'. Trim the brass.</span>');
     const oa=num(L.coal);if(oa>0&&C.oal&&oa>C.oal+.0005)out.push('<span class="err">COAL '+dim(oa)+' is longer than the SAAMI maximum of '+dim(C.oal)+'. That\'s common when seating close to the lands, but make sure it fits your magazine and chamber.</span>');}
-  {const f=recipeFit(L);if(f.err)out.push('<span class="err">'+f.err+'</span>');else if(f.note)out.push('<span>'+f.note+'</span>');}
   box.innerHTML=out.map(x=>'<div>'+x+'</div>').join("");}
 function field(id,label,val,type,extra){
   type=type||"text";id=esc(id); // ids from a load or ladder are part of it
@@ -13960,16 +14013,6 @@ function renderDetail(){
     h+='</div>';
   });
   h+=field("ld_coal","COAL ("+U.u("dim")+")",L.coal,"number");
-  {
-    const own=rifles.find(r=>r.id===L.rifleId);
-    let opts='<option value="">No gun</option>'+RB_GUNOPTS(rifles,L.rifleId,esc);
-    if(L.rifleId&&!own)opts+='<option value="'+esc(L.rifleId)+'" selected>'+esc(L.rifleName||"Rifle")+'</option>';
-    h+='<div class="rcg"><div class="field wide"><label for="ld_rifle">Gun</label><select id="ld_rifle" class="fieldselect">'+opts+'</select><span class="note">Add guns on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>. Picking one here fills in its sight height for + Profile.</span></div>';
-    {const ps=partsOf(L.rifleId);if(ps.length){const ask=L.partId===undefined||(L.partId&&!ps.some(p=>p.id===L.partId));
-      h+='<div class="field wide subfield"><label for="ld_part">Barrel</label><select id="ld_part" class="fieldselect">'+(ask?'<option value="__ask" selected>Pick one…</option>':'')+'<option value=""'+(!ask&&!L.partId?' selected':'')+'>The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(L.partId===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+'</select>'+
-        '<span class="note'+(ask?' sxflag':'')+'">'+(ask?'This gun has '+ps.length+' barrel'+(ps.length===1?'':'s')+'. Which one are you using?':'New ladders shoot with this barrel (each ladder can be changed), and their shots count toward it.')+'</span></div>';}}
-    h+='</div>';
-  }
   h+='<div class="field wide"><label for="ld_notes">Notes</label><textarea id="ld_notes">'+esc(samp?String(L.notes||"").replace(/When you're done looking[^]*$/,"").trim():L.notes)+'</textarea></div>';
   h+='</div></div></section>';
   const LEFT=[],RIGHT=[],HIDE_DEV=DEV?'':' hidden',HIDE_LOAD=DEV?' hidden':'';
@@ -13983,7 +14026,7 @@ function renderDetail(){
   {let s='<section class="card o0" aria-label="Load" id="secLoad"'+HIDE_LOAD+'><h2>Load sheet</h2>'+CARTWARN+(wc>0?CHWARN("sheet"):'');
     if(wc>0){
       const st=ws&&ws.s,row=(lab,v,big)=>v?'<div class="specrow'+(big?' key':'')+'"><span>'+lab+'</span><b>'+esc(v)+'</b></div>':'';
-      const rf=rifles.find(r=>r.id===L.rifleId),bs=linkedComp("bullets",L),lot=L.brassLotId&&(comps.brass||[]).find(c=>c.id===L.brassLotId);
+      const wl=(L.ladders||[]).filter(l=>ladderGroups(L,l).some(g=>sameCharge(num(g.charge),wc))),gnm=[...new Set((wl.length?wl:[null]).map(l=>ladGunName(L,l)).filter(Boolean))],bs=linkedComp("bullets",L),lot=L.brassLotId&&(comps.brass||[]).find(c=>c.id===L.brassLotId);
       const dia=num(L.bulletDia);
       s+='<div class="sheethead"><span class="cart">'+esc(L.cartridge||"")+'</span>'+(locked?'<span class="chip workchip">Locked</span>':'')+'</div>'+
         '<div class="spechead"><span class="big">'+wc+' gr</span> <span>'+esc(compText(L.powder)||"powder")+'</span></div>'+
@@ -13996,7 +14039,7 @@ function renderDetail(){
         row("COAL",L.coal!=null?U.s("dim",L.coal,U.m("dim")?2:3):"")+
         row("Bullet diameter",dia?(L.bulletDiaUnit==="mm"?dia*25.4:dia).toFixed(L.bulletDiaUnit==="mm"?2:3).replace(/^0\./,".")+(L.bulletDiaUnit==="mm"?" mm":" in"):"")+
         row("Manual max",num(L.maxCharge)?num(L.maxCharge)+" gr":"Not entered")+
-        row("Gun",rf?rf.name:(L.rifleName||""))+'</div>'+
+        row(gnm.length>1?"Guns":"Gun",gnm.join(", "))+'</div>'+
         (st?'<div class="stats"><span>Avg <b>'+U.s("fps",st.avgT,0,true)+'</b></span><span>SD <b>'+sdS(st.sd)+'</b></span><span>ES <b>'+esS(st.es)+'</b></span><span><b>'+st.n+'</b> shots</span>'+(ws.best?'<span>Best group <b>'+ws.best.moa.toFixed(2)+' MOA</b>'+(ws.best.dist?' at '+U.s("yd",ws.best.dist,0):'')+'</span>':'')+'</div>':'<p class="note">No velocities recorded at '+wc+' gr yet.</p>')+
         (st&&!samp?'<div class="row"><button class="btn primary" type="button" id="wkCalc">+ Profile</button></div>':'')+
         (samp?'':'<p class="note">This sheet can\'t be edited. To change the load, go to <button class="linkbtn" type="button" data-rview="develop">Develop</button>'+(locked?', turn off <b>Locked</b>,':'')+' and change the recipe there, or pick a different charge in <b>Ready to load it?</b></p>');
@@ -14020,10 +14063,7 @@ function renderDetail(){
     const lf=!!LADFOLD[lad.id];
     h+='<div class="ladcard'+(lf?' folded':'')+'" id="lad_'+esc(lad.id)+'"><div class="ladhead"><button class="ladtog" type="button" data-ladtog="'+esc(lad.id)+'" aria-expanded="'+(lf?'false':'true')+'" aria-controls="lb_'+esc(lad.id)+'"><h3>'+esc(ladderName(L,lad))+'</h3><span class="ls" id="ls_'+esc(lad.id)+'">'+esc(ladderSum(L,lad))+'</span><span class="chev" aria-hidden="true"></span></button>'+
       '</div><div class="ladbody" id="lb_'+esc(lad.id)+'"'+(lf?' hidden':'')+'>';
-    h+='<div class="grid ladtop">'+field("lt_"+lad.id+"_loaded","Loaded date",lad.loaded,"date")+field("lt_"+lad.id+"_tested","Tested date",lad.tested,"date")+field("lt_"+lad.id+"_temp","Temperature ("+U.u("F")+")",lad.temp,"number")+field("lt_"+lad.id+"_dist","Distance ("+U.u("yd")+")",lad.dist,"number")+
-      (()=>{const ps=partsOf(L.rifleId),cur=("partId" in lad)?lad.partId:(L.partId||"");if(!ps.length&&!cur)return '';
-        return '<div class="field wide"><label for="lt_'+esc(lad.id)+'_part">Barrel</label><select id="lt_'+esc(lad.id)+'_part" class="fieldselect" data-ladpart="'+esc(lad.id)+'"><option value="">The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(cur===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+
-          (cur&&!ps.some(p=>p.id===cur)?'<option value="'+esc(cur)+'" selected>'+esc((parts.find(p=>p.id===cur)&&partName(parts.find(p=>p.id===cur)))||"Another barrel")+'</option>':'')+'</select>'+(()=>{const e=recipeFit(L,cur).err;return e?'<p class="err" role="alert">'+e+'</p>':'';})()+'</div>';})()+'</div>';
+    h+='<div class="grid ladtop">'+ladGunHtml(L,lad,canEdit)+field("lt_"+lad.id+"_loaded","Loaded date",lad.loaded,"date")+field("lt_"+lad.id+"_tested","Tested date",lad.tested,"date")+field("lt_"+lad.id+"_temp","Temperature ("+U.u("F")+")",lad.temp,"number")+field("lt_"+lad.id+"_dist","Distance ("+U.u("yd")+")",lad.dist,"number")+'</div><p id="lgw_'+esc(lad.id)+'" class="err" role="alert" hidden></p>';
     // the Athlon on a ladder (2.46.3): its shots fill the first group still waiting for shots, then the next, in ladder order
     // (2.55.46) like a range trip's bar: Connect BLIPR, Connect Athlon and Live target at the top of the ladder
     if(lg.length&&canEdit)h+='<div class="tripsess ladsess" role="group" aria-label="Shoot this ladder">'+
@@ -14093,7 +14133,7 @@ function renderDetail(){
   {const b=$("mkGo"),m=$("mkSel");if(m){let mine0=null,last=mkOpts(null);m._fill=()=>{const h=mkOpts(mine0);if(h!==last){last=h;m.innerHTML=h;}};
     m.addEventListener("change",()=>{mine0=num(m.value);chargeWarn(L);});}
     if(b)b.addEventListener("click",()=>{const c=num(m.value);if(!(c>0)){m.focus();return;}sureCharge(b,L,c,"use",()=>setWork(c));});}
-  {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr");});}
+  {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr",(L.groups||[]).filter(g=>sameCharge(num(g.charge),w.c)&&firedN(g)>0).map(g=>groupLad(L,g)));});}
   $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);recipeWarn(L);});
   {const tc=$("toComps");if(tc)tc.addEventListener("click",e=>{e.preventDefault();compReturn=openId;compReturnAmmo=null;compOpen=null;showTab("brass");renderComps();window.scrollTo(0,0);});}
   $("relJumpSlot").querySelectorAll(".jump a:not(.jumpout)").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const id=a.getAttribute("href").slice(1);
@@ -14152,16 +14192,6 @@ function renderDetail(){
         const ch=chargeStale(L,w);if(num0&&!ch){queueSave(openId);refreshComputed();undoPart(said(k,ch),w);}if(ch){queueSave(openId);const m=$("ld_maxCharge");if(m)m.value=L.maxCharge==null?"":L.maxCharge;const b=$("pwWasBox");if(b){b.innerHTML=prevMaxHtml(L,true);bindKeep();}refreshComputed();undoPart(said(k,ch),w);}});});
     const bindKeep=()=>{const k=$("pwKeep");if(k)k.addEventListener("click",()=>{const p=L.prevMax;if(!p)return;L.maxCharge=p.max;delete L.prevMax;touched(true);});};bindKeep();
   }
-  {const sel=$("ld_rifle");if(sel)sel.addEventListener("change",()=>{
-    const r=rifles.find(x=>x.id===sel.value);
-    keepShotLadders();delete L.partId;
-    if(r){L.rifleId=r.id;L.rifleName=r.name||"";L.rifleSh=num(gunSpec(r).sightHeight);}else{delete L.rifleId;delete L.rifleName;delete L.rifleSh;}
-    touched(true);});}
-  // ladders already shot keep the barrel, lower and upper they were shot with
-  const keepShotLadders=()=>{(L.ladders||[]).forEach(lad=>{if(!ladderGroups(L,lad).some(g=>(g.shots||[]).some(x=>Number(x)>0)))return;if(!("partId" in lad))lad.partId=L.partId||"";if(!("upperId" in lad||"lowerId" in lad))Object.assign(lad,gunBuild(L.rifleId));});};
-  {const ps=$("ld_part");if(ps)ps.addEventListener("change",()=>{if(ps.value==="__ask")return;keepShotLadders();L.partId=ps.value;const eg=recipeGun(L);if(eg){L.rifleName=eg.name||"";L.rifleSh=num(eg.sightHeight);}
-    // ladders not yet shot follow the recipe
-    (L.ladders||[]).forEach(lad=>{if(!ladderGroups(L,lad).some(g=>(g.shots||[]).some(x=>Number(x)>0)))lad.partId=L.partId;});touched(true);});}
   bindTop("ld_notes",v=>L.notes=v);
   // a ladder's rounds: take the components out of inventory, or put them back
   function bindLadLog(root){
@@ -14181,7 +14211,12 @@ function renderDetail(){
     bindTop("lt_"+lad.id+"_loaded",v=>{lad.loaded=v||null;upd();});
     bindTop("lt_"+lad.id+"_tested",v=>{lad.tested=v||"";upd();});
     bindTop("lt_"+lad.id+"_temp",v=>{lad.temp=U.read($("lt_"+lad.id+"_temp"),"F",lad.temp);upd();});
-    {const lp=$("lt_"+lad.id+"_part");if(lp)lp.addEventListener("change",()=>{lad.partId=lp.value;touched();});}
+    {const gb=$("lg_"+lad.id);if(gb&&canEdit)gb.addEventListener("click",()=>RB_PICKGUN({title:"Ladder shot with",cart:L.cartridge||"",gun:ladGun(L,lad),part:ladPart(L,lad),name:ladGunName(L,lad)},(gid,part)=>{
+      if(gid===ladGun(L,lad)&&(part||"")===ladPart(L,lad)&&("rifleId" in lad||"partId" in lad||L.partId!==undefined))return;const id=openId,was=JSON.parse(JSON.stringify([L.ladders,L.rifleId,L.rifleName,L.rifleSh,L.partId])),n=ladderGroups(L,lad).reduce((a,g)=>a+firedN(g),0);
+      setLadGun(L,lad,gid,part);touched(true);{const b=$("lg_"+lad.id);if(b)b.focus({preventScroll:true});}
+      const nm=ladGunName(L,lad);RB_UNDO(ladderName(L,lad)+": "+(nm||"no gun")+(n?". Its "+(n===1?"round "+(nm?"counts toward it now":"doesn't count toward a gun now"):n.toLocaleString()+" rounds "+(nm?"count toward it now":"don't count toward a gun now")):""),()=>{const X=loads.get(id);if(!X)return;
+        was[0].forEach(o=>{const l=(X.ladders||[]).find(y=>y.id===o.id);if(l)["rifleId","rifleName","partId","upperId","lowerId"].forEach(k=>{if(k in o)l[k]=o[k];else delete l[k];});});
+        ["rifleId","rifleName","rifleSh","partId"].forEach((k,i)=>{if(was[i+1]==null)delete X[k];else X[k]=was[i+1];});if(openId===id)touched(true);else queueSave(id);});}));}
     bindTop("lt_"+lad.id+"_dist",v=>{const d=U.read($("lt_"+lad.id+"_dist"),"yd",lad.dist);lad.dist=num(d)>0?d:null;upd();});
   });
   (L.groups||[]).forEach((g,i)=>{
@@ -14254,7 +14289,7 @@ function renderDetail(){
   }));
   $("relRoot").querySelectorAll("[data-ladtog]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.ladtog,body=$("lb_"+id),card=$("lad_"+id),open=body.hidden;body.hidden=!open;b.setAttribute("aria-expanded",String(open));card.classList.toggle("folded",!open);
-    if(open)delete LADFOLD[id];else LADFOLD[id]=1;saveLadFold();
+    if(open)delete LADFOLD[id];else LADFOLD[id]=1;saveLadFold();recipeWarn(L);
     if(open){if(window.RB_REL_REDRAW)RB_REL_REDRAW();}}));
   // Ladder label: the recipe and this ladder's charges, with its dates
   const ladderInfo=lad=>{const gs=ladderGroups(L,lad).filter(g=>num(g.charge)>0);if(!gs.length)return null;
@@ -14285,7 +14320,7 @@ function renderDetail(){
       if(openId===lid)touched(true);else queueSave(lid);});
   }));
   $("ladBlank").addEventListener("click",()=>{
-    const pl=L.ladders[L.ladders.length-1],lad=newLadder({loaded:todayStr(),dist:pl&&pl.dist!=null?pl.dist:null,partId:L.partId||"",...gunBuild(L.rifleId)});L.ladders.push(lad);
+    const pl=L.ladders[L.ladders.length-1],lad=newLadder({loaded:todayStr(),dist:pl&&pl.dist!=null?pl.dist:null,...nextGun(L)});L.ladders.push(lad);
     const g=newGroup(null);g.ladderId=lad.id;L.groups.push(g);syncLadder(L,lad);relLad[openId]=lad.id;touched(true);
     const c=$("lad_"+lad.id);if(c)c.scrollIntoView({block:"start"});
   });
@@ -14371,7 +14406,7 @@ function renderDetail(){
       let lad=L.ladders[L.ladders.length-1];
       const blank=lad&&ladderGroups(L,lad).every(g=>g.charge==null&&!(g.shots||[]).some(v=>v!=null)&&g.groupSize==null);
       if(blank){L.groups=L.groups.filter(g=>g.ladderId!==lad.id);lad.loaded=loaded||null;lad.tested=date||"";lad.temp=null;lad.dist=dist;}
-      else{lad=newLadder({loaded:loaded||null,tested:date||"",dist,partId:L.partId||"",...gunBuild(L.rifleId)});L.ladders.push(lad);}
+      else{lad=newLadder({loaded:loaded||null,tested:date||"",dist,...nextGun(L)});L.ladders.push(lad);}
       list.forEach(c=>{const g=newGroup(null);g.ladderId=lad.id;g.charge=c;g.shots=Array(n).fill(null);L.groups.push(g);});
       syncLadder(L,lad);relLad[openId]=lad.id;lb.hidden=true;touched(true);
       const t=$("lad_"+lad.id);if(t)t.scrollIntoView({block:"start"});});
@@ -14399,7 +14434,7 @@ function ladChronoSink(lid,gid){
     if(j<0)return null;const c=num(g.charge),c0=num(gs[j].charge),c1=num(nx.charge),dv=v-avgOf(gs[j]);
     const gain=c!=null&&c0!=null&&c1!=null&&Math.abs(c-c0)>1e-6?dv/(c-c0)*(c1-c):dv/(i-j);
     return {v,gain,next:v+gain};};
-  const S={key:"lad:"+lid+":"+gid,label:lab(L,g0),gunId:L.rifleId||null,expect:exp,ahead,
+  const S={key:"lad:"+lid+":"+gid,label:lab(L,g0),gunId:groupGun(L,g0)||null,expect:exp,ahead,
     shot(s){const L2=loads.get(lid);if(!L2||L2.locked||!canChange(lid))return;let g=(L2.groups||[]).find(x=>x.id===gid);if(!g)return;
       const empty=x=>(x.shots||[]).indexOf(null);
       if(empty(g)<0&&(g.shots||[]).length){const lad=(L2.ladders||[]).find(l=>l.id===g.ladderId),gs=lad?ladderGroups(L2,lad):[];
@@ -14670,27 +14705,17 @@ function chargeFromName(n){const s=String(n||""),d=/(^|[^A-Za-z\d.])(\d{1,3}\.\d
   const m=/(^|[^A-Za-z\d.])(\d{1,3}(?:\.\d+)?)\s*(?:gr|grn|grs|grains?)\b/i.exec(s);const v=m?parseFloat(m[2]):NaN;return v>0&&v<200?v:null;}
 
 // make a Shooting profile from a recipe and a set of velocities
-// + Profile (2.55.57): a pop-up asks which gun the new Shooting profile is for (the load's gun first), or no gun
-function sendToCalc(L,s,what){
+// + Profile: the list of guns asks which one the new Shooting profile is for, the ladder's own first and picked (2.56.21)
+function sendToCalc(L,s,what,lads){
   if(!s||!window.TRAJ_ADD)return;
-  const old=document.querySelector(".profwin");if(old)old.remove();
-  const w=document.createElement("div");w.className="infowrap profwin";
-  w.innerHTML='<div class="infoback" data-profx></div><div class="infosheet" role="dialog" aria-modal="true" aria-labelledby="profT"><div class="infohead"><h2 id="profT">New Shooting profile</h2><button class="infox" type="button" data-profx aria-label="Close">✕</button></div>'+
-    '<div class="field"><label for="prof_gun">Gun</label><select id="prof_gun" class="fieldselect"><option value="">No gun</option>'+RB_GUNOPTS(rifles,L.rifleId&&rifles.some(r=>r.id===L.rifleId)?L.rifleId:null,esc)+'</select></div>'+
-    '<div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="prof_go">+ Profile</button><button class="btn" type="button" data-profx>Cancel</button></div></div>';
-  document.body.appendChild(w);
-  const close=()=>{w.classList.remove("on");setTimeout(()=>w.remove(),180);};
-  w.addEventListener("click",ev=>{if(ev.target.closest("[data-profx]"))close();});
-  w.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.stopPropagation();close();}});
-  w.querySelector("#prof_go").addEventListener("click",()=>{
-    const gid=w.querySelector("#prof_gun").value||null,same=gid&&gid===L.rifleId;
-    const rf=same?recipeGun(L):(gid?effGun(rifles.find(r=>r.id===gid),null):null),shh=num(rf?rf.sightHeight:(gid?null:L.rifleSh));
-    w.remove();
-    window.TRAJ_ADD({sample:!!L.sample,name:(L.title||L.cartridge||"Load")+(what?" · "+what:""),w:s.w,mv:s.avgT,bc:L.bc>0?L.bc:null,bcm:L.bcm||"G1",blen:num(L.blen),twist:rf?num(rf.twist):null,sh:shh>0?shh:null,cal:num(L.bulletDia),calUnit:L.bulletDiaUnit,cartridge:L.cartridge||"",rifleId:gid,partId:same&&L.partId!==undefined?L.partId:undefined,rifleName:rf?(rf.name||""):""});
+  const nm=(L.title||L.cartridge||"Load")+(what?" · "+what:""),gs=[...new Set((lads||[]).filter(Boolean).map(l=>ladGun(L,l)))],lad=gs.length===1?lads.find(Boolean):null,lg=lad?gs[0]:lads&&lads.length?"":L.rifleId||"";
+  RB_PICKGUN({title:"New Shooting profile",top:{lab:"Ammo",name:nm,sub:[U.s("fps",s.avgT,velTenth(),true)+" average",[compText(L.bullet),L.bulletGrains?L.bulletGrains+" gr":""].filter(Boolean).join(" ")].filter(Boolean).join(" · ")},
+    cart:L.cartridge||"",gun:rifles.some(r=>r.id===lg)?lg:undefined,part:lad?ladPart(L,lad):L.partId,mark:lad?"this ladder was shot with it":"",go:"Create profile"},(gid0,part)=>{
+    const gid=gid0||null,rf=gid?effGun(rifles.find(r=>r.id===gid),parts.find(p=>p.id===part&&p.gunId===gid)):null,shh=num(rf?rf.sightHeight:(gid?null:L.rifleSh));
+    window.TRAJ_ADD({sample:!!L.sample,name:nm,w:s.w,mv:s.avgT,bc:L.bc>0?L.bc:null,bcm:L.bcm||"G1",blen:num(L.blen),twist:rf?num(rf.twist):null,sh:shh>0?shh:null,cal:num(L.bulletDia),calUnit:L.bulletDiaUnit,cartridge:L.cartridge||"",rifleId:gid,partId:gid&&partsOf(gid).length?part:undefined,rifleName:rf?(rf.name||""):""});
     showTab("traj");window.scrollTo(0,0);
     if(!(L.bc>0)){const bc=document.getElementById("f_bc");if(bc){bc.focus();bc.select();}}
   });
-  requestAnimationFrame(()=>{w.classList.add("on");w.querySelector("#prof_gun").focus({preventScroll:true});});
 }
 // the ladder the Summary and charts show: the one picked, or the newest; null means all of them
 // "Combine matching charges": every charge shown once, with the shots of all its groups in every ladder pooled.
@@ -14723,6 +14748,10 @@ function refreshComputed(){
   const MRC=(L.groups||[]).some(g=>groupMr(g)!=null);
   $("sumTbl").classList.toggle("mrc",MRC);
   let h='<thead><tr><th>Group</th><th>Date</th><th>Shots</th><th>Avg '+U.u("fps")+'</th><th>SD</th><th>ES</th><th>Group (MOA)</th>'+(MRC?'<th>Mean radius (MOA)</th>':'')+'<th>Energy ('+U.u("ftlb")+')</th><th></th></tr></thead><tbody>';
+  // the lowest SD, ES and MOA in each ladder, as they're shown, so charges that tie are all marked. SD and ES need 3 shots, or two close
+  // ones would nearly always win; and there has to be something to beat (2.56.21)
+  const BEST={},bestOf=id=>{if(BEST[id])return BEST[id];const G=(L.groups||[]).filter(x=>x.ladderId===id),S3=G.map(x=>stats(x,L)).filter(x=>x&&x.n>2),M=G.map(groupMoa).filter(v=>v!=null),low=(a,f)=>a.length>1?a.map(f).reduce((x,y)=>Number(y)<Number(x)?y:x):null;
+    return BEST[id]={sd:low(S3,x=>sdS(x.sd)),es:low(S3,x=>esS(x.es)),moa:low(M,x=>x.toFixed(2))};};
   (L.groups||[]).forEach((g,i)=>{
     const s=stats(g,L);
     const t=$("gt_"+g.id);if(t)t.textContent=gName(g,i);
@@ -14732,8 +14761,8 @@ function refreshComputed(){
     const grpTxt=(moa!=null?'<span>Group <b>'+U.s("in",num(g.groupSize),2)+' · '+moa.toFixed(2)+' MOA</b> at '+U.s("yd",num(g.distance),0)+'</span>':'')+
       (mr!=null?'<span>Mean radius <b>'+U.s("in",num(g.meanRadius),2)+' · '+mr.toFixed(2)+' MOA</b></span>':'')+(pt?'<span>Center '+esc(pt)+'</span>':'');
     const xt=$("stx_"+g.id);if(xt){ // the table
-      const cell=(k,v,c)=>'<span><i>'+k+'</i><b'+(c?' class="best" title="Tightest group in this ladder"':'')+'>'+(v==null||v===""?"–":v)+'</b></span>',ms2=moa==null?[]:(L.groups||[]).filter(x=>x.ladderId===g.ladderId).map(groupMoa).filter(v=>v!=null);
-      if(st)st.innerHTML=cell("Avg",s?vS(s.avgT):null)+cell("SD",s?sdS(s.sd):null)+cell("ES",s?esS(s.es):null)+cell("MOA",moa!=null?moa.toFixed(2):null,ms2.length>1&&moa<=Math.min(...ms2));
+      const B=bestOf(g.ladderId),cell=(k,v,c)=>'<span><i>'+k+'</i><b'+(c?' class="best" title="Lowest '+k+' in this ladder"':'')+'>'+(v==null||v===""?"–":v)+'</b></span>';
+      if(st)st.innerHTML=cell("Avg",s?vS(s.avgT):null)+cell("SD",s?sdS(s.sd):null,s&&s.n>2&&sdS(s.sd)===B.sd)+cell("ES",s?esS(s.es):null,s&&s.n>2&&esS(s.es)===B.es)+cell("MOA",moa!=null?moa.toFixed(2):null,moa!=null&&moa.toFixed(2)===B.moa);
       xt.innerHTML=(s&&s.me!=null?'<span>Energy <b>'+eS(s.me)+' '+U.u("ftlb")+'</b></span>':'')+grpTxt;xt.hidden=!xt.innerHTML;rowFlags(L,g);
     }else if(st)st.innerHTML=(s?'<span>Avg <b>'+vS(s.avgT)+'</b></span><span>SD <b>'+sdS(s.sd)+'</b></span><span>ES <b>'+esS(s.es)+'</b></span>'+(s.me!=null?'<span>Energy <b>'+eS(s.me)+' '+U.u("ftlb")+'</b></span>':''):'<span>Enter shot velocities to see stats.</span>')+grpTxt;
     {const sb=$("sb_"+g.id);if(sb)sb.innerHTML=shotByShotHtml(g);}
@@ -14760,7 +14789,7 @@ function refreshComputed(){
   {const n=$("sumNote");if(n)n.innerHTML=CG.length?'Combined: each charge pools every shot at that charge from all your ladders. Group (MOA) and Mean radius are averages of the groups you measured at that charge. Your ladders aren\'t changed.':'';}
   $("sumTbl").querySelectorAll("[data-calc]").forEach(b=>b.addEventListener("click",()=>{
     const g=L.groups.find(x=>x.id===b.dataset.calc)||CG.find(x=>x.id===b.dataset.calc),s=stats(g,L);
-    if(s)sendToCalc(L,s,[g.charge!=null?g.charge+" gr":"",g.label||""].filter(Boolean).join(" · "));
+    if(s)sendToCalc(L,s,[g.charge!=null?g.charge+" gr":"",g.label||""].filter(Boolean).join(" · "),(g._cmb?(L.groups||[]).filter(x=>sameCharge(num(x.charge),g.charge)&&firedN(x)>0):[g]).map(x=>groupLad(L,x)));
   }));
   $("sumTbl").querySelectorAll("[data-work]").forEach(b=>b.addEventListener("click",()=>{const c=num(b.dataset.work);if(!(c>0))return;sureCharge(b,L,c,"use",()=>{L.workCharge=c;L.locked=true;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);});}));
   drawShotChart();
@@ -16481,12 +16510,12 @@ function logEntries(){
     out.push({kind:"trip",id:t.id,trajId:t.trajId,date:t.date||"",title:t.place||"",load:L.name,gun:L.rifleId||"",gunName:gunName(L.rifleId),rounds:num(t.rounds)||0,dist:num(t.distance),
       vel:num(t.avgVel),sd:num(t.sd),best:s.best?{moa:s.best.moa,size:s.best.size}:null,photo:s.photoId?"/api/photos/"+s.photoId:null,created:t.created||0});});
   loads.forEach((L,id)=>{if(!isMine(id))return;const by=new Map();
-    (L.groups||[]).forEach((g,i)=>{const hasData=(g.shots||[]).some(x=>Number(x)>0)||num(g.groupSize)>0;if(!hasData)return;const d=g.date||"";if(!by.has(d))by.set(d,[]);by.get(d).push([g,i]);});
+    (L.groups||[]).forEach((g,i)=>{const hasData=(g.shots||[]).some(x=>Number(x)>0)||num(g.groupSize)>0;if(!hasData)return;const d=(g.date||"")+"|"+groupGun(L,g);if(!by.has(d))by.set(d,[]);by.get(d).push([g,i]);});
     const m=meta.get(id)||{};
-    by.forEach((gs,d)=>{let rounds=0,best=null,vs=[];const dists=new Set();
+    by.forEach((gs,dk)=>{const d=dk.slice(0,dk.indexOf("|")),gid=dk.slice(d.length+1);let rounds=0,best=null,vs=[];const dists=new Set();
       gs.forEach(([g,i])=>{rounds+=firedN(g);const mo=groupMoa(g);if(mo!=null&&(!best||mo<best.moa))best={moa:mo,size:num(g.groupSize),name:gName(g,i)};
         if(num(g.distance))dists.add(num(g.distance));(g.shots||[]).forEach(x=>{if(Number(x)>0)vs.push(Number(x));});});
-      out.push({kind:"dev",sample:!!L.sample&&!window.GUEST,id,date:d,title:"",load:L.title||"Untitled load",gun:L.rifleId||"",gunName:gunName(L.rifleId),rounds,dist:dists.size===1?[...dists][0]:null,
+      out.push({kind:"dev",sample:!!L.sample&&!window.GUEST,id,date:d,title:"",load:L.title||"Untitled load",gun:gid,gunName:gunName(gid),rounds,dist:dists.size===1?[...dists][0]:null,
         groups:gs.length,charges:gs.map(([g])=>g.charge).filter(x=>x!=null),vel:vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):null,best,photo:m.photoUrl||(m.photoId?"/api/photos/"+m.photoId:null),created:0});});
   });
   return out.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created-a.created));
@@ -17844,7 +17873,7 @@ const INFO={
   secBatches:{t:"Loaded rounds",b:"Log each batch you load: how many rounds, the charge, the brass lot and the date. It takes the bullets, primers and powder out of your Components and adds the rounds to your ammo. <b>Remove</b> on a batch puts them back, and <b>Label</b> prints box labels.",h:"Inventory"},
   secLoad:{t:"Load sheet",b:"The finished load at its working charge, to read at the press. It can't be edited here; switch to <b>Develop</b> to change anything. <b>+ Profile</b> makes a Shooting profile from it.",h:"Develop and Load"},
   secRecipe:{t:"Recipe",b:"The load's components and measurements. Pick the bullet, powder, primer and brass from your Components (the shaded box above each) to fill in their details, or type them in. Enter your manual's <b>Max charge</b> so groups at or over it are flagged.",h:"Add a load"},
-  secGroups:{t:"Ladder tests",b:"Each ladder is one batch you loaded and shot, with a group per charge. <b>Plan a new ladder</b> makes the groups for you; then type the velocities or tap <b>Import chronograph file</b>. Add target photos or use <b>Live target</b> to measure the groups, and tap <b>Pressure signs</b> (behind the arrow on its row, or on its card) if you saw any. A velocity that's way off from the rest of its string (a misread or a typo) turns red with a note. Import reads RangeCraft .xlsx, Garmin ShotView .csv/.xlsx, MagnetoSpeed .csv and LabRadar Report.csv (pick several LabRadar files at once). A file with several strings fills the group you tapped, then the next empty groups, adding groups if it runs out.",h:"Ladder tests"},
+  secGroups:{t:"Ladder tests",b:"Each ladder is one batch you loaded and shot, with a group per charge. <b>Ladder shot with</b> is its gun, and its rounds count toward it. <b>Plan a new ladder</b> makes the groups for you; then type the velocities or tap <b>Import chronograph file</b>. Add target photos or use <b>Live target</b> to measure the groups, and tap <b>Pressure signs</b> (behind the arrow on its row, or on its card) if you saw any. A velocity that's way off from the rest of its string (a misread or a typo) turns red with a note. Import reads RangeCraft .xlsx, Garmin ShotView .csv/.xlsx, MagnetoSpeed .csv and LabRadar Report.csv (pick several LabRadar files at once). A file with several strings fills the group you tapped, then the next empty groups, adding groups if it runs out.",h:"Ladder tests"},
   secMake:{t:"Ready to load it?",b:"When a charge shoots well, pick it here to make it the working charge. The load then opens on its <b>Load</b> sheet, and that charge is filled in when you log a batch. Turn on <b>Locked</b> once the load is done so nothing changes by accident.",h:"Develop and Load"},
   shareSec:{t:"Sharing",b:"Tick people to let them see this load, its velocities and photos. They can't change anything; untick to stop sharing.",h:"Share a load"},
   secSummary:{t:"Summary",b:"Every charge side by side: velocity, SD, ES, group size and MOA. <b>Lock and Load</b> makes that charge the working charge, locks the load and opens its Load sheet. <b>+ Profile</b> makes a Shooting profile from a group. Average and SD use every shot (SD is STDEV.P in a spreadsheet); energy uses the bullet weight.",h:"Use a load in the calculator"},
