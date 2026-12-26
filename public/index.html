@@ -373,14 +373,14 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 .lhead{display:none;color:var(--muted);font-size:.86em;padding:0 8px 0 12px;margin-bottom:-4px;text-align:center}
 .lrow{border:2.5px solid var(--gc,var(--accent));border-left-width:8px;border-radius:11px;background:var(--surface);padding:6px 5px 7px 4px;scroll-margin:90px;min-width:0}
 .lrow.btlive{outline-width:3px;outline-offset:1px;border-radius:11px}
-.lmain{display:grid;grid-template-columns:4.3em minmax(0,1fr) 3.65em;gap:6px 4px;align-items:center}
+.lmain{display:grid;grid-template-columns:4.3em minmax(0,22em) 4.7em minmax(2.4em,1fr);gap:6px 4px;align-items:center}
 .lmain>*{min-width:0}.lmain label{margin:0}
-.lchg{grid-area:1/1}.lst{grid-area:1/2}.lmore{grid-area:1/3}.lmain>.shots{grid-area:2/1/3/3}.lgsz{grid-area:2/3}.lmain>.flynote{grid-column:1/-1;grid-row:4;margin:2px 0 0}.lmain>.flynote::before{display:none}
+.lchg{grid-area:1/1}.lst{grid-area:1/2}.lgsz{grid-area:1/3}.lmore{grid-area:1/4;justify-self:end;width:2.6em}.lmain>.shots{grid-area:2/1/3/5}.lmain>.flynote{grid-column:1/-1;grid-row:4;margin:2px 0 0}.lmain>.flynote::before{display:none}
 .ltab .shots{max-width:none;gap:4px 3px;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr))}.ltab .shot{position:relative}
 .ltab .lmain input{width:100%;min-width:0;padding:8px 0;border:1px solid var(--line);background:var(--sunk);color:var(--fg);text-align:center;font-family:var(--mono);font-size:calc(16px*var(--fs));letter-spacing:-.03em;border-radius:6px;-moz-appearance:textfield;appearance:textfield}
 .ltab .lmain input::-webkit-outer-spin-button,.ltab .lmain input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .ltab .lmain input:focus{background:var(--input);border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}.ltab .lchg input{font-weight:700;color:var(--gc)}.ltab .lgsz input{border:2px solid color-mix(in srgb,var(--fg) 72%,var(--sunk))}
-.ltab .lchg label,.ltab .lgsz label,.ltab:not(.num) .shot>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.lchg,.lgsz{position:relative}
+.ltab .lgsz label{display:block;font-size:.79em;line-height:1.25;color:var(--muted);font-weight:400;text-align:center;white-space:nowrap}.ltab .lchg label,.ltab:not(.num) .shot>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.lchg,.lgsz{position:relative}
 .lst{display:grid;grid-template-columns:minmax(max-content,1.5fr) minmax(max-content,.95fr) minmax(max-content,.85fr) minmax(max-content,1.15fr);max-width:22em;gap:0 8px;padding:0 4px 0 6px;font-variant-numeric:tabular-nums}
 .lst span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.lst i{font-style:normal;font-size:.79em;color:var(--muted)}.lst b{font-family:var(--mono);font-weight:500;font-size:.93em}.lst b.best{background:var(--accent);color:var(--accent-fg);font-weight:700;border-radius:5px;padding:1px 3px;margin:0 -3px;width:fit-content}
 .lmain.dec>.lst{column-gap:5px}
@@ -389,11 +389,15 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
 .lflags{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;font-size:.93em;color:var(--muted)}.lflags[hidden]{display:none}.lflags .chip{margin:0}
 .lrow>.shotpick{margin-top:8px}.ldet{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding:10px 4px 4px;border-top:1px dashed var(--line)}.ldet[hidden]{display:none}.ldet .row{margin:0}
 .ltab .lmain.dec>.shots input{letter-spacing:-.06em}
-/* too narrow for five shots and the group size on one line: the group size gets its own, and the shots wrap when they have to. Shots in m/s (.dec) are longer */
-@container (max-width:20.4em){.lmain>.shots{grid-area:2/1/3/4;grid-template-columns:repeat(auto-fill,minmax(var(--sw,2.8em),1fr))}.lmain>.lgsz{grid-area:3/1/4/4;display:flex;align-items:center;gap:8px}.ltab .lmain>.lgsz label{position:static;width:auto;height:auto;clip:auto;color:var(--muted);font-size:.93em}.ltab .lmain>.lgsz input{width:5em;flex:none}.lmain{grid-template-columns:4.2em minmax(0,1fr) 2.7em}}
-@container (max-width:25.5em){.lmain.dec>.shots{grid-area:2/1/3/4;grid-template-columns:repeat(auto-fill,minmax(var(--sw,2.8em),1fr))}.lmain.dec>.lgsz{grid-area:3/1/4/4;display:flex;align-items:center;gap:8px}.ltab .lmain.dec>.lgsz label{position:static;width:auto;height:auto;clip:auto;color:var(--muted);font-size:.93em}.ltab .lmain.dec>.lgsz input{width:5em;flex:none}.lmain.dec{grid-template-columns:4.2em minmax(0,1fr) 2.7em}}
-@container (max-width:19em){.lmain>.lst,.lmain.dec>.lst{grid-area:2/1/3/4;padding:0 2px}.lmain>.shots,.lmain.dec>.shots{grid-area:3/1/4/4}.lmain>.lgsz,.lmain.dec>.lgsz{grid-area:4/1/5/4}.lmain>.flynote{grid-row:5}}
-@container (min-width:50em){.lhead,.lmain{display:grid;grid-template-columns:5em minmax(0,1fr) 4.4em 14.6em 2.6em;gap:6px 8px;align-items:center}
+@container (min-width:28.01em) and (max-width:49.99em){.lmain>.lst,.lmain>.lgsz{align-self:start}}
+/* a phone: no room for the group size beside the numbers, so it's beside the charge, with the numbers under them and the shots last.
+   The shots wrap when five don't fit; in m/s (.dec) they're longer */
+@container (max-width:28em){.lmain{grid-template-columns:4.3em minmax(0,1fr) 2.6em}.lmain>.lgsz{grid-area:1/2;display:flex;align-items:center;justify-content:center;gap:8px}.ltab .lgsz label{font-size:.93em}.ltab .lgsz input{width:4.4em;flex:none}
+  .lmore{grid-area:1/3}.lmain>.lst{grid-area:2/1/3/4;padding:0 2px}.lmain>.shots{grid-area:3/1/4/4}}
+@container (max-width:22.5em){.lmain.dec>.shots{grid-template-columns:repeat(auto-fill,minmax(var(--sw,3.25em),1fr))}}
+@container (max-width:19.5em){.lmain>.lgsz{display:block;justify-self:center;width:min(100%,4.4em)}.ltab .lgsz input{width:100%}.ltab .lgsz label{font-size:.79em}}
+@container (max-width:17em){.lmain>.shots{grid-template-columns:repeat(auto-fill,minmax(var(--sw,2.8em),1fr))}}
+@container (min-width:50em){.ltab .lgsz label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lmore{width:auto;justify-self:auto}.lhead,.lmain{display:grid;grid-template-columns:5em minmax(0,1fr) 4.4em 14.6em 2.6em;gap:6px 8px;align-items:center}
   .lrow{padding:5px 5.5px 5px 4px}.lchg,.lmain>.shots,.lgsz,.lst,.lmore{grid-area:auto}.lmain>.flynote{grid-row:2}.ltab .shots,.lhead .lhs{gap:4px}
   .lst,.lhead .lhv{display:grid;grid-template-columns:4.4em 3em 3em 3em;gap:0 .4em;padding:0;text-align:right;justify-content:start;max-width:none}.lst span{display:block}.lst i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lst span{position:relative}.lst b{font-size:1em}
   .lhead .lhv{font-size:1.16em;grid-template-columns:4.4em 3em 3em 3em}.lhead .lhv span{font-size:.86em}.lhead .lhs{display:grid;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr))}.lhead{grid-template-columns:5.8em minmax(0,1fr) 5.1em 17em 3em}
@@ -7374,7 +7378,7 @@ function ladTable(L,lg,canEdit){
       return '<div class="lrow" style="--gc:'+COLORS[i%COLORS.length]+'" data-btlive="lad:'+esc(openId)+':'+id+'" role="group" aria-labelledby="gt_'+id+'"><span class="sr" id="gt_'+id+'">'+esc(gName(g,i))+'</span><div class="lmain'+(velTenth()?' dec':'')+'">'+
         '<div class="lchg">'+box("g_"+id+"_charge","Charge (gr)",g.charge,"gr")+'</div>'+
         '<div class="shots" data-shotset="'+id+'">'+((g.shots||[]).length?shotBoxes(g,true):'<button class="btn small edit-only" style="grid-column:1/-1;justify-self:start" type="button" data-addshot="'+id+'">+ Shot</button>')+'</div>'+
-        '<div class="lgsz">'+box("g_"+id+"_groupSize","Group size ("+U1+")",g.groupSize,U1)+'</div>'+
+        '<div class="lgsz">'+box("g_"+id+"_groupSize","Group ("+U1+")",g.groupSize,U1)+'</div>'+
         '<div class="lst" id="st_'+id+'"></div>'+
         '<button class="lmore" type="button" data-lrow="'+id+'" aria-expanded="'+open+'" aria-controls="ldt_'+id+'" aria-label="Label, pressure signs and more"><span class="chev" aria-hidden="true"></span></button></div>'+
         '<div class="lflags" id="lfl_'+id+'" hidden></div>'+shotPickBar(g.id)+
