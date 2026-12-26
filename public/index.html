@@ -60,7 +60,7 @@ select{flex:1 1 220px;min-width:0;padding:10px 12px;border-radius:8px;border:1px
 .field label{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:500}
 .field input{width:100%;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:var(--input);color:var(--input-fg);font-family:var(--mono);font-weight:500;font-size:calc(16px*var(--fs))}
 .field input.name{font-family:var(--body);font-weight:600;color:var(--fg);background:var(--sunk)}
-.field.wide{grid-column:1/-1}.grid>.note.wide{grid-column:1/-1;margin:-4px 0 2px}
+.field.wide{grid-column:1/-1}.grid>.note.wide,.rcl>.note.wide{grid-column:1/-1;margin:-4px 0 2px}
 .derived{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:calc(13px*var(--fs));color:var(--muted)}
 .derived .tipnote{flex-basis:100%}
 .magfits{display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -398,6 +398,9 @@ svg.gico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.l
   .lst,.lhead .lhv{display:grid;grid-template-columns:4.4em 3em 3em 3em;gap:0 .4em;padding:0;text-align:right;justify-content:start;max-width:none}.lst span{display:block}.lst i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lst span{position:relative}.lst b{font-size:1em}
   .lhead .lhv{font-size:1.16em;grid-template-columns:4.4em 3em 3em 3em}.lhead .lhv span{font-size:.86em}.lhead .lhs{display:grid;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr))}.lhead{grid-template-columns:5.8em minmax(0,1fr) 5.1em 17em 3em}
   .ldet{padding-left:2px}}
+.lhead .ln{display:none}.lhead>span{white-space:nowrap}.lhead>:nth-child(3){margin-inline:-7px}
+@container (min-width:64em){.ltab.ten:not(.dec) .shots,.ltab.ten:not(.dec) .lhs,.ltab.more:not(.dec) .shots{grid-template-columns:repeat(var(--sx),minmax(0,1fr))}.ltab.ten:not(.dec) .ln{display:block}.ltab.ten:not(.dec) .lall{display:none}.ltab.ten:not(.dec) .shot>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@container (min-width:76em){.ltab.ten.dec .shots,.ltab.ten.dec .lhs,.ltab.more.dec .shots{grid-template-columns:repeat(var(--sx),minmax(0,1fr))}.ltab.ten.dec .ln{display:block}.ltab.ten.dec .lall{display:none}.ltab.ten.dec .shot>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* a ladder test: its dates at the top, then the groups shot in it */
 .ladcard{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px;background:var(--sunk);scroll-margin-top:70px}
 .ladcard+.ladcard{margin-top:6px}
@@ -1257,14 +1260,24 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
 #inBody{margin-top:10px}
 /* columns: one on phones, two on big screens */
 .cols,.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.relcols .col{display:contents}
+.relcols .col{display:contents}.relcols .col.off{display:none}.rcl,.rcr,.rcg{display:contents}
 .tcols .col{display:contents}.tarrrow{margin:10px 2px 0}
 .o0{order:0}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}
 @media (min-width:1100px){
   .wrap{max-width:1280px}
   .cols{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:16px;align-items:start}
   .relcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .relcols .col{display:flex}
+  .relcols .col{display:flex}.relcols .col.off{display:none}.relcols .colT{grid-column:1/-1}
+  .jumplinks a[href="#secRecipe"]{order:-2}.jumplinks a[href="#secGroups"]{order:-1}
+  /* the recipe side by side: name and cartridge, the four components, then COAL, gun and notes */
+  #recipeBody>.grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px;align-items:start}
+  .rcl,.rcr,.rcg{display:flex;flex-direction:column;gap:8px;min-width:0}.rcl,.rcr,#recipeBody>.grid>.rcg~.field{grid-column:span 6}.rcl>.note.wide{margin:0}
+  #recipeBody>.grid>.comp{grid-column:span 3;align-self:stretch;margin:0;min-width:0}#recipeBody>.grid>.comp+.field{grid-column:span 2}.rcg{grid-column:span 4}
+  :root[data-fs="xl"] #recipeBody>.grid>.comp{grid-column:span 6}
+  #recipeBody .comp .pair.three{grid-template-columns:repeat(2,minmax(0,1fr))}#recipeBody .comp .pair.three>:last-child{grid-column:1/-1}#recipeBody .comp .pair:has(>:only-child){grid-template-columns:minmax(0,1fr)}
+  #recipeBody textarea{min-height:66px}
+  #recipeBody .comp>[id^="bw_"]{position:relative}#recipeBody .comp .pwpop{position:absolute;z-index:30;top:100%;left:0;width:max(100%,340px);margin:4px 0 0}#recipeBody #bw_case .pwpop{left:auto;right:0}
+  #bdBox:not([hidden]){display:flex;flex-direction:column;gap:8px}
   .tcols .col{display:flex}
   .cartgroup{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
   .guntiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
@@ -7321,9 +7334,9 @@ function pressHtml(g,canEdit){
 const shotBoxes=(g,tab)=>(g.shots||[]).map((v,j)=>'<div class="shot" data-k="'+j+'"><label for="s_'+esc(g.id)+'_'+j+'">'+(tab?'<span class="sr">Shot </span>':'')+(j+1)+'</label><input id="s_'+esc(g.id)+'_'+j+'" data-g="'+esc(g.id)+'" data-s="'+j+'" type="number" inputmode="'+(velTenth()?'decimal':'numeric')+'" step="'+(velTenth()?'any':'1')+'" enterkeyhint="next" placeholder="'+U.u("fps")+'" value="'+(v==null?"":esc(U.n("fps",v,velTenth())))+'"></div>').join("");
 const groupMoreBtns=g=>'<button class="btn" type="button" data-pickshot="'+esc(g.id)+'"'+((g.shots||[]).length?'':' hidden')+'>− Shot</button><button class="btn" type="button" data-import="'+esc(g.id)+'">Import chronograph file</button><button class="btn" type="button" data-btg="'+esc(g.id)+'" data-btkey="lad:'+esc(openId)+':'+esc(g.id)+'" data-bt0="Connect chronograph" data-bt1="Send chronograph shots here" data-bt2="Stop chronograph">Connect chronograph</button><button class="btn danger" type="button" data-gdel="'+esc(g.id)+'">Delete group</button>';
 function ladTable(L,lg,canEdit){
-  const most=Math.max(0,...lg.map(g=>(g.shots||[]).length)),sc=Math.min(5,Math.max(3,most)),num5=most>5,U1=U.u("in");
+  const most=Math.max(0,...lg.map(g=>(g.shots||[]).length)),sc=Math.min(5,Math.max(3,most)),num5=most>5,sx=Math.min(10,most),U1=U.u("in");
   const box=(id,lab,v,key)=>'<label for="'+id+'">'+lab+'</label><input id="'+id+'" type="number" inputmode="decimal" step="any" enterkeyhint="next" placeholder="'+key+'" value="'+(v==null?"":esc(v))+'">';
-  return '<div class="ltab'+(num5?' num':'')+'" style="--sc:'+sc+(velTenth()?';--sw:'+(lg.some(g=>(g.shots||[]).some(v=>U.to("fps",num(v)||0)>=999.95))?3.9:3.25)+'em':'')+'"><div class="lhead" aria-hidden="true"><span>Charge</span><span class="lhs">'+(num5?'<span style="grid-column:1/-1">Shots ('+U.u("fps")+')</span>':Array.from({length:sc},(_,k)=>'<span>'+(k+1)+'</span>').join(""))+'</span><span>Group ('+U1+')</span><span class="lhv"><span>Avg</span><span>SD</span><span>ES</span><span>MOA</span></span><span></span></div>'+
+  return '<div class="ltab'+(num5?' num'+(most>10?' more':' ten'):'')+(velTenth()?' dec':'')+'" style="--sc:'+sc+';--sx:'+sx+(velTenth()?';--sw:'+(lg.some(g=>(g.shots||[]).some(v=>U.to("fps",num(v)||0)>=999.95))?3.9:3.25)+'em':'')+'"><div class="lhead" aria-hidden="true"><span>Charge</span><span class="lhs">'+(num5?'<span class="lall" style="grid-column:1/-1">Shots ('+U.u("fps")+')</span>'+(most>10?'':Array.from({length:sx},(_,k)=>'<span class="ln">'+(k+1)+'</span>').join("")):Array.from({length:sc},(_,k)=>'<span>'+(k+1)+'</span>').join(""))+'</span><span>Group ('+U1+')</span><span class="lhv"><span>Avg</span><span>SD</span><span>ES</span><span>MOA</span></span><span></span></div>'+
     lg.map(g=>{const id=esc(g.id),i=L.groups.indexOf(g),open=LROPEN.has(g.id);
       return '<div class="lrow" style="--gc:'+COLORS[i%COLORS.length]+'" data-btlive="lad:'+esc(openId)+':'+id+'" role="group" aria-labelledby="gt_'+id+'"><span class="sr" id="gt_'+id+'">'+esc(gName(g,i))+'</span><div class="lmain'+(velTenth()?' dec':'')+'">'+
         '<div class="lchg">'+box("g_"+id+"_charge","Charge (gr)",g.charge,"gr")+'</div>'+
@@ -13925,13 +13938,15 @@ function renderDetail(){
   if(samp)h+='<div class="banner samplebanner" role="note"><b>Sample data.</b> A made-up load to show how Range Book works. Its charges, velocities and groups were never shot, so don\'t load or shoot anything from it. It\'s locked, so nothing in it can be changed. When you\'re done looking, <b>Delete load</b> is at the bottom.</div>';
   else if(L.sample)h+='<div class="banner samplebanner" role="note"><b>Sample data.</b> This load is a made-up example to show how Range Book works. The charges, velocities and groups are not real load data. Don\'t load or shoot anything from it without checking it against a current published load manual for your exact components, and work up safely on your own. Delete it whenever you like.</div>';
   if(mine&&locked&&DEV)h+='<div class="banner lockbanner">This load is locked, so nothing on this page can be changed except <b>Ready to load it?</b> below. Turn off <b>Locked</b> to make changes.</div>';
-  h+='<div class="cols relcols"><div class="col colL"><!--MAKE-->';
+  // colT (the recipe and the ladders) runs the whole width of the page on a computer, with two columns under it (2.56.20). On a phone or
+  // tablet the columns aren't there and .o0 to .o8 put the sections in order
+  h+='<div class="cols relcols"><div class="col colT'+(DEV?'':' off')+'"><!--MAKE-->';
   if(DEV)h+='<p class="err cartwarn o0" id="cartTop" role="alert" hidden></p>';
   h+='<section class="card collapsible o1" aria-label="Recipe" id="secRecipe"'+(DEV?'':' hidden')+'><button class="sechead" type="button" id="recipeToggle" aria-expanded="'+(ropen?"true":"false")+'" aria-controls="recipeBody"><h2>Recipe</h2><span class="secsum" id="recipeSum">'+esc(recipeSummary(L))+'</span><span class="chev" aria-hidden="true"></span></button><div class="secbody" id="recipeBody"'+(ropen?'':' hidden')+'><div class="grid">';
-  h+=field("ld_title","Load name",L.title,"text"," wide");
+  h+='<div class="rcl">'+field("ld_title","Load name",L.title,"text"," wide");
   if(canEdit)h+='<p class="note wide field" id="fixNote"'+(FIXK.some(k=>partFixed(L,k))?'':' hidden')+'>This recipe has a ladder or a batch, so its cartridge, bullet, powder and primer are fixed. Tap one to start a new recipe with a different one, or to fix a mistake.</p>';
   madeDiff(L).forEach(d=>{h+='<div class="field wide madewarn" role="alert"><p class="err">'+madeMsg(L,d)+'</p>'+(canEdit?'<button class="btn small" type="button" data-madeback="'+d.k+'">Put '+esc(partTxt(d.made,d.k))+' back</button>':'')+'</div>';});
-  h+=withSonic(field("ld_cartridge","Cartridge",L.cartridge,"text"," wide"),sonicBtn("ld_sonic",!!L.subsonic,!canEdit))+'<div class="field wide" id="ld_cartFix">'+(canEdit&&partFixed(L,"cartridge")?cartFixHtml(L):'')+fixesHtml(L,"cartridge")+'</div><div class="field wide cartinfo" id="ld_cartNote" aria-live="polite"></div>';
+  h+='</div><div class="rcr">'+withSonic(field("ld_cartridge","Cartridge",L.cartridge,"text"," wide"),sonicBtn("ld_sonic",!!L.subsonic,!canEdit))+'<div class="field wide" id="ld_cartFix">'+(canEdit&&partFixed(L,"cartridge")?cartFixHtml(L):'')+fixesHtml(L,"cartridge")+'</div><div class="field wide cartinfo" id="ld_cartNote" aria-live="polite"></div></div>';
   COMPS.forEach(([k,lab])=>{
     const c=L[k]||blankComp(),ckind=PB[k].kind,saved=linkedComp(ckind,L),fx=canEdit&&partFixed(L,k),own=canEdit&&!fx&&PBOWN[k]===openId;
     h+='<div class="comp csec" role="group" aria-labelledby="bl_'+k+'"><span class="lbl" id="bl_'+k+'">'+lab+'</span><div id="bw_'+k+'">'+(fx?fixBoxHtml(k,L):pickBoxHtml("bx_"+k,k,L,canEdit))+'</div>'+fixesHtml(L,k)+
@@ -13949,14 +13964,15 @@ function renderDetail(){
     const own=rifles.find(r=>r.id===L.rifleId);
     let opts='<option value="">No gun</option>'+RB_GUNOPTS(rifles,L.rifleId,esc);
     if(L.rifleId&&!own)opts+='<option value="'+esc(L.rifleId)+'" selected>'+esc(L.rifleName||"Rifle")+'</option>';
-    h+='<div class="field wide"><label for="ld_rifle">Gun</label><select id="ld_rifle" class="fieldselect">'+opts+'</select><span class="note">Add guns on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>. Picking one here fills in its sight height for + Profile.</span></div>';
+    h+='<div class="rcg"><div class="field wide"><label for="ld_rifle">Gun</label><select id="ld_rifle" class="fieldselect">'+opts+'</select><span class="note">Add guns on <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges</a>. Picking one here fills in its sight height for + Profile.</span></div>';
     {const ps=partsOf(L.rifleId);if(ps.length){const ask=L.partId===undefined||(L.partId&&!ps.some(p=>p.id===L.partId));
       h+='<div class="field wide subfield"><label for="ld_part">Barrel</label><select id="ld_part" class="fieldselect">'+(ask?'<option value="__ask" selected>Pick one…</option>':'')+'<option value=""'+(!ask&&!L.partId?' selected':'')+'>The gun as it is</option>'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(L.partId===p.id?' selected':'')+'>'+esc(partName(p))+'</option>').join("")+'</select>'+
         '<span class="note'+(ask?' sxflag':'')+'">'+(ask?'This gun has '+ps.length+' barrel'+(ps.length===1?'':'s')+'. Which one are you using?':'New ladders shoot with this barrel (each ladder can be changed), and their shots count toward it.')+'</span></div>';}}
+    h+='</div>';
   }
   h+='<div class="field wide"><label for="ld_notes">Notes</label><textarea id="ld_notes">'+esc(samp?String(L.notes||"").replace(/When you're done looking[^]*$/,"").trim():L.notes)+'</textarea></div>';
   h+='</div></div></section>';
-  const RIGHT=[],HIDE_DEV=DEV?'':' hidden',HIDE_LOAD=DEV?' hidden':'';
+  const LEFT=[],RIGHT=[],HIDE_DEV=DEV?'':' hidden',HIDE_LOAD=DEV?' hidden':'';
   const opts=chargeOptions(L),wc=num(L.workCharge),ws=workStats(L);
   // only a charge within the max and with no pressure signs is picked for you; the working charge stays as you set it
   const mkOpts=sel=>{const O=chargeOptions(L),ok=O.filter(o=>!chargeFit(L,o.c).err);let d=sel;
@@ -13989,11 +14005,11 @@ function renderDetail(){
     }
     RIGHT.push(s+'</section>');}
 
-  RIGHT.push('<section class="card o2" aria-label="Summary" id="secSummary"'+HIDE_DEV+'><h2>Summary</h2><div class="ladpick" id="ladPick" hidden></div><div class="tablewrap" style="max-height:none"><table class="sumtbl" id="sumTbl"></table></div><p class="note" id="sumNote"></p></section>');
+  LEFT.push('<section class="card o2" aria-label="Summary" id="secSummary"'+HIDE_DEV+'><h2>Summary</h2><div class="ladpick" id="ladPick" hidden></div><div class="tablewrap" style="max-height:none"><table class="sumtbl" id="sumTbl"></table></div><p class="note" id="sumNote"></p></section>');
   RIGHT.push('<section class="card o3" aria-label="Velocity by charge" id="secCharts"'+HIDE_DEV+'><h2>Velocity by charge</h2><div class="ladpick" id="ladPick2" hidden></div><div class="chartbox" id="chargeChart" style="touch-action:auto;cursor:default"></div><div class="stats" id="chargeSteps"></div></section>');
   RIGHT.push('<section class="card o4" aria-label="Velocity chart"'+HIDE_DEV+'><h2>Velocity by shot</h2><div class="legend" id="shotLegend"></div><div class="chartbox" id="shotChart" style="touch-action:auto;cursor:default"></div></section>');
 
-  RIGHT.push('<section class="card o5" aria-label="Target photos" id="secTargets"'+HIDE_DEV+'><h2>Targets</h2><div id="photoGrid"></div>'+
+  LEFT.push('<section class="card o5" aria-label="Target photos" id="secTargets"'+HIDE_DEV+'><h2>Targets</h2><div id="photoGrid"></div>'+
     '<div class="row"><input id="photoIn" type="file" accept="image/*" multiple hidden><span class="savestate" id="photoState"></span></div>'+
     '<p class="note edit-only">Each target photo belongs to the ladder you shot it with. Add it with that ladder\'s <b>+ Photo</b> button, here or in the ladder itself. Photos stay private unless you share this load. Tap a photo to see it full size, add a caption, move it to another ladder or delete it.</p></section>');
   const LADS=ensureLadders(L);
@@ -14044,6 +14060,7 @@ function renderDetail(){
     field("lad_start","Start charge (gr)","","number")+field("lad_step","Step (gr)","","number")+field("lad_end","Last charge (gr)","","number")+
     field("lad_shots","Shots per charge","","number")+field("lad_dist","Distance ("+U.u("yd")+")","","number")+field("lad_loaded","Loaded date","","date")+field("lad_date","Tested date (if you know it)","","date")+
     '</div><div class="ladprev" id="ladPrev"></div><div class="row"><button class="btn primary" id="ladGo" type="button">Create ladder</button><button class="btn" id="ladLabel" type="button">Print a label</button><button class="btn" id="ladCancel" type="button">Cancel</button></div><div class="lblrow" id="ladLblRow" hidden></div></div></section>';
+  h+='</div><div class="col colL">'+LEFT.join("");
   // Ready to load it? sits at the bottom of Develop, or at the top once the load is locked (it's the one thing you can still do there)
   if(DEV&&!samp&&(mine||wc>0)){const mk='<section class="card '+(locked?'o0':'o6')+'" aria-label="Create the load" id="secMake"><h2>Ready to load it?</h2>'+CARTWARN+(wc>0||opts.length?CHWARN("make"):'')+
     (wc>0?'<p class="note">The working charge is <b>'+wc+' gr</b>. '+(mine&&opts.length>1?'Pick another below to change it, or ':'')+'<button class="linkbtn" type="button" data-rview="load">go to Load</button>.</p>':'<p class="note">When your groups show what works, pick that charge. It becomes this load\'s working charge: <b>Load</b> opens with it, and it\'s the default when you log batches, add it to your ammo, work out the cost per round or use it in the calculator.</p>')+
