@@ -1696,6 +1696,15 @@ textarea.notebody{min-height:260px;line-height:1.5;font-size:calc(16px*var(--fs)
 .specrow.key b{font-size:calc(16px*var(--fs))}
 .spechead{font-size:calc(18px*var(--fs));margin:2px 0 8px}.spechead .big{font-size:calc(26px*var(--fs));font-weight:800;color:var(--accent)}
 .spec{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 10px;font-size:calc(15px*var(--fs))}
+/* a new account's Home: Get started (2.56.25) */
+.gs{display:flex;flex-direction:column;gap:14px}.gshd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}.gshd h2{margin:0}.gspro{color:var(--muted);font-size:calc(14px*var(--fs))}.gsl{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.gst{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}.gst.next{border:2px solid var(--accent);background:var(--accent-soft)}
+.gst .n{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 20px/1 var(--display);background:var(--sunk);color:var(--muted);border:1px solid var(--line)}.gst.next .n{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.gst.done .n{background:var(--surface);color:var(--accent);border:2px solid var(--accent)}
+.gst .n svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.gst b{display:block;font-size:calc(18px*var(--fs));line-height:1.3}.gst .d{color:var(--muted);font-size:calc(14.5px*var(--fs));line-height:1.4;overflow-wrap:anywhere}.gst .btn{min-width:calc(150px*var(--fs))}.gst.done b{color:var(--muted);font-weight:600}
+.gsalt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.gsa{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;font:inherit;color:var(--fg);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)}.gsa:hover{border-color:var(--accent)}.gsa b{font-size:calc(16px*var(--fs))}.gsa span{color:var(--muted);font-size:calc(14px*var(--fs));line-height:1.4}
+.gsbeta{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;background:var(--surface);padding:10px 14px;font-size:calc(14.5px*var(--fs));line-height:1.45}.gsbeta .betatag{margin:0;flex:none}.gsbeta .btn{margin-left:auto;flex:none}
+.gsskip{align-self:center;background:none;border:0;color:var(--muted);font:inherit;font-size:calc(14px*var(--fs));text-decoration:underline;padding:12px;cursor:pointer}.startbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.startbar[hidden]{display:none}.startbar .btn{margin-left:auto}
+@media (max-width:640px){.gst{grid-template-columns:40px minmax(0,1fr);padding:12px}.gst .btn{grid-column:1/-1;width:100%;margin-top:8px}.gst:not(.next) .btn{position:absolute;width:1px;height:1px;min-width:0;min-height:0;padding:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);border:0}.gst:not(.next){position:relative;cursor:pointer}.gst:focus-within:not(.next){outline:2px solid var(--accent);outline-offset:2px}.gsalt{grid-template-columns:1fr;gap:8px}.gsa{padding:12px 14px}.gsbeta{flex-wrap:wrap}}
 .canload{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 12px;background:var(--sunk);display:flex;flex-direction:column;gap:8px}.canload h3{margin:0;font-size:calc(15px*var(--fs))}.canload .note{margin:0}
 .clhead{font-size:calc(15px*var(--fs));line-height:1.35}.clhead b{font-size:calc(26px*var(--fs));font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .clrows{display:flex;flex-direction:column}.clrow{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}.cll{color:var(--muted)}.cla small{display:block;color:var(--muted);font-size:.86em;overflow-wrap:anywhere}
@@ -1972,6 +1981,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
   <div class="banner loadbanner" id="loadBanner" role="status" hidden><span id="loadText"></span><button class="btn small primary" type="button" id="loadRetry">Try again</button></div>
   <div class="banner loadbanner bad" id="refBanner" role="status" hidden><span id="refText"></span><button class="btn small" type="button" id="refOpen">See what</button></div>
   <div class="banner updbanner" id="updBanner" hidden><span id="updText"></span><span class="sp"></span><button class="btn small primary" type="button" id="updReload" hidden>Reload now</button><button class="btn small" type="button" id="updSee">See what's new</button><button class="btn small" type="button" id="updX" aria-label="Dismiss">✕</button></div>
+  <div class="banner startbar" id="startBar" hidden><span><b>Getting started.</b> Done here? Your changes save by themselves.</span><button class="btn small primary" type="button" id="startBack">Back to the steps</button></div>
   <div class="banner guestbanner" id="guestBanner" hidden><b>Guest mode.</b> Try anything you like. Nothing is saved: it's all gone when you close or reload this page.</div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button>
@@ -2214,6 +2224,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>Red mode in one tap.</b> The <b>moon</b> at the top right turns the screen red on black, and tapping it again brings your usual colors back. It's in Dope now too. It changes only the device you tap it on, and it works without a signal.</p>
       <p>To make the words bigger, go to <a class=goto href=#go data-go=account:text>More › Account › Look › Text size</a> and tap <b>Large</b> or <b>Larger</b>. Every word in Range Book grows, but charts, pictures and printed pages stay the same size; <b>Normal</b> puts it back. It follows your account to your other devices.</p>
       <h3>Getting around</h3>
+      <p>A new account opens on <b>Get started</b>: add your gun, add what you shoot in it, then start a range trip. Each step is checked off when it's done, and <b>Skip this</b> goes to the usual Home page. After your first range trip or load, Home looks like this:</p>
       <p>Range Book opens on <b>Home</b>: buttons to start a range trip or a new load, anything that needs attention (components running low, a barrel near the end of its life, a gun due for cleaning), your recent range trips, <b>Recent reloading</b> (the loads you've worked on lately), your <b>Most used guns</b> (your favorites first, then the guns with the most rounds, with their photos; up to six, and <b>All guns ›</b> for the rest), and <b>Built in Library</b>: how many bullets, cartridges, powders, factory ammo, scopes and primers are built in. Tap a number to open that list, or <b>Open Library ›</b> for <a class=goto href=#go data-go=tools:lib>Tools › Library</a>, which lists everything built in with its count and shows the bullets by maker. On a computer, Recent range trips and Recent reloading sit side by side, Most used guns gets its own column on the right (on a narrower screen like a tablet it goes under them), and Built in Library runs across the bottom; on a phone the cards are one under another. <b>Arrange Home</b> (in Account › Layout) puts the cards in your order and turns off the ones you don't need. Tap <b>Range Book</b> at the top to get back to it. On a phone the bar along the bottom has four tabs (to start, <b>Home</b>, <b>Shooting</b>, <b>Reloading</b> and <b>Gear &amp; Ranges</b>; the paragraph above says how to change them) and <b>More</b>, which has the rest: Tools, Training, Help, Take the tour, What's new, Account and Sign out (and Admin, if you're an admin). On a computer they're across the top. At the top of <b>Reloading</b>, <b>Loads | Components | Notes</b> switches between your recipes, your components and your reloading notes (the reference lists are in Tools › Library); at the top of <b>Shooting</b>, <b>Profiles | Range trips</b> does the same, and <b>Ranges ›</b> next to them opens your saved ranges in Gear &amp; Ranges. Tap the tab you're on again to go back to its main screen. <b>Tools</b> opens to a tile for each calculator. When you open a load, profile or gun, <b>‹ Loads</b>, <b>‹ Profiles</b> or <b>‹ Guns</b> above its name takes you back to the list. On a phone or tablet you can also swipe in from the left edge of the screen to go back up a level (from a range trip to the profile's trips, from a load or profile to the list, from a gun to your guns), and the phone's own Back button does the same. Each tab (Home, Shooting, Reloading, Gear &amp; Ranges, Tools, Training and Account) has a <b>Tour</b> button at the top right (▶ on a phone) that walks you through what that tab does, card by card; it may open the SAMPLE load to show you around, but it doesn't change anything. Next to it, <b>Help</b> (? on a phone) opens the Help page at the part about what you're looking at; tap <b>‹ Back to…</b> at the bottom to go back where you were. On Shooting, Reloading, Gear &amp; Ranges, Tools and Training, most cards also have a small <b>ⓘ</b> next to their title: tap it for a quick how-to for that card, and <b>More in Help ›</b> for the full story.</p>
       <p>When a note or this page mentions another part of Range Book, the name is an underlined link in your theme's color, like <a class=goto href=#go data-go=rifles:ranges>Gear &amp; Ranges › Ranges</a>. Tap it to go straight there. A path with <b>›</b> shows where it is, so you can also find it yourself.</p>
       <p><b>Getting back.</b> A page you opened from a list (a gun, an optic, a suppressor, a shooting profile, a load…) has a back link at the top, like <b>‹ Guns</b>. On Gear &amp; Ranges, going back puts the list where you left it. On a computer, once you scroll down past it, the same link floats at the bottom left so you can click it from anywhere on the page; the page leaves room at the bottom so it never covers the last button. On a phone or tablet, swipe in from the left edge (or use Android's Back button) instead.</p>
@@ -5178,6 +5189,7 @@ window.RB_TRAJ={
     if(SCR||TVIEW!=="list")return;
     const a=document.activeElement;if(a&&$("panel-traj")&&$("panel-traj").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
     if(JSON.stringify(d.loads)===JSON.stringify(state.loads)){shown();return;}shown();const c=state.cur;state=d;if(c&&state.loads.some(l=>l.id===c))state.cur=c;fillSelect();},
+  addAmmoFor(gid){addAmmoFor(gid);},
   open(id){if(window.APP_showTab)APP_showTab("traj");openTraj(id);},
   /* a profile someone shared with you (2.52): how high to dial and how far the wind pushes it, out to its range;
      unit is "mil" or "moa" (their optic's) */
@@ -6836,7 +6848,7 @@ const listsIn=k=>window.GUEST||!window.RB_DOC_GOT||RB_DOC_GOT.has("/api/doc/"+k)
 const gunFixed=L=>!SCR&&!!(L&&L.rifleId)&&(!!RIFLES.find(r=>r.id===L.rifleId)||!listsIn("rifles"));
 const ammoFixed=L=>!SCR&&!!(L&&L.ammoId)&&(!!(AMMO||[]).find(a=>a.id===L.ammoId)||!listsIn("ammo"));
 const pairOf=(gid,aid,part)=>gid&&aid?state.loads.find(l=>l.rifleId===gid&&l.ammoId===aid&&(l.partId||"")===(part||"")):null;
-function openPair(L){if(L.away&&window.RB_TRAJ)RB_TRAJ.bringBack(L.id);openTraj(L.id);if(window.RB_NOTE)RB_NOTE("You already have this profile, so here it is.");}
+function openPair(L){if(L.away&&window.RB_TRAJ)RB_TRAJ.bringBack(L.id);if(window.APP_showTab&&$("panel-traj").hidden)APP_showTab("traj");openTraj(L.id);if(window.RB_NOTE)RB_NOTE("You already have this profile, so here it is.");}
 // the gun's own numbers onto a profile
 function putGun(L,gid,part){delete L.partId;["rifleId","rifleName","_rifleSh","_rifleTw"].forEach(k=>delete L[k]);if(!gid)return;L.rifleId=gid;if(part!==undefined)L.partId=part;
   const r=rifleOf(L);L.rifleName=r?r.name||"":"";const rs=r?num(r.sightHeight):null,tw=r?num(r.twist):null;if(rs>0){L.sh=rs;L._rifleSh=rs;}if(tw>0){L.twist=tw;L._rifleTw=tw;}
@@ -6850,7 +6862,7 @@ function makeProfile(gid,part,av){
   if(src&&!(num((rifleOf({rifleId:gid,partId:part})||{}).sightHeight)>0)&&num(src.sh)!=null)L.sh=src.sh;
   putGun(L,gid,part);
   state.loads.push(L);NEWPROF=L.id;state.cur=L.id;save();showTrajView("detail");fillInputs();trajHead();render();
-  if(av)applyAmmo(av);trajHead();if(!av)setInOpen(true);else setInOpen(!isPhone());window.scrollTo(0,0);if(window.RB_TRIPS)RB_TRIPS.show();}
+  if(av)applyAmmo(av);trajHead();if(!av)setInOpen(true);else setInOpen(!isPhone());window.scrollTo(0,0);if(window.RB_TRIPS)RB_TRIPS.show();window.dispatchEvent(new Event("rb-newprof"));}
 function newLoad(){profWin({});}
 /* The window. o: {} a new profile; {gun,part} more ammo for that gun; {ammo} the same ammo in another gun; {fix:"gun"|"ammo"}
    puts right the profile that's open. */
@@ -16720,6 +16732,40 @@ function dopePick(){
     sh.querySelector("#dpList").innerHTML=m?(m.length?grp("",m):'<p class="note">No profile matches that.</p>'):grp(recent.length?"Recent":"",recent)+grp(recent.length?"All profiles":"",rest);};
   sh._draw();RB_SHEET.open(sh);
 }
+/* A new account's first screen (2.56.25): three steps in place of Home, until there's a range trip or a load of your own, or it's skipped.
+   RB_START says whether it's on (saved with the account) and whether the beta notice has been read. A step counts as done from what's
+   there, not from what was tapped. Picking for a range trip (homePick) uses the usual Home. */
+const HOME_SUB=$("homeSub")?$("homeSub").textContent:"";
+// ammo picked from here makes the profile without leaving, so the step can be seen checked off
+window.addEventListener("rb-newprof",()=>{if(window.RB_START&&RB_START.on()&&!$("panel-home").hidden){renderHome();window.scrollTo(0,0);const b=$("homeRoot").querySelector(".gst.next .btn");if(b&&b.offsetParent)b.focus({preventScroll:true});}});
+function startPage(root){
+  const S=window.RB_START;$("homeSub").textContent=HOME_SUB;if(!S||!S.on())return false;
+  if(trips.length||[...loads].some(([id,L])=>isMine(id)&&!L.sample)){S.end();return false;}
+  if(homePick)return false;
+  const g=rifles.filter(r=>r.name||r.mfr||r.model||gunCart(r)),P=((window.RB_TRAJ&&RB_TRAJ.all())||[]).filter(x=>!x.demo&&!x.away&&x.ammoId),A=ammo,done=[g.length>0,A.length>0||P.length>0,false],n=done.filter(Boolean).length,next=done.indexOf(false),ex=[...loads].find(([id,L])=>L.sample);
+  const g1=g[g.length-1],a1=A.find(a=>P.some(x=>x.ammoId===a.id))||A[A.length-1],CK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const st=[["gun","Add your gun","Its cartridge and sight height. About a minute.","Add a gun",g1?[g1.name||"Your gun",gunCart(g1)].filter(Boolean).join(" · "):""],
+    ["ammo","Add what you shoot in it","Pick factory ammo from the list, or a load you make yourself.","Add ammo",a1?ammoLabel(a1):P.length?P[0].name:""],
+    ["trip","Go shoot","Start a range trip. The weather fills in, and you log your groups.","Start a range trip",""]];
+  $("homeTitle").textContent=n?(n===1?"Nice, one down":"Ready for the range"):"Welcome to Range Book";
+  $("homeSub").textContent=n?(n===1?"Two more and you're set up.":"Start your first range trip whenever you're ready."):"Three quick steps and you're ready for the range.";
+  root.innerHTML='<div class="gs"><section class="card" aria-labelledby="gsT" id="gsCard"><div class="gshd"><h2 id="gsT">Get started</h2><span class="gspro">'+n+' of 3 done</span></div><ol class="gsl">'+
+    st.map((x,i)=>'<li class="gst'+(done[i]?' done':i===next?' next':'')+'" data-gst="'+x[0]+'"><span class="n">'+(done[i]?CK_SVG+'<span class="sr">Done</span>':i+1)+'</span><div><b>'+x[1]+'</b><span class="d">'+(done[i]?esc(x[4]):x[2])+'</span></div><button class="btn'+(i===next?' primary':'')+'" type="button" data-gsgo="'+x[0]+'">'+(done[i]?(x[0]==="gun"?'Change':'Add more'):x[3])+'</button></li>').join("")+'</ol></section>'+
+    '<div class="gsalt"><button class="gsa" type="button" id="gsLoad"><b>I reload</b><span>Work up a load: recipe, ladder and chronograph.</span></button>'+(ex?'<button class="gsa" type="button" id="gsEx"><b>Show me an example</b><span>Look at a made-up load, already filled in.</span></button>':'')+'<button class="gsa" type="button" id="gsTour"><b>Take the tour</b><span>A quick look at each tab.</span></button></div>'+
+    (S.beta()?'<div class="gsbeta" role="note" id="gsBeta"><span class="betatag">BETA</span><span>Range Book is still being tested. Check charges, load data and dope against your load manual, and at the range, before you rely on them.</span><button class="btn small" type="button" id="gsOk">I understand</button></div>':'')+
+    '<button class="gsskip" type="button" id="gsSkip">Skip this and show the normal Home page</button></div>';
+  const go=k=>{window.scrollTo(0,0);
+    if(k==="gun"){if(g1&&done[0])RB_OPEN_GUN(g1.id);else{gunArea="guns";rifleOpen=null;showTab("rifles");renderRifles();const b=$("rifleAdd");if(b)b.click();}}
+    else if(k==="ammo"){if(g1&&RB_TRAJ.addAmmoFor)RB_TRAJ.addAmmoFor(g1.id);else{gunArea="ammo";rifleOpen=null;ammoOpen=null;ammoAdding=true;showTab("rifles");renderRifles();}}
+    else{homePick=true;renderHome();}};
+  root.querySelectorAll("[data-gsgo]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();go(b.dataset.gsgo);}));
+  // on a phone the steps that aren't next show no button (it's there for a screen reader), so the whole step is one
+  root.querySelectorAll("[data-gst]").forEach(x=>x.addEventListener("click",()=>{if(!x.classList.contains("next")&&matchMedia("(max-width:640px)").matches)go(x.dataset.gst);}));
+  $("gsLoad").addEventListener("click",()=>{showTab("rel");createLoad();});
+  if(ex)$("gsEx").addEventListener("click",()=>{showTab("rel");openLoad(ex[0]);window.scrollTo(0,0);});
+  $("gsTour").addEventListener("click",()=>S.tour());$("gsSkip").addEventListener("click",()=>{S.end(true);renderHome();window.scrollTo(0,0);});
+  if($("gsOk"))$("gsOk").addEventListener("click",()=>{S.read();$("gsBeta").remove();});
+  return true;}
 function renderHome(){
   const root=$("homeRoot");if(!root)return;
   const T=(window.RB_TRAJ&&RB_TRAJ.all())||[],tname=Object.fromEntries(T.map(t=>[t.id,t.name]));
@@ -16731,6 +16777,7 @@ function renderHome(){
   const tripsYear=live.filter(t=>String(t.date||"").startsWith(yr)).length;
   let loaded=0;loads.forEach((L,id)=>{if(!isMine(id))return;(L.batches||[]).forEach(b=>{if(String(b.date||"").startsWith(yr))loaded+=num(b.n)||0;});});
   $("homeTitle").textContent=ME&&ME.name&&ME.username!=="guest"?"Hi, "+(ME.nickname||(n=>n.charAt(0).toUpperCase()+n.slice(1))(ME.name.split(" ")[0])):"Range Book";
+  if(startPage(root))return;
   let h='<section class="card" aria-label="Quick start" data-hsec="quick"><div class="row homeacts"><button class="btn primary" id="hNewTrip" type="button">Start a range trip</button>'+(window.RB_TRAJ&&RB_TRAJ.dopeId&&RB_TRAJ.dopeId()?'<button class="btn" id="hDope" type="button" aria-haspopup="dialog">Dope now</button>':'')+'<button class="btn" id="hNewLoad" type="button">+ New load</button></div>'+(homePick?'':newsTile());
   if(homePick){
     // range day: pick the gun, then what you're shooting through it; makes the trip and fills in the weather
@@ -17863,7 +17910,7 @@ function showTab(t,remember){
   if(t==="traj"){window.dispatchEvent(new Event("resize"));try{if(window.RB_TRAJ_LIST)RB_TRAJ_LIST();}catch(e){}}
   if(t==="help"){const b=document.querySelector("#hNew>.sechead");if(b&&b.getAttribute("aria-expanded")==="true")b.click();}
   if(t==="rel"&&REL)REL.onShow();
-  if(t==="home"&&REL)REL.onHome();
+  if(t==="home"&&REL)REL.onHome();startBar();
   if(t==="targets"&&window.RB_TARGETS)RB_TARGETS();
   if(t==="account"&&window.RB_VAULT_ACCT)RB_VAULT_ACCT();
   if(t==="account"&&!window.GUEST){drawMyStorage();drawTrash();drawSubscription();}
@@ -18482,7 +18529,7 @@ async function startApp(user,api){
   const getFirst=async url=>{for(let i=0;;i++){try{return await A.get(url);}catch(e){if(GUEST||i>1||(e.status&&e.status<500&&e.status!==408&&e.status!==429))return null;await new Promise(r=>setTimeout(r,i?1800:600));}}};
   // the account's preferences (theme, units) arrive with the calculator data, so the app starts in the right units
   let calc=null;{const [pr,cr]=await Promise.all([GUEST?Promise.resolve(null):getFirst("/api/doc/prefs"),getFirst("/api/doc/calc")]);docShown("/api/doc/prefs",pr);docShown("/api/doc/calc",cr);window.RB_CALC_MISSING=!GUEST&&!cr;
-    if(pr&&pr.data){if(pr.data.theme)applyTheme(pr.data.theme,false);if(pr.data.units)U.set(pr.data.units);if(pr.data.unitsBy)U.setBy(pr.data.unitsBy);BETA_SEEN=pr.data.betaSeen||null;if(pr.data.order)RB_ORDER.load(pr.data.order);if(pr.data.forget)RB_FORGET.load(pr.data.forget);if(pr.data.chrono&&window.RB_BTCHRONO)RB_BTCHRONO.loadPrefs(pr.data.chrono);}
+    if(pr&&pr.data){if(pr.data.theme)applyTheme(pr.data.theme,false);if(pr.data.units)U.set(pr.data.units);if(pr.data.unitsBy)U.setBy(pr.data.unitsBy);BETA_SEEN=pr.data.betaSeen||null;START=pr.data.start||null;if(pr.data.order)RB_ORDER.load(pr.data.order);if(pr.data.forget)RB_FORGET.load(pr.data.forget);if(pr.data.chrono&&window.RB_BTCHRONO)RB_BTCHRONO.loadPrefs(pr.data.chrono);}
     if(pr&&window.RB_SNAPR)RB_SNAPR.loadPrefs(pr.data&&pr.data.snapr);
     calc=cr?cr.data:null;}
   U.labels();
@@ -18547,10 +18594,20 @@ async function startApp(user,api){
   ["tourBtn","tourBtnTop"].forEach(id=>{const tb=$(id);if(tb)tb.addEventListener("click",startTour);});
   // every new version: the beta notice, which has to be dismissed; then, for a brand-new account, the tour
   const tourNext=!!window.RB_TOUR_NEXT;window.RB_TOUR_NEXT=false;
-  betaNotice(()=>{if(tourNext)setTimeout(startTour,500);});
+  if(tourNext&&!GUEST){startSave("on");if(REL&&!$("panel-home").hidden)REL.onHome();}
+  if(START==="on")startBar();else betaNotice(()=>{if(tourNext)setTimeout(startTour,500);});
 }
 /* ---------- beta notice: shown once for each new version, until it's dismissed ---------- */
 let BETA_SEEN=null;
+/* Get started (2.56.25): "on" from the moment a new account agrees to the terms, "done" once it's been used or skipped. It has the beta
+   notice on it, so the pop-up and the tour don't open by themselves; if the notice isn't read there, the pop-up comes after. Accounts
+   from before this never had it, so nothing changes for them */
+let START=null;
+const startSave=v=>{START=v;startBar();if(!GUEST)API.put("/api/doc/prefs",{data:prefsData()}).catch(()=>{});};
+const startBar=()=>{const b=$("startBar");if(b)b.hidden=!(START==="on"&&$("panel-home").hidden&&!$("tour"));};
+window.RB_START={on:()=>START==="on",beta:()=>{let l=null;try{l=localStorage.getItem("rangebook.betaSeen");}catch(e){}return !!appVersion()&&!BETA_SEEN&&!l&&!window.RB_APP;},
+  read(){BETA_SEEN=appVersion();try{localStorage.setItem("rangebook.betaSeen",BETA_SEEN);}catch(e){}startSave(START);},end(ask){startSave("done");setTimeout(()=>betaNotice(()=>{}),ask?0:900);},tour:()=>startTour()};
+$("startBack").addEventListener("click",()=>{showTab("home");window.scrollTo(0,0);});
 const appVersion=()=>{const m=document.querySelector('meta[name="rb-version"]');return m&&m.content&&m.content.indexOf("__")<0?m.content:"";};
 /* Feedback (Account → Feedback and ideas): links only, so a home server never has to send email. FEEDBACK_EMAIL is the
    project's shared mailbox; while it's blank only the GitHub button shows. Only the version is filled in. (2.18) */
@@ -18559,7 +18616,7 @@ const FEEDBACK_EMAIL="hello@rangebook.org",FEEDBACK_GH="https://github.com/saone
   const m=document.getElementById("fbMail"),g=document.getElementById("fbGh");if(!g)return;
   if(FEEDBACK_EMAIL){m.href="mailto:"+FEEDBACK_EMAIL+"?subject="+encodeURIComponent("Range Book feedback")+"&body="+encodeURIComponent("What happened, or what's your idea?"+body);m.hidden=false;}
   g.href=FEEDBACK_GH+"?body="+encodeURIComponent("What happened, or what's your idea?"+body);})();
-function prefsData(){return {theme:THEME,units:U.base?"metric":"imperial",unitsBy:U.by(),betaSeen:BETA_SEEN||undefined,order:RB_ORDER.all(),forget:RB_FORGET.all(),chrono:window.RB_BTCHRONO?RB_BTCHRONO.prefs():undefined,snapr:window.RB_SNAPR?RB_SNAPR.prefs():undefined};}
+function prefsData(){return {theme:THEME,units:U.base?"metric":"imperial",unitsBy:U.by(),betaSeen:BETA_SEEN||undefined,start:START||undefined,order:RB_ORDER.all(),forget:RB_FORGET.all(),chrono:window.RB_BTCHRONO?RB_BTCHRONO.prefs():undefined,snapr:window.RB_SNAPR?RB_SNAPR.prefs():undefined};}
 /* SNAPR's settings changed on another device (Dec 18): read just that piece of the saved preferences again. The merge's own
    record of what this device started from gets the same piece, so the next save here doesn't count it as a change made here.
    null = nothing to say (no signal, or this device has changes of its own still waiting to go). */
@@ -18591,7 +18648,7 @@ function betaNotice(then){
   $("betaNew").addEventListener("click",()=>done(()=>{showTab("help");openHelpCard("hNew");then();}));
 }
 /* ---------- the tour: a short, skippable walk through the basics. It points at each part of the app in turn;
-   it doesn't change anything. It runs after a new account agrees to the terms, and from More → Take the tour. ---------- */
+   it doesn't change anything. It runs from Get started, Home's Tour button and More → Take the tour. ---------- */
 function startTour(){
   if($("tour"))return;
   showTab("home",false);window.scrollTo(0,0);
@@ -18599,7 +18656,7 @@ function startTour(){
   const navFor=id=>vis(id)||vis("tab-more");
   const STEPS=[
     {t:"Welcome to Range Book",b:"A one-minute tour of the basics. Skip it any time; you can take it again from "+"<span class=\"tournarrow\"><b>More › Take the tour</b>.</span><span class=\"tourwide\"><b>Help › Take the tour</b>, at the top of that page.</span> Each tab also has its own short tour (the <b>▶</b> button at the top right)."},
-    {el:()=>vis("hNewTrip"),t:"Home",b:"Start here. <b>Start a range trip</b> picks your gun and what you're shooting and opens a range trip with today's weather (at your saved range, if you're at one). Home also shows what needs attention, your most used guns, and your recent trips and loads. <b>Arrange Home</b> at the bottom puts its cards in your order."},
+    {el:()=>vis("hNewTrip")||vis("gsCard"),t:"Home",b:"Start here. <b>Start a range trip</b> picks your gun and what you're shooting and opens a range trip with today's weather (at your saved range, if you're at one). Home also shows what needs attention, your most used guns, and your recent trips and loads. <b>Arrange Home</b> at the bottom puts its cards in your order."},
     {el:()=>navFor("tab-traj"),t:"Shooting",b:"Your ballistics calculator. Each <b>profile</b> is a gun and the ammo you shoot in it, with drops and holds, a printable dope card and <b>Dope now</b> for the range. Your range trips live here too."},
     {el:()=>navFor("tab-rel"),t:"Reloading",b:"Your load recipes and <b>ladder tests</b>: charges, chronograph strings (import from LabRadar, Garmin and others; a misread shot turns red), velocity charts and target photos Range Book can measure. <b>Components</b> tracks what's on hand, and <b>Reference</b> has cartridge specs, bullet diameters, powder burn rates, pressure signs and a glossary. Open the <b>SAMPLE</b> load to see how it all fits together."},
     {el:()=>navFor("tab-rifles"),t:"Gear & Ranges",b:"Your guns, optics, suppressors, ammo, other gear and the ranges you shoot at. Guns keep round counts, barrel life and cleaning reminders; a gun's scope sets MOA or MIL for its profiles; suppressors keep their own round counts, with a locked vault for the tax stamp; each saved range shows the dial for every target and today's weather there."},
