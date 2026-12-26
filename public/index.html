@@ -1870,6 +1870,25 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
 .ustore{margin:6px 0 4px}.ucard .lifebar{margin:0 0 8px;max-width:360px}.uquotaedit{gap:6px;align-items:center;flex-wrap:wrap}.uquotaedit input{max-width:110px}#acctStorage .lifebar{margin:6px 0 4px}
 .lifebar span{display:block;height:100%;background:var(--accent);border-radius:99px}
 .lifebar.warn span{background:var(--warn)}
+/* Easier to tap on a touch screen (2.56.14): small buttons, card titles, More lines and tick boxes take taps a little outside what's
+   drawn, about 44 px in all, like the info buttons do. Where buttons sit side by side they're bigger and further apart instead, so one
+   doesn't take the other's taps. :where() adds no weight, so a style that already places one of these still wins. The camera
+   screens and Dope now have their own big buttons. */
+@media (any-pointer:coarse){
+:where(.sechead,.helpbtn,.linkbtn,.backbtn,.btn.small,.infox,.toggle,.switch,.jump a,.nx,.segtabs button,summary):where(:not(.viewer *,.fieldmode *)){position:relative}
+:where(.sechead,.toggle,.switch,.jump a,.segtabs button,summary):where(:not(.viewer *,.fieldmode *))::before{content:"";position:absolute;inset:-8px 0}
+:where(.linkbtn,.btn.small,.backbtn):where(:not(.viewer *,.fieldmode *))::before{content:"";position:absolute;inset:-8px -3px}
+.jump a{padding-block:10px}
+:where(.helpbtn,.infox):where(:not(.viewer *,.fieldmode *))::before{content:"";position:absolute;inset:-5px}
+:where(.nx)::before{content:"";position:absolute;inset:-5px -10px}
+:where(.segtabs button)::before{inset:-5px 0}:where(.backbtn)::before{inset:-9px -12px -9px -8px}
+.gunbtn{width:38px;height:44px;padding:0;align-items:center;justify-content:center;margin-block:-5px}.gunbtn+.gunbtn{margin-left:-6px}
+.cxh input[type=radio]{width:28px;height:28px}.cxh{gap:5px}
+.sumtbl tbody tr td.act{gap:8px}.sumtbl tbody tr:nth-child(n) td.act .linkbtn{padding:9px 12px;min-height:38px}.sumtbl td.act .linkbtn::before{inset:-3px 0}
+}
+@media (any-pointer:coarse) and (max-width:600px){.sumtbl tbody tr:nth-child(n) td.act{grid-row:auto;grid-column:1/-1;flex-direction:row;justify-content:flex-end;align-items:center;margin-top:4px}
+  .sumtbl tbody tr:nth-child(n) td[data-l="Shots"]{grid-row:1}.sumtbl tbody tr:nth-child(n) td[data-l="Date"]{grid-column:1/-1}}
+@media (any-pointer:coarse) and (min-width:601px){.sumtbl td.act .linkbtn{margin:4px}}
 </style>
 
 <div id="authView" hidden><div class="card authcard"><p class="note">Loading…</p></div></div>
@@ -2246,7 +2265,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Read a point on the chart</h3>
       <p>On a computer, move the mouse over a path: a small box shows the distance and how far above or below your line of sight each zero's path is there. On a phone or tablet, tap a path to see the same box; tap anywhere else to close it.</p>
       <h3>Zoom the chart</h3>
-      <p>Zoom, <b>True scale</b>, <b>Declutter</b> and <b>Effective range</b> are under <b>More chart options</b> below the chart. Pinch to zoom and drag with one finger to move around. A sideways pinch stretches the range, an up-and-down pinch stretches the inches. Double-tap the chart or tap <b>Reset view</b> to go back. On a computer, use the zoom buttons or pinch on a trackpad. <b>Declutter</b> hides the near and far yardage labels on the line of sight (the colored diamonds stay, and the numbers are in the zero boxes); tap it again to bring them back. The normal chart stretches the up-and-down direction a lot so you can read the drop in inches. <b>True scale</b> draws it at its real proportions, the same scale up and down as across, so you see how flat the bullet really flies; a 1,000 yd shot is 36,000 inches long, so even several feet of drop is a gentle curve. The up-and-down numbers switch to feet when they get big. Zooming in keeps the bullet centered and the proportions true. Tap it again to go back. Both buttons are highlighted while they're on and are remembered on this device. Drag the small bar under the chart up or down to make the chart shorter or taller (double-tap the bar to go back to the normal height). The picture doesn't stretch or squash: a taller chart shows more inches of drop and a shorter one shows fewer, so drag on a short chart to move up and down. The height is remembered on this device.</p>
+      <p>Zoom, <b>True scale</b>, <b>Declutter</b> and <b>Effective range</b> are under <b>More chart options</b> below the chart. Pinch to zoom and drag with one finger to move around. A sideways pinch stretches the range, an up-and-down pinch stretches the inches. Double-tap the chart or tap <b>Reset view</b> to go back. On a computer, use the zoom buttons or pinch on a trackpad. With more than one zero, the number at the right end of each line is its zero distance. <b>Declutter</b> hides the near and far yardage labels on the line of sight (the colored diamonds stay, and the numbers are in the zero boxes); tap it again to bring them back. The normal chart stretches the up-and-down direction a lot so you can read the drop in inches. <b>True scale</b> draws it at its real proportions, the same scale up and down as across, so you see how flat the bullet really flies; a 1,000 yd shot is 36,000 inches long, so even several feet of drop is a gentle curve. The up-and-down numbers switch to feet when they get big. Zooming in keeps the bullet centered and the proportions true. Tap it again to go back. Both buttons are highlighted while they're on and are remembered on this device. Drag the small bar under the chart up or down to make the chart shorter or taller (double-tap the bar to go back to the normal height). The picture doesn't stretch or squash: a taller chart shows more inches of drop and a shorter one shows fewer, so drag on a short chart to move up and down. The height is remembered on this device.</p>
       <h3>Printable targets</h3>
       <p>Under <a class=goto href=#go data-go=targets>Tools › Printable targets</a> are targets made for Range Book. On regular <b>Letter (8.5 × 11 in)</b> paper: 1 big aim point, 5 aim points, and a 9-point ladder grid. On <b>Tabloid / Ledger (11 × 17 in)</b> paper: 1 big aim point with 1- to 4-inch rings for zeroing or long range, 6 big aim boxes, and a 12-point ladder grid. Most home printers can't print 11 × 17, but a print shop or office store can; ask for Actual size on Tabloid / Ledger paper. Bigger targets from a home printer are made of <b>two Letter pages taped together (11 × 16 in)</b>: 1 big aim point with rings out to 5 inches, 2 big aim points with rings out to 3 inches, 4 aim points with rings out to 2 inches, and an 8-point ladder grid. Print both pages at Actual size (they print sideways), cut page 1 along its dashed line, lay it over the gray strip at the top of page 2 so the cut edge sits on the line and the grid lines meet, and tape the whole seam on the back so it lies flat. These have bigger corner squares and a small black square on each side, which is how the app knows it's a two-page target. For long range there's also <b>Long range: big diamond</b> on Letter, 11 × 17, two Letter pages and a <b>24 × 36 poster</b>: a big black diamond with an orange middle (and black bars on the poster) that you can find from several hundred yards, with a normal aim point in its white center. A print shop or office store prints the poster; ask for Actual size. It prints fine in black and white too. The app tells all the sizes apart on its own when you measure a photo or use Live target. The background is a grid of 1-inch squares, and each aim point (a light red circle with a solid black center dot) sits in the middle of a square, so you can count inches by eye. The page has a 1-inch black square in each corner (the top-left one is hollow so the app knows which way is up). Tap <b>Open PDF to print</b> and print at <b>Actual size (100%)</b>; the 1-inch line at the bottom should measure exactly 1 inch.</p>
       <p><b>Fun targets</b>, in all three sizes: a <b>Silhouette</b> (head, chest, both shoulders and hips), an <b>Armed threat</b> (a masked gunman: head, chest and hips), and a <b>Whitetail deer</b>, <b>Elk</b> and <b>Turkey</b> with the aim point on the heart and lungs. The animals are drawn smaller than life, and the page says how far away a real one would look: on Letter paper the deer is 1/10 size, so at 100 yards it looks like a real deer at 1,000 yards. <b>Color</b> or <b>Black and white</b> at the top of the page picks how they print (Range Book remembers it on that device). The animals on each paper stand on the same line, and a small black square on the left side tells Range Book which animal it is. The pictures are light, so a hole still shows up dark in the photo, and measuring a photo works the same as on the other targets.</p>
@@ -6438,7 +6457,9 @@ let VIEW=null, VIEWKEY=null, LAST=null, CH=null, PBR=null, DOPE=null;
 // True scale: inches up/down drawn at the same size as inches across, so the path looks the way it really flies
 let TRUESCALE=(()=>{try{return localStorage.getItem("rb.truescale")==="1";}catch(e){return false;}})();
 const YSTEPS_FT=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000].map(f=>f*12);
-function chartDims(lr){const W=chartW(),H=CHART_H?Math.round(CHART_H):autoChartH(lr,W);return {W,H,pw:W-50,ph:H-50};}
+// room at the right for each line's zero, when there's more than one line (2.56.14)
+const chartR=zs=>zs&&zs.filter(z=>z!=null).length>1?36:10;
+function chartDims(lr){const W=chartW(),H=CHART_H?Math.round(CHART_H):autoChartH(lr,W);return {W,H,pw:W-40-chartR(LAST&&LAST.zs),ph:H-50};}
 // range table: optional columns (Adjust MOA, Adjust MIL, Wind); MOA on to start
 let TBLCOLS=(()=>{try{return Object.assign({moa:true,mil:false,wind:false},JSON.parse(localStorage.getItem("rb.tblcols")||"{}"));}catch(e){return {moa:true,mil:false,wind:false};}})();
 ["moa","mil","wind"].forEach(k=>{const cb=document.getElementById("tc_"+k);if(cb)cb.checked=!!TBLCOLS[k];if(cb)cb.addEventListener("change",()=>{TBLCOLS[k]=cb.checked;try{localStorage.setItem("rb.tblcols",JSON.stringify(TBLCOLS));}catch(e){}render();});});
@@ -6486,7 +6507,7 @@ function drawChart(L,S,zs,cr,path){
   if(!TRUESCALE){let top=-1e9;(zs||[]).forEach(z=>{if(z==null)return;for(let x=0;x<=XMAX;x+=Math.max(1,XMAX/240)){const y=path(x,z);if(y>top)top=y;}});
     if(top>D.y1-D.YU*.5){D.y1=Math.ceil((top+Math.max(D.YU,top*.08))/D.YU)*D.YU;}}
   const box=$("chart"), {W,H}=chartDims(lr);
-  const m={l:40,r:10,t:10,b:40}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const m={l:40,r:chartR(zs),t:10,b:40}, pw=W-m.l-m.r, ph=H-m.t-m.b;
   CH={m,pw,ph,W,H};
   const X=x=>m.l+(x-V.x0)/(V.x1-V.x0)*pw, Y=y=>m.t+(V.y1-y)/(V.y1-V.y0)*ph;
   const rng=(a,b)=>U.n("yd",a,0).toLocaleString()+"–"+U.n("yd",b,0).toLocaleString()+" "+U.u("yd");
@@ -6558,16 +6579,18 @@ function drawChart(L,S,zs,cr,path){
   marks.sort((a,b)=>a.x-b.x);
   const placed=[], slots=[-12,16,-25,29,-38,42];
   let lab="";
+  // the point-blank label at the top keeps its place, and a distance with nowhere free is left to its diamond: they used to pile up (2.56.14)
+  if(PB&&!PB.beyond&&PB.far>=V.x0&&PB.far<=V.x1&&PB.far<=XMAX){const w=("Point-blank "+U.s("yd",PB.far,0)).length*6.2+4;placed.push({x:Math.min(Math.max(X(PB.far),m.l+w/2+2),m.l+pw-w/2-2),y:m.t+14,w});}
   marks.forEach(mk=>{
     const cx=X(mk.x),cy=Y(0),txt=U.s("yd",mk.x,0),w=txt.length*6.6+4;
     s+='<path d="M'+cx+' '+(cy-6)+'L'+(cx+5)+' '+cy+'L'+cx+' '+(cy+6)+'L'+(cx-5)+' '+cy+'Z" fill="'+ZC[mk.i]+'" stroke="var(--zero)" stroke-width="1"/>';
-    let lx=Math.min(Math.max(cx,m.l+w/2),m.l+pw-w/2), ly=cy+slots[0];
+    let lx=Math.min(Math.max(cx,m.l+w/2),m.l+pw-w/2), ly=null;
     for(const off of slots){
       const y=cy+off;
       if(y<m.t+10||y>m.t+ph-2)continue;
       if(!placed.some(q=>Math.abs(q.x-lx)<(q.w+w)/2&&Math.abs(q.y-y)<11)){ly=y;break;}
     }
-    if(DECLUTTER)return;
+    if(DECLUTTER||ly==null)return;
     placed.push({x:lx,y:ly,w});
     lab+='<text x="'+lx.toFixed(1)+'" y="'+ly+'" text-anchor="middle" font-size="11" font-weight="600" font-family="var(--body)" fill="'+ZC[mk.i]+'" stroke="var(--surface)" stroke-width="3" paint-order="stroke">'+txt+'</text>';
   });
@@ -6582,6 +6605,16 @@ function drawChart(L,S,zs,cr,path){
     else if(EF.x>=V.x0&&EF.x<=V.x1&&EF.x<=XMAX){const fx=X(EF.x),txt="Effective range "+U.s("yd",EF.x,0,true),w=txt.length*6.2+4;
       s+='<line class="effline" x1="'+fx.toFixed(1)+'" x2="'+fx.toFixed(1)+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--effc)" stroke-width="2" stroke-dasharray="6 4"/>';
       lab+=lbl(txt,Math.min(Math.max(fx,m.l+w/2+2),m.l+pw-w/2-2),"middle");}}
+  /* each line's zero at its end, so they don't depend on color (2.56.14): in the margin to the right, in the lines' order and never on
+     top of each other, with a short stroke back to the line when it had to move. A line that leaves at the bottom has it there. */
+  if(m.r>10){const E=[];zs.forEach((z,i)=>{if(z==null||xb<xa)return;
+      for(let x=xb;x>=xa;x-=stepPts){const y=path(x,z);if(y<=V.y1&&y>=V.y0){const px=X(x);E.push({i,x:px,y:Y(y),out:px>m.l+pw-8,t:U.n("yd",z,0).toLocaleString()});break;}}});
+    const stack=(A,lo,hi)=>{A.sort((a,b)=>a.y-b.y);A.forEach((e,n)=>{e.ly=Math.max(e.y,n?A[n-1].ly+12:lo);});
+      for(let n=A.length-1;n>=0;n--)A[n].ly=Math.min(A[n].ly,n===A.length-1?hi:A[n+1].ly-12);};
+    const R=E.filter(e=>e.out),B=E.filter(e=>!e.out);stack(R,m.t+5,m.t+ph-3);stack(B,m.t+12,m.t+ph-10);
+    const T=(e,x,a)=>'<text class="lineend" x="'+x.toFixed(1)+'" y="'+(e.ly+4).toFixed(1)+'" text-anchor="'+a+'" font-size="11" font-weight="700" font-family="var(--body)" fill="'+ZC[e.i]+'" stroke="var(--surface)" stroke-width="3" paint-order="stroke">'+e.t+'</text>',x1=m.l+pw;
+    R.forEach(e=>{lab+='<path d="M'+x1+' '+e.y.toFixed(1)+'L'+(x1+7)+' '+e.ly.toFixed(1)+'" stroke="'+ZC[e.i]+'" stroke-width="1.4" fill="none"/>'+T(e,x1+9,"start");});
+    B.forEach(e=>{lab+=T(e,Math.max(e.x-8,m.l+26),"end");});}
   s+=lab;
   s+='</svg>';
   box.innerHTML=s;
@@ -17870,6 +17903,22 @@ let infoQ=false;
 new MutationObserver(()=>{if(infoQ)return;infoQ=true;requestAnimationFrame(()=>{infoQ=false;infoDecorate();brandLoc();});}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
 /* popups that stay in the page (Change password, a person in Admin, 2.50): open and close like the ⓘ sheet.
    Mark one with data-sheet; anything in it with data-sclose closes it, and so does Escape. */
+/* Tab stays inside the pop-up on top (2.56.14): the page behind it used to get most of the presses. One that does this itself has
+   already taken the key. When a pop-up closed with the keyboard leaves nothing in focus, it goes back to what was before it. */
+{const POP='[role="dialog"][aria-modal="true"],.viewer[role="dialog"]',seen=e=>e.isConnected&&!e.closest("[hidden]")&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
+  const top=()=>{const L=[...document.querySelectorAll(POP)].filter(seen);if(L.length<2)return L[0]||null;
+    const z=e=>{let m=0;for(let n=e;n&&n!==document.body;n=n.parentElement){const v=parseInt(getComputedStyle(n).zIndex,10);if(v>m)m=v;}return m;};return L.reduce((a,b)=>z(b)>=z(a)?b:a);};
+  const stops=d=>[...d.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')].filter(e=>!e.disabled&&e.tabIndex>=0&&e.type!=="hidden"&&seen(e));
+  let before=null,wasOpen=false;
+  document.addEventListener("focusin",e=>{if(!top())before=e.target;});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"||e.key==="Enter"||e.key===" "){wasOpen=!!top();if(wasOpen)setTimeout(()=>{const a=document.activeElement;if(top()||a&&a!==document.body&&a.isConnected&&seen(a))return;
+      const b=before&&before.isConnected?before:before&&before.id?document.getElementById(before.id):null;if(b&&seen(b))b.focus({preventScroll:true});},260);}
+  },true);
+  document.addEventListener("keydown",e=>{if(e.key!=="Tab"||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;const d=top();if(!d)return;
+    const L=stops(d);if(!L.length){e.preventDefault();return;}const a=document.activeElement,i=L.indexOf(a);
+    if(!d.contains(a)){e.preventDefault();L[e.shiftKey?L.length-1:0].focus();}
+    else if(e.shiftKey?(i===0||a===d):i===L.length-1){e.preventDefault();L[e.shiftKey?L.length-1:0].focus();}});}
 let sheetLast=null;
 window.RB_SHEET={
   open(sh,focusSel){if(!sh)return;if(sh.parentNode!==document.body)document.body.appendChild(sh);sheetLast=document.activeElement;sh.hidden=false;
