@@ -13,14 +13,14 @@ const RBM = require("./public/marks.js");
 
 /* ======================= shared helpers ======================= */
 function stats(g, L) {
-  const sh = (g.shots || []).map(Number).filter((x) => isFinite(x) && x > 0).map(Math.round);
+  const sh = (g.shots || []).map(Number).filter((x) => isFinite(x) && x > 0); // the same math as stats() in the app
   if (!sh.length) return null;
-  const n = sh.length, avg = sh.reduce((a, b) => a + b, 0) / n, avgT = Math.trunc(avg);
-  const sd = Math.trunc(Math.sqrt(sh.reduce((a, b) => a + (b - avg) * (b - avg), 0) / n) * 10) / 10;
-  const es = Math.max(...sh) - Math.min(...sh);
+  const n = sh.length, avg = sh.reduce((a, b) => a + b, 0) / n, avgT = Math.round(avg);
+  const sd = Math.round(Math.sqrt(sh.reduce((a, b) => a + (b - avg) * (b - avg), 0) / n) * 10) / 10;
+  const es = Math.round((Math.max(...sh) - Math.min(...sh)) * 10) / 10;
   const w = (L ? numv(L.bulletGrains) : numv(g.weight)) || null;
-  const me = w ? Math.trunc((w * avgT * avgT) / 450436) : null;
-  return { n, shots: sh, avgT, sd, es, me, w };
+  const me = w ? Math.round((w * avg * avg) / 450436) : null;
+  return { n, shots: sh.map(Math.round), avgT, sd, es, me, w };
 }
 const gName = (g, i) => (g.label ? g.label : g.charge != null ? g.charge + " gr" : "Group " + (i + 1));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -856,7 +856,7 @@ function tripReportPdf(d, t, photos, readPhoto) {
   const facts = [["Profile", T.name || ""], ["Gun", rifle], ["Bullet", [T.w ? T.w + " gr" : "", T.bc ? "BC " + T.bc + (T.bcm === "G7" ? " G7" : " G1") : ""].filter(Boolean).join(", ")], ["Distance", numv(t.distance) != null ? cs("yd", t.distance, 0) : ""],
     ["Zero", t.zs && numv(t.zs.z) > 0 && !t.gz ? cs("yd", t.zs.z, 0) : ""], ["Rounds fired", v(t.rounds)], ["Temperature", numv(t.temp) != null ? cs("F", t.temp, 0) : ""], ["Wind", t.wind || ""], ["Air", t.wx && t.wx.dAlt != null ? [t.wx.rh != null ? t.wx.rh + "% humidity" : "", "density altitude " + cs("ft", t.wx.dAlt, 0)].filter(Boolean).join(", ") : ""], ["Average velocity", t.avgVel ? cs("fps", t.avgVel, 0) + (t.sd != null && t.sd !== "" ? ", SD " + cv("fps", t.sd, 1) : "") : ""],
     ["Calculator velocity", T.mv ? cs("fps", T.mv, 0) : ""],
-    ["Cold-bore shot", t.cold && (t.cold.x || t.cold.y) ? [t.cold.x ? cs("in", Math.abs(t.cold.x), 2) + (t.cold.x > 0 ? " right" : " left") : "", t.cold.y ? cs("in", Math.abs(t.cold.y), 2) + (t.cold.y > 0 ? " high" : " low") : ""].filter(Boolean).join(", ") + (t.cold.bore ? " (" + t.cold.bore + " barrel)" : "") : ""]].filter((r) => r[1]);
+    ["Cold-bore shot", t.cold && (numv(t.cold.x) != null || numv(t.cold.y) != null) ? ([t.cold.x ? cs("in", Math.abs(t.cold.x), 2) + (t.cold.x > 0 ? " right" : " left") : "", t.cold.y ? cs("in", Math.abs(t.cold.y), 2) + (t.cold.y > 0 ? " high" : " low") : ""].filter(Boolean).join(", ") || "on the aim point") + (t.cold.bore ? " (" + t.cold.bore + " barrel)" : "") : ""]].filter((r) => r[1]);
   const colW = content / 2;
   for (let i = 0; i < facts.length; i += 2) {
     pdf.ensure(28); pdf.y += 14;
