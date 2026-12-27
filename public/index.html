@@ -20644,6 +20644,10 @@ window.RB_SNAPR=(function(){
     return {lo:Math.max(1,lo)*1000,hi:hi*1000};}
   function whose(h){if(h.own!=null){h.oth=h.own?0:1;return;}
     if(h.sim||h.test||(h.u==null&&h.tof==null)){h.oth=0;return;}
+    // outside the frame it's most likely the next lane's bullet: their cracks are timed like his and solve to one spot just off
+    // the frame (Dec 27: 73 in 4 minutes, all 19 in left of the middle, while he wasn't shooting). "Count it" brings one back.
+    if(h.x!=null&&h.y!=null){const [W,Hh]=frame(),pm=useMics(),X=pm?pm.map(p=>Math.abs(inch(p[0]))):[W/2],Y=pm?pm.map(p=>Math.abs(inch(p[1]))):[Hh/2];
+      if(Math.abs(inch(h.x))>Math.max(...X)+1||Math.abs(inch(h.y))>Math.max(...Y)+1){h.oth=1;return;}}
     if(!h.w)h.w=shotWindow();
     const T=[];if(h.tof!=null)T.push({s:h.s,t:h.tof});
     if(h.u!=null)L.shots.forEach(x=>{if(x.b!==h.b||x.gs==null)return;let t=h.u-(x.gs*1e6+(x.gus||0));if(t<-432e8)t+=864e8;if(t>0&&t<4e6)T.push({s:x.n,t});});
@@ -21508,7 +21512,7 @@ window.RB_SNAPR=(function(){
       '<div class="lvgs"><b>'+(sz!=null?sz.toFixed(2)+'<small> in</small> · '+ang.toFixed(2):'–')+'</b><span>Group size <span class="lvgu" role="group" aria-label="Group size in"><button type="button" data-gu="moa" aria-pressed="'+(gu()==="moa")+'">MOA</button><button type="button" data-gu="mil" aria-pressed="'+(gu()==="mil")+'">MIL</button></span></span></div>'+
       '<div><b>'+(mr!=null?mr.toFixed(2):'–')+'</b><span>Mean radius</span></div>'+
       '<div class="wide">Center from '+(pp?'aim':'bullseye')+': <b>'+(ctr?esc(ctr):'–')+'</b>'+(off?' · '+off+' off the paper, not counted':'')+'</div>'+
-      (nOth?'<div class="wide">'+nOth+" bang"+(nOth>1?"s":"")+" not timed like your bullet, left out</div>":"")+
+      (nOth?'<div class="wide">'+nOth+" bang"+(nOth>1?"s":"")+" left out: not timed like your bullet, or outside the frame</div>":"")+
       (offP?'<div class="wide snl-off">'+offP+'</div>':'');}
   function drawScr(){const v=$("snLive");if(!v)return;const pp=savedPaper();
     $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
