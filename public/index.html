@@ -290,6 +290,17 @@ img{max-width:100%}
 .redbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .redbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .fmbar .redbtn{background:transparent;border-color:currentColor;color:#ff5a4a}.fieldmode.bright .redbtn{color:#a2361a}:root[data-palette="night"] .fmbar .redbtn{background:#ff3b30;color:#160302;border-color:#ff3b30}
+/* Search (2.56.36): one box for everything, at the top of every page */
+.findbtn{flex:none;height:44px;padding:0 16px 0 12px;border-radius:22px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:600 calc(14px*var(--fs)) var(--body);cursor:pointer}
+.findbtn svg,.findq svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}.findbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.findsheet .infosheet{max-width:680px;padding-top:12px}.findq{display:flex;align-items:center;gap:8px;position:sticky;top:-12px;background:var(--surface);z-index:2;margin:-12px 0 0;padding:12px 0 8px;color:var(--accent)}
+.findq input{flex:1 1 auto;min-width:0;font:max(16px,calc(17px*var(--fs))) var(--body);height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--fg);box-sizing:border-box}.findq input:focus{outline:2px solid var(--accent);outline-offset:0}.findq .infox{flex:none}
+.findsheet h3{margin:14px 0 6px;font:600 calc(14px*var(--fs)) var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.findsheet h3 .note{letter-spacing:0;text-transform:none}
+.findsheet .cartgroup{display:flex;flex-direction:column;gap:6px}.findsheet .loaditem{padding:9px 12px}.findsheet .loaditem .d,.findsheet .loaditem .fdx{overflow-wrap:anywhere}.fdx{font-size:calc(13px*var(--fs));color:var(--fg)}
+.findsheet mark{background:var(--accent-soft);color:inherit;border-radius:3px;font-weight:700;box-shadow:0 0 0 1px var(--accent-soft)}.findsheet .linkbtn{margin:4px 0 0;min-height:36px}
+@media(max-width:760px){.findsheet .infosheet{top:0;border:0;border-radius:0;max-width:none;max-height:none;padding-top:max(12px,env(safe-area-inset-top,0px))}.findq{top:calc(-1*max(12px,env(safe-area-inset-top,0px)));margin-top:calc(-1*max(12px,env(safe-area-inset-top,0px)));padding-top:max(12px,env(safe-area-inset-top,0px))}#findList{padding-bottom:45vh}}
+/* it fades in where it is: Safari on an iPhone scrolls to a box that gets the cursor while its window is still sliding in, and leaves it off the screen */
+.infowrap.findsheet .infosheet{transform:none;opacity:0;transition:opacity .15s}.infowrap.findsheet.on .infosheet{opacity:1;transform:none}@media(min-width:761px){.infowrap.findsheet .infosheet{top:8vh;max-height:84vh}}
 .who .btn{padding:6px 10px;font-size:calc(13px*var(--fs))}
 #authView{min-height:80vh;display:flex;align-items:center;justify-content:center}
 .authcard{width:100%;max-width:400px;gap:14px}
@@ -1230,7 +1241,7 @@ body.chhudon{padding-bottom:84px}
 @media (max-width:760px){
   .wideonly{display:none!important}
   .narrowonly{display:flex!important}
-  .who>*:not(.redbtn){display:none}.who{margin-left:auto}
+  .who>*:not(.redbtn):not(.findbtn){display:none}.who{margin-left:auto}.findbtn{width:44px;padding:0;justify-content:center;border-radius:50%}.findbtn span{display:none}
   .brand{font-size:calc(17px*var(--fs));gap:8px;padding-right:12px}
   .brand .mark{width:calc(30px*var(--fs));height:calc(30px*var(--fs))}
   .bloc{font-size:calc(13px*var(--fs))}.bloc .bsub{display:none}
@@ -1995,7 +2006,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
 <div class="wrap" id="appView" hidden>
   <div class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"></span><span class="bname">Range Book</span><span class="bloc" id="brandLoc"></span></div><span class="syncstate" id="syncState" hidden role="status"></span>
-    <div class="who"><span id="whoName"></span><button class="redbtn" type="button" data-red aria-pressed="false" aria-label="Red mode" title="Red mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.4A8.6 8.6 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6z"/></svg></button><button class="btn" type="button" id="acctBtn">Account</button><button class="btn" type="button" id="signOut">Sign out</button></div>
+    <div class="who"><span id="whoName"></span><button class="findbtn" type="button" id="findBtn" aria-haspopup="dialog" aria-label="Search everything" title="Search everything"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span></button><button class="redbtn" type="button" data-red aria-pressed="false" aria-label="Red mode" title="Red mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.4A8.6 8.6 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6z"/></svg></button><button class="btn" type="button" id="acctBtn">Account</button><button class="btn" type="button" id="signOut">Sign out</button></div>
   </div>
   <div class="banner subbanner" id="subBanner" hidden></div>
   <div class="banner loadbanner" id="loadBanner" role="status" hidden><span id="loadText"></span><button class="btn small primary" type="button" id="loadRetry">Try again</button></div>
@@ -2249,6 +2260,9 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p><b>Getting back.</b> A page you opened from a list (a gun, an optic, a suppressor, a shooting profile, a load…) has a back link at the top, like <b>‹ Guns</b>. On Gear &amp; Ranges, going back puts the list where you left it. On a computer, once you scroll down past it, the same link floats at the bottom left so you can click it from anywhere on the page; the page leaves room at the bottom so it never covers the last button. On a phone or tablet, swipe in from the left edge (or use Android's Back button) instead.</p>
       <p><b>Paste or drop a picture.</b> On a computer you don't have to hunt for the file: copy a picture (or take a screenshot) and press <b>Ctrl+V</b> (<b>⌘V</b> on a Mac), or drag a picture or file from your desktop onto the page. It goes to the <b>+ Add</b> button on the screen you're on, just like picking it with that button: a gun's or scope's photos, a reticle picture, target photos, box photos, documents, or a file to import. When a screen has more than one, drop it on the card you want (it gets a dashed outline). Pasting while you're typing in a box pastes text as usual. A cut-out picture with no background (like Copy Subject on a Mac or iPhone) is trimmed to the gun and set on white.</p>
       <p><b>Arrange Home</b>, in <a class=goto href=#go data-go=account:layout>Account › Layout</a>, lets you put its cards in your own order (drag <b>⠿</b>, or use <b>▲</b> and <b>▼</b> on a computer) and turn off the ones you don't need. <b>Usual order</b> puts everything back. It's saved to your account, so every phone and computer shows the same Home.</p>
+      <h3>Search</h3>
+      <p>The <b>magnifier</b> at the top of every page (<b>Search</b> on a computer, or press <b>/</b>) looks through everything you've saved: guns, Shooting profiles, range trips, loads, ammo, components, notes, ranges, optics, suppressors, magazines and other gear. Type part of a name, a cartridge, a place, a date, a serial number or a word from your notes. More words narrow it down: <b>december ridge</b> finds December trips to a place with ridge in its name. Tap a result to open it.</p>
+      <p>Anything locked in your vault shows up only while the vault is unlocked. Training sessions aren't included, and neither is the list of bullets, powders and gear that comes with Range Book: that has its own search in <a class=goto href=#go data-go=tools:lib>Tools › Library</a>.</p>
       <h3>Range trips</h3>
       <p><b>Range trips</b> (<b>See all range trips</b> on Home, or <a class=goto href=#go data-go=log>Shooting › Range trips</a>) lists every day you've shot, newest first and grouped by month: your range trips, plus each day you shot groups for a Reloading load (one entry per load per day, with the number of groups, the charges, rounds and the best group). At the top are this year's days at the range, rounds, trips and load-development days, and your best group of the year (the sample load isn't counted). Tap <b>Range trips</b> or <b>Load development</b> to show just one kind, pick a gun to see only its days, or search by place, load or date. Tap an entry to open that trip, or that load's groups. A chip for each profile you've shot shows just that profile's trips.</p>
       <p><b>Start a range trip</b> on Home asks which gun you're shooting, then what you're shooting through it: one of your Shooting profiles, ammunition from your inventory, or factory ammo from the catalog that you don't have yet (it lists the catalog loads for the gun's cartridge, and the search box finds any other). Picking ammo makes the Shooting profile for that gun the first time, and a catalog pick is added to your Ammunition list with no rounds on hand, so you can count what you shoot from it. It opens a new range trip dated today and, if your phone shares its location, fills in the temperature and wind. You can also start one from a gun's page.</p>
@@ -16901,6 +16915,72 @@ function dopePick(){
     sh.querySelector("#dpList").innerHTML=m?(m.length?grp("",m):'<p class="note">No profile matches that.</p>'):grp(recent.length?"Recent":"",recent)+grp(recent.length?"All profiles":"",rest);};
   sh._draw();RB_SHEET.open(sh);
 }
+/* Search everything (2.56.36): guns, profiles, trips, loads, ammo, components, gear, ranges and notes from one box. Every word has to be
+   somewhere in the item, the way the search on each list works; what's in its name comes first, and a match in something not shown on
+   the row (a note, a serial number, a target's name) is quoted under it. Things locked in the vault are found only while it's open. */
+const FIND_MAX=4;
+function findItems(){
+  const low=s=>String(s==null?"":s).toLowerCase(),J=(...a)=>a.filter(v=>v!=null&&v!=="").join(" · "),by=(a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true}),T=(window.RB_TRAJ&&RB_TRAJ.all())||[],gun=id=>{const g=rifles.find(x=>x.id===id);return g?gunName(g):"";};
+  const gear=(area,open)=>{gunArea=area;rifleOpen=ammoOpen=canOpen=scopeOpen=partOpen=magOpen=invOpen=gnoteOpen=null;gunReturnTraj=ammoReturnTraj=canFromGun=scopeFromGun=magFromGun=partFromGun=null;canAdding=scopeAdding=ammoAdding=gnConfirm=false;canForGun=scopeForGun=magBulk=rangeOpen=null;open();showTab("rifles");renderRifles();window.scrollTo(0,0);};
+  const day=d=>{if(!d)return "";const x=new Date(d+"T12:00:00");return isNaN(x)?d:x.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" "+d;};
+  const ser=x=>["Serial",serialOf(x)];
+  const G=[];const add=(k,h,L)=>{if(L.length)G.push({k,h,L});};
+  add("gun","Guns",rifles.map(g=>{const sc=scopes.find(x=>x.id===g.scopeId);return {t:gunName(g),d:J(gunCart(g),nickOf(g)?gunMakeModel(g):"",sc?scopeLabel(sc):""),x:[ser(g),["Notes",g.notes]],go:()=>gear("guns",()=>{rifleOpen=g.id;})};}).sort(by));
+  add("prof","Shooting profiles",T.map(l=>({t:l.name,d:J(l.cart,l.demo?"Sample data":"",l.away?"Put away":""),x:[["Gun",gun(l.rifleId)]],go:()=>RB_TRAJ.open(l.id)})).sort(by));
+  add("trip","Range trips",trips.filter(t=>T.some(l=>l.id===t.trajId)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.created||0)-(a.created||0)).map(t=>{const l=T.find(q=>q.id===t.trajId);
+    return {t:J(t.date?fmtDate(t.date):"No date",t.place),d:J(l.name,num(t.distance)?U.s("yd",num(t.distance),0):"",num(t.rounds)?num(t.rounds)+" rounds":""),h:day(t.date),x:[["Notes",t.notes],["Gun",gun(l.rifleId)],["Cartridge",l.cart]],go:()=>{RB_TRAJ.open(t.trajId);openTrip(t.id);}};}));
+  add("load","Loads",sortedLoads().map(([id,L])=>{const m=meta.get(id)||{},gs=((L.ladders||[]).length?L.ladders:[null]).map(l=>{const p=parts.find(x=>x.id===ladPart(L,l));return J(ladGunName(L,l),p?partName(p):"");});
+    return {t:L.title||"Untitled load",d:J(L.cartridge,compText(L.bullet),L.bulletGrains?L.bulletGrains+" gr":"",compText(L.powder),L.sample?"Sample data":"",isMine(id)?"":"from "+(m.owner?m.owner.name:"someone")),x:[["Notes",L.notes],["Gun",[...new Set(gs)].filter(Boolean).join(", ")],["Primer",compText(L.primer)],["Brass",compText(L.case)],["Groups",(L.groups||[]).map(g=>g.label).filter(Boolean).join(", ")]],go:()=>{showTab("rel");openLoad(id);}};}));
+  add("ammo","Ammo",ammo.map(a=>({t:ammoLabel(a),d:J(low(ammoLabel(a)).includes(low(a.cartridge))?"":a.cartridge,isReload(a)?J(num(a.charge)?num(a.charge)+" gr":"",a.powder):"",a.lot?"Lot "+a.lot:""),x:[["Cartridge",a.cartridge],["Bullet",a.bullet],["Primer",a.primer],["Brass",a.brass],["Notes",a.notes]],go:()=>gear("ammo",()=>{ammoOpen=a.id;})})).sort(by));
+  add("comp","Components",Object.keys(CK).flatMap(k=>(comps[k]||[]).map(c=>({t:CK[k].label(c),d:J(CK[k].title,CK[k].detail(c)),x:[["Notes",c.notes],["Lot",c.lot]],go:()=>{compKind=k;compOpen=c.id;compReturn=compReturnAmmo=null;showTab("brass");renderComps();window.scrollTo(0,0);}}))).sort(by));
+  const nt=(x,w,go)=>{const v=w==="Gear notes"?gnText(x):x;return {t:w==="Gear notes"?gnTitle(x):noteTitle(x),d:J(w,x.updated?"changed "+fmtDate(new Date(x.updated).toLocaleDateString("en-CA")):""),u:x.updated||0,x:[["",v?v.body:""]],go};};
+  add("note","Notes",notes.map(x=>nt(x,"Reloading notes",()=>{noteOpen=x.id;showTab("rnotes");renderNotes();window.scrollTo(0,0);})).concat(gnotes.map(x=>nt(x,"Gear notes",()=>gear("notes",()=>{gnoteOpen=x.id;})))).sort((a,b)=>b.u-a.u));
+  const RG=(window.RB_TRAJ&&RB_TRAJ.rg&&RB_TRAJ.rg.list())||[];
+  add("rng","Ranges",RG.map(x=>({t:x.name||"Unnamed range",d:J((x.targets||[]).length+" target"+((x.targets||[]).length===1?"":"s")),x:[["Targets",(x.targets||[]).map(q=>[q.name,num(q.dist)>0?U.s("yd",num(q.dist),0):""].filter(Boolean).join(" ")).join(", ")],["Notes",x.notes]],go:()=>{RB_GEAR_RANGES(x.id);}})).sort(by));
+  add("gear","Optics, suppressors and other gear",[
+    ...scopes.map(x=>({t:scopeLabel(x),d:J(isDotSight(x)?"":"Optic",nickOf(x)?[x.mfr,x.model].filter(Boolean).join(" "):"",scopeSpec(x)),x:[ser(x),["On",rifles.filter(g=>g.scopeId===x.id).map(gunName).join(", ")],["Notes",x.notes]],go:()=>gear("scopes",()=>{scopeOpen=x.id;})})),
+    ...cans.map(x=>({t:canName(x),d:J("Suppressor",x.caliber),x:[ser(x),["Notes",x.notes]],go:()=>gear("cans",()=>{canOpen=x.id;})})),
+    ...parts.map(x=>({t:partName(x),d:J((KIND_WORD[x.kind]||"barrel").replace(/^./,c=>c.toUpperCase()),x.cartridge),x:[ser(x),["Notes",x.notes]],go:()=>gear("guns",()=>{partOpen=x.id;})})),
+    ...mags.map(x=>({t:magName(x),d:J("Magazine",magCarts(x).join(", "),x.where),x:[["For",(x.gunIds||[]).map(gun).filter(Boolean).join(", ")],["Notes",x.notes]],go:()=>gear("mags",()=>{magOpen=x.id;})})),
+    ...inv.map(x=>({t:invName(x),d:J("Inventory",x.cat,x.where),x:[ser(x),["Notes",x.notes]],go:()=>gear("inv",()=>{invOpen=x.id;})}))].sort(by));
+  return G;
+}
+function findOpen(){
+  let sh=$("findSheet");
+  if(!sh){sh=document.createElement("div");sh.id="findSheet";sh.className="infowrap findsheet";sh.dataset.sheet="";sh.hidden=true;
+    sh.innerHTML='<div class="infoback" data-sclose></div><div class="infosheet" role="dialog" aria-modal="true" aria-label="Search everything"><div class="findq">'+$("findBtn").querySelector("svg").outerHTML+'<input id="findQ" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Guns, loads, trips, ammo, notes" aria-label="Search everything"><button class="infox" type="button" data-sclose aria-label="Close">✕</button></div><div id="findList"></div><p class="sr" id="findSay" role="status"></p></div>';
+    document.body.appendChild(sh);const Q=sh.querySelector("#findQ"),B=sh.querySelector("#findList");
+    const low=s=>String(s==null?"":s).toLowerCase(),bare=s=>s.replace(/[^a-z0-9]/g,"");
+    const hit=(txt,w)=>{const b=bare(w);return txt.includes(w)||(b.length>2&&bare(txt).includes(b));};
+    // the words picked out where they're shown; one written another way (308 for .308) isn't marked
+    const mark=(s,W)=>{s=String(s);const l=low(s),R=[];W.forEach(w=>{let i=l.indexOf(w);while(i>=0&&w){R.push([i,i+w.length]);i=l.indexOf(w,i+w.length);}});if(!R.length||l.length!==s.length)return esc(s);R.sort((a,b)=>a[0]-b[0]);
+      let o="",at=0;R.forEach(([a,b])=>{if(b<=at)return;a=Math.max(a,at);o+=esc(s.slice(at,a))+"<mark>"+esc(s.slice(a,b))+"</mark>";at=b;});return o+esc(s.slice(at));};
+    const cut=(s,W)=>{s=String(s).replace(/\s+/g," ").trim();const l=low(s),i=Math.max(0,Math.min(...W.map(w=>{const k=l.indexOf(w);return k<0?1e9:k;})));if(s.length<110||i===1e9)return s.slice(0,110)+(s.length>110?"…":"");const a=i<40?0:s.indexOf(" ",i-36)+1;return (a?"…":"")+s.slice(a,a+110).trim()+(a+110<s.length?"…":"");};
+    let open={};
+    sh._draw=()=>{const W=low(Q.value).split(/\s+/).filter(Boolean),F=[];B.innerHTML="";
+      const wait=!tripsLoaded||!riflesLoaded?'<p class="note">Some of your lists are still loading.</p>':"";
+      if(!W.length){B.innerHTML='<p class="note">Type part of a name, a cartridge, a place, a date, a serial number or a word from your notes.</p>'+wait;$("findSay").textContent="";sh._F=F;return;}
+      sh._I.forEach(g=>{const L=[];g.L.forEach((o,n)=>{const a=low(o.t),b=low(o.d),x=low(o.h||"")+" "+o.x.map(q=>low(q[1])).join(" "),all=a+" "+b+" "+x;if(!W.every(w=>hit(all,w)))return;
+          L.push({o,n,s:W.every(w=>hit(a,w))?(a.startsWith(W[0])?3:2):W.every(w=>hit(a+" "+b,w))?1:0});});
+        if(L.length)F.push({g,L:L.sort((p,q)=>q.s-p.s||p.n-q.n),s:Math.max(...L.map(q=>q.s))});});
+      F.sort((a,b)=>Math.min(b.s,2)-Math.min(a.s,2)||sh._I.indexOf(a.g)-sh._I.indexOf(b.g));sh._F=F;const n=F.reduce((a,f)=>a+f.L.length,0);$("findSay").textContent=n?n+" found":"Nothing found";
+      B.innerHTML=(F.length?F.map((f,i)=>{const L=open[f.g.k]||f.L.length===FIND_MAX+1?f.L:f.L.slice(0,FIND_MAX);
+        return '<h3>'+f.g.h+(f.L.length>1?' <span class="note">'+f.L.length+'</span>':'')+'</h3><div class="cartgroup">'+L.map((q,j)=>{const o=q.o,seen=low(o.t+" "+o.d+" "+(o.h||"")),miss=W.filter(w=>!hit(seen,w)),x=miss.length?o.x.filter(e=>miss.some(w=>hit(low(e[1]),w))):[];
+          return '<button class="loaditem" type="button" data-fd="'+i+':'+j+'"><span class="t">'+mark(o.t,W)+'</span>'+(o.d?'<span class="d">'+mark(o.d,W)+'</span>':'')+x.slice(0,2).map(e=>'<span class="fdx">'+(e[0]?esc(e[0])+': ':'')+mark(cut(e[1],miss),miss)+'</span>').join("")+'</button>';}).join("")+'</div>'+
+          (L.length<f.L.length?'<button class="linkbtn" type="button" data-fdall="'+f.g.k+'">Show all '+f.L.length+'</button>':'');}).join(""):'<p class="note">Nothing matches that. Try fewer words.</p>')+wait;};
+    sh._new=()=>{open={};sh._I=findItems();};
+    const go=b=>{const [i,j]=b.dataset.fd.split(":"),o=sh._F[+i].L[+j].o;RB_SHEET.close(sh);sh._F=sh._I=[];o.go();};
+    B.addEventListener("click",e=>{const b=e.target.closest("[data-fd]"),a=e.target.closest("[data-fdall]");if(b)go(b);else if(a){open[a.dataset.fdall]=1;const k=a.parentElement.querySelectorAll("[data-fd]").length;sh._draw();const n=B.querySelectorAll("[data-fd]")[k];if(n&&matchMedia("(pointer:fine)").matches)n.focus({preventScroll:true});}});
+    Q.addEventListener("input",()=>{open={};sh._draw();sh.querySelector(".infosheet").scrollTop=0;});
+    // Down and Up go through the results, Enter opens the first
+    sh.addEventListener("keydown",e=>{const L=[...B.querySelectorAll("[data-fd]")],i=L.indexOf(document.activeElement);
+      if(e.key==="Enter"&&document.activeElement===Q){e.preventDefault();if(L[0])go(L[0]);}
+      else if(e.key==="ArrowDown"&&L.length){e.preventDefault();L[Math.min(i+1,L.length-1)].focus();}else if(e.key==="ArrowUp"&&i>=0){e.preventDefault();(i?L[i-1]:Q).focus();}});}
+  sh._new();sh.querySelector("#findQ").value="";sh._draw();RB_SHEET.open(sh,"#findQ");sh.querySelector("#findQ").focus(); // right away: an iPhone brings up its keyboard only during the tap
+}
+$("findBtn").addEventListener("click",findOpen);
+// / opens it too, when you're not typing and nothing else is open
+document.addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;const a=document.activeElement,b=$("findBtn");if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)||!b.getClientRects().length||[...document.querySelectorAll('[role="dialog"]')].some(d=>d.getClientRects().length))return;e.preventDefault();findOpen();});
 /* A new account's first screen (2.56.25): three steps in place of Home, until there's a range trip or a load of your own, or it's skipped.
    RB_START says whether it's on (saved with the account) and whether the beta notice has been read. A step counts as done from what's
    there, not from what was tapped. Picking for a range trip (homePick) uses the usual Home. */
