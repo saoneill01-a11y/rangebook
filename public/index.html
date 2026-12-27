@@ -2438,10 +2438,10 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Velocity by charge</h3>
       <p>Once two or more groups have charges and shots, the <b>Velocity by charge</b> chart plots average speed for each charge, with a bar showing ± one SD. Look for a flat spot, where adding powder barely changes the speed: small differences in your charges matter less there. With four or more charges, <b>Flattest</b> marks the three in a row that changed the least (see <b>Could a flat spot be luck?</b> below). Under the chart, the fps gained per grain between each step is listed. The dashed red line is your max charge. Groups with a size also get a purple diamond showing their MOA on the right-hand scale, so you can see which charge shot tightest.</p>
       <h3>Impact height by charge</h3>
-      <p>Once you've measured the targets for two or more charges, with the aim point marked on each, the <b>Impact height by charge</b> chart shows how far above or below the aim point each group's center hit. The bar runs from the highest shot to the lowest. Look for charges in a row at about the same height: small changes in powder don't move the bullet up or down much there. With four or more charges, <b>Flattest</b> marks the three in a row that changed the least. If the height climbs steadily the whole way, it says no flat spot stands out. It leaves out any charge over your max or with pressure signs, and never skips over a charge with no height.</p>
+      <p>Once you've measured the targets for two or more charges, with the aim point marked on each, the <b>Impact height by charge</b> chart shows how far above or below the aim point each group's center hit. The bar runs from the highest shot to the lowest. Look for charges in a row at about the same height: small changes in powder don't move the bullet up or down much there. With four or more charges, <b>Flattest</b> marks the three in a row that changed the least. If the height climbs steadily the whole way, it says <b>No flat spot</b>. It leaves out any charge over your max or with pressure signs, and never skips over a charge with no height.</p>
       <p>Use the same aim point and the same hold for every charge, and don't adjust the scope partway through, or the heights won't compare. It's easier to see at longer distances. If the charges were shot at different distances, the chart switches to MOA.</p>
       <h3>Could a flat spot be luck?</h3>
-      <p>Often, yes. With a few shots per charge, each average can be off by enough to make a flat spot that isn't there. So both charts compare yours with a load that has none: one that climbs steadily, with shots as spread out as yours and as many of them. If that looks as flat as yours more than 1 time in 20, the box is dashed and it says <b>Could be luck</b>. If not, the box is shaded and it says <b>Probably not luck</b>.</p>
+      <p>The line under each chart always says what it found, or that there are too few charges to tell. When there's a flat spot, it says whether that could be luck. Often, it could. With a few shots per charge, each average can be off by enough to make a flat spot that isn't there. So both charts compare yours with a load that has none: one that climbs steadily, with shots as spread out as yours and as many of them. If that looks as flat as yours more than 1 time in 20, the box is dashed and it says <b>Could be luck</b>. If not, the box is shaded and it says <b>Probably not luck</b>.</p>
       <p>More shots help most. With 3 per charge, even a real flat spot usually says Could be luck; with 10, a real one usually shows. If both charts mark the same charges, that's a good sign too. It counts all the shots you've entered, so take out a bad chronograph reading first.</p>
       <h3>Pressure signs</h3>
       <p>Each group in a ladder has a <b>Pressure signs</b> line (it lists any you've noted); tap it, then tap any you saw on that charge's cases or bolt (flat or cratered primers, ejector marks, a heavy bolt lift, sticky extraction, loose primer pockets), and enter case head expansion if you measure it. A charge with any of them gets a <b>!</b> triangle on the <b>Velocity by charge</b> chart and a <b>pressure signs</b> tag in the Summary, and they're listed in the Excel and PDF exports. This is a notebook, not a pressure gauge: pressure can be dangerous with no visible signs at all, so always stay within your load manual.</p>
@@ -14969,7 +14969,7 @@ function drawChargeChart(){
   s+='</svg><p class="note">Dots: average velocity. Bars: ± 1 SD.'+(anyP?' ! = pressure signs.':'')+(moaPts.length?' Diamonds: group MOA.':'')+'</p>';
   box.innerHTML=s;
   if(stepsBox){
-    let t=FQ.best?'<p class="flatsay">'+flatLine(FQ)+'</p><span>Flattest 3 in a row <b>'+esc(FQ.best.a+" to "+FQ.best.b+" gr · within "+U.s("fps",FQ.best.d,0))+'</b></span>':FQ.none?'<span>No flat spot stands out</span>':'';
+    let t='<p class="flatsay">'+flatLine(FQ)+'</p>'+(FQ.best?'<span>Flattest 3 in a row <b>'+esc(FQ.best.a+" to "+FQ.best.b+" gr · within "+U.s("fps",FQ.best.d,0))+'</b></span>':'');
     if(moaPts.length){const b=moaPts.reduce((a,q)=>q.v<a.v?q:a);t+='<span>Tightest group <b>'+esc(gName(b.o.g,b.o.i))+' · '+b.v.toFixed(2)+' MOA</b></span>';}
     for(let k=1;k<byC.length;k++){const d=(byC[k].avg-byC[k-1].avg)/(byC[k].c-byC[k-1].c);t+='<span>'+esc(byC[k-1].c)+'→'+esc(byC[k].c)+' gr <b>'+(d>=0?'+':'')+Math.round(U.to("fps",d))+' '+U.u("fps")+'/gr</b></span>';}
     stepsBox.innerHTML=t;
@@ -14994,25 +14994,31 @@ function groupHeights(g){
    and three in a row must change at most half of what the same climb would if it were steady (a straight line has no flat spot).
    luck: the share of made-up ladders that climb steadily, with this spread and as many shots, that look at least as flat somewhere. */
 function flatSpot(a,sd){
-  const q=a.filter(o=>o.ok);if(q.length<4)return {best:null,none:false,luck:null};
+  const q=a.filter(o=>o.ok);if(q.length<4)return {best:null,why:"few",n:q.length,of:a.length,luck:null};
   const find=y=>{let b=null,lo=Infinity,hi=-Infinity;for(let k=0;k<a.length;k++){if(!a[k].ok)continue;lo=Math.min(lo,y[k]);hi=Math.max(hi,y[k]);
       if(k+2<a.length&&a[k+1].ok&&a[k+2].ok){const d=Math.max(y[k],y[k+1],y[k+2])-Math.min(y[k],y[k+1],y[k+2]);if(!b||d<b.d-1e-9)b={d,k};}}
     if(!b)return null;const even=(hi-lo)*(a[b.k+2].c-a[b.k].c)/(q[q.length-1].c-q[0].c);return {d:b.d,k:b.k,r:even>0?b.d/even:1};};
-  const f=find(a.map(o=>o.y));if(!f)return {best:null,none:false,luck:null};
-  if(f.r>.5)return {best:null,none:true,luck:null};
+  const f=find(a.map(o=>o.y));if(!f)return {best:null,why:"gap",luck:null};
+  if(f.r>.5)return {best:null,why:"none",luck:null};
   let luck=null;
   if(sd!=null&&q.every(o=>o.v>0)){
     let w=0,mx=0,my=0;q.forEach(o=>{const n=1/o.v;w+=n;mx+=n*o.c;my+=n*o.y;});mx/=w;my/=w;let sxy=0,sxx=0;q.forEach(o=>{const n=1/o.v;sxy+=n*(o.c-mx)*(o.y-my);sxx+=n*(o.c-mx)*(o.c-mx);});
     let z=7;const R=()=>{z=z+0x6D2B79F5|0;let u=Math.imul(z^z>>>15,1|z);u=u+Math.imul(u^u>>>7,61|u)^u;return ((u^u>>>14)>>>0)/4294967296;}; // the same every time, so the number doesn't jump about
     const b=sxy/sxx,N=2000,y=[];let hit=0;for(let i=0;i<N;i++){for(let k=0;k<a.length;k++)if(a[k].ok)y[k]=b*(a[k].c-mx)+sd*Math.sqrt(a[k].v)*Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());if(find(y).r<=f.r+1e-9)hit++;}
     luck=hit/N;}
-  return {best:{d:f.d,a:a[f.k].c,b:a[f.k+2].c},none:false,luck};
+  return {best:{d:f.d,a:a[f.k].c,b:a[f.k+2].c},luck};
 }
 const FLAT_SURE=.05; // luck alone does it less often than this: probably real
 // how one shot strays from its group's center, over all the groups; null with fewer than 4 shots to go on
 function spreadOf(S){let ss=0,df=0;S.forEach(a=>{if(a.length<2)return;const m=a.reduce((q,v)=>q+v,0)/a.length;a.forEach(v=>{ss+=(v-m)*(v-m);});df+=a.length-1;});return df>=4?Math.sqrt(ss/df):null;}
 const flatMaybe=Q=>!(Q.luck!=null&&Q.luck<=FLAT_SURE);
-function flatLine(Q){if(!Q.best)return "";const p=Q.luck,again=" Shoot these again before you trust it.";
+// what the chart found, always there under it (2.56.35: with no flat spot, or too few charges, it said little or nothing). hgt: the height chart
+function flatLine(Q,hgt){
+  if(!Q.best){const here=relComb[openId]&&(loads.get(openId).ladders||[]).length>1||!shownLadder(loads.get(openId))&&(loads.get(openId).ladders||[]).length!==1?"there "+(Q.n===1?"is":"are")+" "+(Q.n||"none")+" here":"this ladder has "+(Q.n||"none");
+    return Q.why==="few"?"<b>Too few charges to tell.</b> It takes four"+(Q.of>Q.n?" that "+(hgt?"have a height and ":"")+"aren't over your max or marked with pressure signs":"")+" to look for a flat spot, and "+here+"."
+      :Q.why==="gap"?"<b>Can't tell.</b> There aren't three in a row to compare: a charge between them is over your max"+(hgt?", has pressure signs or has no height":" or has pressure signs")+"."
+      :"<b>No flat spot.</b> No three charges in a row stand out from a steady climb.";}
+  const p=Q.luck,again=" Shoot these again before you trust it.";
   if(p==null)return "<b>Could be luck.</b> There aren't enough shots here to tell."+again;
   const often=p<.01?"less than 1 time in 100":p<.095?"about 1 time in "+Math.round(1/p):p<.95?"about "+Math.max(1,Math.round(p*10))+" time"+(Math.round(p*10)>1?"s":"")+" in 10":"nearly every time";
   return (flatMaybe(Q)?"<b>Could be luck.</b>":"<b>Probably not luck.</b>")+" With shots this spread out, a steady climb looks this flat "+often+"."+(flatMaybe(Q)?again:"");}
@@ -15034,8 +15040,8 @@ function heightData(L){
   const byC=tested.map(c=>{const q=pts.filter(o=>o.c===c);return {c,y:q.length?q.reduce((a,o)=>a+o.y,0)/q.length:null,ok:q.length>0&&!(mx>0&&c>mx)&&!G.some(o=>o.g.charge===c&&(o.g._src||[o.g]).some(g=>pressList(g).length))};});
   const shots=G.flatMap(o=>(o.g._src||[o.g]).filter(g=>num(g.poaY)!=null&&(!moa||num(g.distance)>0)).map(g=>({c:o.g.charge,a:(groupHeights(g)||[]).map(v=>at(g,v)),n:(g.shots||[]).filter(x=>Number(x)>0).length})));
   byC.forEach(o=>{const q=shots.filter(s=>s.c===o.c),n=q.map(s=>s.a.length||s.n);o.v=n.length&&n.every(v=>v>0)?n.reduce((p,v)=>p+1/v,0)/n.length/n.length:null;});
-  const {best,none,luck}=flatSpot(byC,spreadOf(shots.map(s=>s.a)));
-  return {pts,miss,best,none,luck,moa,dist:moa?null:D[0]||null,byC:byC.filter(o=>o.y!=null),charges:tested};
+  const FS=flatSpot(byC,spreadOf(shots.map(s=>s.a)));
+  return {pts,miss,...FS,moa,dist:moa?null:D[0]||null,byC:byC.filter(o=>o.y!=null),charges:tested};
 }
 function drawHeightChart(){
   const L=loads.get(openId),box=$("heightChart"),sb=$("heightStats"),sec=$("secHeights");if(!L||!box||!sb||!sec)return;
@@ -15074,7 +15080,7 @@ function drawHeightChart(){
   const bars=pts.some(o=>o.lo!=null),anyP=pts.some(o=>o.press.length);
   box.innerHTML=s+tx+'</svg><p class="note">Dots: the group\'s center, above or below your aim point.'+(bars?' Bars: highest to lowest shot.':'')+(anyP?' ! = pressure signs.':'')+(Q.moa?' In MOA, because these were shot at different distances.':'')+missT+'</p>';
   const d=byC[byC.length-1].y-byC[0].y,at=Q.dist?" at "+U.s("yd",Q.dist,0):"";
-  sb.innerHTML=(best?'<p class="flatsay">'+flatLine(Q)+'</p>':'')+(best?'<span>Flattest 3 in a row <b>'+esc(best.a+" to "+best.b+" gr · within "+txt(best.d)+at)+'</b></span>':Q.none?'<span>No flat spot stands out</span>':'')+'<span>Lowest to highest charge <b>'+(d>0?"+":"")+esc(txt(d))+'</b></span>';
+  sb.innerHTML='<p class="flatsay">'+flatLine(Q,true)+'</p>'+(best?'<span>Flattest 3 in a row <b>'+esc(best.a+" to "+best.b+" gr · within "+txt(best.d)+at)+'</b></span>':'')+'<span>Lowest to highest charge <b>'+(d>0?"+":"")+esc(txt(d))+'</b></span>';
 }
 
 function drawShotChart(){
