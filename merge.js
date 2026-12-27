@@ -10,7 +10,8 @@
    Lists of things with an id (loads, guns, trips, shots...) are matched by id, so adding, editing or
    deleting one item doesn't touch the others. Other lists and plain values are compared as a whole.
 
-   The same path scheme is copied in public/index.html (rbDiffPaths) for the offline queue; keep them in step. */
+   The same path scheme is copied in public/index.html (rbDiffPaths) for the offline queue, and so is fingerprint (rbPrint);
+   keep them in step. */
 "use strict";
 
 const SEP = "\u001f";
@@ -127,6 +128,92 @@ function merge3(opts) {
   return go(opts.base, opts.seen, opts.mine, opts.theirs, "");
 }
 
+/* Saving only what changed (2.56.29). A page used to send the whole document twice for each edit, what it is now and what it
+   started from: 676 KB for one shot on a long list of range trips. Now it sends just the places that differ (rbParts in
+   public/index.html):
+     c: [{p: path, b: what was there, m: what is there now}]   (no b: added; no m: removed)
+     o: [{p: path of a list, ids: its ids in this device's order}]   (only for lists where that changed)
+   A path is a list of keys, with an item of an id list as [id]. fromParts puts the rest in from what the server has: anything
+   the page didn't change comes out the same in both versions, and merge3 keeps the server's for those anyway. So merging the two
+   gives what merging the whole documents would. It returns null when a place isn't there any more (its item was deleted on
+   another device, say) or anything doesn't add up, and the page then sends all of it. */
+function fingerprint(x) {
+  const w = (v) => {
+    if (v === null || typeof v !== "object") return v === undefined ? "null" : JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(w).join(",") + "]";
+    return "{" + Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ":" + w(v[k])).join(",") + "}";
+  };
+  const s = w(x);
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return s.length + "." + (b >>> 0).toString(36) + "." + (a >>> 0).toString(36);
+}
+const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+function fromParts(theirs, parts) {
+  if (!plain(theirs) || !plain(parts) || !Array.isArray(parts.c) || !Array.isArray(parts.o)) return null;
+  const NO = {}, node = () => ({ leaf: null, keys: new Map(), ids: new Map(), ord: null }), root = node();
+  const at = (p) => {
+    if (!Array.isArray(p) || p.length > 200) throw NO;
+    let n = root;
+    for (const k of p) {
+      const item = Array.isArray(k), key = item ? k[0] : k;
+      if (typeof key !== "string" || (item && k.length !== 1) || (!item && key === "__proto__")) throw NO;
+      const m = item ? n.ids : n.keys;
+      if (!m.has(key)) m.set(key, node());
+      n = m.get(key);
+    }
+    return n;
+  };
+  // [what this device started from, what it has now] at one place
+  const go = (n, t) => {
+    const inside = n.keys.size + n.ids.size > 0 || n.ord;
+    if (n.leaf) { if (inside) throw NO; return [own(n.leaf, "b"), own(n.leaf, "m")]; }
+    if (n.ids.size || n.ord) {
+      if (n.keys.size || !idList(t)) throw NO;
+      const T = byId(t), B = [], M = [], listed = new Set(n.ord || []);
+      for (const id of n.ord || T.keys()) {
+        const kid = n.ids.get(id);
+        if (kid) {
+          if (!kid.leaf && !T.has(id)) throw NO; // changed here, deleted on another device: that needs the whole item
+          const [b, m] = go(kid, T.get(id));
+          if (m === undefined && n.ord) throw NO;
+          if (b !== undefined) B.push(b);
+          if (m !== undefined) M.push(m);
+        } else if (T.has(id)) { B.push(T.get(id)); M.push(T.get(id)); }
+      }
+      for (const [id, kid] of n.ids) {
+        if (n.ord ? listed.has(id) : T.has(id)) continue;
+        if (!n.ord || !kid.leaf || own(kid.leaf, "m") !== undefined) throw NO;
+        if (own(kid.leaf, "b") !== undefined) B.push(kid.leaf.b);
+      }
+      // the list was put in another order here: what it started from can't look the same, or merge3 would take it as unchanged
+      if (n.ord) { const pos = new Map([...T.keys()].map((id, i) => [id, i])), i = (x) => (pos.has(String(x.id)) ? pos.get(String(x.id)) : T.size); B.sort((x, y) => i(x) - i(y)); }
+      return [B, M];
+    }
+    if (!plain(t)) throw NO;
+    const B = { ...t }, M = { ...t };
+    for (const [k, kid] of n.keys) {
+      const [b, m] = go(kid, own(t, k));
+      if (b === undefined) delete B[k]; else B[k] = b;
+      if (m === undefined) delete M[k]; else M[k] = m;
+    }
+    return [B, M];
+  };
+  try {
+    for (const x of parts.c) { if (!plain(x) || !Array.isArray(x.p) || !x.p.length) return null; const n = at(x.p); if (n.leaf) return null; n.leaf = x; }
+    for (const x of parts.o) {
+      if (!plain(x) || !Array.isArray(x.ids) || x.ids.some((i) => typeof i !== "string") || new Set(x.ids).size !== x.ids.length) return null;
+      const n = at(x.p); if (n.ord) return null; n.ord = x.ids;
+    }
+    const [base, mine] = go(root, theirs);
+    // the server still has exactly what this device started from: then what was put together has to be exactly what's on its screen
+    if (parts.hb === fingerprint(theirs) && parts.hm !== fingerprint(mine)) return null;
+    return { base, mine };
+  } catch (e) { if (e === NO) return null; throw e; }
+}
+
 /* The ids inside saved or imported data ("id", and links like "ladderId" or "gunIds") are made by the app: letters, digits,
    dashes and underscores. One with anything else (quotes, angle brackets, spaces) didn't come from Range Book, and could be
    an attempt to run code on the page of whoever opens it (2.55.82). Returns true if there is one. */
@@ -142,4 +229,4 @@ function badIds(o) {
   return false;
 }
 
-module.exports = { SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };
+module.exports = { fingerprint, fromParts, SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };

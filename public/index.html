@@ -17270,6 +17270,36 @@ function rbDiffPaths(a,b,p="",out=[]){if(rbEq(a,b))return out;
   if(rbPlain(a)&&rbPlain(b)){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))rbDiffPaths(a[k],b[k],p+RB_SEP+k,out);return out;}
   if(rbIdList(a)&&rbIdList(b)&&(a.length||b.length)){const A=rbById(a),B=rbById(b);for(const k of new Set([...A.keys(),...B.keys()]))rbDiffPaths(A.get(k),B.get(k),p+RB_SEP+"#"+k,out);return out;}
   out.push(p);return out;}
+/* Saving only what changed (2.56.29): the places where what's on screen (m) differs from the version it started from (b), instead
+   of both whole documents. The server fills in the rest from what it has (fromParts in merge.js, which says how it's written).
+   rbPrint is fingerprint in merge.js: with it the server can tell that what it put together is what's on this screen. */
+function rbParts(a,b){const c=[],o=[];
+  const go=(a,b,p)=>{if(rbEq(a,b))return;
+    if(rbPlain(a)&&rbPlain(b)){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))go(a[k],b[k],p.concat(k));return;}
+    if(rbIdList(a)&&rbIdList(b)&&(a.length||b.length)){const A=rbById(a),B=rbById(b),ids=[...B.keys()];if(JSON.stringify([...A.keys()])!==JSON.stringify(ids))o.push({p,ids});
+      for(const k of new Set([...A.keys(),...ids]))go(A.get(k),B.get(k),p.concat([[k]]));return;}
+    c.push({p,b:a,m:b});};
+  go(a,b,[]);return {c,o};}
+function rbPrint(x){const w=v=>{if(v===null||typeof v!=="object")return v===undefined?"null":JSON.stringify(v);if(Array.isArray(v))return "["+v.map(w).join(",")+"]";
+    return "{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+w(v[k])).join(",")+"}";};
+  const s=w(x);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return s.length+"."+(b>>>0).toString(36)+"."+(a>>>0).toString(36);}
+// a save as only its changes, or null when all of it is as good: something small, new, or changed nearly everywhere
+function slimBody(wire,whole){if(whole.length<3000||!rbPlain(wire.base)||!rbPlain(wire.data))return null;
+  const data=JSON.parse(JSON.stringify(wire.data)),P=rbParts(wire.base,data);if(P.c.some(x=>!x.p.length))return null;
+  const {base,data:_,...rest}=wire,s=JSON.stringify(Object.assign(rest,{parts:Object.assign(P,{hb:rbPrint(base),hm:rbPrint(data)})}));
+  return s.length<whole.length*.7?s:null;}
+/* Every save goes through here (init.body: all of it, as text). The changes go as a PATCH, which a Range Book from before this
+   version answers with "not found"; whatever the reason they weren't taken, all of it goes right after, as before, and that answer
+   counts. Not when nobody's signed in or the server isn't up to it right now: the save waits, whichever way it was sent. */
+let NOSLIM=false;
+async function fetchSave(url,init,wire){
+  if(init.method==="PUT"&&!NOSLIM&&!window.GUEST&&MERGE_RE.test(url)&&wire&&wire.base!==undefined){let s=null;try{s=slimBody(wire,init.body);}catch(e){}
+    if(s){const r=await fetch(url,Object.assign({},init,{method:"PATCH",body:s}));
+      if(r.ok||r.status===401||WAIT_ST.has(r.status)||(r.status>=520&&r.status<=530))return r;
+      if(r.status===404||r.status===405||r.status===501)NOSLIM=true;}}
+  const t0=Date.now(),r=await fetch(url,init);r.rbT=t0;return r;}
 let VERS=null,versT=null;
 async function versAll(){if(!VERS){const v=await OFF.get("rb-vers");if(!VERS)VERS=rbPlain(v)?v:{};}return VERS;}
 async function verOf(url){const all=await versAll();return all[url]||(all[url]={});}
@@ -17401,7 +17431,7 @@ async function flushQueue(force){
       const wire=e.method==="PUT"?await wireBody(url,e.body,{t:clockFix(e.t),times:clockFixAll(e.times)}):e.body;
       // no answer in a minute, or far too long for its size: let go of it and try again (sending it twice does no harm) (2.56.0)
       const out=wire===undefined?undefined:JSON.stringify(wire),AC=new AbortController(),lim=setTimeout(()=>AC.abort(),60000+(out?out.length/2:0));let j=null;
-      try{if(e.who!==window.RB_UID)break;r=await fetch(url,{method:e.method,credentials:"same-origin",signal:AC.signal,headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H(),onceH(e.method,e.body)),body:out});
+      try{if(e.who!==window.RB_UID)break;r=await fetchSave(url,{method:e.method,credentials:"same-origin",signal:AC.signal,headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H(),onceH(e.method,e.body)),body:out},wire);
         try{j=await r.json();}catch(x){if(AC.signal.aborted)throw x;}}
       catch(err){lastState="offline";if(AC.signal.aborted)waitABit();break;}
       finally{clearTimeout(lim);}
@@ -17521,7 +17551,7 @@ const API={
     // a save with no answer in a minute, or far too long for its size, joins the line and is sent again (only ones that can be sent twice)
     const out=wire===undefined?undefined:JSON.stringify(wire),AC=X?X.ac:queueable&&(upload||method!=="POST")?new AbortController():null,lim=AC&&!X?setTimeout(()=>AC.abort(),60000+(out?out.length/2:0)):null;
     try{const t0=Date.now();
-      r=await fetch(url,{method,credentials:"same-origin",...(AC?{signal:AC.signal}:{}),headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H(),onceH(method,body),tag?{"If-None-Match":tag}:{}),body:out});if(X)X.live=Date.now();clockSee(r,t0);
+      r=await fetchSave(url,{method,credentials:"same-origin",...(AC?{signal:AC.signal}:{}),headers:Object.assign({"Content-Type":"application/json","X-Requested-With":"rangebook"},RB_H(),onceH(method,body),tag?{"If-None-Match":tag}:{}),body:out},wire);if(X)X.live=Date.now();clockSee(r,r.rbT||t0);
       // the start of an answer isn't all of it: on a bad signal it can still stop halfway
       if(soon&&r.status!==304&&r.ok){let tx="";if(X&&r.body&&r.body.getReader){const R=r.body.getReader(),D=new TextDecoder();for(;;){const {done,value}=await R.read();if(done)break;X.live=Date.now();tx+=D.decode(value,{stream:true});}tx+=D.decode();}else tx=await r.text();
         had=undefined;try{had=JSON.parse(tx);}catch(x){had=null;}}

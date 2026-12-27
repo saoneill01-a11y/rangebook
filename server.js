@@ -588,12 +588,14 @@ function send(res, status, body, headers = {}) {
   /* account data (2.56.0): sent compressed, about a tenth of the size, and with a tag for exactly this answer. A device that still
      has it sends the tag back, and gets "nothing changed" (304) in place of all of it: a weak signal is slow at this, not the server. */
   const req = res.req;
+  const zip = data !== body && data.length > 1400 && req && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""));
   if (status === 200 && req && req.method === "GET" && data !== body && data.length > 200) {
     const tag = crypto.createHash("sha1").update(data).digest("base64url").slice(0, 22), had = String(req.headers["if-none-match"] || "");
     headers = { ETag: `W/"${tag}"`, Vary: "Accept-Encoding", ...headers };
     if (had.includes(`"${tag}"`)) { res.writeHead(304, { "Cache-Control": "no-store", ...headers }); return res.end(); }
-    if (data.length > 1400 && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) { data = zlib.gzipSync(data, { level: 5 }); headers["Content-Encoding"] = "gzip"; }
-  }
+    if (zip) { data = zlib.gzipSync(data, { level: 5 }); headers["Content-Encoding"] = "gzip"; }
+  } else if (status === 200 && zip && (req.method === "PUT" || req.method === "PATCH")) { // a save's answer can have the whole merged document in it (2.56.29)
+    data = zlib.gzipSync(data, { level: 5 }); headers = { Vary: "Accept-Encoding", ...headers, "Content-Encoding": "gzip" }; }
   res.writeHead(status, { "Content-Type": typeof body === "object" && !Buffer.isBuffer(body) ? "application/json; charset=utf-8" : "text/plain; charset=utf-8", "Cache-Control": "no-store", ...headers });
   res.end(data);
 }
@@ -732,6 +734,10 @@ function putTimes(uid, key, times) {
   for (const k of Object.keys(times)) if (!(Number(times[k]) > old)) delete times[k];
   q("INSERT INTO edit_times(user_id,key,times) VALUES(?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET times=excluded.times").run(uid, key, JSON.stringify(times));
 }
+/* a PATCH brings only what changed (2.56.29): the same as a PUT with the rest filled in from what the server has. null when that
+   can't be done here; the answer is then 409 with whole: true, and the page sends all of it. */
+const wholeBody = (body, theirs) => { const { parts, ...rest } = body, w = MERGE.fromParts(theirs, parts); return w && { ...rest, seen: undefined, data: w.mine, base: w.base, hm: String(parts.hm) }; };
+const sendWhole = (res) => send(res, 409, { whole: true, error: "Range Book needs all of that to save it." });
 // what to save for a PUT: this device's version merged with what the server has now
 function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   let mine = body.data ?? null; const at = now();
@@ -746,7 +752,7 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   const st = getTimes(uid, timesKey);
   let data = mine;
   if (body.base !== undefined && theirs != null && mine != null)
-    { const stAt = MERGE.timeIndex(st); data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: "seen" in body, mine, theirs, tMine, tTheirs: (p) => stAt(p, theirsAt || 0) }); }
+    { const stAt = MERGE.timeIndex(st); data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: body.seen !== undefined, mine, theirs, tMine, tTheirs: (p) => stAt(p, theirsAt || 0) }); }
   /* never let one save drop most of a list (2.43.26, widened 2.55.80): a device whose lists didn't load (or a stale copy)
      would otherwise delete everything the server compares against. The app says what somebody really deleted (gone: {list:
      [ids]}), or that a list is meant to lose a lot (clear: [list], like deleting a profile with all its range trips). When
@@ -766,7 +772,7 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   if (kept.length) console.warn(` Kept ${kept.join(", ")} in ${timesKey} for user ${uid}: a save would have dropped most of ${kept.length === 1 ? "it" : "them"}.`);
   const changed = MERGE.diffPaths(theirs, data);
   if (changed.length) { for (const p of changed) st[p] = tMine(p); putTimes(uid, timesKey, st); }
-  return { data, merged: !MERGE.eq(data, sent), kept };
+  return { data, merged: body.hm !== undefined ? MERGE.fingerprint(data) !== body.hm : !MERGE.eq(data, sent), kept };
 }
 const plainObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 function putDoc(uid, key, data) {
@@ -1179,9 +1185,10 @@ async function api(req, res, url) {
   let m = /^\/api\/doc\/(calc|brass|rifles|components|prefs|trips|ammo|notes|training|testing)$/.exec(p);
   if (m) {
     if (method === "GET") return send(res, 200, { data: getDoc(user.id, m[1]) });
-    if (method === "PUT") {
-      const body = await readJson(req, 8 * 1024 * 1024), row = getDocRow(user.id, m[1]);
+    if (method === "PUT" || method === "PATCH") {
+      let body = await readJson(req, 8 * 1024 * 1024); const row = getDocRow(user.id, m[1]);
       textRoom(req, user);
+      delete body.hm; if (method === "PATCH" && !(body = wholeBody(body, row ? row.data : null))) return sendWhole(res);
       const r = mergeSave(user.id, "doc:" + m[1], body, row ? row.data : null, row ? row.at : 0);
       TRASH.saveDoc(user.id, m[1], row ? row.data : null, r.data);
       // merged with another device's changes: the result goes back, for this device's offline copy (2.55.82)
@@ -1215,12 +1222,13 @@ async function api(req, res, url) {
     const id = m[1];
     if (!ID_RE.test(id)) throw new HttpError(400, "Bad load id.");
     const row = q("SELECT owner_id, data, updated_at FROM loads WHERE id=?").get(id);
-    if (method === "PUT") {
-      const body = await readJson(req, 8 * 1024 * 1024);
-      if (!body.data || typeof body.data !== "object") throw new HttpError(400, "Missing load data.");
+    if (method === "PUT" || method === "PATCH") {
+      let body = await readJson(req, 8 * 1024 * 1024);
+      if (method === "PUT" && (!body.data || typeof body.data !== "object")) throw new HttpError(400, "Missing load data.");
       if (row && row.owner_id !== user.id) throw new HttpError(403, "Only the owner can change this load.");
       textRoom(req, user);
       let theirs = null;if (row) { try { theirs = JSON.parse(row.data); } catch {} }
+      delete body.hm; if (method === "PATCH" && !(body = wholeBody(body, theirs))) return sendWhole(res);
       const r = mergeSave(user.id, "load:" + id, body, theirs, row ? row.updated_at : 0);
       const t = now();
       TRASH.saveLoad(user.id, id, row ? theirs || {} : null, r.data, () => {
