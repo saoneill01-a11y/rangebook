@@ -210,6 +210,8 @@ if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "accepted_terms"
 if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "quota_mb")) db.exec("ALTER TABLE users ADD COLUMN quota_mb INTEGER");
 // a nickname each person can choose (2.51): what everyone else here sees on things they share; blank uses their name
 if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "nickname")) db.exec("ALTER TABLE users ADD COLUMN nickname TEXT");
+// when they last downloaded their own backup (2.56.34), for the line at the top of Account
+if (!q("PRAGMA table_info(users)").all().some((c) => c.name === "backup_at")) db.exec("ALTER TABLE users ADD COLUMN backup_at INTEGER");
 /* each sign-in's device and when it was last used (2.56.11), for Account › Signed-in devices. signed_out holds the ones signed
    out from another device, until their cookie would have run out: the page there clears its offline copy when it hears so. */
 { const have = new Set(q("PRAGMA table_info(sessions)").all().map((c) => c.name));
@@ -635,7 +637,7 @@ function photoId(user, want) {
 const pubName = (r) => (r && ((r.nickname || "").trim() || r.display_name || r.username)) || "";
 const cleanNick = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
 const publicUser = (u) => ({ id: u.id, username: u.username, name: u.display_name || u.username, nickname: (u.nickname || "").trim(), isAdmin: !!u.is_admin, isSuper: !!u.is_admin && isSuper(u), trashDays: TRASH.days(), mustChange: !!u.must_change, acceptedTerms: !!u.accepted_terms,
-  email: u.email || "", ...(HOSTED ? { hosted: true, emailVerified: !!u.email_verified || !!u.is_admin || !!u.free_account, account: HOSTED_KIT.accountState(u, HCFG) } : {}) });
+  email: u.email || "", backupAt: u.backup_at || null, ...(HOSTED ? { hosted: true, emailVerified: !!u.email_verified || !!u.is_admin || !!u.free_account, account: HOSTED_KIT.accountState(u, HCFG) } : {}) });
 
 const SECURITY_HEADERS = {
   // the hosted server is only ever reached over https, so browsers can go straight there for a year (2.56.32). Not on people's
@@ -826,7 +828,7 @@ function sendGunExport(res, uid, kind, serials) {
 }
 let BK = null; // backups and imports (backup.js), set up once the database helpers exist
 function backups() { return BK || (BK = backupKit({ q, db, PHOTO_DIR, getDoc, putDoc, now, APP_VERSION, crcOf, tarEntries, hosted: HOSTED })); }
-async function sendExport(res, uid, kind, serials) {
+async function sendExport(res, uid, kind, serials, own) {
   if (kind === "zip") {
     const u = q("SELECT username FROM users WHERE id=?").get(uid);
     if (!u) throw new HttpError(404, "User not found.");
@@ -837,7 +839,7 @@ async function sendExport(res, uid, kind, serials) {
     res.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="RangeBook-backup-${safe}-${day}.zip"`, "Content-Length": size, "Cache-Control": "no-store", ...SECURITY_HEADERS });
     // sent as it's read, no faster than the other end takes it. If something goes wrong halfway the line is cut, so the download fails
     // instead of looking whole
-    try { await pipeline(Readable.from(zipStream(files), { objectMode: true, highWaterMark: 2 }), res); }
+    try { await pipeline(Readable.from(zipStream(files), { objectMode: true, highWaterMark: 2 }), res); if (own) q("UPDATE users SET backup_at=? WHERE id=?").run(now(), uid); }
     catch (e) { if (e && e.code !== "ERR_STREAM_PREMATURE_CLOSE") console.error(`Backup of account ${uid}: ${e.message}`); res.destroy(); }
     return;
   }
@@ -1135,7 +1137,7 @@ async function api(req, res, url) {
   let ex = /^\/api\/export\.(xlsx|pdf)$/.exec(p);
   if (ex && method === "GET") return sendExport(res, user.id, ex[1]);
   if (ex && method === "POST") { const b = await readJson(req, 1024 * 1024); return sendExport(res, user.id, ex[1], b && b.serials); }
-  if (p === "/api/backup.zip" && method === "GET") return sendExport(res, user.id, "zip");
+  if (p === "/api/backup.zip" && method === "GET") return sendExport(res, user.id, "zip", null, true);
   /* ---- import a backup or an Excel export into your own account (adds; skips what's already here) ---- */
   if (p === "/api/import" && method === "POST") {
     const buf = await bigUpload(req, user, 200 * MB);
