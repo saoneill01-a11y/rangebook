@@ -137,8 +137,22 @@ html.keeplink,html.keeplink body{overscroll-behavior-y:none}
 .dnaim small{font-size:.5em;font-weight:600}
 .dnsub{font-size:calc(15px*var(--fmz,1));opacity:.85;min-height:1.25em}
 .dnmode{display:flex;gap:8px;margin:4px 0 14px}.dnmode[hidden]{display:none}
-.dnmode button{flex:1;min-height:48px;border:1px solid var(--fmln);background:var(--fmsk);color:inherit;border-radius:10px;font:inherit;font-weight:600;font-size:calc(15px*var(--fs));cursor:pointer;padding:6px}
-.dnmode button[aria-checked="true"]{border:2px solid var(--fmup);color:var(--fmup)}
+/* (2.56.27) Scope clicks and Hold: two switches, either or both on; Hold has MOA/MIL or inches beside it */
+.dnmode>button,.dnhold{flex:1 1 0;min-width:0;min-height:48px;border:1px solid var(--fmln);background:var(--fmsk);color:inherit;border-radius:10px;font:inherit;font-weight:600;font-size:calc(15px*var(--fs))}
+.dnmode>button{cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.dnmode>button[aria-pressed="true"],.dnhold.on{border:2px solid var(--fmup);color:var(--fmup)}
+.dnhold{display:flex;align-items:center;padding:4px}
+.dnhold>button{flex:1;min-width:0;align-self:stretch;background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 4px}
+.dnck{width:1.05em;height:1.05em;border:2px solid currentColor;border-radius:4px;flex:none;position:relative;box-sizing:border-box}
+[aria-pressed="true"]>.dnck{background:currentColor}
+[aria-pressed="true"]>.dnck::after{content:"";position:absolute;left:.26em;top:.04em;width:.26em;height:.52em;border:solid var(--fmbg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.dnsw{display:flex;border:1px solid var(--fmln);border-radius:8px;overflow:hidden;flex:none}
+.dnsw button{border:0;background:none;color:var(--fmink);font:inherit;font-size:calc(14px*var(--fs));font-weight:600;padding:4px 8px;cursor:pointer;min-width:44px;min-height:38px}
+.dnsw button[aria-checked="true"]{background:var(--fmup);color:var(--fmbg)}
+.dnhold:not(.on) .dnsw{opacity:.65}
+.dnasub{min-height:0}
+.fmtbl th{hyphens:manual}
+@media (max-width:600px){.fieldmode .fmtbl.both{font-size:calc(17px*var(--fmz,1))}}
 /* (2.56.17) --dnck: side by side, dnBar shrinks the clock so the wind − and + fit on the screen */
 .dnclock{position:relative;width:min(calc(340px*var(--fmz,1)),100%,var(--dnck,100%));aspect-ratio:1;margin:0 auto}
 /* (2.56.7) the reticle in the middle, in Dope now's colors */
@@ -2312,7 +2326,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>On the <b>Conditions</b> card, <b>Use the weather where I am</b> fills in the temperature and the altitude from today's air pressure and humidity where you're standing (the altitude that gives the same air density, so humid air counts too), and tells you the density altitude, the ground's elevation and the wind. If you're within about 2 miles of one of your saved ranges that has its address, it says you're there and says you're there. It needs a signal and Range Book's https:// address, since phones only share location with secure sites. Set the crosswind yourself, since it depends on which way you're shooting.</p>
       <h3>Print a dope card</h3>
       <p>Below the range table, <b>Dope card</b> makes a small card for your stock or range bag. Choose the first and last distance, how often, and whether your scope clicks in MOA or MIL (the <b>MOA / MIL</b> button: tap it to switch). The columns say which way to correct: <b>Elevation</b> with <b>U</b> for up and <b>D</b> for down, and <b>Wind</b>, <b>Spin</b> and <b>Coriolis</b> with <b>L</b> for left and <b>R</b> for right. Dial them, or hold that far on the reticle. <b>Drop</b> is how far the bullet falls below your line of sight, in inches. <b>Show</b> switches the card to <b>Inches</b> (cm in metric): how far over and beside the target to hold, for when you don't know your reticle's marks. Drop goes away then, because Elevation says the same thing. Each device remembers it, and Dope now follows it. On screen the card starts shortened and scrolls; drag the bar under it to make it taller or shorter (this device remembers), or double-tap the bar to show the whole card and again to shorten it. Printing and Dope now always show every row. The card has room for 80 distances; if yours stops short, it says so, and a bigger <b>Every</b> reaches farther. It uses the zero your scope is set to, the conditions and the crosswind you entered. The card and the range table also get a shaded row at each distance where the bullet crosses your line of sight for the zero you picked: once going up (the near zero) and again coming back down (the far zero). Each is labeled <b>zero</b> and sits in order with the other distances; if one lands on a distance that's already there, that row is shaded and labeled instead. Tap <b>Print dope card</b> to print just the card (about 3½ in wide), or save it as a PDF from the print screen. On an iPhone, pinch out on the print preview to save or share it.</p>
-      <p><b>Dope now</b> is the screen for the range. It's on Home (a pop-up asks which profile, with the ones you used last at the top), at the top of every profile, in the bar at the top of a range trip, and under the dope card. Type the distance, or tap <b>−</b> and <b>+</b> or a row of the table. In big type it says how far to dial (<b>Up 27 clicks</b> when the gun's scope has a click value) and where to aim for the wind (<b>Aim right 0.8</b>), with spin drift, Coriolis and a suppressor's shift already in it. <b>Dial elevation</b>, <b>Hold in MOA</b> (or MIL) or <b>Hold in inches</b> picks how you shoot. The first two are the same setting as <b>Reticle: elevation</b> on the card; <b>Hold in inches</b> is the card's <b>Show: Inches</b>, and gives how far over and beside the target to hold, measured at the target (cm in metric). The table under it has <b>Elevation</b> and <b>Windage</b>, with the windage for the wind, spin drift and the rest added together. In the middle of the wind clock is your reticle, with the target on the mark to hold: the same reticle as under the dope card (your picture of it, its look, bullet drop marks and <b>Target behind it</b>). Tap an hour on the clock for where the wind comes from, and <b>−</b> and <b>+</b> under it for its speed: on a range trip that's the trip's wind, otherwise the profile's. The distance you type doesn't change the card's <b>From</b>. <b>A−</b> and <b>A+</b> change the size, <b>Bright</b> is black on white for full sun, the moon turns on red mode, and the screen stays on while it's open (on phones that allow it). Tap <b>← Back</b> or swipe in from the left to close it.</p>
+      <p><b>Dope now</b> is the screen for the range. It's on Home (a pop-up asks which profile, with the ones you used last at the top), at the top of every profile, in the bar at the top of a range trip, and under the dope card. Type the distance, or tap <b>−</b> and <b>+</b> or a row of the table. In big type it says how far to dial (<b>Up 27 clicks</b> when the gun's scope has a click value) and where to aim for the wind (<b>Aim right 0.8</b>), with spin drift, Coriolis and a suppressor's shift already in it. Two switches pick what it shows, one or both. <b>Scope clicks</b> gives the clicks to dial for elevation and windage (<b>Up 34 clicks</b>, <b>Right 8 clicks</b>). <b>Hold</b> gives how far to hold, with <b>MOA</b> (or MIL) or <b>in</b> beside it: in inches it's measured at the target (cm in metric), for when you don't know your reticle's marks. With both on, the clicks are in big type and the hold is under them, and the table has both. Turning off the one that's on turns on the other. The in switch is the card's <b>Show: Inches</b>. Until you change them, they follow <b>Reticle: elevation</b> on the card. The reticle in the clock shows the hold when Hold is on, and the target in the middle when you only dial. The table under it has <b>Elevation</b> and <b>Windage</b>, with the windage for the wind, spin drift and the rest added together. In the middle of the wind clock is your reticle, with the target on the mark to hold: the same reticle as under the dope card (your picture of it, its look, bullet drop marks and <b>Target behind it</b>). Tap an hour on the clock for where the wind comes from, and <b>−</b> and <b>+</b> under it for its speed: on a range trip that's the trip's wind, otherwise the profile's. The distance you type doesn't change the card's <b>From</b>. <b>A−</b> and <b>A+</b> change the size, <b>Bright</b> is black on white for full sun, the moon turns on red mode, and the screen stays on while it's open (on phones that allow it). Tap <b>← Back</b> or swipe in from the left to close it.</p>
       <h3>Reticle holds</h3>
       <p>The <b>Dope card &amp; reticle</b> card also draws a plain reticle with a dot where the target goes. Tap any distance on the card to see it (when you dial, with the scope adjustment in clicks, like <b>Scope: up 11 clicks</b>, if the gun's scope has its click value): on an iPad or computer the reticle is right beside the card, and on a phone it's under the card. The <b>MOA / MIL</b> button shows the unit in use; tap it to switch. It sets both the card and the reticle. When the profile's gun has a scope (<a class=goto href=#go data-go=rifles:scopes>Gear &amp; Ranges › Optics</a>), the scope sets it (the button is grayed out) and the reticle can look like yours, or be a picture of it. Pick <b>Hold it</b> under Reticle: elevation to hold elevation and wind on the reticle, or <b>Dial it, hold wind</b> to dial elevation and hold only the wind. It uses the conditions and crosswind on the profile, and spin drift when the bullet length and twist are filled in. It isn't any brand's reticle, so count the marks on yours.</p>
       <p><b>Bullet drop marks.</b> If the gun's scope has a bullet drop reticle, a <b>Bullet drop marks</b> switch shows under the card. Turn it on to see which distance each mark lines up with for this load and zero, even on a cartridge the reticle wasn't made for. The reticle drawing gets numbered ticks, and tapping a distance says which mark to hold. <a class=goto href=#go data-go=help:Optics>Optics</a> under Gear &amp; Ranges says how to type in your own marks.</p>
@@ -6380,7 +6394,7 @@ function retSheet(on){
 function retNav(){const sh=$("retSheet");if(!sh||sh.hidden||!DOPE)return;const i=DOPE.sel,R=DOPE.rows,u=" "+U.u("yd");
   const p=$("retPrev"),n=$("retNext");p.disabled=!(i>0);n.disabled=!(i>=0&&i<R.length-1);p.textContent=i>0?"‹ "+R[i-1].x+u:"‹";n.textContent=i>=0&&i<R.length-1?R[i+1].x+u+" ›":"›";}
 window.addEventListener("resize",()=>{if(!retNarrow())retSheet(false);});
-$("rt_mode").addEventListener("change",()=>{const L=cur();L.ret=Object.assign({},L.ret||{},{mode:$("rt_mode").value});save();render();});
+$("rt_mode").addEventListener("change",()=>{const L=cur(),r=Object.assign({},L.ret||{},{mode:$("rt_mode").value});delete r.dnc;delete r.dnh;L.ret=r;save();render();}); // Dope now follows it again
 $("hitTool").addEventListener("click",()=>{const L=cur(),d=num((L.ret||{}).dist);if(window.RB_TOOLS)RB_TOOLS.open("hit",{hit:L.id,hitDist:d>0?d:null,from:{tab:"traj",label:"Profile",y:window.scrollY}});});
 ["d_from","d_to","d_step","d_unit"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.addEventListener(id==="d_unit"?"change":"input",()=>{
   const L=cur(),M=U.metric?"M":"";L.dope=Object.assign({},L.dope||{},{["from"+M]:num($("d_from").value),["to"+M]:num($("d_to").value),["step"+M]:num($("d_step").value),unit:$("d_unit").value});save();render();});});
@@ -6440,8 +6454,8 @@ function openField(o){
     '<div class="dnwrap"><div class="dntop"><div class="fmhead"><div class="dopename" id="dnName"></div><div class="dopemeta" id="dnMeta"></div></div>'+
     '<div class="dndist"><button class="btn dnstep" type="button" id="dnLess"></button><label class="sr" for="dnX">Distance ('+escL(U1)+')</label><input id="dnX" type="text" inputmode="numeric" autocomplete="off" aria-describedby="dnErr"><span class="dnu">'+escL(U1)+'</span><button class="btn dnstep" type="button" id="dnMore"></button></div>'+
     '<p class="dnerr" id="dnErr" aria-live="polite"></p>'+
-    '<div class="dnans" aria-live="polite" aria-atomic="true"><div class="dnup" id="dnUp"></div><div class="dnsub" id="dnUpSub"></div><div class="dnaim" id="dnAim"></div><div class="dnsub" id="dnParts"></div></div>'+
-    '<div class="dnmode" id="dnMode" role="radiogroup" aria-label="How you shoot"><button type="button" role="radio" data-dnm="dial">Dial elevation</button><button type="button" role="radio" data-dnm="hold">Hold in MOA</button><button type="button" role="radio" data-dnm="in">Hold in inches</button></div>'+
+    '<div class="dnans" aria-live="polite" aria-atomic="true"><div class="dnup" id="dnUp"></div><div class="dnsub" id="dnUpSub"></div><div class="dnaim" id="dnAim"></div><div class="dnsub dnasub" id="dnAimSub"></div><div class="dnsub" id="dnParts"></div></div>'+
+    '<div class="dnmode" id="dnMode" role="group" aria-label="What to show"><button type="button" id="dnClk" aria-pressed="false"><span class="dnck" aria-hidden="true"></span>Scope clicks</button><div class="dnhold" id="dnHoldBox"><button type="button" id="dnHold" aria-pressed="false"><span class="dnck" aria-hidden="true"></span>Hold</button><span class="dnsw" role="radiogroup" aria-label="Hold in"><button type="button" role="radio" data-dnu="ang">MOA</button><button type="button" role="radio" data-dnu="in">in</button></span></div></div>'+
     // (2.56.7) your reticle in the middle of the wind clock, with the target on the mark to hold; wind − and + under it
     '<div class="dnclock"><div class="dnret" id="dnRet" aria-live="off"></div><div id="dnClock" role="radiogroup" aria-label="Where the wind comes from"></div></div>'+
     '<div class="dnwrow"><button class="btn dnstep" type="button" id="dnWLess" aria-label="Less wind">−</button><p class="dnwtxt" id="dnWTxt"></p><button class="btn dnstep" type="button" id="dnWMore" aria-label="More wind">+</button></div></div>'+
@@ -6464,7 +6478,12 @@ function openField(o){
   $("dnLess").addEventListener("click",()=>step(-1));$("dnMore").addEventListener("click",()=>step(1));
   $("dnTbl").addEventListener("click",e=>{const r=e.target.closest("tr[data-x]");if(r){err.textContent="";dnSet(U.from("yd",+r.dataset.x));}});
   $("dnTbl").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest("tr[data-x]");if(!r)return;e.preventDefault();const k=r.dataset.x;err.textContent="";dnSet(U.from("yd",+k));const n=$("dnTbl").querySelector('tr[data-x="'+k+'"]');if(n)n.focus();});
-  $("dnMode").addEventListener("click",e=>{const b=e.target.closest("[data-dnm]");if(!b)return;const m=b.dataset.dnm;setDopeIn(m==="in");if(m!=="in"){const L=cur();L.ret=Object.assign({},L.ret||{},{mode:m});save();}render();dnDraw();});
+  // (2.56.27) Scope clicks and Hold, either or both: turning off the one that's on turns on the other. The card's reticle dials when
+  // only clicks are on. MOA/MIL or inches is the card's Show switch, and picking one turns Hold on
+  const dnPut=(c,h)=>{const L=cur();L.ret=Object.assign({},L.ret||{},{dnc:c,dnh:h,mode:c&&!h?"dial":"hold"});save();render();dnDraw();};
+  $("dnClk").addEventListener("click",()=>{const F=dnShow(cur()),c=!F.c;dnPut(c,F.h||!c);});
+  $("dnHold").addEventListener("click",()=>{const F=dnShow(cur()),h=!F.h;dnPut(F.c||!h,h);});
+  $("dnMode").addEventListener("click",e=>{const b=e.target.closest("[data-dnu]");if(!b)return;setDopeIn(b.dataset.dnu==="in");const F=dnShow(cur());if(!F.h)dnPut(F.c,true);else{render();dnDraw();}});
   // the wind: − and + change its speed, an hour on the clock where it comes from
   const wStep=U.m("mph")?1/1.609344:1;
   $("dnWLess").addEventListener("click",()=>dnWind(Math.max(0,dnSpeed()-wStep),null));
@@ -6488,64 +6507,72 @@ function dnBar(){const v=$("fieldMode"),b=v&&v.querySelector(".fmbar");if(!b)ret
   if(!matchMedia("(min-width:900px)").matches){v.style.removeProperty("--dnck");return;}
   const cs=getComputedStyle(v),room=v.clientHeight-parseFloat(cs.paddingTop)-8-b.offsetHeight-(t.offsetHeight-c.offsetHeight);
   v.style.setProperty("--dnck",Math.max(220,Math.floor(room))+"px");}
+// (2.56.27) what Dope now shows for a profile: c, scope clicks; h, the hold. Until you pick, the card's Reticle: elevation decides
+function dnShow(L){const r=L.ret||{};let c=r.dnc!=null?!!r.dnc:r.mode==="dial",h=r.dnh!=null?!!r.dnh:r.mode!=="dial";if(!c&&!h)h=true;return {c,h};}
 function dnDraw(){
   const v=$("fieldMode"),D=DOPE;if(!v||!DN||!D||!D.at)return;
   if(DN.x>D.lim)DN.x=D.lim;
-  // (2.56.26) IN: inches (cm) at the target, a red dot's way or picked with Hold in inches; then nothing is dialed
-  const L=cur(),dot=D.dot,IN=!!(dot||D.inch),dial=D.mode==="dial"&&!IN,RU=dnUN(D.ru),DU=dnUN(D.du),UI=U.u("in");
+  // (2.56.27) C: scope clicks, elevation and windage; H: the hold, in MOA/MIL or inches (IN). One or both; a red dot only holds, in inches
+  const L=cur(),dot=D.dot,F=dot?{c:false,h:true}:dnShow(L),C=F.c,H=F.h,IN=!!(dot||D.inch),RU=dnUN(D.ru),DU=dnUN(D.du),UI=U.u("in"),HU=IN?UI:RU;
   // one distance: inches (p: the path, w/sp/ch/cn: what to aim right for the wind, spin drift, Coriolis and the suppressor) into units
-  const val=x=>{const a=D.at(x);if(!a)return null;const per=x/100,aim=a.w+a.sp+a.ch+a.cn,inch=n=>U.to("in",n);
-    return {a,upD:-a.p/(per*dnUF(D.du)),upR:-a.p/(per*dnUF(D.ru)),aimR:aim/(per*dnUF(D.ru)),hIn:-inch(a.p),aimIn:inch(aim),dots:dot?Math.abs(-a.p/(per*1.0472))/dot.dot:null,
-      parts:[["wind",a.w],["spin drift",a.sp],["Coriolis",a.ch],["suppressor",a.cn]].map(([k,n])=>[k,IN?inch(n):n/(per*dnUF(D.ru))]),br:a.br.map(n=>IN?inch(n):n/(per*dnUF(D.ru)))};};
+  const val=x=>{const a=D.at(x);if(!a)return null;const per=x/100,aim=a.w+a.sp+a.ch+a.cn,inch=n=>U.to("in",n),pu=n=>H?(IN?inch(n):n/(per*dnUF(D.ru))):n/(per*dnUF(D.du));
+    return {a,upD:-a.p/(per*dnUF(D.du)),aimD:aim/(per*dnUF(D.du)),upR:-a.p/(per*dnUF(D.ru)),aimR:aim/(per*dnUF(D.ru)),hIn:-inch(a.p),aimIn:inch(aim),dots:dot?Math.abs(-a.p/(per*1.0472))/dot.dot:null,
+      parts:[["wind",a.w],["spin drift",a.sp],["Coriolis",a.ch],["suppressor",a.cn]].map(([k,n])=>[k,pu(n)]),br:a.br.map(pu)};};
   const side=(n,u)=>Math.abs(n)<.05?"0":(n>0?"R ":"L ")+dnF(n)+(u?" "+u:"");
+  const clk=(n,pos,neg)=>{const c=Math.round(n/D.ck);return c?pos+" "+Math.abs(c)+" click"+(Math.abs(c)===1?"":"s"):null;};
   $("dnName").textContent=L.name||"Profile";
   $("dnMeta").textContent=[D.meta||"",DN.trip?"this trip's weather":""].filter(Boolean).join(" · ");
   const X=$("dnX"),dd=U.n("yd",DN.x,0);if(document.activeElement!==X&&!$("dnErr").textContent)X.value=String(dd);
   {const st=DOPE.step;$("dnLess").textContent="−";$("dnLess").setAttribute("aria-label",st+" "+U.u("yd")+" closer");$("dnMore").textContent="+";$("dnMore").setAttribute("aria-label",st+" "+U.u("yd")+" farther");}
   const r=val(DN.x);
-  if(r){let up,sub="";
-    if(IN){up=Math.abs(r.hIn)<.05?"Dead on":"Hold "+dnF(r.hIn)+" "+UI+" "+(r.hIn>0?"high":"low");sub=dot?(r.dots>=.125?"About "+dnQ(r.dots)+" dot"+(r.dots>1.125?"s":"")+" "+(r.hIn>0?"high":"low"):""):"Measured at the target, not on the reticle";}
-    else if(dial){if(D.ck){const c=Math.round(r.upD/D.ck);up=c?(c>0?"Up ":"Down ")+Math.abs(c)+" click"+(Math.abs(c)===1?"":"s"):"No clicks";sub=dnF(r.upD)+" "+DU+" "+(r.upD<0?"down":"up");}
-      else{up=Math.abs(r.upD)<.05?"No change":(r.upD>0?"Up ":"Down ")+dnF(r.upD)+" "+DU;sub=D.scope?"The scope's click value isn't filled in, so no clicks":"";}}
+  if(r){let up,sub="",aimH="",aimSub="";const hUp=IN?r.hIn:r.upR,hAim=IN?r.aimIn:r.aimR;
+    // elevation: clicks to dial, with the hold under it when both are on
+    if(C){up=D.ck?(clk(r.upD,r.upD>0?"Up":"Down")||"No clicks"):Math.abs(r.upD)<.05?"No change":(r.upD>0?"Up ":"Down ")+dnF(r.upD)+" "+DU;
+      sub=H?(Math.abs(hUp)<.05?"":"or hold "+dnF(hUp)+" "+HU+" "+(hUp>0?"high":"low")):D.ck?(Math.abs(r.upD)<.05?"":dnF(r.upD)+" "+DU+" "+(r.upD<0?"down":"up")):(D.scope?"The scope's click value isn't filled in, so no clicks":"");}
+    else if(IN){up=Math.abs(r.hIn)<.05?"Dead on":"Hold "+dnF(r.hIn)+" "+UI+" "+(r.hIn>0?"high":"low");sub=dot?(r.dots>=.125?"About "+dnQ(r.dots)+" dot"+(r.dots>1.125?"s":"")+" "+(r.hIn>0?"high":"low"):""):"Measured at the target, not on the reticle";}
     else{up=Math.abs(r.upR)<.05?"Dead on":"Hold "+dnF(r.upR)+" "+(r.upR>0?"high":"low");sub=RU+" on the reticle, scope on its zero";}
-    const aim=IN?r.aimIn:r.aimR,au=IN?UI:RU;
-    $("dnUp").textContent=up;$("dnUpSub").textContent=sub;
-    $("dnAim").innerHTML=Math.abs(aim)<.05?'No wind hold':'Aim '+(aim>0?'right ':'left ')+dnF(aim)+' <small>'+escL(au)+'</small>';
+    // windage: clicks the same way (2.56.27), or where to aim
+    if(C){aimH=D.ck?(clk(r.aimD,r.aimD>0?"Right":"Left")||"No windage clicks"):Math.abs(r.aimD)<.05?"No windage":(r.aimD>0?"Right ":"Left ")+dnF(r.aimD)+' <small>'+DU+'</small>';
+      aimSub=H?(Math.abs(hAim)<.05?"":"or aim "+(hAim>0?"right ":"left ")+dnF(hAim)+" "+HU):D.ck&&Math.abs(r.aimD)>=.05?dnF(r.aimD)+" "+DU+" "+(r.aimD>0?"right":"left"):"";}
+    else aimH=Math.abs(hAim)<.05?'No wind hold':'Aim '+(hAim>0?'right ':'left ')+dnF(hAim)+' <small>'+escL(HU)+'</small>';
+    $("dnUp").textContent=up;$("dnUpSub").textContent=sub;$("dnAim").innerHTML=aimH;$("dnAimSub").textContent=aimSub;
     const ps=r.parts.filter(([k,n])=>Math.abs(n)>=.05).map(([k,n])=>k+" "+side(n));
-    $("dnParts").textContent=(D.windNo?"This trip's wind has no direction: tap the clock. ":"")+(ps.length>1||ps.length&&ps[0].indexOf("wind")!==0?ps.join(" · "):"")+(D.sfp&&!IN&&(!dial||Math.abs(aim)>=.05)?(ps.length>1?". ":"")+"Holds are true at "+D.sfp+"x (second focal plane).":"");}
-  else{$("dnUp").textContent="Too far";$("dnUpSub").textContent="";$("dnAim").textContent="";$("dnParts").textContent="";}
-  {const m=$("dnMode"),k=D.inch?"in":dial?"dial":"hold";m.hidden=!!dot;m.querySelectorAll("[data-dnm]").forEach(b=>{const on=b.dataset.dnm===k;b.setAttribute("aria-checked",on);b.setAttribute("aria-selected",on);
-    if(b.dataset.dnm==="hold")b.textContent="Hold in "+RU;if(b.dataset.dnm==="in")b.textContent="Hold in "+(UI==="cm"?"cm":"inches");});}
+    $("dnParts").textContent=(D.windNo?"This trip's wind has no direction: tap the clock. ":"")+(ps.length>1||ps.length&&ps[0].indexOf("wind")!==0?ps.join(" · "):"")+(D.sfp&&H&&!IN?(ps.length>1?". ":"")+"Holds are true at "+D.sfp+"x (second focal plane).":"");}
+  else{$("dnUp").textContent="Too far";$("dnUpSub").textContent="";$("dnAim").textContent="";$("dnAimSub").textContent="";$("dnParts").textContent="";}
+  {const m=$("dnMode");m.hidden=!!dot;$("dnClk").setAttribute("aria-pressed",C);$("dnHold").setAttribute("aria-pressed",H);$("dnHoldBox").classList.toggle("on",H);
+    m.querySelectorAll("[data-dnu]").forEach(b=>{const i=b.dataset.dnu==="in";b.setAttribute("aria-checked",i===!!D.inch);b.textContent=i?(UI==="cm"?"cm":"in"):RU;b.setAttribute("aria-label",i?(UI==="cm"?"Centimeters":"Inches"):RU);});}
   // the wind clock: twelve hours round it, an arrow from where the wind comes
   {const sp=dnSpeed(),hr=D.windNo?null:D.clock,c=$("dnClock");let h='';
     for(let k=1;k<=12;k++){const t=k*Math.PI/6,on=k===hr;h+='<button type="button" role="radio" data-dnh="'+k+'" aria-checked="'+on+'" aria-label="From '+k+' o\'clock'+(k===12?', straight at you':k===3?', from the right':k===6?', from behind':k===9?', from the left':'')+'" style="left:'+(50+44*Math.sin(t)).toFixed(1)+'%;top:'+(50-44*Math.cos(t)).toFixed(1)+'%">'+k+'</button>';}
-    c.innerHTML=h;$("dnRet").innerHTML=r?dnRet(DN.x,r.a,D):"";
+    c.innerHTML=h;$("dnRet").innerHTML=r?dnRet(DN.x,r.a,D,F):"";
     $("dnWTxt").textContent=!sp?"No wind":U.s("mph",sp,0)+(hr?" from "+hr+" o'clock"+(hr===12||hr===6?": no push sideways":""):", direction not set: tap the clock");}
-  // the card's distances
-  {const head='<thead><tr><th>'+(U.metric?"M":"Yd")+'</th>'+(IN?'<th>Elevation<br><small>'+escL(UI)+'</small></th>'+(dot?'<th>Dots</th>':''):dial?(D.ck?'<th>Clicks</th>':'')+'<th>Elevation<br><small>'+DU+'</small></th>':'<th>Elevation<br><small>'+RU+'</small></th>')+
-      '<th>Windage<br><small>'+escL(IN?UI:RU)+'</small></th>'+(D.BR.length?D.BR.map(b=>'<th>'+escL(brLabel(b))+'<br><small>full value</small></th>').join(""):'')+'</tr></thead>';
+  // the card's distances: the clicks, the hold, or both side by side
+  {const cH=u=>'<th>Elev&shy;ation<br><small>'+escL(u)+'</small></th>',wH=u=>'<th>Wind&shy;age<br><small>'+escL(u)+'</small></th>';
+    const head='<thead><tr><th>'+(U.metric?"M":"Yd")+'</th>'+(C?(D.ck?cH("clicks")+wH("clicks"):cH(DU)+wH(DU)):'')+(H?cH(HU)+(dot?'<th>Dots</th>':'')+wH(HU):'')+
+      (D.BR.length?D.BR.map(b=>'<th>'+escL(brLabel(b))+'<br><small>full value</small></th>').join(""):'')+'</tr></thead>';
     let near=-1,bd=1e9;D.rows.forEach((w,i)=>{const d=Math.abs(U.from("yd",w.x)-DN.x);if(d<bd-1e-6){bd=d;near=i;}});
-    const arrow=n=>udT(n,dnF);
+    const arrow=n=>udT(n,dnF),cK=(n,p,m)=>{const c=Math.round(n/D.ck);return c?(c>0?p:m)+" "+Math.abs(c):"0";};
     const body=D.rows.map((w,i)=>{const q=val(U.from("yd",w.x));if(!q)return "";const cls=[w.z?"zrow":"",w.tr?"trans":"",w.ef?"eff":"",i===near?"cur":""].filter(Boolean).join(" ");
-      const c=D.ck?Math.round(q.upD/D.ck):null;
       return '<tr data-x="'+w.x+'" tabindex="0"'+(cls?' class="'+cls+'"':'')+(i===near?' aria-current="true"':'')+'><td>'+w.x+(w.z?'<span class="ztag">'+ZTAG[w.z]+'</span>':'')+'</td>'+
-        (IN?'<td class="up">'+arrow(q.hIn)+'</td>'+(dot?'<td>'+(q.dots>=.125?(q.hIn>0?"U ":"D ")+dnQ(q.dots):"0")+'</td>':''):dial?(D.ck?'<td class="up">'+(c?(c>0?"U ":"D ")+Math.abs(c):"0")+'</td>':'')+'<td'+(D.ck?'':' class="up"')+'>'+arrow(q.upD)+'</td>':'<td class="up">'+arrow(q.upR)+'</td>')+
-        '<td>'+side(IN?q.aimIn:q.aimR)+'</td>'+q.br.map(n=>'<td>'+dnF(n)+'</td>').join("")+'</tr>';}).join("");
+        (C?(D.ck?'<td class="up">'+cK(q.upD,"U","D")+'</td><td>'+cK(q.aimD,"R","L")+'</td>':'<td class="up">'+arrow(q.upD)+'</td><td>'+side(q.aimD)+'</td>'):'')+
+        (H?'<td class="up">'+arrow(IN?q.hIn:q.upR)+'</td>'+(dot?'<td>'+(q.dots>=.125?(q.hIn>0?"U ":"D ")+dnQ(q.dots):"0")+'</td>':'')+'<td>'+side(IN?q.aimIn:q.aimR)+'</td>':'')+
+        q.br.map(n=>'<td>'+dnF(n)+'</td>').join("")+'</tr>';}).join("");
+    $("dnTbl").classList.toggle("both",C&&H);
     $("dnTbl").innerHTML=head+'<tbody>'+body+'</tbody>';
     // the card's own key (transonic, effective range, the suppressor, a card cut short), not its no-wind line: that's above
     const k=$("dopeCard");$("dnKey").innerHTML=k?[...k.querySelectorAll(".dopehead .dopetrans:not(.dopenow)")].map(e=>e.outerHTML).join(""):"";}
 }
 /* the reticle for distance x (yards), a = DOPE.at(x): where the target goes on it, in its own units (marks, on a second focal plane
    scope at the profile's power), dialed elevation or held, the same as the reticle under the card (renderReticle) */
-function dnRet(x,a,D){if(!window.RB_RET||!a)return "";const L=cur(),R0=L.ret||{},sc=scopeOf(L),DS=sightOf(sc),RU=D.ru,per=x*dnUF(RU)/100,dial=D.mode==="dial"&&!D.inch;
+function dnRet(x,a,D,F){if(!window.RB_RET||!a)return "";const L=cur(),R0=L.ret||{},sc=scopeOf(L),DS=sightOf(sc),RU=D.ru,per=x*dnUF(RU)/100,dial=!D.dot&&!!F&&F.c&&!F.h; // (2.56.27) only clicks: both turrets dialed
   const sfp=sc&&!DS&&sc.fp==="SFP",mag=sc?[num(sc.magMin),num(sc.magMax)]:[null,null],tp=sfp?(num(sc.sfpTrue)||mag[1]||null):null;
   let pw=sfp&&tp?(num(R0.power)>0?num(R0.power):tp):null;if(pw&&mag[0]&&mag[1])pw=Math.min(mag[1],Math.max(mag[0],pw));
-  const kf=sfp&&tp&&pw?pw/tp:1,dx=-(a.w+a.sp+a.ch+a.cn)/per*kf,dy=(dial?0:-a.p/per)*kf; // where the target sits: right and down are plus
+  const kf=sfp&&tp&&pw?pw/tp:1,dx=(dial?0:-(a.w+a.sp+a.ch+a.cn)/per)*kf,dy=(dial?0:-a.p/per)*kf; // where the target sits: right and down are plus
   const pic=sc&&!DS&&sc.retMode==="pic"&&sc.pic&&sc.pic.ppu>0&&window.RB_RETPIC?RB_RETPIC(sc.id):null;
   const TK=R0.tgt&&RB_RET.TG[R0.tgt]?R0.tgt:"",tgt=TK?{kind:TK,upi:kf/per,look:R0.tlook==="color"?"color":"gray"}:null,th=tgt?(RB_RET.TG[TK].d||RB_RET.TG[TK].h)*tgt.upi*.4:0;
   const BI=!DS&&!pic&&R0.bdc?bdcInfo(L):null;
   try{return RB_RET.svg({unit:RU,look:sc?sc.look:R0.look,sight:DS,bdc:BI?BI.B.marks.map(m=>m.b):null,view:DS&&DS.ring?Math.max(DS.ring*.62,Math.abs(dx)*1.35+th,Math.abs(dy)*1.35+th):undefined,
-    pic:pic?Object.assign({url:pic.url},sc.pic):null,dx,dy,tgt,size:300,label:(DS?"The dot held for ":"Your reticle with the hold for ")+U.s("yd",x,0)});}catch(e){return "";}}
+    pic:pic?Object.assign({url:pic.url},sc.pic):null,dx,dy,tgt,size:300,label:(DS?"The dot held for ":dial?"Your reticle, dialed for ":"Your reticle with the hold for ")+U.s("yd",x,0)});}catch(e){return "";}}
 function closeField(quiet){const v=$("fieldMode");if(!v)return;v.remove();document.body.classList.remove("noscroll");keepAwake(false);const F=DN&&DN.from;DN=null;if(!quiet&&F==="home"&&window.APP_showTab){APP_showTab("home");window.scrollTo(0,0);}}
 document.getElementById("dopeField").addEventListener("click",()=>openField());
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("fieldMode")&&!document.querySelector(".infowrap.on"))closeField();});
