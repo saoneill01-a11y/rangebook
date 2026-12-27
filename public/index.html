@@ -226,7 +226,7 @@ body.noscroll{overflow:hidden}
 .cx.off .cxh input[type=radio]{opacity:.35}
 .cx .t{font-weight:600;font-size:calc(14px*var(--fs))}
 .cx .v{font-family:var(--mono);font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}
-.chartbox{width:100%;min-width:0}
+.chartbox{width:100%;min-width:0}.card.nohgt{display:none}
 .chartbox{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .chartbox svg{display:block;width:100%;height:auto}
 #secTChart .secbody{gap:8px}
@@ -2428,13 +2428,16 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <h3>Ladder tests</h3>
       <p>A load's groups live in <b>Ladder tests</b>. Each ladder (Ladder 1, Ladder 2 and so on) is one batch you loaded and shot, kept separate from the others. At the top of each ladder is the gun it was <b>shot with</b>: each ladder can have its own, and its rounds count toward that gun. A new ladder starts with the same one as the last. Next to it are its <b>Loaded date</b>, <b>Tested date</b>, <b>Temperature (°F)</b> and <b>Distance</b>, entered once for the whole ladder. Each ladder can have its own distance, and every group in it uses that distance for its MOA. Under them are its groups, one per charge, then its target photos. Inside a ladder, <b>+ Add group</b> adds another charge, and <b>Import chronograph file as new group</b> brings in velocities as new groups in that ladder. <b>Delete ladder</b> removes the ladder and its groups (with an <b>Undo</b>). Tap a ladder's title to fold it down to its title and summary line, and tap again to open it; each phone or computer remembers which ones you folded.</p>
       <p>Once you've loaded a ladder, tap <b>Take components out of inventory</b> under its dates. It works like logging a batch: one round for each shot box at each charge, so it takes that many bullets and primers, plus the powder for every charge, out of your Components. Pick the <b>Brass lot</b> you used and that lot's load count goes up by one. The ladder then shows what it took. <b>Put them back</b> undoes it, say if you change the ladder and want to log it again. Ladder rounds aren't added to your ammo inventory, since you shoot them for the test. Deleting a ladder doesn't change your inventory, so tap <b>Put them back</b> first if you never loaded it.</p>
-      <p>To start another ladder, tap <b>Plan a new ladder</b> at the bottom of Ladder tests, or <b>+ Empty ladder</b> to set up the groups yourself. Your first ladder stays as it was. When a load has more than one ladder, the <b>Summary</b> and <b>Velocity by charge</b> show one ladder at a time (the newest to start); pick another, or <b>All ladders</b>, from <b>Showing</b> at the top of them. Tap <b>Combine matching charges</b> to see each charge once, with every shot at that charge from all your ladders pooled: the average velocity, SD and ES come from all of them, and the group is the average of the groups you measured at that charge. Your ladders and their shots aren't changed; tap it again to go back.</p>
+      <p>To start another ladder, tap <b>Plan a new ladder</b> at the bottom of Ladder tests, or <b>+ Empty ladder</b> to set up the groups yourself. Your first ladder stays as it was. When a load has more than one ladder, the <b>Summary</b>, <b>Velocity by charge</b> and <b>Impact height by charge</b> show one ladder at a time (the newest to start); pick another, or <b>All ladders</b>, from <b>Showing</b> at the top of them. Tap <b>Combine matching charges</b> to see each charge once, with every shot at that charge from all your ladders pooled: the average velocity, SD and ES come from all of them, and the group is the average of the groups you measured at that charge. Your ladders and their shots aren't changed; tap it again to go back.</p>
       <h3>Plan a ladder test</h3>
       <p>Under Ladder tests, tap <b>Plan a new ladder</b>. Enter the first charge, the step and the last charge (it starts with your manual's max) plus how many shots per charge. It shows every charge first, flagging any over max. The last charge is always included, even when the steps don't land on it, and a ladder can have up to 60 charges. Then <b>Create ladder</b> makes a new ladder with a group for each charge, ready for your chronograph import. (On a brand-new load, it fills the empty Ladder 1 instead of adding a second one.)</p>
       <p>The planner has a <b>Distance</b>, a <b>Loaded date</b> (today to start) and a <b>Tested date</b> you can leave blank until you shoot. They go at the top of the new ladder, where you can change them later.</p>
       <p>To label the box of ladder rounds, tap <b>Print a label</b> in the planner (or <b>Ladder label</b> in a ladder once its groups exist; it uses that ladder's charges and dates). One 3.5 × 2 in label holds the recipe and every charge, numbered in order with a box to tick as you load each one, plus shots per charge, distance, the loaded date and the tested date (or a blank line to write it on).</p>
       <h3>Velocity by charge</h3>
       <p>Once two or more groups have charges and shots, the <b>Velocity by charge</b> chart plots average speed for each charge, with a bar showing ± one SD. Look for a flat spot where adding powder barely changes the speed: that's usually the most forgiving charge. Under the chart, the fps gained per grain between each step is listed. The dashed red line is your max charge. Groups with a size also get a purple diamond showing their MOA on the right-hand scale, so you can see which charge shot tightest.</p>
+      <h3>Impact height by charge</h3>
+      <p>Once you've measured the targets for two or more charges, with the aim point marked on each, the <b>Impact height by charge</b> chart shows how far above or below the aim point each group's center hit. The bar runs from the highest shot to the lowest. Look for charges in a row at about the same height: small changes in powder don't move the bullet up or down much there. With four or more charges, <b>Flattest</b> marks the three in a row that changed the least. If the height climbs steadily the whole way, it says no flat spot stands out. It leaves out any charge over your max or with pressure signs, and never skips over a charge with no height.</p>
+      <p>Use the same aim point and the same hold for every charge, and don't adjust the scope partway through, or the heights won't compare. It's easier to see at longer distances. A flat spot from a few shots can be luck, so shoot it again before you trust it. If the charges were shot at different distances, the chart switches to MOA.</p>
       <h3>Pressure signs</h3>
       <p>Each group in a ladder has a <b>Pressure signs</b> line (it lists any you've noted); tap it, then tap any you saw on that charge's cases or bolt (flat or cratered primers, ejector marks, a heavy bolt lift, sticky extraction, loose primer pockets), and enter case head expansion if you measure it. A charge with any of them gets a <b>!</b> triangle on the <b>Velocity by charge</b> chart and a <b>pressure signs</b> tag in the Summary, and they're listed in the Excel and PDF exports. This is a notebook, not a pressure gauge: pressure can be dangerous with no visible signs at all, so always stay within your load manual.</p>
       <h3>Import from your chronograph</h3>
@@ -2455,7 +2458,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
         <li><b>Shots</b>: check every mark. Tap a wrong one to remove it, tap a missed hole to add it, drag a mark to move it. Holes that touch usually need adding by hand. Pinch to zoom.</li>
         <li>Under <b>This group is</b>, pick the charge weight it goes with.</li>
         <li>Tap <b>+ Group</b> for the next group and repeat from the aim point. Tap a group's chip (or any of its marks) to go back to it.</li>
-        <li>Tap <b>Save</b>. Each matched charge gets its group size, distance, <b>mean radius</b> and where the group's center landed from the aim point, and the group MOA shows on the <b>Velocity by charge</b> chart.</li>
+        <li>Tap <b>Save</b>. Each matched charge gets its group size, distance, <b>mean radius</b> and where the group's center landed from the aim point, and the group MOA shows on the <b>Velocity by charge</b> chart. With the aim point marked, its height shows on <b>Impact height by charge</b>.</li>
       </ol>
       <p>Group size is center to center of the two farthest shots, the same as calipers across the outside edges minus one bullet width.</p>
       <h3>Live target (phone on a spotting scope)</h3>
@@ -11120,6 +11123,7 @@ function renderPhotos(){
   // the same photos, small, inside each ladder on the Ladder tests card
   lads.forEach(l=>{const box=$("lp_"+l.id);if(!box)return;const ps=by.get(l.id);
     box.innerHTML=ps.length||!ro?'<span class="lbl">Targets</span>'+ps.map(thumb).join("")+addBtn(l.id):"";box.hidden=!ps.length&&ro;});
+  drawHeightChart(); // its bars come from the photos, which arrive after the load opens
   const st=$("photoState");if(st)st.textContent=uploading?"Uploading "+uploading+" photo"+(uploading>1?"s":"")+"…":(photos.length?"":"No target photos yet.");
   document.querySelectorAll("#photoGrid [data-photo],.ladphotos [data-photo]").forEach(b=>b.addEventListener("click",()=>openViewer(b.dataset.photo)));
   document.querySelectorAll("#photoGrid [data-plive],.ladphotos [data-plive]").forEach(b=>b.addEventListener("click",()=>liveForLadder(b.dataset.plive||null)));
@@ -11158,7 +11162,7 @@ function loadCtx(){
         const lad=M.distance>0&&(L.ladders||[]).find(l=>l.id===g.ladderId);
         if(lad){lad.dist=M.distance;syncLadder(L,lad);const b=$("lt_"+lad.id+"_dist"),ls=$("ls_"+lad.id);if(b)U.fill(b,"yd",lad.dist,0,1);if(ls)ls.textContent=ladderSum(L,lad);}
         const a=$("g_"+g.id+"_groupSize");if(a)U.fill(a,"in",g.groupSize,2,3);});
-      if(changed){queueSave(openId);refreshComputed();drawChargeChart();}
+      if(changed){queueSave(openId);refreshComputed();}
     }};
 }
 /* your own photo of a Live target page (2.47.45): a photo of the same printed page, saved with the target and marked from what
@@ -14151,6 +14155,7 @@ function renderDetail(){
 
   LEFT.push('<section class="card o2" aria-label="Summary" id="secSummary"'+HIDE_DEV+'><h2>Summary</h2><div class="ladpick" id="ladPick" hidden></div><div class="tablewrap" style="max-height:none"><table class="sumtbl" id="sumTbl"></table></div><p class="note" id="sumNote"></p></section>');
   RIGHT.push('<section class="card o3" aria-label="Velocity by charge" id="secCharts"'+HIDE_DEV+'><h2>Velocity by charge</h2><div class="ladpick" id="ladPick2" hidden></div><div class="chartbox" id="chargeChart" style="touch-action:auto;cursor:default"></div><div class="stats" id="chargeSteps"></div></section>');
+  RIGHT.push('<section class="card o3 nohgt" aria-label="Impact height by charge" id="secHeights"'+HIDE_DEV+'><h2>Impact height by charge</h2><div class="ladpick" id="ladPick3" hidden></div><div class="chartbox" id="heightChart" style="touch-action:auto;cursor:default"></div><div class="stats" id="heightStats"></div></section>');
   RIGHT.push('<section class="card o4" aria-label="Velocity chart"'+HIDE_DEV+'><h2>Velocity by shot</h2><div class="legend" id="shotLegend"></div><div class="chartbox" id="shotChart" style="touch-action:auto;cursor:default"></div></section>');
 
   LEFT.push('<section class="card o5" aria-label="Target photos" id="secTargets"'+HIDE_DEV+'><h2>Targets</h2><div id="photoGrid"></div>'+
@@ -14827,7 +14832,7 @@ function combinedGroups(L){
   return by.sort((a,b)=>a.charge-b.charge).map(e=>{
     const ms=e.src.map(groupMoa).filter(v=>v!=null),mrs=e.src.map(groupMr).filter(v=>v!=null),lads=new Set(e.src.map(g=>g.ladderId));
     const dates=[...new Set(e.src.map(g=>g.date).filter(Boolean))].sort();
-    return {id:"cmb_"+e.charge,charge:e.charge,label:"",shots:e.src.flatMap(g=>(g.shots||[]).filter(x=>Number(x)>0)),_cmb:true,_groups:e.src.length,_ladders:lads.size,_moa:ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null,_moaN:ms.length,_mr:mrs.length?mrs.reduce((a,b)=>a+b,0)/mrs.length:null,_mrN:mrs.length,_dates:dates};});
+    return {id:"cmb_"+e.charge,charge:e.charge,label:"",shots:e.src.flatMap(g=>(g.shots||[]).filter(x=>Number(x)>0)),_cmb:true,_groups:e.src.length,_ladders:lads.size,_moa:ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null,_moaN:ms.length,_mr:mrs.length?mrs.reduce((a,b)=>a+b,0)/mrs.length:null,_mrN:mrs.length,_dates:dates,_src:e.src};});
 }
 const moaOf=g=>g._cmb?g._moa:groupMoa(g);
 // the groups the Summary and charts show: one ladder, all of them, or all of them combined by charge
@@ -14840,7 +14845,7 @@ function refreshComputed(){
   const L=loads.get(openId);if(!L)return;
   chargeWarn(L);lockParts(L);
   const show=shownLadder(L),many=(L.ladders||[]).length>1;
-  ["ladPick","ladPick2"].forEach(id=>{const el=$(id);if(!el)return;el.hidden=!many;if(!many)return;
+  ["ladPick","ladPick2","ladPick3"].forEach(id=>{const el=$(id);if(!el)return;el.hidden=!many;if(!many)return;
     const comb=!!relComb[openId];
     el.innerHTML='<label for="'+id+'_s">Showing</label><select id="'+id+'_s" class="fieldselect" style="width:auto"'+(comb?' disabled':'')+'>'+L.ladders.map(l=>'<option value="'+esc(l.id)+'"'+(show&&show.id===l.id?' selected':'')+'>'+esc(ladderName(L,l)+(l.tested?" · "+fmtDate(l.tested):""))+'</option>').join("")+'<option value="all"'+(show?'':' selected')+'>All ladders</option></select>';
     el.innerHTML+='<button type="button" class="btn small combbtn" data-comb aria-pressed="'+comb+'">Combine matching charges</button>';
@@ -14896,9 +14901,10 @@ function refreshComputed(){
   $("sumTbl").querySelectorAll("[data-work]").forEach(b=>b.addEventListener("click",()=>{const c=num(b.dataset.work);if(!(c>0))return;sureCharge(b,L,c,"use",()=>{L.workCharge=c;L.locked=true;queueSave(openId);relView[openId]="load";renderDetail();window.scrollTo(0,0);});}));
   drawShotChart();
   drawChargeChart();
+  drawHeightChart();
 }
 
-window.RB_REL_REDRAW=()=>{if(openId&&!$("panel-rel").hidden){try{drawShotChart();drawChargeChart();}catch(e){}}};
+window.RB_REL_REDRAW=()=>{if(openId&&!$("panel-rel").hidden){try{drawShotChart();drawChargeChart();drawHeightChart();}catch(e){}}};
 function drawChargeChart(){
   const L=loads.get(openId),box=$("chargeChart"),stepsBox=$("chargeSteps");if(!L||!box)return;
   const pts=visibleGroups(L).map(({g,i})=>({g,i,s:stats(g,L)})).filter(o=>o.s&&o.g.charge!=null).sort((a,b)=>a.g.charge-b.g.charge);
@@ -14960,6 +14966,76 @@ function drawChargeChart(){
     for(let k=1;k<byC.length;k++){const d=(byC[k].avg-byC[k-1].avg)/(byC[k].c-byC[k-1].c);t+='<span>'+esc(byC[k-1].c)+'→'+esc(byC[k].c)+' gr <b>'+(d>=0?'+':'')+Math.round(U.to("fps",d))+' '+U.u("fps")+'/gr</b></span>';}
     stepsBox.innerHTML=t;
   }
+}
+
+/* Impact height by charge (2.56.33): how far above or below the aim point each charge's group landed, from its measured target.
+   Several charges in a row at the same height mean small changes in powder don't move the bullet up or down there. */
+// how high each shot landed over the aim point, in inches: kept on the group by Live target, or worked out from its photo.
+// null when they don't agree with the group's own center (a size typed over, say)
+function groupHeights(g){
+  const y=num(g.poaY),fits=a=>a.length>1&&a.every(v=>v!=null)&&Math.abs(a.reduce((q,v)=>q+v,0)/a.length-y)<.03;if(y==null)return null;
+  if(Array.isArray(g.holes)){const a=g.holes.map(q=>num(q[1]));if(fits(a))return a;}
+  for(const p of photos){const M=normMeasure(p.measure);if(!M||!(M.distance>0)||!M.groups.some(t=>t.groupId===g.id&&t.aim))continue;
+    const k=M.distance/100*1.0472,C=grpMoa(p);
+    for(let i=0;i<M.groups.length;i++){const t=M.groups[i];if(t.groupId!==g.id||!t.aim)continue;const c=C.find(x=>x.k===p.id+":"+(t.id||i));if(!c)continue;const a=c.p.map(q=>q[1]*k);if(fits(a))return a;}}
+  return null;
+}
+// what to plot for each charge, and the three neighboring charges whose heights differ least
+function heightData(L){
+  const used=g=>stats(g,L)||num(g.groupSize)>0,G=visibleGroups(L).filter(o=>o.g.charge!=null&&(o.g._src||[o.g]).some(used)).sort((a,b)=>a.g.charge-b.g.charge);
+  const src=G.flatMap(o=>o.g._src||[o.g]).filter(g=>num(g.poaY)!=null),D=[...new Set(src.map(g=>num(g.distance)>0?num(g.distance):0))],moa=D.length>1; // different distances: MOA, so they compare
+  const at=(g,v)=>moa?v/(num(g.distance)/100*MOA_IN):v,pts=[],miss=[];
+  G.forEach(o=>{const S=(o.g._src||[o.g]).filter(g=>num(g.poaY)!=null&&(!moa||num(g.distance)>0));
+    if(!S.length){miss.push({c:o.g.charge,m:(o.g._src||[o.g]).some(g=>num(g.meanRadius)>0)});return;}
+    const H=S.flatMap(g=>(groupHeights(g)||[]).map(v=>at(g,v))),ys=S.map(g=>at(g,num(g.poaY)));
+    pts.push({g:o.g,i:o.i,c:o.g.charge,y:ys.reduce((a,v)=>a+v,0)/ys.length,lo:H.length?Math.min(...H,...ys):null,hi:H.length?Math.max(...H,...ys):null,press:(o.g._src||[o.g]).flatMap(pressList)});});
+  const tested=[...new Set(G.map(o=>o.g.charge))],mx=num(L.maxCharge);
+  const byC=tested.map(c=>{const q=pts.filter(o=>o.c===c);return {c,y:q.length?q.reduce((a,o)=>a+o.y,0)/q.length:null,ok:q.length>0&&!(mx>0&&c>mx)&&!G.some(o=>o.g.charge===c&&(o.g._src||[o.g]).some(g=>pressList(g).length))};});
+  // never over the max or with pressure signs, nor across a charge that has no height; and there has to be something to compare it with
+  let best=null;if(byC.filter(o=>o.ok).length>3)for(let k=0;k+2<byC.length;k++){const t=byC.slice(k,k+3);if(!t.every(o=>o.ok))continue;const v=t.map(o=>o.y),d=Math.max(...v)-Math.min(...v);if(!best||d<best.d-1e-9)best={d,a:t[0].c,b:t[2].c};}
+  // it has to be a real flat spot: at most half of what the same climb would do if it were steady all the way (a straight line has none)
+  let none=false;if(best){const q=byC.filter(o=>o.ok),v=q.map(o=>o.y),even=(Math.max(...v)-Math.min(...v))*(best.b-best.a)/(q[q.length-1].c-q[0].c);if(best.d>even/2){best=null;none=true;}}
+  return {pts,miss,best,none,moa,dist:moa?null:D[0]||null,byC:byC.filter(o=>o.y!=null),charges:tested};
+}
+function drawHeightChart(){
+  const L=loads.get(openId),box=$("heightChart"),sb=$("heightStats"),sec=$("secHeights");if(!L||!box||!sb||!sec)return;
+  // only once a target's been measured in this load: until then there's nothing to say
+  const any=(L.groups||[]).some(g=>num(g.poaY)!=null||num(g.meanRadius)>0);sec.classList.toggle("nohgt",!any);if(!any){box.innerHTML="";sb.innerHTML="";return;}
+  const Q=heightData(L),{pts,byC,best}=Q,gr=a=>a.map(o=>o.c+" gr").join(", "),na=Q.miss.filter(o=>o.m),nt=Q.miss.filter(o=>!o.m);
+  const missT=(na.length?' Not shown: '+esc(gr(na))+' (no aim point marked on '+(na.length>1?'their targets':'its target')+').':'')+(nt.length?' '+(na.length?'Also not':'Not')+' shown: '+esc(gr(nt))+' (no height measured).':'');
+  if(byC.length<2){box.innerHTML='<p class="note">This chart appears once two charges have a measured target with the aim point marked.'+missT+'</p>';sb.innerHTML="";return;}
+  // the same charges along the bottom as Velocity by charge, so the two line up
+  const mx=num(L.maxCharge),X0=Q.charges;let c0=Math.min(...X0),c1=Math.max(...X0);
+  if(mx>0&&mx>=c0-0.5&&mx<=c1+(c1-c0)*0.25+0.5){c0=Math.min(c0,mx);c1=Math.max(c1,mx);}
+  const padC=Math.max((c1-c0)*0.08,0.1);c0-=padC;c1+=padC;
+  const unit=Q.moa?"MOA":U.u("in"),kf=Q.moa?1:U.to("in",1),txt=v=>Q.moa?v.toFixed(2)+" MOA":U.s("in",v,2),sign=v=>{const t=(v*kf).toFixed(2);return /^-?0\.00$/.test(t)?"0":(v>0?"+":"")+t;};
+  let lo=0,hi=0;pts.forEach(o=>{lo=Math.min(lo,o.y,o.lo==null?0:o.lo);hi=Math.max(hi,o.y,o.hi==null?0:o.hi);});
+  const span=Math.max(hi-lo,.5)*kf,st=[.1,.2,.25,.5,1,2,5,10,20,50].find(v=>span/v<=7)||100,u0=Math.floor((lo*kf-span*.1)/st)*st,u1=Math.ceil((hi*kf+span*.1)/st)*st;
+  const W=Math.max(300,Math.round(box.clientWidth||600)),H=Math.round(Math.min(420,Math.max(260,W*0.55))),m={l:46,r:58,t:16,b:38},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const X=c=>m.l+(c-c0)/(c1-c0)*pw,YU=v=>m.t+(u1-v)/(u1-u0)*ph,Y=v=>YU(v*kf),xs=[0.05,0.1,0.2,0.25,0.5,1,2,5,10].find(v=>(c1-c0)/v<=Math.max(3,pw/55))||10;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="How far above or below the aim point each charge weight hit"><rect x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'" fill="var(--surface)" stroke="var(--line)"/>';
+  const inBest=c=>best&&c>=best.a&&c<=best.b;
+  if(best){const near=X0.filter(c=>c<best.a||c>best.b).map(c=>Math.min(Math.abs(c-best.a),Math.abs(c-best.b))),e=Math.min(padC*.55,...near.map(v=>v*.45)),xa=X(best.a-e),xb=X(best.b+e);
+    s+='<rect class="hflat" x="'+xa.toFixed(1)+'" y="'+m.t+'" width="'+(xb-xa).toFixed(1)+'" height="'+ph+'" fill="var(--accent-soft)"/><text x="'+((xa+xb)/2).toFixed(1)+'" y="'+(m.t+ph-8)+'" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)" font-family="var(--body)">Flattest</text>';}
+  for(let n=Math.round((u1-u0)/st),k=0;k<=n;k++){const v=+(u0+k*st).toFixed(2),yy=YU(v).toFixed(1),z=v===0;
+    s+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+(z?'var(--fg)':'var(--line)')+'"'+(z?' stroke-width="1.5" stroke-dasharray="6 4"':'')+'/><text x="'+(m.l-5)+'" y="'+(+yy+3.5)+'" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+(v>0?"+":"")+v+'</text>';}
+  s+='<text x="'+(m.l+pw+5)+'" y="'+(Y(0)+4).toFixed(1)+'" font-size="11" fill="var(--fg)" font-family="var(--body)">Aim point</text>';
+  for(let c=Math.ceil(c0/xs-1e-9)*xs;c<=c1+1e-9;c+=xs){const cc=Math.round(c*100)/100;s+='<line x1="'+X(cc)+'" x2="'+X(cc)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph+4)+'" stroke="var(--muted)"/><text x="'+X(cc)+'" y="'+(m.t+ph+16)+'" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">'+cc+'</text>';}
+  s+='<text x="'+(m.l+pw/2)+'" y="'+(H-3)+'" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">Charge (gr)</text><text transform="translate(11,'+(m.t+ph/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--body)">High / low ('+unit+')</text>';
+  if(mx>0&&mx>=c0&&mx<=c1)s+='<line x1="'+X(mx)+'" x2="'+X(mx)+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(X(mx)-4)+'" y="'+(m.t+12)+'" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--warn)" font-family="var(--body)">Max '+mx+' gr</text>';
+  s+='<path d="'+byC.map((o,k)=>(k?"L":"M")+X(o.c).toFixed(1)+" "+Y(o.y).toFixed(1)).join("")+'" fill="none" stroke="var(--muted)" stroke-width="1.5"/>';
+  const lab=pw/pts.length>=34;let tx='';
+  pts.forEach(o=>{const x=X(o.c),col=maxState(o.g,L)==="over"?"var(--warn)":COLORS[o.i%COLORS.length],top=o.hi==null?o.y:o.hi,bot=o.lo==null?o.y:o.lo,P=[...new Set(o.press)];
+    if(o.lo!=null)s+=[[x,x,o.hi,o.lo],[x-4,x+4,o.hi,o.hi],[x-4,x+4,o.lo,o.lo]].map(q=>'<line x1="'+q[0]+'" x2="'+q[1]+'" y1="'+Y(q[2]).toFixed(1)+'" y2="'+Y(q[3]).toFixed(1)+'" stroke="'+col+'" stroke-width="1.5"/>').join("");
+    const low=o.y<0;
+    if(P.length){const ty=low?Math.max(m.t+12,Y(top)-6):Math.min(m.t+ph-3,Y(bot)+17);s+='<g><title>'+esc(o.c+" gr: "+P.join(", "))+'</title><path d="M'+x+' '+(ty-11)+'L'+(x+7)+' '+ty+'L'+(x-7)+' '+ty+'Z" fill="var(--warn)"/><text x="'+x+'" y="'+(ty-2)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">!</text></g>';}
+    const near=Math.abs(o.y*kf)<.005;
+    s+='<circle cx="'+x+'" cy="'+Y(o.y).toFixed(1)+'" r="4.5" fill="'+col+'" stroke="var(--surface)" stroke-width="1.5"><title>'+esc(o.c+" gr: "+(near?"level with the aim point":txt(Math.abs(o.y))+(o.y>0?" high":" low")))+'</title></circle>';
+    if(lab){const t=sign(o.y),w=t.length*6+3,ty=low?Y(bot)+15:Y(top)-6;tx+='<rect x="'+(x-w/2).toFixed(1)+'" y="'+(ty-9).toFixed(1)+'" width="'+w+'" height="11" fill="'+(inBest(o.c)?"var(--accent-soft)":"var(--surface)")+'"/><text x="'+x+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--fg)">'+t+'</text>';}});
+  const bars=pts.some(o=>o.lo!=null),anyP=pts.some(o=>o.press.length);
+  box.innerHTML=s+tx+'</svg><p class="note">Dots: the group\'s center, above or below your aim point.'+(bars?' Bars: highest to lowest shot.':'')+(anyP?' ! = pressure signs.':'')+(Q.moa?' In MOA, because these were shot at different distances.':'')+missT+'</p>';
+  const d=byC[byC.length-1].y-byC[0].y,at=Q.dist?" at "+U.s("yd",Q.dist,0):"";
+  sb.innerHTML=(best?'<span>Flattest 3 in a row <b>'+esc(best.a+" to "+best.b+" gr · within "+txt(best.d)+at)+'</b></span>':Q.none?'<span>No flat spot stands out</span>':'')+'<span>Lowest to highest charge <b>'+(d>0?"+":"")+esc(txt(d))+'</b></span>';
 }
 
 function drawShotChart(){
@@ -18044,6 +18120,7 @@ const INFO={
   shareSec:{t:"Sharing",b:"Tick people to let them see this load, its velocities and photos. They can't change anything; untick to stop sharing.",h:"Share a load"},
   secSummary:{t:"Summary",b:"Every charge side by side: velocity, SD, ES, group size and MOA. <b>Lock and Load</b> makes that charge the working charge, locks the load and opens its Load sheet. <b>+ Profile</b> makes a Shooting profile from a group. Average and SD use every shot (SD is STDEV.P in a spreadsheet); energy uses the bullet weight.",h:"Use a load in the calculator"},
   secCharts:{t:"Velocity by charge",b:"Average speed for each charge, with a bar for ± one SD. Look for a flat spot where more powder barely adds speed; that charge is usually the most forgiving. Purple diamonds show each group's MOA, the dashed red line is your max, and a <b>!</b> marks pressure signs.",h:"Velocity by charge"},
+  secHeights:{t:"Impact height by charge",b:"How far above or below your aim point each charge hit, from the targets you've measured. Look for charges in a row at about the same height: small changes in powder don't move the bullet up or down much there. <b>Flattest</b> marks the three that changed the least, if there's a real flat spot, leaving out any over your max or with pressure signs. Use the same aim point for every charge and don't adjust the scope partway through. A flat spot from a few shots can be luck, so shoot it again before you trust it.",h:"Impact height by charge"},
   "@Velocity chart":{t:"Velocity by shot",b:"Every shot's velocity in the order you fired it, one color per group. It makes a bad reading, or a string that slowed down as the barrel heated, easy to spot. Remove a bad shot with <b>− Shot</b> on its group.",h:"Velocity by charge"},
   secTargets:{t:"Targets",b:"Target photos for each ladder. Tap <b>+ Photo</b> to add one, then tap it and <b>Measure groups</b>; printed Range Book targets are read by themselves. <b>Live target</b> marks the shots as they land through a spotting scope.",h:"Target photos"},
   "@Details":{t:"Details",b:"What this component is, how much you have and what it cost. Fill in <b>On hand</b> and <b>Warn when</b> to keep track of stock; logging a batch takes it out for you. The cost is used for each load's cost per round.",h:()=>{const k=document.querySelector("#compTabs [aria-selected=true]");return k&&k.dataset.ck==="brass"?"Brass lots":"Components: bullets, powders and primers";}},
