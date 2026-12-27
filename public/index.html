@@ -20630,14 +20630,36 @@ window.RB_SNAPR=(function(){
     else if(k==="shot")shot(j);
     draw();
   }
+  /* Somebody else's bang (first day at the range, Dec 27): other shooters' muzzle blasts reach all four mics nearly together
+     and look like a hit near the middle, so the distance limit can't stop them. They take as long as sound does, about twice
+     as long as the bullet. So a hit counts when a bench shot came as long before it as this bullet takes (h.oth=0), else it's
+     drawn gray and left out of the group (h.oth=1). Without GPS times there's nothing to go by and it counts. h.own: he said
+     himself whose it was ("Count it" / "Not mine" in the hit list), which always wins. */
+  function shotWindow(){const g=gdNow(),yd=g&&num(g.n)>=3?num(g.m)/0.9144:dist(),snd=yd*3/mach1()*1000;   // ms
+    let lo=snd*.28,hi=snd*.75;
+    try{const P=distProf(),B=P.id&&RB_TRAJ.solve(P.id,{simMR:FAR});
+      if(B&&!B.err&&yd<B.last){let t=0;for(let i=0;i<20;i++)t+=yd*3/20/B.at(Math.max(1,yd*(i+.5)/20)).v*1000;
+        if(t>0&&t<snd*.85){const w=Math.max(8,t*.25);lo=t-w;hi=Math.min(t+w,snd*.85);}}}catch(e){}
+    return {lo:Math.max(1,lo)*1000,hi:hi*1000};}
+  function whose(h){if(h.own!=null){h.oth=h.own?0:1;return;}
+    if(h.sim||h.test||(h.u==null&&h.tof==null)){h.oth=0;return;}
+    if(!h.w)h.w=shotWindow();
+    const T=[];if(h.tof!=null)T.push({s:h.s,t:h.tof});
+    if(h.u!=null)L.shots.forEach(x=>{if(x.b!==h.b||x.gs==null)return;let t=h.u-(x.gs*1e6+(x.gus||0));if(t<-432e8)t+=864e8;if(t>0&&t<4e6)T.push({s:x.n,t});});
+    const mid=(h.w.lo+h.w.hi)/2,ok=T.filter(q=>q.t>=h.w.lo&&q.t<=h.w.hi).sort((a,b)=>Math.abs(a.t-mid)-Math.abs(b.t-mid))[0];
+    if(ok){h.oth=0;h.s=ok.s;h.tof=ok.t;h.ago=null;}else h.oth=1;}
+  // his word on a hit, from the hit list
+  function setOwn(k,own){const h=L.hits.find(h=>h.b+":"+h.n===k);if(!h)return;h.own=own?1:0;whose(h);if(own&&h.v==null)velFor(h);saveLog();draw();if(scrOpen)drawScr();}
   function hit(j){
     if(j.blast!=null){const bl={d:num(j.d),sp:num(j.sp)},h=L.hits.find(x=>x.b===(j.b||"")&&x.n===num(j.blast));
       if(h){h.blast=bl;saveLog();}else pendBlast.set((j.b||"")+":"+j.blast,bl);return;}
     const n=num(j.n);if(n==null)return;const b=j.b||"";
     if(L.hits.some(x=>x.b===b&&x.n===n))return;
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
-      dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
+      dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),u:num(j.u),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
+    whose(h);
+    if(h.oth){if(savedPaper())h.ai=SET.aimSel||0;L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();return;}
     uv=null;if(!h.test){velFor(h);micMiss(h);}
     {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
       scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the bullseye")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
@@ -20663,7 +20685,10 @@ window.RB_SNAPR=(function(){
   function shot(j){
     const n=num(j.n);if(n==null)return;const b=j.b||"";
     if(L.shots.some(x=>x.b===b&&x.n===n))return;
-    L.shots.push({b,n,gs:num(j.gs),gus:num(j.gus),pw:num(j.pw),at:Date.now(),sim:sim?1:0});saveLog();
+    L.shots.push({b,n,gs:num(j.gs),gus:num(j.gus),pw:num(j.pw),at:Date.now(),sim:sim?1:0});
+    // the shot can reach the phone after its hit: look again at the last few that seemed to be somebody else's
+    L.hits.slice(-6).forEach(h=>{if(h.oth&&h.own==null&&Date.now()-h.at<8000){whose(h);if(!h.oth&&h.v==null)velFor(h);}});
+    saveLog();
   }
   function setState(s){state=s;draw();if(s==="on"&&!distAsked){distAsked=true;setTimeout(()=>{if(state==="on"&&visible())askDist();},500);}if(s==="off")distAsked=false;}
   // after the connection: listen, read the status (it gives the boot id), then ask for any hits missed
@@ -20905,7 +20930,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snPhoto")$("snPhotoIn").click();else if(b.id==="snMicsSend")sendMics();else if(b.id==="snRect")micsOff();
       else if(b.id==="snDistUse")useDist();else if(b.id==="snDistOpen"){const q=distProf().id;if(window.RB_TRAJ&&q)RB_TRAJ.open(q);}
       else if(b.id==="snPair")sendPair();else if(b.dataset.pairb)pairBench(+b.dataset.pairb);
-      else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
+      else if(b.id==="snFwBench")updateBench();else if(b.id==="snFwAsk")askTargetBt();else if(b.id==="snFwTarget")updateTarget();else if(b.dataset.sv)RB_LIVE_KEEP.open(b.dataset.sv);else if(b.dataset.own)setOwn(b.dataset.own,b.dataset.mine==="1");else if(b.id==="snClear")clearLog();else if(b.id==="snCsv")csv();});
   }
   /* ----- PVC frame cut list (Dec 12, 2026): same rules as the SNAPR frame guide's "Other frame sizes":
      cross pipes W - 41 mm, uprights H + bottom - 2 in, four 10 in legs; mark H - 81 mm down from the upright's top end, for the
@@ -21234,7 +21259,7 @@ window.RB_SNAPR=(function(){
      Live target (RB_LIVE_KEEP): a drawn picture, the marks, velocities, and in measure.sn what the boxes sent. Pretend shots
      are never saved. The log's boot and lastN stay, so the bench box doesn't send the saved hits again. ----- */
   let saving=false,saveMsg="";
-  const saveable=()=>{const p=savedPaper();return L.hits.filter(h=>!h.test&&h.x!=null&&h.y!=null&&(!p||h.at>=(p.at||0)));};
+  const saveable=()=>{const p=savedPaper();return L.hits.filter(h=>!h.test&&!h.oth&&h.x!=null&&h.y!=null&&(!p||h.at>=(p.at||0)));};
   async function groupPicture(hs){
     const pp=savedPaper(),sel=pp?Math.min(SET.aimSel||0,pp.aims.length-1):0,aims=pp?pp.aims:[[0,0]],dia=.308,good=hs.filter(h=>!h.bad);
     const G=aims.map((a,i)=>({i,a:a.map(inch),hs:good.filter(h=>!pp||((h.ai!=null?h.ai:sel)===i&&onPaper(inch(h.x),inch(h.y))))})).filter(g=>g.hs.length);
@@ -21456,7 +21481,7 @@ window.RB_SNAPR=(function(){
   if(window.RB_BTCHRONO)RB_BTCHRONO.onShot(s=>{if(!s||s.test||!(s.v>0||s.miss1))return;
     const c={s,at:Date.now()};chS.push(c);if(chS.length>50)chS.shift();
     if(state!=="on"||sim)return;
-    const h=L.hits.find(h=>!h.test&&!h.velOk&&h.v==null&&h.v2==null&&c.at>=h.at&&c.at-h.at<=VEL_AFTER);
+    const h=L.hits.find(h=>!h.test&&!h.oth&&!h.velOk&&h.v==null&&h.v2==null&&c.at>=h.at&&c.at-h.at<=VEL_AFTER);
     if(h){velPut(h,c);if(h===L.hits[L.hits.length-1]&&h.v>0)scrStat=scrStat.replace(/( \(poor fit\))?$/," · "+Math.round(h.v)+" fps$1");saveLog();draw();}
     else setTimeout(()=>{if(c.used||state!=="on")return;c.used=1;scrStat="The chronograph read "+(s.v>0?Math.round(s.v)+" fps":"a shot")+", but the target box didn't hear it. Off the frame?";draw();},VEL_BEFORE+200);});
   // the hit's velocity from the main chronograph (h.v) and, when a second one is connected, its reading too (h.v2), like
@@ -21467,21 +21492,22 @@ window.RB_SNAPR=(function(){
     if(c){velPut(h,c);return;}
     if(sim){h.v=r1(2640+(Math.random()-.5)*30);if(SET.sim2)h.v2=r1(h.v-4+(Math.random()-.5)*6);}}   // Simulate makes pretend velocities
   const gu=()=>SET.gu==="mil"?"mil":"moa",dist=()=>{const d=num(SET.dist);return d>0?d:100;};
-  function scrGroup(){const pp=savedPaper();if(pp)return groupHits();const hs=L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.test&&!h.bad);return hs;}
+  function scrGroup(){const pp=savedPaper();if(pp)return groupHits();const hs=L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.test&&!h.bad&&!h.oth);return hs;}
   // each shot's order on its aim point (as fired, since the paper target was picked; without one, the whole log)
   function shotOrders(){const pp=savedPaper(),sel=pp?Math.min(SET.aimSel||0,pp.aims.length-1):0,M=new Map(),C={};
-    L.hits.filter(h=>h.x!=null&&h.y!=null&&(!pp||h.at>=(pp.at||0))).forEach(h=>{const k=pp?(h.ai!=null?h.ai:sel):0;C[k]=(C[k]||0)+1;M.set(h,C[k]);});return M;}
+    L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.oth&&(!pp||h.at>=(pp.at||0))).forEach(h=>{const k=pp?(h.ai!=null?h.ai:sel):0;C[k]=(C[k]||0)+1;M.set(h,C[k]);});return M;}
   function drawScrStats(offP,nOut){const e=$("snlStats");if(!e)return;const pp=savedPaper(),hs=scrGroup(),want=num(SET.want);
     let sz=null,mr=null,ctr=null;
     if(hs.length){const P=hs.map(h=>[inch(h.x),inch(h.y)]),mx=P.reduce((t,p)=>t+p[0],0)/P.length,my=P.reduce((t,p)=>t+p[1],0)/P.length;
       if(P.length>1){sz=0;P.forEach((p,i)=>P.forEach((q,j)=>{if(j>i)sz=Math.max(sz,Math.hypot(p[0]-q[0],p[1]-q[1]));}));mr=P.reduce((t,p)=>t+Math.hypot(p[0]-mx,p[1]-my),0)/P.length;}
       const ref=pp?pp.aims[Math.min(SET.aimSel||0,pp.aims.length-1)]:[0,0];ctr=offTxt([mx*MM-ref[0],my*MM-ref[1]]);}
     const ang=sz!=null?(gu()==="mil"?sz/(dist()*.036):sz/(1.047*dist()/100)):null;
-    const off=pp?groupHits(true).length-hs.length:0;
+    const off=pp?groupHits(true).length-hs.length:0,nOth=L.hits.filter(h=>h.oth&&(!pp||h.at>=(pp.at||0))).length;
     e.innerHTML='<div><b>'+hs.length+(want?'<small>/'+want+'</small>':'')+'</b><span>Shots</span></div>'+
       '<div class="lvgs"><b>'+(sz!=null?sz.toFixed(2)+'<small> in</small> · '+ang.toFixed(2):'–')+'</b><span>Group size <span class="lvgu" role="group" aria-label="Group size in"><button type="button" data-gu="moa" aria-pressed="'+(gu()==="moa")+'">MOA</button><button type="button" data-gu="mil" aria-pressed="'+(gu()==="mil")+'">MIL</button></span></span></div>'+
       '<div><b>'+(mr!=null?mr.toFixed(2):'–')+'</b><span>Mean radius</span></div>'+
       '<div class="wide">Center from '+(pp?'aim':'bullseye')+': <b>'+(ctr?esc(ctr):'–')+'</b>'+(off?' · '+off+' off the paper, not counted':'')+'</div>'+
+      (nOth?'<div class="wide">'+nOth+" bang"+(nOth>1?"s":"")+" not timed like your bullet, left out</div>":"")+
       (offP?'<div class="wide snl-off">'+offP+'</div>':'');}
   function drawScr(){const v=$("snLive");if(!v)return;const pp=savedPaper();
     $("snlChip").textContent=pp?pp.name+(pp.fmt?" ("+pp.fmt+")":""):"SNAPR";
@@ -21493,7 +21519,7 @@ window.RB_SNAPR=(function(){
     const box=$("snlAims");
     if(pp&&tgT&&window.RB_TGSVG&&window.RB_TGFMT){const Lt=(tgT.layouts||[]).find(l=>l.id===pp.id);
       if(Lt){const [PW,PH]=RB_TGFMT(tgT,Lt).page,k=Math.min(124/PW,160/PH),w=Math.round(PW*k),h=Math.round(PH*k),r=Math.max(10,Math.min(16,k*.8)),sel=Math.min(SET.aimSel||0,pp.aims.length-1);
-        const n=i=>L.hits.filter(x=>x.x!=null&&!x.test&&x.at>=(pp.at||0)&&(x.ai!=null?x.ai:0)===i).length;
+        const n=i=>L.hits.filter(x=>x.x!=null&&!x.test&&!x.oth&&x.at>=(pp.at||0)&&(x.ai!=null?x.ai:0)===i).length;
         box.hidden=false;box.style.width=w+"px";box.style.height=h+"px";
         box.innerHTML='<div class="snl-mini" style="width:'+w+'px;height:'+h+'px">'+RB_TGSVG(tgT,Lt,"color").replace(/^<svg /,'<svg width="'+w+'" height="'+h+'" ')+'</div>'+
           Lt.aims.map((a,i)=>'<button type="button" class="lvap '+(i===sel?"cur":n(i)?"done":"")+'" data-ap="'+i+'" style="left:'+(a.x*k)+'px;top:'+(a.y*k)+'px;width:'+(2*r)+'px;height:'+(2*r)+'px" aria-label="Aim '+(i+1)+'"'+(i===sel?' aria-current="true"':'')+'>'+(i+1)+'</button>').join("");}
@@ -21561,7 +21587,7 @@ window.RB_SNAPR=(function(){
   function drawAll(){drawPlot();drawHold();if(scrOpen)drawPlot("snlPlot",true);}
   function drawPlot(eid,scr){const e=$(eid||"snPlot");if(!e)return;if(!e._pz){e._pz=1;bindPlotZoom(e);}
     if(!tgT&&!tgAsk&&window.RB_TGTLIST){tgAsk=true;RB_TGTLIST().then(T=>{tgT=T;drawAll();if(scrOpen)drawScr();}).catch(()=>{});}
-    const [W,Hh]=frame(),hs=L.hits.filter(h=>h.x!=null&&h.y!=null);
+    const [W,Hh]=frame(),hs=L.hits.filter(h=>h.x!=null&&h.y!=null&&!h.oth);
     const pm=useMics(),MP=pm?pm.map(p=>[inch(p[0]),inch(p[1])]):[[-W/2,Hh/2],[W/2,Hh/2],[-W/2,-Hh/2],[W/2,-Hh/2]];
     // the frame's box (in, y up), how far a point is outside it, and how rough a position out there is: from the
     // simulations in SNAPR's docs/hit_math.md (3 ft frame: ~0.45 in 2 ft from the middle, 1.3 in at 3 ft, 7 in at 5 ft;
@@ -21630,6 +21656,8 @@ window.RB_SNAPR=(function(){
     // point's color, the newest red, with the shot's order on that aim point inside it and its velocity on a tag beside it.
     // Outside the frame: an orange dashed ring as big as how far off it could be. Off the screen: an arrow (below).
     const showN=SET.showN!==false,showV=SET.showV!==false,hr=Math.max(.308/2,(showN?9:7)*u),labels=[],colOf=h=>pp?TGC[(h.ai!=null?h.ai:sel)%TGC.length]:TGC[0];
+    // somebody else's bangs: small gray dots, the last 10 (hit list: "Count it")
+    L.hits.filter(h=>h.oth&&h.x!=null&&h.y!=null&&(!pp||h.at>=(pp.at||0))).slice(-10).forEach(h=>{const x=inch(h.x),y=-inch(h.y);if(inView(x,y))g+='<circle cx="'+x+'" cy="'+y+'" r="'+(3.5*u)+'" fill="#8b9494" opacity=".4" class="sn-oth"/>';});
     S.filter(h=>h!==last).concat(last?[last]:[]).forEach(h=>{const X=inch(h.x),Y=inch(h.y),x=X,y=-Y,nw=h===last;
       if(!inView(x,y)){arrows.push(h);return;}
       const far=outD(X,Y)>0,oth=view==="paper"&&!inG.has(h)&&!nw,col=nw?"#e5484d":far?"#ff9a3c":h.bad?"#9aa3a3":colOf(h);
@@ -21687,7 +21715,7 @@ window.RB_SNAPR=(function(){
   // hits on the aim point being shot at, since this paper target was picked (not test hits or poor fits); off the paper ones
   // aren't part of the group (all: count them too)
   function groupHits(all){const p=savedPaper();if(!p)return [];const sel=Math.min(SET.aimSel||0,p.aims.length-1);
-    return L.hits.filter(h=>!h.test&&!h.bad&&h.x!=null&&h.y!=null&&(h.ai!=null?h.ai:sel)===sel&&h.at>=(p.at||0)&&(all||onPaper(inch(h.x),inch(h.y))));}
+    return L.hits.filter(h=>!h.test&&!h.bad&&!h.oth&&h.x!=null&&h.y!=null&&(h.ai!=null?h.ai:sel)===sel&&h.at>=(p.at||0)&&(all||onPaper(inch(h.x),inch(h.y))));}
   // the group on the aim point being shot at: how many, and where its middle is from the aim point
   function aimSummary(){const p=savedPaper();if(!p)return "";const sel=Math.min(SET.aimSel||0,p.aims.length-1);
     const hs=groupHits(),off=groupHits(true).length-hs.length,offT=off?' ('+off+' off the paper, not counted)':'';
@@ -21702,11 +21730,11 @@ window.RB_SNAPR=(function(){
   const missTxt=h=>{const a=missOf(h);return a.length?"Mic"+(a.length>1?"s ":" ")+andList(a)+" missed it":"";};
   const micsTxt=h=>{if(Array.isArray(h.dt))return h.dt.map((v,i)=>v==null?null:i+1).filter(Boolean).join(" ");return h.m!=null?micList(h.m).join(" "):"";};
   const timeTxt=h=>h.tof!=null?(h.tof/1000).toFixed(1)+" ms":h.ago!=null?h.ago+" ms after the shot (radio, no GPS)":"";
-  const notesTxt=(h,[W,Hh])=>[h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
+  const notesTxt=(h,[W,Hh])=>[h.oth?"not your shot":"",h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
   function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;const fr=frame();
     const hs=L.hits.slice().reverse();
     e.innerHTML=hs.length?'<div class="tablewrap" style="max-height:min(420px,55vh)"><table><thead><tr><th>#</th><th>X in</th><th>Y in</th>'+(savedPaper()?'<th style="text-align:left">From aim</th>':'')+'<th>Fit µs</th><th>Mics</th><th>Time of flight</th><th>Blast delay</th><th>Shot</th><th style="text-align:left">Notes</th></tr></thead><tbody>'+
-      hs.map(h=>'<tr'+(h.bad?' class="sn-bad"':'')+'><td>'+esc(h.n)+'</td><td>'+f2(inch(h.x))+'</td><td>'+f2(inch(h.y))+'</td>'+(savedPaper()?'<td style="text-align:left;white-space:nowrap">'+(()=>{const d=fromAim(h);return d?(savedPaper().aims.length>1?"#"+((h.ai!=null?h.ai:SET.aimSel||0)+1)+": ":"")+esc(offTxt(d)):"";})()+'</td>':'')+'<td>'+(h.f!=null?f1(h.f):"")+'</td><td>'+esc(micsTxt(h))+'</td><td>'+esc(timeTxt(h))+'</td><td>'+(h.blast&&h.blast.d!=null?(h.blast.d/1000).toFixed(1)+" ms":"")+'</td><td>'+(h.s!=null?esc(h.s):"")+'</td><td style="text-align:left">'+esc(notesTxt(h,fr))+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">No hits yet.</p>';
+      hs.map(h=>'<tr'+(h.bad||h.oth?' class="sn-bad"':'')+'><td>'+esc(h.n)+'</td><td>'+f2(inch(h.x))+'</td><td>'+f2(inch(h.y))+'</td>'+(savedPaper()?'<td style="text-align:left;white-space:nowrap">'+(()=>{const d=fromAim(h);return d?(savedPaper().aims.length>1?"#"+((h.ai!=null?h.ai:SET.aimSel||0)+1)+": ":"")+esc(offTxt(d)):"";})()+'</td>':'')+'<td>'+(h.f!=null?f1(h.f):"")+'</td><td>'+esc(micsTxt(h))+'</td><td>'+esc(timeTxt(h))+'</td><td>'+(h.blast&&h.blast.d!=null?(h.blast.d/1000).toFixed(1)+" ms":"")+'</td><td>'+(h.s!=null?esc(h.s):"")+'</td><td style="text-align:left">'+esc(notesTxt(h,fr))+(h.sim||h.test?"":' <button class="btn" type="button" data-own="'+esc(h.b+":"+h.n)+'" data-mine="'+(h.oth?1:0)+'">'+(h.oth?"Count it":"Not mine")+'</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">No hits yet.</p>';
     const gt=x=>{if(x.gs==null)return "no GPS fix";const p=n=>String(n).padStart(2,"0");return p(Math.floor(x.gs/3600))+":"+p(Math.floor(x.gs/60)%60)+":"+p(x.gs%60)+"."+String(x.gus||0).padStart(6,"0")+" UTC";};
     const ss=L.shots.slice().reverse();
     s.innerHTML=ss.length?'<div class="tablewrap" style="max-height:min(320px,45vh)"><table><thead><tr><th>#</th><th>GPS time</th><th>Pulse µs</th><th style="text-align:left">Hit</th></tr></thead><tbody>'+
