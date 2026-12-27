@@ -638,6 +638,9 @@ const publicUser = (u) => ({ id: u.id, username: u.username, name: u.display_nam
   email: u.email || "", ...(HOSTED ? { hosted: true, emailVerified: !!u.email_verified || !!u.is_admin || !!u.free_account, account: HOSTED_KIT.accountState(u, HCFG) } : {}) });
 
 const SECURITY_HEADERS = {
+  // the hosted server is only ever reached over https, so browsers can go straight there for a year (2.56.32). Not on people's
+  // own servers: those are often plain http at home
+  ...(HOSTED && /^https:/i.test(HCFG.publicUrl) ? { "Strict-Transport-Security": "max-age=31536000" } : {}),
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
   "X-Frame-Options": "DENY",

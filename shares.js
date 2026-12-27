@@ -86,6 +86,9 @@ function tripView(t, docs, opts, photos) {
   const prof = profileView(L, docs);
   // the trip's own barrel and suppressor, when it has them
   if (prof && L && t.partId && t.partId !== L.partId) { const g = gunOf(docs.rifles, L.rifleId, t.partId); if (g) { prof.gun = g.gun; prof.optic = opticOf(docs.rifles, g.scopeId) || prof.optic; } }
+  // of the calculator's numbers, only the bullet diameter: the trip's shot plots draw the holes with it. The rest goes only
+  // with the profile itself, when that's shared (2.56.32)
+  if (prof) prof.inputs = pick(prof.inputs, ["cal"]);
   o.profile = prof;
   o.can = canOf(docs.rifles, t.canId);
   o.photos = photos;
