@@ -1494,7 +1494,7 @@ body.tripspage #trajJump{display:none!important}
 .shortw{flex:1 1 100%;margin:6px 0}.shortw[hidden]{display:none}
 /* picture headers (2.56.38) */
 .hero{position:relative;border-radius:16px;overflow:hidden;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);box-sizing:border-box;padding:20px 22px;display:flex;flex-direction:column;gap:12px;isolation:isolate}
-.herobg{position:absolute;inset:0;z-index:-1;background:#4f8a4a}.herobg svg{position:absolute;inset:0;width:100%;height:100%;display:block}.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,22,26,.62),rgba(6,22,26,.28) 42%,rgba(6,22,26,0) 66%)}.herobg{z-index:-2}
+.herobg{position:absolute;inset:0;z-index:-1;background:#4f8a4a}.herobg svg{position:absolute;inset:0;width:100%;height:100%;display:block}.hblur{position:absolute;inset:-22px;filter:blur(8px)}@media(max-width:599.98px){.hblur{filter:blur(5px)}}.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,22,26,.62),rgba(6,22,26,.28) 42%,rgba(6,22,26,0) 66%)}.herobg{z-index:-2}
 .hero h1,.hero h2.triptitle{margin:0;font:700 calc(40px*var(--fs))/1.05 var(--display);letter-spacing:.01em;text-transform:none;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45);overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips:empty{display:none}.gl{background:rgba(10,28,32,.55);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:7px 13px 8px;box-sizing:border-box}.gl b{display:block;font:700 calc(23px*var(--fs))/1.1 var(--display);letter-spacing:.01em;white-space:nowrap}.gl span{display:block;font-size:calc(12.5px*var(--fs));line-height:1.3;opacity:.95}
 @supports(backdrop-filter:blur(1px)){.gl{background:rgba(10,28,32,.48);backdrop-filter:blur(6px)}}
@@ -1507,6 +1507,11 @@ header.homehero .btn:not(.primary),header.homehero .helpbtn{background:#fff;colo
 @media(max-width:350px){.triphero.tgt .chips{max-width:calc(100% - 138px)}.heropaper{width:126px;right:12px}}
 .rghero{min-height:350px;margin:0 0 14px}.rghero::before,.triphero::before{background:radial-gradient(ellipse 330px 190px at 0 0,rgba(6,22,28,.62),rgba(6,22,28,0))}.rghero h2.triptitle span{display:inline-block}.rghero .chips{align-self:flex-start}
 .rgnight :is(.rt-moose,.rt-bear,.rt-hog,.rt-turkey){filter:brightness(1.9)}.rgnight .rtblack{fill:#59493c}:root[data-palette="night"] .rgtg .rtbody{fill:#8f8f8f;filter:none}:root[data-palette="night"] .rgtg .rtwhite{fill:#e4e4e4}:root[data-palette="night"] .rgtg .rtblack{fill:#444}
+/* the picture at the top of a tab's lists, with its tabs on it (2.56.43) */
+header.tabhero{min-height:236px;gap:12px}header.tabhero::before{background:linear-gradient(90deg,rgba(6,18,22,.6),rgba(6,18,22,.32) 26%,rgba(6,18,22,0) 46%)}header.tabhero .pagebtns{top:14px;right:14px;z-index:1}header.tabhero .helpbtn{background:#fff;color:#0e5a61;border-color:rgba(0,0,0,.12)}
+header.tabhero .areatabs{margin:auto -4px -4px;padding:4px;gap:7px;border:0}header.tabhero .areatabs button{margin:0;padding:8px 16px 9px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:rgba(10,28,32,.5);color:#fff}header.tabhero .areatabs button[aria-selected="true"]{background:#fff;color:#0e5a61;border-color:#fff}header.tabhero .areatabs button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media(max-width:639.98px){header.tabhero{min-height:240px;padding:14px 16px}header.tabhero>h1{font-size:calc(31px*var(--fs))}header.tabhero .chips{display:none}header.tabhero .areatabs button{padding:7px 13px 8px;font-size:calc(14px*var(--fs))}header.tabhero::before{background:linear-gradient(180deg,rgba(6,18,22,.5),rgba(6,18,22,0) 34%)}}
+:root[data-palette="night"] header.tabhero .helpbtn{background:var(--surface);color:var(--accent);border-color:var(--line)}:root[data-palette="night"] header.tabhero .areatabs button{background:rgba(20,3,3,.72);border-color:#7a2a20;color:#ff8d7e}:root[data-palette="night"] header.tabhero .areatabs button[aria-selected="true"]{background:#a8291a;border-color:#a8291a;color:#ffd9d2}
 /* a trip's banner is at the very top of the page, with the way back, the profile, Tour and Help on it (2.56.42) */
 body.tripone #ammoSw{display:none}body.tripone #trajDetail{margin-top:-14px}body.tripone .tripsroot{margin-top:0}body.tripone #panel-traj>header .pagebtns{top:14px;right:14px;z-index:3}body.tripone #panel-traj>header .helpbtn{background:#fff;color:#0e5a61;border-color:rgba(0,0,0,.12)}
 .triphead .triphero{margin:0;gap:9px}.triphero .backbtn{margin:-6px 0 0 -8px;padding:6px 14px;min-height:34px;border-radius:999px;background:rgba(10,28,32,.5);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:calc(14px*var(--fs))}.triphero .backbtn:focus-visible,.triphero .linkbtn:focus-visible{outline-color:#fff}
@@ -2091,10 +2096,10 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
   <header class="phead">
     <button class="backbtn" id="trajBack" type="button" hidden aria-label="All profiles">‹ Profiles</button>
     <h1 id="trajTitle">Shooting</h1>
+    <div class="areatabs" id="trajSeg" role="tablist" aria-label="Shooting"><button type="button" role="tab" data-area="traj" aria-selected="true">Profiles</button><button type="button" role="tab" data-area="log" aria-selected="false">Range trips</button><button type="button" class="arealink" data-goshared hidden>Shared with me ›</button><button type="button" class="arealink" data-gorg>Ranges ›</button></div>
   </header>
   <div class="ammosw" id="ammoSw" hidden></div>
 
-  <div class="areatabs" id="trajSeg" role="tablist" aria-label="Shooting"><button type="button" role="tab" data-area="traj" aria-selected="true">Profiles</button><button type="button" role="tab" data-area="log" aria-selected="false">Range trips</button><button type="button" class="arealink" data-goshared hidden>Shared with me ›</button><button type="button" class="arealink" data-gorg>Ranges ›</button></div>
   <div id="trajList"></div>
   <div id="trajDetail" hidden>
   <div class="banner twistbanner" id="trajFit" role="alert" hidden></div>
@@ -2268,8 +2273,8 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     <header class="phead">
       <button class="backbtn" id="relHeadBack" type="button" hidden aria-label="All loads">‹ Loads</button>
       <h1 id="relTitle">Reloading</h1>
+      <div class="areatabs" id="relSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="true">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="false">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="false">Notes</button></div>
     </header>
-    <div class="areatabs" id="relSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="true">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="false">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="false">Notes</button></div>
     <div id="relRoot"><div class="card"><p class="note">Loading your reloading data…</p></div></div>
   </div>
 
@@ -2748,14 +2753,12 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     <div id="riflesRoot" style="display:flex;flex-direction:column;gap:14px"><div class="card"><p class="note">Loading…</p></div></div>
   </div>
   <div class="panel" id="panel-brass" role="tabpanel" aria-labelledby="tab-rel" hidden>
-    <header class="phead"><button class="backbtn" id="compHeadBack" type="button" hidden>‹ Back</button><h1 id="compTitle">Reloading</h1></header>
-    <div class="areatabs" id="compSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="false">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="true">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="false">Notes</button></div>
+    <header class="phead"><button class="backbtn" id="compHeadBack" type="button" hidden>‹ Back</button><h1 id="compTitle">Reloading</h1><div class="areatabs" id="compSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="false">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="true">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="false">Notes</button></div></header>
     <div class="segtabs" id="compTabs" role="tablist" aria-label="Component type"><button type="button" role="tab" data-ck="bullets" aria-selected="true">Bullets</button><button type="button" role="tab" data-ck="powders" aria-selected="false">Powders</button><button type="button" role="tab" data-ck="primers" aria-selected="false">Primers</button><button type="button" role="tab" data-ck="brass" aria-selected="false">Brass</button></div>
     <div id="compRoot" class="col"><div class="card"><p class="note">Loading…</p></div></div>
   </div>
   <div class="panel" id="panel-rnotes" role="tabpanel" aria-labelledby="tab-rel" hidden>
-    <header class="phead"><button class="backbtn" id="rnBack" type="button" hidden>‹ Notes</button><h1 id="rnTitle">Reloading</h1></header>
-    <div class="areatabs" id="rnSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="false">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="false">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="true">Notes</button></div>
+    <header class="phead"><button class="backbtn" id="rnBack" type="button" hidden>‹ Notes</button><h1 id="rnTitle">Reloading</h1><div class="areatabs" id="rnSeg" role="tablist" aria-label="Reloading"><button type="button" role="tab" data-area="rel" aria-selected="false">Loads</button><button type="button" role="tab" data-area="brass" aria-selected="false">Components</button><button type="button" role="tab" data-area="rnotes" aria-selected="true">Notes</button></div></header>
     <div id="rnRoot" class="col"><div class="card"><p class="note">Loading…</p></div></div>
   </div>
   <div class="panel" id="panel-ref" role="tabpanel" aria-labelledby="tab-rel" hidden>
@@ -2868,8 +2871,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
     </div>
   </div>
   <div class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-traj" hidden>
-    <header class="phead"><h1>Shooting</h1></header>
-    <div class="areatabs" role="tablist" aria-label="Shooting"><button type="button" role="tab" data-area="traj" aria-selected="false">Profiles</button><button type="button" role="tab" data-area="log" aria-selected="true">Range trips</button><button type="button" class="arealink" data-goshared hidden>Shared with me ›</button><button type="button" class="arealink" data-gorg>Ranges ›</button></div>
+    <header class="phead"><h1>Shooting</h1><div class="areatabs" role="tablist" aria-label="Shooting"><button type="button" role="tab" data-area="traj" aria-selected="false">Profiles</button><button type="button" role="tab" data-area="log" aria-selected="true">Range trips</button><button type="button" class="arealink" data-goshared hidden>Shared with me ›</button><button type="button" class="arealink" data-gorg>Ranges ›</button></div></header>
     <div id="logRoot" class="col"><div class="card"><p class="note">Loading…</p></div></div>
   </div>
   <div class="panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
@@ -5179,6 +5181,7 @@ function showTrajView(v){
 $("trajSeg").hidden=v!=="list";$("trajList").hidden=v!=="list";$("trajDetail").hidden=v!=="detail";
   if(v==="list")fillSelect();
   trajHead();
+  if(window.RB_SHOOT_HERO)RB_SHOOT_HERO();
 }
 // on phones the inputs fold into a one-line summary when you open a load, so the results are near the top
 let IN_OPEN=true;
@@ -5903,6 +5906,67 @@ function range(w,h,T0,o){const T=T0.slice().sort((a,b)=>a.d-b.d),part=o.x0!=null
     L+=`<g class="rgt" transform="translate(${hf(b.x)} ${hf(b.y)})"><rect width="${hf(W)}" height="${hf(H)}" rx="${hf(z*.45)}" fill="#091a1e" fill-opacity=".8" stroke="#fff" stroke-opacity=".35"/>${n?`<text x="${hf(W/2)}" y="${hf(z*1.12)}" text-anchor="middle" font-size="${hf(z)}" font-weight="600" fill="#fff" opacity=".92">${xe(n)}</text>`:""}<text x="${hf(W/2)}" y="${hf(n?z*2.35:z*1.28)}" text-anchor="middle" font-size="${hf(z*1.22)}" font-weight="800" fill="#fff">${d}</text></g>`;});
   return {s:s+B+L,clash};}
 
+/* ---------- the view through a scope, for the top of Shooting (2.56.43): the range in the glass with a gong on the crosshair, and the
+   same range out of focus and dark behind it. At night the reticle is lit. */
+function scope(w,h,mode){const P=w<600,N=mode==="night",u="v"+(++HI),cx=P?w*.6:w*.7,cy=P?h*.5:h*.5,r=P?70:h*.72,gs=r/70*(P?.98:.8);const sc=land(r*2.6,r*2,mode,{vx:.5,near:false,bare:true,hz:r*.98,k:r/125,sunx:.86,seed:4}),q=r/150;
+ let ret="";for(let i=-10;i<=10;i++){if(!i)continue;const l=i%5?5:10,x=i*r/6;ret+=`M${hf(x)} ${-l*q}V${l*q}M${-l*q} ${hf(x)}H${l*q}`;}let tree="";for(let j=1;j<=4;j++)for(let i=-j;i<=j;i++)if(i)tree+=`<circle cx="${hf(i*r/6)}" cy="${hf(j*r/6)}" r="${hf(1.3*q)}"/>`;
+ return `<defs>${lg(u+"b",[["#1b2a2c"],["#0b1314"]])}<radialGradient id="${u}v"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset=".95" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></radialGradient><linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d999b"/><stop offset=".3" stop-color="#1b2123"/><stop offset=".65" stop-color="#0a0d0e"/><stop offset="1" stop-color="#5c686a"/></linearGradient><clipPath id="${u}c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs><rect width="${w}" height="${h}" fill="#071214" opacity="${N?.45:.62}"/>
+ <circle cx="${cx}" cy="${cy}" r="${r+(P?9:15)}" fill="#000" opacity=".45" transform="translate(0 5)"/><circle cx="${cx}" cy="${cy}" r="${r+(P?7:12)}" fill="url(#${u}r)"/><circle cx="${cx}" cy="${cy}" r="${r+2}" fill="#050708"/>
+ <g clip-path="url(#${u}c)"><g transform="translate(${hf(cx-r*1.3)} ${hf(cy-r)})">${sc}</g><g transform="translate(${hf(cx+r*.02)} ${hf(cy+21*gs)})">${target("gong",0,0,gs,mode)}</g><g transform="translate(${hf(cx-r*.62)} ${hf(cy+r*.16)})">${target("ipsc",0,0,r/150,mode)}</g><g transform="translate(${hf(cx+r*.66)} ${hf(cy+r*.13)})">${target("steel",0,0,r/165,mode)}</g>
+ <g transform="translate(${cx} ${cy})" stroke="${N?"#ff5a45":"#0c0f10"}" fill="none"><path d="M${-r} 0H${-r*.05}M${r*.05} 0H${r}M0 ${-r}V${-r*.05}M0 ${r*.05}V${r}" stroke-width="${hf(1.7*q)}"/><path d="M${-r} 0H${-r*.86}M${r*.86} 0H${r}M0 ${r*.86}V${r}" stroke-width="${hf(7*q)}"/><path d="${ret}" stroke-width="${hf(1.5*q)}"/><g fill="${N?"#ff5a45":"#0c0f10"}" stroke="none">${tree}</g><circle r="${hf(2.6*q)}" fill="#ff3420" stroke="none"/><circle r="${hf(6*q)}" fill="#ff3420" stroke="none" opacity=".25"/></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}v)"/><ellipse cx="${cx-r*.4}" cy="${cy-r*.62}" rx="${r*.42}" ry="${r*.15}" fill="#fff" opacity=".1" transform="rotate(-32 ${cx-r*.4} ${cy-r*.62})"/></g>`;}
+const scopeBack=(w,h,mode)=>land(w,h,mode,{vx:w<600?.6:.7,near:false,bare:true,hz:h*.5,k:1.3,sunx:.95,seed:4}); // blurred by the page: Safari leaves out a drawing's own blur
+
+/* ---------- the reloading bench, for the top of Reloading (2.56.43): press, powder measure and scale, and the cartridges you load ---------- */
+/* case shapes for drawing a cartridge, in inches: [rim, base, shoulder, where it starts, neck, where it starts], or [rim, base, mouth]
+   for a straight case. The lengths and the bullet come from the cartridge list (RB_CARTS). Close enough to draw, not for reloading. */
+const CASES={"17 HMR":[.325,.242,.238,.71,.19,.82],"17 WSM":[.333,.269,.264,.86,.194,1],"22 Short":[.278,.226,.226],"22 Long":[.278,.226,.226],"22 LR":[.278,.226,.226],"22 WMR":[.294,.242,.24],"17 Hornet":[.35,.294,.289,1.07,.195,1.17],"17 Remington":[.378,.376,.356,1.351,.199,1.481],"204 Ruger":[.378,.376,.36,1.48,.231,1.59],"22 Hornet":[.35,.298,.278,.95,.243,1.06],"222 Remington":[.378,.376,.357,1.265,.253,1.383],"223 Remington":[.378,.376,.354,1.438,.253,1.557],"22 Nosler":[.378,.42,.4,1.445,.255,1.54],"22 ARC":[.441,.441,.43,1.13,.257,1.27],"224 Valkyrie":[.422,.421,.403,1.21,.256,1.35],"22-250 Remington":[.473,.467,.414,1.514,.254,1.661],"220 Swift":[.473,.445,.402,1.723,.26,1.907],"22 Creedmoor":[.473,.47,.462,1.49,.255,1.669],"243 Winchester":[.473,.47,.454,1.56,.276,1.804],"6mm Creedmoor":[.473,.47,.462,1.49,.274,1.654],"6mm ARC":[.441,.441,.429,1.07,.275,1.2],"6mm BR Norma":[.473,.47,.461,1.08,.271,1.24],"6mm Remington":[.473,.471,.429,1.724,.276,1.9],"25-06 Remington":[.473,.47,.441,1.948,.29,2.155],"257 Roberts":[.473,.471,.429,1.726,.29,1.934],"6.5 Grendel":[.441,.44,.428,1.143,.293,1.26],"6.5 Creedmoor":[.473,.47,.462,1.49,.295,1.638],"6.5 PRC":[.532,.532,.516,1.53,.297,1.7],"6.5x47 Lapua":[.473,.47,.454,1.4,.292,1.54],"260 Remington":[.473,.47,.454,1.56,.297,1.77],"6.5x55 Swedish":[.479,.48,.435,1.704,.297,1.86],"6.5-284 Norma":[.473,.5,.475,1.775,.297,1.91],"264 Win Mag":[.532,.513,.491,2.04,.299,2.25],"26 Nosler":[.534,.55,.528,2.1,.295,2.29],"270 Winchester":[.473,.47,.441,1.948,.308,2.157],"270 WSM":[.535,.555,.538,1.664,.314,1.83],"6.8 Rem SPC":[.422,.421,.402,1.26,.306,1.38],"6.8 Western":[.535,.555,.54,1.574,.312,1.73],"277 Fury":[.473,.47,.462,1.51,.309,1.65],"7mm-08 Remington":[.473,.47,.454,1.56,.315,1.754],"7x57 Mauser":[.473,.471,.429,1.726,.324,1.87],"280 Remington":[.473,.47,.441,1.999,.315,2.2],"280 Ackley Improved":[.473,.47,.454,2.14,.315,2.22],"7mm Rem Mag":[.532,.513,.491,2.04,.315,2.229],"7mm WSM":[.535,.555,.538,1.72,.321,1.86],"7mm PRC":[.532,.532,.515,1.76,.318,1.94],"7mm Backcountry":[.473,.47,.454,2.05,.315,2.15],"28 Nosler":[.534,.55,.528,2.1,.319,2.27],"30 Carbine":[.36,.355,.336],"300 Blackout":[.378,.376,.361,1.073,.334,1.122],"30-30 Winchester":[.506,.421,.401,1.44,.33,1.563],"300 Savage":[.473,.471,.447,1.56,.339,1.65],"30-40 Krag":[.545,.458,.419,1.727,.338,1.89],"308 Winchester":[.473,.47,.454,1.56,.344,1.712],"30-06 Springfield":[.473,.47,.441,1.948,.34,2.111],"300 WSM":[.535,.555,.538,1.664,.344,1.8],"300 Win Mag":[.532,.513,.489,2.156,.339,2.356],"300 PRC":[.532,.532,.516,2.07,.341,2.27],"300 Weatherby Mag":[.532,.512,.492,2.3,.337,2.495],"300 H&H Magnum":[.532,.513,.45,2.11,.338,2.51],"300 Norma Mag":[.588,.585,.56,2,.344,2.19],"7.62x39":[.447,.443,.396,1.2,.339,1.33],"7.62x54R":[.567,.487,.46,1.52,.335,1.65],"303 British":[.54,.46,.401,1.79,.34,1.93],"32 Win Special":[.506,.422,.401,1.442,.343,1.54],"8mm Mauser":[.473,.47,.431,1.83,.35,1.95],"338 Federal":[.473,.47,.454,1.56,.369,1.7],"338 Win Mag":[.532,.513,.491,2.04,.369,2.17],"338 Lapua Mag":[.588,.587,.544,2.15,.372,2.4],"338 Norma Mag":[.588,.585,.56,1.98,.37,2.16],"350 Legend":[.378,.39,.378],"35 Remington":[.46,.457,.426,1.46,.384,1.55],"35 Whelen":[.473,.47,.441,1.948,.388,2.06],"360 Buckhammer":[.506,.421,.38],"9.3x62":[.473,.476,.449,2.05,.39,2.13],"375 H&H Magnum":[.532,.513,.448,2.38,.404,2.47],"375 Ruger":[.532,.532,.515,2.1,.405,2.25],"444 Marlin":[.514,.471,.453],"45-70 Government":[.608,.505,.48],"450 Bushmaster":[.473,.5,.48],"458 SOCOM":[.473,.541,.53,1.17,.485,1.24],"458 Win Mag":[.532,.513,.481],"50 BMG":[.804,.804,.714,3.006,.56,3.35],"25 ACP":[.302,.278,.276],"32 ACP":[.358,.337,.336],"32 S&W Long":[.375,.337,.335],"32 H&R Magnum":[.375,.337,.334],"327 Federal Magnum":[.375,.337,.334],"30 Super Carry":[.345,.345,.337],"380 Auto":[.374,.374,.373],"9mm Luger":[.394,.391,.38],"9x18 Makarov":[.392,.389,.384],"38 Super":[.406,.384,.384],"357 SIG":[.424,.424,.424,.52,.381,.715],"38 S&W":[.44,.386,.386],"38 Special":[.44,.379,.379],"357 Magnum":[.44,.379,.379],"7.62x25 Tokarev":[.392,.387,.373,.75,.331,.83],"5.7x28mm":[.31,.31,.31,.85,.249,.96],"40 S&W":[.424,.424,.423],"10mm Auto":[.425,.425,.423],"41 Rem Magnum":[.492,.434,.434],"44 Special":[.514,.457,.456],"44 Rem Magnum":[.514,.457,.456],"45 GAP":[.471,.476,.473],"45 ACP":[.48,.476,.473],"45 Super":[.48,.476,.473],"45 Colt":[.512,.48,.48],"454 Casull":[.512,.48,.478],"460 S&W Magnum":[.512,.48,.478],"480 Ruger":[.54,.504,.504],"500 S&W Magnum":[.56,.526,.525]};
+CASES["5.56x45mm NATO"]=CASES["223 Wylde"]=CASES["223 Remington"];CASES["7.62x51mm NATO"]=CASES["308 Winchester"];CASES["9mm NATO"]=CASES["9mm Luger"];
+// a round nose: handgun ammo, rimfire, and rifles that use one
+const RN=/^(30 Carbine|30-30|32 Win|35 Rem|360 B|444|45-70|450|458 S|22 (Short|Long|LR|WMR)|350)/;
+/* what to draw for a cartridge's name: [rim, base, shoulder, at, neck, at, case length, overall, bullet]. One that isn't in the table
+   (yours, or an odd name) borrows the closest shape and stretches it to its own length. */
+function shapeOf(name){const K=window.RB_CARTS,g=K&&K.gauge&&K.gauge(name);if(g)return {shell:g.d||.73,len:2.6};
+  const C=(K&&K.find(name))||{},cl=+C.cl||0,b=+C.d||0;let n=CASES[C.n]?C.n:"",f=1;
+  if(!n){let best=1e9;for(const k in CASES){const q=K&&K.find(k);if(!q||!q.cl||C.t&&q.t!==C.t)continue;const e=(b?Math.abs(q.d-b)*9:0)+(cl?Math.abs(q.cl-cl):0);if(e<best&&(b||cl)){best=e;n=k;}}if(!n)n="308 Winchester";}
+  const s=CASES[n],q=(K&&K.find(n))||{},ql=q.cl||2.015,L=cl||ql;f=L/ql;const bd=b||q.d||.308,o=Math.max(L+.15,+C.oal||(q.oal||2.8)*f),st=s.length===3;
+  return {d:st?[s[0],s[1],s[2],L*.97,s[2],L*.98,L,o,bd]:[s[0],s[1],s[2],s[3]*f,Math.max(s[4],bd+.02),s[5]*f,L,o,bd],rn:C.t==="handgun"||C.t==="rimfire"||RN.test(n)};}
+const shortCart=s=>{const m={"30-06 Springfield":"30-06","30-30 Winchester":"30-30","45-70 Government":"45-70","5.56x45mm NATO":"5.56 NATO","7.62x51mm NATO":"7.62 NATO","9mm Luger":"9mm","6.5x55 Swedish":"6.5x55","6.8 Rem SPC":"6.8 SPC","300 H&H Magnum":"300 H&H","327 Federal Magnum":"327 Fed","300 Win Mag":"300 WM","338 Win Mag":"338 WM","264 Win Mag":"264 WM","458 Win Mag":"458 WM","7mm Rem Mag":"7mm Mag","338 Lapua Mag":"338 LM","300 Norma Mag":"300 NM","338 Norma Mag":"338 NM","375 H&H Magnum":"375 H&H","450 Bushmaster":"450 BM","7mm Backcountry":"7mm BC","7mm-08 Remington":"7mm-08","22-250 Remington":"22-250","25-06 Remington":"25-06","44 Rem Magnum":"44 Mag","41 Rem Magnum":"41 Mag","460 S&W Magnum":"460 S&W","500 S&W Magnum":"500 S&W","300 Weatherby Mag":"300 Wby","32 H&R Magnum":"32 H&R","30 Super Carry":"30 SC"}[s];if(m)return m;
+  return String(s).replace(/ Winchester\b/," Win").replace(/ Remington\b/," Rem").replace(/ Creedmoor\b/," CM").replace(/ Blackout\b/," BLK").replace(/ Special\b/," Spl").replace(/ Ackley Improved\b/," AI").replace(/ Weatherby\b/," Wby").replace(/ Magnum\b/," Mag").replace(/ Buckhammer\b/," BH").replace(/ Federal\b/," Fed").replace(/ (Mauser|Norma|Lapua|Marlin|British|Tokarev|Makarov)$/,"");};
+const wood=(u,a,b,c)=>`<linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+const grain=(x,y,w,h,n,col,R)=>{let s="";for(let i=0;i<n;i++){const Y=y+R()*h,a=R()*4-2;s+=`<path d="M${hf(x)} ${hf(Y)}C${hf(x+w*.3)} ${hf(Y+a)} ${hf(x+w*.6)} ${hf(Y-a)} ${hf(x+w)} ${hf(Y+a*.5)}" stroke="${col}" stroke-width="${hf(.4+R()*1.1)}" opacity="${hf(.1+R()*.3)}" fill="none"/>`;}return s;};
+const cart=(d,k,o={})=>{const u="ct"+(++HI),[rm,ba,sh,sa,nk,na,cl,ol,bl]=d.map(v=>v*k),g=.05*k,e=.06*k,rim=d[0]>d[1]+.03,B=bl/2,top=-ol,tl=ol-cl,rn=o.round;
+ const body=`M${-ba/2} ${-g-e}L${-sh/2} ${-sa}L${-nk/2} ${-na}V${-cl}H${nk/2}V${-na}L${sh/2} ${-sa}L${ba/2} ${-g-e}Z`,ex=rim?ba*.5:ba*.42;
+ const bul=rn?`M${-B} ${-cl}V${-cl-tl*.35}C${-B} ${-cl-tl*.85} ${-B*.55} ${top} 0 ${top}C${B*.55} ${top} ${B} ${-cl-tl*.85} ${B} ${-cl-tl*.35}V${-cl}Z`:`M${-B} ${-cl}V${-cl-tl*.12}C${-B} ${-cl-tl*.5} ${-B*.42} ${-cl-tl*.8} ${-B*.17} ${top+tl*.03}Q0 ${top-tl*.03} ${B*.17} ${top+tl*.03}C${B*.42} ${-cl-tl*.8} ${B} ${-cl-tl*.5} ${B} ${-cl-tl*.12}V${-cl}Z`;
+ return `<defs><linearGradient id="${u}b" x1="0" x2="1"><stop offset="0" stop-color="#6e4d14"/><stop offset=".14" stop-color="#c79a3c"/><stop offset=".3" stop-color="#fff0b8"/><stop offset=".42" stop-color="#e6bd5c"/><stop offset=".72" stop-color="#b07f2a"/><stop offset=".9" stop-color="#7a5417"/><stop offset="1" stop-color="#a87b33"/></linearGradient><linearGradient id="${u}c" x1="0" x2="1"><stop offset="0" stop-color="#5a2611"/><stop offset=".16" stop-color="#b9613a"/><stop offset=".32" stop-color="#ffd3b0"/><stop offset=".46" stop-color="#d9835a"/><stop offset=".76" stop-color="#974621"/><stop offset="1" stop-color="#54230f"/></linearGradient></defs>
+ <path d="${bul}" fill="url(#${u}c)"/>${o.tip&&!rn?`<path d="M${-B*.34} ${-cl-tl*.86}C${-B*.24} ${-cl-tl*.94} ${-B*.15} ${top+tl*.02} 0 ${top-tl*.02}C${B*.15} ${top+tl*.02} ${B*.24} ${-cl-tl*.94} ${B*.34} ${-cl-tl*.86}Z" fill="${o.tip}"/><path d="M${-B*.1} ${top+tl*.13}L${-B*.03} ${top+tl*.03}" stroke="#fff" stroke-width="${hf(B*.09)}" opacity=".6"/>`:""}
+ <path d="${body}" fill="url(#${u}b)"/><path d="M${-nk/2} ${-cl}H${nk/2}" stroke="#5d400f" stroke-width="${hf(.012*k)}"/><path d="M${-sh/2} ${-sa}Q0 ${-sa+.035*k} ${sh/2} ${-sa}M${-nk/2} ${-na}Q0 ${-na+.03*k} ${nk/2} ${-na}" stroke="#6e4d14" stroke-opacity=".45" stroke-width="${hf(.01*k)}" fill="none"/>
+ <path d="M${-ex} ${-g-e}H${ex}V${-g}H${-ex}Z" fill="url(#${u}b)"/>${rim?"":`<path d="M${-ex} ${-g-e}H${ex}V${-g}H${-ex}Z" fill="#3b2806" opacity=".5"/>`}<path d="M${-ba/2} ${-g-e}H${ba/2}" stroke="#5d400f" stroke-width="${hf(.012*k)}"/><rect x="${-rm/2}" y="${-g}" width="${rm}" height="${g}" rx="${hf(.008*k)}" fill="url(#${u}b)"/><path d="M${-rm/2} 0H${rm/2}" stroke="#4b330a" stroke-width="${hf(.012*k)}"/>`;};
+// a shotgun shell standing up: a ribbed plastic hull with a crimp, on its brass
+const hull=(w,h)=>{const u="hl"+(++HI),b=h*.24;return `<defs>${lg(u,[["#5e0f08"],["#d8412b",.3],["#a3200f",.6],["#560c06"]],1,0)}${lg(u+"b",[["#6e4d14"],["#fff0b8",.3],["#b07f2a",.7],["#6e4d14"]],1,0)}</defs><rect x="${-w*.47}" y="${-h}" width="${w*.94}" height="${h-b+1}" rx="1.500" fill="url(#${u})"/><path d="${[-.3,-.15,0,.15,.3].map(x=>`M${hf(x*w)} ${hf(-h+2)}V${hf(-b)}`).join("")}" stroke="#000" stroke-opacity=".22" stroke-width="1"/><rect x="${-w*.49}" y="${-b}" width="${w*.98}" height="${b-1.500}" fill="url(#${u}b)"/><rect x="${-w*.55}" y="-2.200" width="${w*1.1}" height="2.200" rx=".8" fill="url(#${u}b)"/>`;};
+function relBench(w,h,mode,rows,fs=1){const P=w<600,N=mode==="night",u="r"+(++HI),R=rng(31),by=h*(P?.73:.79),q=P?.72:1,X=v=>P?v*.62+w*.02:v;let s=`<defs>${lg(u+"w",[["#33494c"],["#22363a"]])}<radialGradient id="${u}l" cx=".7" cy="-.05" r=".85"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".78"/><stop offset=".5" stop-color="#ffd98f" stop-opacity=".2"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient>${wood(u+"t","#d3a368","#b07c43","#7c5226")}${lg(u+"g",[["#1d6b45"],["#3fae78",.35],["#17573a",.7],["#0d3b27"]],1,0)}${lg(u+"m",[["#4f585a"],["#e9eeee",.35],["#8b9698",.65],["#3b4345"]],1,0)}${lg(u+"k",[["#0d1011"],["#5a6466",.35],["#171b1c",.7],["#07090a"]],1,0)}${lg(u+"r",[["#7f1c10"],["#e8553c",.35],["#a52a1a",.7],["#5e130a"]],1,0)}${lg(u+"h",[["#fff",0,.55],["#fff",.4,.12],["#fff",1,.4]],1,0)}${lg(u+"pl",[["#f1d58b"],["#c9a04a"],["#a67c2f"]])}</defs><rect width="${w}" height="${h}" fill="url(#${u}w)"/>`;
+ for(let y=10;y<by;y+=16)for(let x=8;x<w;x+=16)s+=`<circle cx="${x}" cy="${y}" r="1.700" fill="#142427" opacity=".75"/>`;
+ s+=`<rect width="${w}" height="${h}" fill="url(#${u}l)"/>`;
+ const sy=112,sx=w*.533,sw=w*.112;if(!(P||w<900))s+=`<rect x="${hf(sx)}" y="${hf(sy)}" width="${hf(sw)}" height="${P?5:8}" fill="url(#${u}t)"/><rect x="${hf(sx)}" y="${hf(sy+(P?5:8))}" width="${hf(sw)}" height="4" fill="#000" opacity=".3"/>`;
+ const jug=(x,c,l,k)=>`<g transform="translate(${hf(x)} ${hf(sy)}) scale(${k})"><rect x="-17" y="-52" width="34" height="52" rx="5" fill="${c}"/><rect x="-17" y="-52" width="9" height="52" rx="4" fill="#fff" opacity=".22"/><rect x="9" y="-52" width="8" height="52" rx="4" fill="#000" opacity=".22"/><rect x="-8" y="-62" width="16" height="11" rx="2" fill="#17191a"/><rect x="-14" y="-39" width="28" height="25" fill="#f4eedb"/><path d="M-14-39H14V-31H-14Z" fill="#a32518"/><text y="-19.500" font-size="8.500" font-weight="800" text-anchor="middle" fill="#20231f">${l}</text></g>`,box=(x,y,c,a,l)=>`<g transform="translate(${hf(x)} ${hf(y)}) scale(${q})"><rect x="0" y="-24" width="46" height="24" fill="${c}"/><rect x="0" y="-24" width="46" height="6" fill="#fff" opacity=".25"/><rect x="6" y="-15" width="34" height="10" fill="${a}"/><text x="23" y="-7" font-size="7.500" font-weight="800" text-anchor="middle" fill="#fff">${l}</text></g>`;
+ const k=.86;const small=P||w<900;if(!small)s+=jug(sx+24*k,"#1c1f20","Varget",k)+jug(sx+64*k,"#31507d","H4350",k)+jug(sx+104*k,"#7d2a1c","H110",k);
+ s+=`<rect y="${hf(by)}" width="${w}" height="${hf(h-by)}" fill="url(#${u}t)"/>${grain(0,by+3,w,h-by-3,26,"#4f2f10",R)}<rect y="${hf(by)}" width="${w}" height="2.500" fill="#fff" opacity=".35"/>`;
+ // press: a single-stage O frame with its handle, ram and a die
+ const px=P?w*.13:w*(w<900?.455:.365);s+=`<g transform="translate(${hf(px)} ${hf(by+(P?9:13))}) scale(${hf(q*(P?.92:1.08)*100)/100})"><ellipse cy="2" rx="58" ry="6" fill="#000" opacity=".32"/><path d="M-34 0L-28-20H28L34 0Z" fill="url(#${u}g)"/><path fill-rule="evenodd" d="M-34-18Q-42-22-42-34V-112Q-42-132-22-132H22Q42-132 42-112V-34Q42-22 34-18ZM-23-44V-104Q-23-112-15-112H15Q23-112 23-104V-44Q23-36 15-36H-15Q-23-36-23-44Z" fill="url(#${u}g)" stroke="#08291a" stroke-width="1.200"/><path d="M-36-34V-112Q-36-126-22-126" stroke="#9fe6c3" stroke-opacity=".55" stroke-width="2.200" fill="none"/><rect x="-6.500" y="-74" width="13" height="56" fill="url(#${u}m)"/><rect x="-9" y="-78" width="18" height="6" rx="1.500" fill="url(#${u}k)"/><g transform="translate(0 -78)">${cart(shapeOf("308 Winchester").d,17,{tip:"#c8301c"})}</g><path d="M-11-150H11V-112H8V-106H-8V-112H-11Z" fill="url(#${u}m)" stroke="#2c3335" stroke-width=".8"/><path d="M-14-136H14V-129H-14Z" fill="url(#${u}k)"/><path d="M-8-150V-158H8V-150Z" fill="url(#${u}k)"/><path d="M30-26L92-104" stroke="#20282a" stroke-width="8" stroke-linecap="round"/><path d="M30-27L91-104" stroke="#a9b4b6" stroke-width="3" stroke-linecap="round"/><circle cx="95" cy="-109" r="11" fill="#14181a"/><circle cx="91" cy="-113" r="3.600" fill="#7e8a8c"/><circle cx="30" cy="-26" r="7" fill="url(#${u}m)" stroke="#2c3335"/><text y="-7" font-size="7" font-weight="800" letter-spacing=".2" text-anchor="middle" fill="#d6f5e5">RANGE BOOK</text></g>`;
+ // powder measure on a stand
+ const mx=P?w*.365:w*(w<900?.628:.492);s+=`<g transform="translate(${hf(mx)} ${hf(by+(P?7:10))}) scale(${hf(q*100)/100})"><ellipse cy="2" rx="34" ry="4.500" fill="#000" opacity=".3"/><path d="M-28 0H28L24-6H-24Z" fill="url(#${u}k)"/><rect x="-3.500" y="-60" width="7" height="55" fill="url(#${u}m)"/><path d="M-18-84H18V-62Q18-56 12-56H-12Q-18-56-18-62Z" fill="url(#${u}r)" stroke="#4d0f07" stroke-width=".8"/><path d="M-7-56H7L4-42H-4Z" fill="url(#${u}k)"/><rect x="-15" y="-146" width="30" height="62" fill="#e3ecec" opacity=".28"/><path d="M-15-124Q0-129 15-123V-84H-15Z" fill="#4a4a3a"/>${Array.from({length:60},()=>`<circle cx="${hf(-13+R()*26)}" cy="${hf(-121+R()*36)}" r=".9" fill="${R()<.5?"#75755d":"#2c2c20"}"/>`).join("")}<rect x="-15" y="-146" width="30" height="62" fill="url(#${u}h)"/><rect x="-17" y="-151" width="34" height="6" rx="2" fill="url(#${u}k)"/><path d="M18-72H31L37-92" stroke="#a9b4b6" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="38" cy="-96" r="6" fill="#14181a"/></g>`;
+ // scale
+ const cx=w*.587;if(!small)s+=`<g transform="translate(${hf(cx)} ${hf(by+(P?10:16))}) scale(${hf(q*100)/100})"><ellipse cy="2" rx="48" ry="5" fill="#000" opacity=".3"/><path d="M-44 0L-40-22H40L44 0Z" fill="#e6e9e6" stroke="#8d9694" stroke-width=".8"/><rect x="-26" y="-17" width="52" height="13" rx="2" fill="#17291f"/><text y="-7" font-size="11.500" font-weight="800" text-anchor="middle" fill="#7dfbb0" font-family="monospace">41.5 gr</text><ellipse cy="-24" rx="30" ry="4.500" fill="#b9c2c1"/><path d="M-22-28Q0-20 22-28L18-24Q0-18-18-24Z" fill="#8d9694"/><ellipse cy="-29" rx="22" ry="4" fill="#dfe5e4"/><ellipse cy="-29.500" rx="14" ry="2.300" fill="#4a4a3a"/></g>`;
+ // your cartridges, standing on the bench to scale, most loads first; with only a few there's room for a block of finished rounds too
+ const X0=P?w*.47:w*(w<900?.7:.648),RW=w-X0-(P?6:14),fit=Math.max(1,Math.floor(RW/(P?44:w<900?44:54))),C=rows.slice(0,Math.min(fit,9)),A=C.map(c=>shapeOf(c.n)),W=C.length?Math.min(RW/C.length,P?52:66):0,tall=Math.max(1,...A.map(a=>a.shell?a.len:a.d[7])),kc=Math.min(P?31:w<900?39:43,(by-(P?74:46))/tall),
+  block=(x,n,k)=>`<g transform="translate(${hf(x)} ${hf(by+(P?9:15))})"><ellipse cy="2" rx="${n*k*.42}" ry="5" fill="#000" opacity=".3"/>${Array.from({length:n},(_,i)=>`<g transform="translate(${hf((i-(n-1)/2)*k*.72)} ${-k*.35})">${cart(shapeOf(rows[0]&&!A[0].shell?rows[0].n:"308 Winchester").d,k,{tip:A[0]&&A[0].rn?"":"#c8301c",round:A[0]&&A[0].rn})}</g>`).join("")}<rect x="${-n*k*.4}" y="${-k*.75}" width="${n*k*.8}" height="${k*.75}" rx="2" fill="url(#${u}t)" stroke="#5e3a17" stroke-width=".8"/><path d="M${-n*k*.4} ${-k*.75}H${n*k*.4}" stroke="#fff" stroke-opacity=".5"/></g>`,left=RW-W*C.length;
+ if(left>(P?70:120))s+=block(X0+W*C.length+left/2,P?4:Math.min(7,Math.floor(left/24)),P?16:26);
+ C.forEach((c,i)=>{const x=X0+W*(i+.5),a=A[i],y=by+(P?6:9),wd=(a.shell||a.d[0])*kc,ht=(a.shell?a.len:a.d[7])*kc;s+=`<ellipse cx="${hf(x+6)}" cy="${hf(y+1)}" rx="${hf(wd*.95)}" ry="3.500" fill="#000" opacity=".4"/><g class="rbct" transform="translate(${hf(x)} ${hf(y)})">${a.shell?hull(a.shell*kc,a.len*kc):cart(a.d,kc,{tip:a.rn?"":"#c8301c",round:a.rn})}</g>`;
+  const pw=Math.min(W-6,60),n=xe(c.n),ld=c.k+" load"+(c.k===1?"":"s");let nm=shortCart(c.n),z=(P?9:w<900?9.400:10.500)*Math.min(1.12,fs);while(z>7.800&&tw(nm,z,800)>pw-(P?-4:5))z-=.3;if(tw(nm,z,800)>pw-(P?-4:5)){while(nm.length>3&&tw(nm+"…",z,800)>pw-(P?-4:5))nm=nm.slice(0,-1);nm=nm.trim()+"…";}
+  if(P){const ty=y-ht-17;s+=`<g class="rbpl"><title>${n}</title><text x="${hf(x)}" y="${hf(ty)}" font-size="${hf(z)}" font-weight="800" text-anchor="middle" fill="#fff" stroke="#14211f" stroke-opacity=".7" stroke-width="2.400" paint-order="stroke">${xe(nm)}</text><text x="${hf(x)}" y="${hf(ty+10.500)}" font-size="8.500" font-weight="600" text-anchor="middle" fill="#ffe3b0" stroke="#14211f" stroke-opacity=".7" stroke-width="2.200" paint-order="stroke">${ld}</text></g>`;}
+  else s+=`<g class="rbpl" transform="translate(${hf(x-pw/2)} ${hf(by+15)})"><title>${n}</title><rect y="1.500" width="${hf(pw)}" height="27" rx="3" fill="#000" opacity=".3"/><rect width="${hf(pw)}" height="27" rx="3" fill="url(#${u}pl)" stroke="#5f4210" stroke-width=".7"/><text x="${hf(pw/2)}" y="11.800" font-size="${hf(z)}" font-weight="800" text-anchor="middle" fill="#2d1c04">${xe(nm)}</text><text x="${hf(pw/2)}" y="22.500" font-size="9.200" font-weight="600" text-anchor="middle" fill="#4a3208">${ld}</text></g>`;});
+ if(N)s+=`<rect width="${w}" height="${h}" fill="#04090b" opacity=".34"/>`;
+ return s;}
+
 const red=()=>document.documentElement.getAttribute("data-palette")==="night";
 const dark=()=>{const v=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[255,255,255];return v[0]*.3+v[1]*.59+v[2]*.11<110;};
 /* which sky: night in a dark theme; otherwise by the sun, at your first saved range with a spot on the map, or about where your clock
@@ -5916,7 +5980,7 @@ function sky(){if(dark())return "night";const n=Date.now(),H=36e5;let s=null;
 const on=new WeakMap();
 function scene(box,o){let rec=on.get(box);if(!rec){rec={};on.set(box,rec);if(window.ResizeObserver){rec.ro=new ResizeObserver(()=>{cancelAnimationFrame(rec.f);rec.f=requestAnimationFrame(()=>draw(box));});rec.ro.observe(box);}}rec.o=o;draw(box);}
 function draw(box){const rec=on.get(box);if(!rec||!box.isConnected)return;const w=Math.round(box.clientWidth);if(!(w>0))return;const o=rec.o(w),h=Math.round(box.clientHeight),k=[w,h,o.mode,o.vx,o.near,o.sunx,o.key].join();if(!(h>0))return;if(rec.k===k)return;rec.k=k;
-  box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+(o.svg?o.svg(w,h):land(w,h,o.mode,o))+'</svg>';}
+  box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+(o.svg?o.svg(w,h):land(w,h,o.mode,o))+'</svg>';if(o.back)box.insertAdjacentHTML('afterbegin','<div class="hblur"><svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+o.back(w,h)+'</svg></div>');}
 const again=()=>setTimeout(()=>document.querySelectorAll(".herobg").forEach(draw));
 new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","data-palette","data-fs"]});matchMedia("(prefers-color-scheme: dark)").addEventListener("change",again);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{FR=1;again();});
 /* a stock gun picture as a white drawing: its plain background goes, the darkest lines let the blue through. Gives back the picture and
@@ -5928,7 +5992,7 @@ function ink(src){const col=red()?[255,96,80]:[255,255,255],key=src+col;if(!inkd
     for(let i=0;i<W*H;i++){const q=i*4,l=Math.min(1,Math.max(0,(Y[i]-lo)/Math.max(1,(hi-lo)*.42)));d[q]=col[0];d[q+1]=col[1];d[q+2]=col[2];d[q+3]=Math.round(A[i]*(.2+.78*l)*255);}
     x.putImageData(D,0,0);const col1=X=>{let a=-1,z=-1;for(let y=0;y<H;y++)if(A[y*W+X]>.6){if(a<0)a=y;z=y;}return a<0?null:[a,z];};let L=W,Rr=0,T=[0,H];for(let X=0;X<W;X++){const v=col1(X);if(v){L=Math.min(L,X);Rr=X;if(v[0]<T[1])T=[X,v[0]];}}
     const at=f=>{const X=Math.round(L+(Rr-L)*f),v=col1(X)||[H/2,H/2];return [X/W,(v[0]+v[1])/2/H];};const bt=at(.84),bk=at(.1);ok({url:c.toDataURL(),top:[T[0]/W,(T[1]+3)/H],barrel:bt,back:bk});}catch(e){no(e);}};im.onerror=()=>{inkd.delete(key);no(new Error("picture"));};im.src=src;}));return inkd.get(key);}
-return {scene,sky,dark,red,paper,ink,range,fonts:()=>FR,kinds:()=>Object.entries(KIND).map(([id,k])=>({id,n:k[0],g:k[1]})),kindOf:t=>KIND[kind(t)][0]};
+return {scene,sky,dark,red,paper,ink,range,scope,scopeBack,relBench,shapeOf,fonts:()=>FR,kinds:()=>Object.entries(KIND).map(([id,k])=>({id,n:k[0],g:k[1]})),kindOf:t=>KIND[kind(t)][0]};
 })();
 window.RB_COMPASS=(function(){
   let sh=null,on=null,last=null,got=false,tm=null,sx=0,sy=0;
@@ -7831,7 +7895,7 @@ function renderList(){
   if(window.RB_CARTS)loads.forEach((L,id)=>{if(!canChange(id)||!L.cartridge)return;const c=RB_CARTS.canon(L.cartridge);if(c!==L.cartridge){L.cartridge=c;queueSave(id);}});
   $("relJumpSlot").innerHTML="";
   $("relTitle").textContent="Reloading";$("relTitle").classList.remove("sr");
-  $("relHeadBack").hidden=true;$("relSeg").hidden=false;
+  $("relHeadBack").hidden=true;$("relSeg").hidden=false;RB_REL_HERO();
   const groups=new Map(),sharedList=[];
   sortedLoads().forEach(([id,L])=>{if(!isMine(id)){sharedList.push([id,L]);return;}const k=L.cartridge||"Other";if(!groups.has(k))groups.set(k,[]);groups.get(k).push([id,L]);});
   let h='<div class="card"><div class="row"><button class="btn primary" id="relNew" type="button">+ New load</button>'+(cmpPairs()?'<button class="btn" id="relCmp" type="button" aria-haspopup="dialog">Compare loads</button>':'')+'</div><div id="newLoadBox" hidden></div>';
@@ -10934,7 +10998,7 @@ function renderComps(){
   const back=$("compHeadBack"),title=$("compTitle");
   if(compKind==="targets")compKind="bullets";
   if(compOpen||!CAT_PICK[compKind])compAdding=false;
-  $("compSeg").hidden=!!(compOpen||compAdding);$("compTabs").hidden=compAdding;
+  $("compSeg").hidden=!!(compOpen||compAdding);$("compTabs").hidden=compAdding;RB_REL_HERO();
   const K=CK[compKind],list=comps[compKind];
   if(compOpen&&!list.some(c=>c.id===compOpen))compOpen=null;
   const usedBy=id=>compKind==="brass"?[...new Map([...lotBatches(id).map(x=>[x.lid,[x.lid,x.L]]),...[...loads.entries()].filter(([lid,L])=>isMine(lid)&&L.brassLotId===id).map(e=>[e[0],e])]).values()]:[...loads.entries()].filter(([lid,L])=>isMine(lid)&&L[K.idKey]===id);
@@ -11054,7 +11118,7 @@ function renderNotes(){
   sweepFresh();
   if(noteOpen&&!notes.some(n=>n.id===noteOpen))noteOpen=null;
   const n=noteOpen&&notes.find(x=>x.id===noteOpen);
-  $("rnBack").hidden=!n;$("rnSeg").hidden=!!n;$("rnTitle").textContent=n?noteTitle(n):"Reloading";
+  $("rnBack").hidden=!n;$("rnSeg").hidden=!!n;$("rnTitle").textContent=n?noteTitle(n):"Reloading";RB_REL_HERO();
   if(!n){
     const words=notesQ.toLowerCase().split(/\s+/).filter(Boolean);
     const list=[...notes].filter(x=>{const t=(noteTitle(x)+" "+(x.body||"")).toLowerCase();return words.every(w=>t.includes(w));})
@@ -14341,7 +14405,7 @@ function renderDetail(){
   if(!L){closeLoad();return;}
   const ae=document.activeElement,aid=ae&&ae.id,selS=ae&&ae.selectionStart,selE=ae&&ae.selectionEnd;
   $("relTitle").textContent=L.title||"Untitled load";$("relTitle").classList.add("sr");
-  $("relHeadBack").hidden=false;$("relSeg").hidden=true;
+  $("relHeadBack").hidden=false;$("relSeg").hidden=true;RB_REL_HERO();
   const samp=isMine(openId)&&isSample(openId),mine=isMine(openId)&&!samp,M=meta.get(openId)||{},locked=!!L.locked,canEdit=mine&&!locked; // the locked sample is drawn like someone else's load
   if(!(openId in relView))relView[openId]=num(L.workCharge)>0?"load":"develop";
   const view=relView[openId],DEV=view==="develop";
@@ -17143,6 +17207,7 @@ function bindLogRanges(){
   draw();if(window.foldCard)foldCard(sec,"log_ranges");}
 function renderLog(){
   const root=$("logRoot");if(!root)return;
+  RB_SHOOT_HERO();
   if(tripsLoaded&&!window.GUEST)grpBackfill(trips.slice(),()=>{if(!$("panel-log").hidden&&!logEditing())renderLog();});
   const all=logEntries(),yr=String(new Date().getFullYear());
   const PR=((window.RB_TRAJ&&RB_TRAJ.all())||[]);if(logProf&&!PR.some(x=>x.id===logProf))logProf="";
@@ -17351,6 +17416,26 @@ document.addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.
 window.addEventListener("rb-newprof",()=>{if(window.RB_START&&RB_START.on()&&!$("panel-home").hidden){renderHome();window.scrollTo(0,0);const b=$("homeRoot").querySelector(".gst.next .btn");if(b&&b.offsetParent)b.focus({preventScroll:true});}});
 /* Home's picture (2.56.38): the range at this time of day, with this year's numbers (the same as on Shooting › Range trips) and the
    buttons. acts "" puts the plain title back: for a new account's first screen, and while you pick a gun and ammo for a trip. */
+/* the picture at the top of Shooting's two lists (2.56.43), with the page's tabs on it. A profile or a trip has its own top. */
+function shootHero(){
+  const Y=String(new Date().getFullYear()),PR=((window.RB_TRAJ&&RB_TRAJ.pick())||[]).filter(p=>!p.sample),guns=new Set(PR.map(p=>p.rifleId).filter(Boolean)).size,tr=tripsLoaded?logEntries().filter(x=>x.kind==="trip"&&String(x.date).startsWith(Y)).length:0;
+  const C=[guns?[guns,guns===1?"gun":"guns"]:null,PR.length?[PR.length,PR.length===1?"profile":"profiles"]:null,tr?[tr,(tr===1?"range trip":"range trips")+" in "+Y]:null].filter(Boolean).map(q=>'<div class="gl"><b>'+q[0].toLocaleString()+'</b><span>'+q[1]+'</span></div>').join("");
+  tabHero([["panel-traj",!$("trajSeg").hidden],["panel-log",true]],C,()=>{const mode=RB_ART.dark()?"night":"day";return {mode,key:"scope",svg:(w,h)=>RB_ART.scope(w,h,mode),back:(w,h)=>RB_ART.scopeBack(w,h,mode)};});
+}
+function tabHero(panels,C,draw){for(const [p,on] of panels){const H=$(p).querySelector(":scope>header");let b=H.querySelector(":scope>.herobg"),c=H.querySelector(":scope>.chips");H.classList.toggle("hero",on);H.classList.toggle("tabhero",on);
+    if(!on){if(b)b.remove();if(c)c.remove();continue;}
+    if(!b){b=document.createElement("div");b.className="herobg";H.prepend(b);}if(!c){c=document.createElement("div");c.className="chips";H.querySelector("h1").after(c);}if(c.innerHTML!==C)c.innerHTML=C;
+    RB_ART.scene(b,draw);}}
+/* the bench at the top of Reloading's lists (2.56.43), with the cartridges of your own loads on it. A load, component or note that's
+   open has its own top. The locked sample isn't counted. */
+function relHero(){
+  const by=new Map();let n=0,best=null;loads.forEach((L,id)=>{if(!isMine(id)||isSample(id))return;n++;const c=String(L.cartridge||"").trim();if(c)by.set(c,(by.get(c)||0)+1);(L.groups||[]).forEach(g=>{const m=groupMoa(g);if(m!=null&&(best==null||m<best))best=m;});});
+  const rows=[...by].map(([n,k])=>({n,k})).sort((a,b)=>b.k-a.k||a.n.localeCompare(b.n,undefined,{numeric:true}));
+  const C=[n?[n,n===1?"load":"loads"]:null,rows.length?[rows.length,rows.length===1?"cartridge":"cartridges"]:null,best!=null?[best.toFixed(2)+" MOA","best group"]:null].filter(Boolean).map(q=>'<div class="gl"><b>'+q[0]+'</b><span>'+q[1]+'</span></div>').join("");
+  tabHero([["panel-rel",!$("relSeg").hidden],["panel-brass",!$("compSeg").hidden],["panel-rnotes",!$("rnSeg").hidden]],C,()=>{const mode=RB_ART.dark()?"night":"day",fs=rgFs();return {mode,key:JSON.stringify([rows,fs,RB_ART.fonts()]),svg:(w,h)=>RB_ART.relBench(w,h,mode,rows,fs)};});
+}
+window.RB_REL_HERO=()=>{try{relHero();}catch(e){console.warn("reloading picture",e);}};
+window.RB_SHOOT_HERO=()=>{try{shootHero();}catch(e){console.warn("shooting picture",e);}};
 function homeHero(acts){
   const H=$("panel-home").querySelector(":scope>header");let e=$("homeHero");
   if(!acts){H.classList.remove("hero","homehero");const b=H.querySelector(".herobg");if(b)b.remove();if(e)e.remove();return;}
@@ -18563,7 +18648,7 @@ function showTab(t,remember){
   $("tab-more").classList.toggle("on",["admin","account","sheetimp"].includes(t)||PHONE_TABS.some(([k])=>(k===t||TAB_PARENT[t]===k)&&!phoneTabs().includes(k)));closeMore();
   if(remember!==false)window.scrollTo(0,0);
   if(remember!==false&&!GUEST){try{localStorage.setItem("rangebook.tab",t);}catch(e){}}
-  if(t==="traj"){window.dispatchEvent(new Event("resize"));try{if(window.RB_TRAJ_LIST)RB_TRAJ_LIST();}catch(e){}}
+  if(t==="traj"){window.dispatchEvent(new Event("resize"));try{if(window.RB_TRAJ_LIST)RB_TRAJ_LIST();}catch(e){}if(window.RB_SHOOT_HERO)RB_SHOOT_HERO();}
   if(t==="help"){const b=document.querySelector("#hNew>.sechead");if(b&&b.getAttribute("aria-expanded")==="true")b.click();}
   if(t==="rel"&&REL)REL.onShow();
   if(t==="home"&&REL)REL.onHome();startBar();
