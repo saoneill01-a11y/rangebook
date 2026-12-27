@@ -20639,7 +20639,8 @@ window.RB_SNAPR=(function(){
     let lo=snd*.28,hi=snd*.75;
     try{const P=distProf(),B=P.id&&RB_TRAJ.solve(P.id,{simMR:FAR});
       if(B&&!B.err&&yd<B.last){let t=0;for(let i=0;i<20;i++)t+=yd*3/20/B.at(Math.max(1,yd*(i+.5)/20)).v*1000;
-        if(t>0&&t<snd*.85){const w=Math.max(8,t*.25);lo=t-w;hi=Math.min(t+w,snd*.85);}}}catch(e){}
+        // GPS can be 10+ yd off up close, so the window is wide: 45% either way, well short of the sound's own time
+        if(t>0&&t<snd*.85){const w=Math.max(8,t*.45);lo=t-w;hi=Math.min(t+w,snd*.85);}}}catch(e){}
     return {lo:Math.max(1,lo)*1000,hi:hi*1000};}
   function whose(h){if(h.own!=null){h.oth=h.own?0:1;return;}
     if(h.sim||h.test||(h.u==null&&h.tof==null)){h.oth=0;return;}
