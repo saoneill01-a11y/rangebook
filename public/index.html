@@ -152,6 +152,7 @@ html.keeplink,html.keeplink body{overscroll-behavior-y:none}
 .dnhold:not(.on) .dnsw{opacity:.65}
 .dnasub{min-height:0}
 .fmtbl th{hyphens:manual}
+.fmtbl.both th:nth-child(4),.fmtbl.both td:nth-child(4){border-left:1px solid var(--fmln,rgba(128,128,128,.35))}
 @media (max-width:600px){.fieldmode .fmtbl.both{font-size:calc(17px*var(--fmz,1))}}
 /* (2.56.17) --dnck: side by side, dnBar shrinks the clock so the wind − and + fit on the screen */
 .dnclock{position:relative;width:min(calc(340px*var(--fmz,1)),100%,var(--dnck,100%));aspect-ratio:1;margin:0 auto}
@@ -6546,16 +6547,18 @@ function dnDraw(){
     for(let k=1;k<=12;k++){const t=k*Math.PI/6,on=k===hr;h+='<button type="button" role="radio" data-dnh="'+k+'" aria-checked="'+on+'" aria-label="From '+k+' o\'clock'+(k===12?', straight at you':k===3?', from the right':k===6?', from behind':k===9?', from the left':'')+'" style="left:'+(50+44*Math.sin(t)).toFixed(1)+'%;top:'+(50-44*Math.cos(t)).toFixed(1)+'%">'+k+'</button>';}
     c.innerHTML=h;$("dnRet").innerHTML=r?dnRet(DN.x,r.a,D,F):"";
     $("dnWTxt").textContent=!sp?"No wind":U.s("mph",sp,0)+(hr?" from "+hr+" o'clock"+(hr===12||hr===6?": no push sideways":""):", direction not set: tap the clock");}
-  // the card's distances: the clicks, the hold, or both side by side
+  // the card's distances: elevation columns, then windage columns (clicks, then the hold)
   {const cH=u=>'<th>Elev&shy;ation<br><small>'+escL(u)+'</small></th>',wH=u=>'<th>Wind&shy;age<br><small>'+escL(u)+'</small></th>';
-    const head='<thead><tr><th>'+(U.metric?"M":"Yd")+'</th>'+(C?(D.ck?cH("clicks")+wH("clicks"):cH(DU)+wH(DU)):'')+(H?cH(HU)+(dot?'<th>Dots</th>':'')+wH(HU):'')+
+    const head='<thead><tr><th>'+(U.metric?"M":"Yd")+'</th>'+(C?cH(D.ck?"clicks":DU):'')+(H?cH(HU)+(dot?'<th>Dots</th>':''):'')+(C?wH(D.ck?"clicks":DU):'')+(H?wH(HU):'')+
       (D.BR.length?D.BR.map(b=>'<th>'+escL(brLabel(b))+'<br><small>full value</small></th>').join(""):'')+'</tr></thead>';
     let near=-1,bd=1e9;D.rows.forEach((w,i)=>{const d=Math.abs(U.from("yd",w.x)-DN.x);if(d<bd-1e-6){bd=d;near=i;}});
     const arrow=n=>udT(n,dnF),cK=(n,p,m)=>{const c=Math.round(n/D.ck);return c?(c>0?p:m)+" "+Math.abs(c):"0";};
     const body=D.rows.map((w,i)=>{const q=val(U.from("yd",w.x));if(!q)return "";const cls=[w.z?"zrow":"",w.tr?"trans":"",w.ef?"eff":"",i===near?"cur":""].filter(Boolean).join(" ");
       return '<tr data-x="'+w.x+'" tabindex="0"'+(cls?' class="'+cls+'"':'')+(i===near?' aria-current="true"':'')+'><td>'+w.x+(w.z?'<span class="ztag">'+ZTAG[w.z]+'</span>':'')+'</td>'+
-        (C?(D.ck?'<td class="up">'+cK(q.upD,"U","D")+'</td><td>'+cK(q.aimD,"R","L")+'</td>':'<td class="up">'+arrow(q.upD)+'</td><td>'+side(q.aimD)+'</td>'):'')+
-        (H?'<td class="up">'+arrow(IN?q.hIn:q.upR)+'</td>'+(dot?'<td>'+(q.dots>=.125?(q.hIn>0?"U ":"D ")+dnQ(q.dots):"0")+'</td>':'')+'<td>'+side(IN?q.aimIn:q.aimR)+'</td>':'')+
+        (C?'<td class="up">'+(D.ck?cK(q.upD,"U","D"):arrow(q.upD))+'</td>':'')+
+        (H?'<td class="up">'+arrow(IN?q.hIn:q.upR)+'</td>'+(dot?'<td>'+(q.dots>=.125?(q.hIn>0?"U ":"D ")+dnQ(q.dots):"0")+'</td>':''):'')+
+        (C?'<td>'+(D.ck?cK(q.aimD,"R","L"):side(q.aimD))+'</td>':'')+
+        (H?'<td>'+side(IN?q.aimIn:q.aimR)+'</td>':'')+
         q.br.map(n=>'<td>'+dnF(n)+'</td>').join("")+'</tr>';}).join("");
     $("dnTbl").classList.toggle("both",C&&H);
     $("dnTbl").innerHTML=head+'<tbody>'+body+'</tbody>';
