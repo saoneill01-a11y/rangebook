@@ -229,4 +229,30 @@ function badIds(o) {
   return false;
 }
 
-module.exports = { fingerprint, fromParts, SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };
+/* What's on hand, when two devices changed it (2.56.52). A phone with no signal logs a trip (90 left of 100) while a computer types in a
+   new count (200): the newest number used to win, and the other change was lost. Components keep a record of what was taken out (tripUse:
+   {trip, session, batch or ladder: {part id: [kind, used, taken]}}), so each side's count with that put back is the count somebody
+   entered. That's what is compared (the newest wins), and then everything taken out, on both, comes off it. */
+function fixStock(base, mine, theirs, data) {
+  if (![base, mine, theirs, data].every(plain)) return data;
+  const near = (a, b) => Math.abs(a - b) < 0.0015, n = (v) => (typeof v === "number" && isFinite(v) ? v : null);
+  const took = (d) => { const m = new Map(); if (plain(d.tripUse)) for (const t of Object.values(d.tripUse)) if (plain(t)) for (const [id, x] of Object.entries(t)) if (Array.isArray(x)) m.set(id, (m.get(id) || 0) + (n(x[2]) || 0)); return m; };
+  const tb = took(base), tm = took(mine), tt = took(theirs), td = took(data);
+  if (!tb.size && !tm.size && !tt.size) return data;
+  let out = data;
+  for (const kind of ["bullets", "powders", "primers", "brass", "patches"]) {
+    if (![base[kind], mine[kind], theirs[kind], data[kind]].every(idList)) continue;
+    const Bi = byId(base[kind]), M = byId(mine[kind]), T = byId(theirs[kind]);
+    const list = data[kind].map((c) => {
+      const id = String(c.id), h = [Bi, M, T].map((x) => (x.has(id) ? n(x.get(id).onHand) : null));
+      if (h.includes(null) || n(c.onHand) === null) return c;
+      const [gb, gm, gt] = [h[0] + (tb.get(id) || 0), h[1] + (tm.get(id) || 0), h[2] + (tt.get(id) || 0)];
+      const g = near(gm, gb) ? gt : near(gt, gb) ? gm : c.onHand === h[2] && h[1] !== h[2] ? gt : gm;
+      const v = Math.round((g - (td.get(id) || 0)) * 1000) / 1000;
+      return near(v, c.onHand) ? c : { ...c, onHand: v };
+    });
+    if (list.some((c, i) => c !== data[kind][i])) out = { ...out, [kind]: list };
+  }
+  return out;
+}
+module.exports = { fixStock, fingerprint, fromParts, SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };

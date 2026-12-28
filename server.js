@@ -757,7 +757,8 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   const st = getTimes(uid, timesKey);
   let data = mine;
   if (body.base !== undefined && theirs != null && mine != null)
-    { const stAt = MERGE.timeIndex(st); data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: body.seen !== undefined, mine, theirs, tMine, tTheirs: (p) => stAt(p, theirsAt || 0) }); }
+    { const stAt = MERGE.timeIndex(st); data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: body.seen !== undefined, mine, theirs, tMine, tTheirs: (p) => stAt(p, theirsAt || 0) });
+      if (timesKey === "doc:components") data = MERGE.fixStock(body.base, mine, theirs, data); }
   /* never let one save drop most of a list (2.43.26, widened 2.55.80): a device whose lists didn't load (or a stale copy)
      would otherwise delete everything the server compares against. The app says what somebody really deleted (gone: {list:
      [ids]}), or that a list is meant to lose a lot (clear: [list], like deleting a profile with all its range trips). When
