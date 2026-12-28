@@ -93,10 +93,11 @@ jobs:
             const prev = process.argv[2] ? ser(process.argv[2]) : null;
             // every series newer than the last release, plus the current series when it is the same one (a patch release)
             const entries = prev ? all.filter(e => gt(ser(e.version), prev) || (e === r && eq(ser(e.version), prev))) : [r];
+            const secs = e => (e.sections || []).flatMap(q => ["#### " + q.title, "", ...q.items.map(i => "- " + i), ""]), lead = e => e.intro ? [e.intro, ""] : [];
             const img = "ghcr.io/" + process.argv[1] + "/rangebook:" + r.version;
             const body = entries.length > 1
-              ? entries.flatMap(e => ["### " + ser(e.version).join(".") + ": " + e.title, "", ...e.items.map(i => "- " + i), ""])
-              : ["**" + r.title + "**", "", ...r.items.map(i => "- " + i), ""];
+              ? entries.flatMap(e => ["### " + ser(e.version).join(".") + ": " + e.title, "", ...lead(e), ...e.items.map(i => "- " + i), "", ...secs(e)])
+              : ["**" + r.title + "**", "", ...lead(r), ...r.items.map(i => "- " + i), "", ...secs(r)];
             const lines = [
               ...body,
               "### Install or update", "",
