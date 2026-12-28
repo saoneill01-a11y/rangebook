@@ -1277,7 +1277,6 @@ body.chhudon{padding-bottom:84px}
 @media (min-width:761px){.moresheet{display:none!important}}
 @media (max-width:760px){.tabs .tab{order:var(--po,50)}.tabs #tab-more{order:99}.tabs .tab.phoneoff{display:none!important}.tabs #tab-tools.phoneon,.tabs #tab-help.phoneon{display:flex!important}
   .moreitem[hidden]{display:none!important}}
-/* jump links on a load */
 #relRoot{display:flex;flex-direction:column;gap:14px}
 .jump{position:sticky;top:var(--jtop,52px);z-index:15;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 0 8px;margin:0 0 -6px;background:var(--bg);scrollbar-width:none;box-shadow:0 -10px 0 var(--bg),0 4px 6px -4px rgba(60,45,20,.25)}
 .jump::-webkit-scrollbar{display:none}
@@ -1287,9 +1286,6 @@ body.chhudon{padding-bottom:84px}
 .jump a.jumpout{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .jump a.jumpout:hover{color:var(--accent-fg);filter:brightness(1.08)}
 section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
-#relJumpSlot{position:sticky;top:var(--jtop,52px);z-index:15}
-#relJumpSlot:empty{display:none}
-#relJumpSlot>.jump{position:static;margin:0}
 /* Shooting: the links scroll sideways on a phone; the load's name stays pinned at the right end */
 /* Shooting and Reloading: the links scroll sideways on a phone; the load's name stays pinned at the right end */
 /* beside the name while they all fit; else the name goes on a line above them and they wrap (wrap-reverse puts the second line on top).
@@ -1330,7 +1326,6 @@ section.card,#panel-help section.card{scroll-margin-top:var(--stick,110px)}
   .cols{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:16px;align-items:start}
   .relcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .relcols .col{display:flex}.relcols .col.off{display:none}.relcols .colT{grid-column:1/-1}
-  .jumplinks a[href="#secRecipe"]{order:-2}.jumplinks a[href="#secGroups"]{order:-1}
   /* the recipe side by side: name and cartridge, the four components, then COAL and notes */
   #recipeBody>.grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px;align-items:start}
   .rcl,.rcr{display:flex;flex-direction:column;gap:8px;min-width:0}.rcl,.rcr{grid-column:span 6}.rcl>.note.wide{margin:0}
@@ -2312,7 +2307,6 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
   </div>
 
   <div class="panel" id="panel-rel" role="tabpanel" aria-labelledby="tab-rel" hidden>
-    <div id="relJumpSlot"></div>
     <header class="phead">
       <button class="backbtn" id="relHeadBack" type="button" hidden aria-label="All loads">‹ Loads</button>
       <h1 id="relTitle">Reloading</h1>
@@ -2522,7 +2516,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>Turn on <b>Locked</b> (on Develop) once a load is done. That locks the whole Develop page (recipe, groups, photos, sharing) except <b>Ready to load it?</b>, which moves to the top of the page so you can still pick a different working charge. A locked load can't be deleted, updating a component under Components leaves it alone, and you can still log batches on Load. Turn <b>Locked</b> off to make changes.</p>
       <p>In the recipe, the <b>bullet, primer, powder and brass</b> each have their own section with one box. Tap it to search or open a maker, with yours first; bullets are the ones that fit the cartridge. <b>Not listed? Type it yourself</b> is at the bottom of the list. A different powder or bullet clears the max charge, since it was for the old one. A saved bullet's weight, length, diameter and BC come from Components, so you change them in one place (then tap <b>Update</b> there).</p>
       <h3>Finding your way around a load</h3>
-      <p>The buttons under a load's name (Recipe, Summary, Charts, Targets, Ladder tests) jump straight to that part of the page. Once a load has velocities, its recipe folds up into a one-line summary; tap <b>Recipe</b> to open it again.</p>
+      <p>Once a load has velocities, its recipe folds up into a one-line summary; tap <b>Recipe</b> to open it again.</p>
       <h3>Inventory</h3>
       <p>Every bullet, powder and primer under <a class=goto href=#go data-go=brass>Reloading › Components</a> has an <b>On hand</b> amount (count for bullets and primers, pounds for powder) and a <b>Warn when</b> level. On a reloading load, the <b>Loaded rounds</b> section (the <b>Loaded</b> link at the top) logs each batch you load: how many rounds, the charge, the brass lot and the date. Logging it takes the bullets, primers and powder (rounds × charge) out of inventory (a ladder test does the same with <b>Take components out of inventory</b>), as long as the recipe uses saved components with an amount filled in. <b>Remove</b> on a batch puts them back. Anything that drops below its warning level shows as <b>Low</b> on the Components list and on Home.</p>
       <h3>Cost per round</h3>
@@ -8227,7 +8221,6 @@ function sortedLoads(){
 function renderList(){
   // recipes typed with another name for a listed cartridge get its standard name ("308 Win" → 308 Winchester)
   if(window.RB_CARTS)loads.forEach((L,id)=>{if(!canChange(id)||!L.cartridge)return;const c=RB_CARTS.canon(L.cartridge);if(c!==L.cartridge){L.cartridge=c;queueSave(id);}});
-  $("relJumpSlot").innerHTML="";
   $("panel-rel").classList.remove("loadone");$("relTitle").textContent="Reloading";$("relTitle").classList.remove("sr");
   $("relHeadBack").hidden=true;$("relSeg").hidden=false;RB_REL_HERO();
   const groups=new Map(),sharedList=[];
@@ -11312,7 +11305,7 @@ function bindPickBox(id,k,o){const S=PB[k],btn=$(id),pop=$(id+"_pop");if(!btn||!
     pop.querySelector(".pwown").addEventListener("click",()=>{close();o.own();});
     const cur=pop.querySelector(".pwrow.on");if(cur)cur.scrollIntoView({block:"nearest"});
     // a mouse starts typing right away; on a phone the keyboard would cover the list, so it waits for a tap
-    if(matchMedia("(pointer:fine)").matches)inp.focus();else{const j=$("relJumpSlot"),top=j&&!j.closest("[hidden]")?Math.max(0,j.getBoundingClientRect().bottom):0;window.scrollBy(0,btn.getBoundingClientRect().top-top-40);}};
+    if(matchMedia("(pointer:fine)").matches)inp.focus();else{const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--jtop"))||0;window.scrollBy(0,btn.getBoundingClientRect().top-top-40);}};
   btn.addEventListener("click",()=>{if(pop.hidden)show();else close();});
   pop.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true);}});
   pop.addEventListener("click",e=>{if(e.target.closest(".pwall")){all=!all;drawList();pop.querySelector(".pwlist").scrollTop=0;return;}
@@ -14985,7 +14978,7 @@ const artKeep=n=>esc(n).replace(/[^\s<>]*\d-\d[^\s<>]*/g,m=>m.length<18?'<span s
 const artNm=n=>'nm'+(n.length>40?' long':n.length>22?' mid':'');
 const bulTip=n=>/\b(ELD|ELD-?[MXV]T?|SST|[AVZ]-?MAX|FTX|GMX|CX|NTX|InterBond)\b/i.test(n)&&!/Hybrid/i.test(n)?"#c81e1e":/\bTMK\b|BlitzKing|Tipped (Match|Game)|\bTGK\b/i.test(n)?"#2f7d3a":/\bT?TTSX\b|\bLRX\b|\bTTSX\b|Tipped TSX/i.test(n)?"#2c5fa8":/A-?Tip\b/i.test(n)?"#c9cfd2":/AccuBond|Ballistic Tip|\bBT\b|Scenar-?X|Fusion|Terminal Ascent|Edge TLR/i.test(n)?"#ece6d2":"";
 const grainOf=L=>{const p=L.powder||{},c=linkedComp("powders",L),k=(c&&c.kind)||(powderFind(p.mfr,p.type)||powderFind("",p.type)||[])[2]||"";return /ball|spher|black/i.test(k)?"ball":/flake/i.test(k)?"flake":"stick";};
-function loadBpHtml(bar){return '<div class="artb" id="loadBp"><div class="herobg"></div><div class="artbar"></div><div class="arttx"></div><div class="artspace"></div><div class="artls"></div>'+bar+'</div>';}
+function loadBpHtml(bar){return '<div class="artb" id="loadBp"><div class="herobg"></div><div class="artbar"><span class="savestate" id="saveState"></span></div><div class="arttx"></div><div class="artspace"></div><div class="artls"></div>'+bar+'</div>';}
 let lbT=0;const loadBpSoon=()=>{clearTimeout(lbT);lbT=setTimeout(()=>{if(openId&&$("loadBp")&&loads.has(openId))drawLoadBp();},220);};
 // put a label where it's wanted, inside the picture
 const artPut=(e,x,y,w,right,W)=>{e.style.maxWidth=Math.max(40,Math.floor(w))+"px";e.style.top=Math.round(y)+"px";if(right){e.style.left="auto";e.style.right=Math.round(W-x)+"px";}else{e.style.right="auto";e.style.left=Math.round(x)+"px";}e.classList.toggle("r",!!right);};
@@ -15014,7 +15007,7 @@ function drawLoadBp(){const Q=$("loadBp"),L=loads.get(openId);if(!Q||!L)return;c
         s+=artLine("M"+N(ax)+" "+N(ay)+(x>ax+16?"L"+N(Math.min(ax+22,x-14))+" "+N(y)+"H"+N(x-7):"V"+N(pb+3)),ax,ay);}}
       return {k,cy,X,s,low};};
     let Z=lay(top);for(let i=0,t=top;i<3&&Z.low>t;i++){t=Math.min(Z.low,by-40);Z=lay(t);}const {k,cy,X,s}=Z;
-    const key=JSON.stringify([L.cartridge,o,Q.textContent,W,H,fs,RB_ART.fonts(),RB_ART.dark(),P,s]);
+    const key=JSON.stringify([L.cartridge,o,[...Q.children].map(e=>e.matches(".artbar")?"":e.textContent),W,H,fs,RB_ART.fonts(),RB_ART.dark(),P,s]);
     return {mode:"load",key,svg:(w,h)=>RB_ART.loadBench(w,h,by)+'<g transform="translate('+X.toFixed(1)+' '+cy.toFixed(1)+')">'+RB_ART.roundCut(d,k,o)+'</g>'+s};});}
 /* ---- the same for an optic (2.56.55): the kind it is, from the side, and the view through it with its own reticle or dot ---- */
 function drawOptBp(sc){const Q=$("opBp");if(!Q||!sc)return;const nm=scopeLabel(sc),pn=opticPicName(sc).replace("optic-",""),D=isDotSight(sc),gs=rifles.filter(g=>g.scopeId===sc.id).map(g=>g.name||"Unnamed gun"),a=num(sc.magMin),z=num(sc.magMax),u=turretU(sc)==="mil"?"MIL":"MOA";
@@ -15085,8 +15078,7 @@ function renderDetail(){
   const shotsIn=(L.groups||[]).some(g=>(g.shots||[]).some(x=>Number(x)>0));
   if(!(openId in recipeOpen))recipeOpen[openId]=!shotsIn;
   const ropen=recipeOpen[openId];
-  let h='<nav class="jump pinname" aria-label="Jump to"><div class="jumplinks">'+(DEV?'<a href="#secRecipe">Recipe</a><a href="#secSummary">Summary</a><a href="#secCharts">Charts</a><a href="#secTargets">Targets</a><a href="#secGroups">Ladder tests</a>':'<a href="#secLoad">Load</a>'+(mine?'<a href="#secBatches">Loaded</a>':''))+(mine&&DEV?'<a href="#shareSec">Sharing</a>':'')+(mine?'<a href="#" class="jumpout" id="toComps">Components ›</a>':'')+'</div><span class="savestate" id="saveState"></span><span class="jumpname" id="relJumpName" title="'+esc(L.title||"Untitled load")+'">'+esc(L.title||"Untitled load")+'</span></nav>';
-  h+=loadBpHtml('<div class="viewbar"><div class="areatabs" role="tablist" aria-label="Develop or load"><button type="button" role="tab" data-rview="develop" aria-selected="'+DEV+'">Develop</button><button type="button" role="tab" data-rview="load" aria-selected="'+!DEV+'">Load</button></div>'+
+  let h=loadBpHtml('<div class="viewbar"><div class="areatabs" role="tablist" aria-label="Develop or load"><button type="button" role="tab" data-rview="develop" aria-selected="'+DEV+'">Develop</button><button type="button" role="tab" data-rview="load" aria-selected="'+!DEV+'">Load</button></div>'+
     (mine&&DEV?'<label class="toggle lockt"><input type="checkbox" id="ldLock"'+(locked?' checked':'')+'> <span>Locked</span></label>':'')+'</div>');
   if(!mine&&!samp)h+='<div class="banner">Shared by <b>'+esc(M.owner?M.owner.name:"another user")+'</b>. You can look but not change it. <b>Duplicate recipe</b> at the bottom makes your own copy you can edit.</div>';
   if(samp)h+='<div class="banner samplebanner" role="note"><b>Sample data.</b> A made-up load to show how Range Book works. Its charges, velocities and groups were never shot, so don\'t load or shoot anything from it. It\'s locked, so nothing in it can be changed. When you\'re done looking, <b>Delete load</b> is at the bottom.</div>';
@@ -15222,7 +15214,6 @@ function renderDetail(){
   unitize("ld_",L,{blen:["dim",1,3],caseLength:["dim",2,3],coal:["dim",2,3]});
   (L.ladders||[]).forEach(l=>{U.fill($("lt_"+l.id+"_temp"),"F",l.temp,0,1);U.fill($("lt_"+l.id+"_dist"),"yd",l.dist,0,1);});
   (L.groups||[]).forEach(g=>{U.fill($("g_"+g.id+"_groupSize"),"in",g.groupSize,2,3);});
-  {const slot=$("relJumpSlot"),nav=$("relRoot").querySelector(":scope>.jump");slot.innerHTML="";if(nav)slot.appendChild(nav);}
   if(window.foldAll)foldAll($("relRoot"),"rel");
   $("relRoot").classList.toggle("ro",!canEdit);
   if(!canEdit)$("relRoot").querySelectorAll("input,textarea,select").forEach(el=>{if(el.id==="photoIn"||el.id==="ldLock"||el.closest("#secBatches,#shareSec,#secMake"))return;el.disabled=true;});
@@ -15238,10 +15229,6 @@ function renderDetail(){
     if(b)b.addEventListener("click",()=>{const c=num(m.value);if(!(c>0)){m.focus();return;}sureCharge(b,L,c,"use",()=>setWork(c));});}
   {const b=$("wkCalc");if(b)b.addEventListener("click",()=>{const w=workStats(L);if(w&&w.s)sendToCalc(L,w.s,w.c+" gr",(L.groups||[]).filter(g=>sameCharge(num(g.charge),w.c)&&firedN(g)>0).map(g=>groupLad(L,g)));});}
   $("recipeToggle").addEventListener("click",()=>{const o=!recipeOpen[openId];recipeOpen[openId]=o;$("recipeBody").hidden=!o;$("recipeToggle").setAttribute("aria-expanded",o?"true":"false");if(!o)$("recipeSum").textContent=recipeSummary(L);recipeWarn(L);});
-  {const tc=$("toComps");if(tc)tc.addEventListener("click",e=>{e.preventDefault();compReturn=openId;compReturnAmmo=compReturnGun=null;compOpen=null;showTab("brass");renderComps();window.scrollTo(0,0);});}
-  {const n=$("relJumpSlot").querySelector(".jump");if(n&&window.RB_JUMPMORE)RB_JUMPMORE(n);}
-  $("relJumpSlot").querySelectorAll(".jump a:not(.jumpout)").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const id=a.getAttribute("href").slice(1);
-    if(id==="secRecipe"&&!recipeOpen[openId])$("recipeToggle").click();const t=$(id);const fb=t&&t.querySelector(":scope>.sechead[aria-expanded='false']");if(fb&&fb.id!=="recipeToggle")fb.click();if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));
   $("relRoot").querySelectorAll("[data-ladview]").forEach(b=>b.addEventListener("click",()=>{if(LADV===b.dataset.ladview)return;const id=b.closest(".ladcard").id,y=b.getBoundingClientRect().top;
     LADV=b.dataset.ladview;try{localStorage.setItem("rb.ladview",LADV);}catch(e){}renderDetail();
     const n=$(id)&&$(id).querySelector('[data-ladview="'+LADV+'"]');if(n){window.scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true});}}));
@@ -15249,7 +15236,7 @@ function renderDetail(){
   $("photoIn").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";uploadPhotos(fs,photoLad);});
   renderPhotos();
   const bindTop=(id,fn)=>{const el=$(id);if(el)el.addEventListener("input",()=>{fn(el.value);touched();});};
-  bindTop("ld_title",v=>{L.title=v;$("relTitle").textContent=v||"Untitled load";const jn=$("relJumpName");if(jn){jn.textContent=v||"Untitled load";jn.title=jn.textContent;}});
+  bindTop("ld_title",v=>{L.title=v;$("relTitle").textContent=v||"Untitled load";});
   bindTop("ld_cartridge",v=>{L.cartridge=v;recipeCartNote(L);});
   bindSonic("ld_sonic",()=>!!L.subsonic,on=>{L.subsonic=on;touched();});
   {const ce=$("ld_cartridge");if(ce)ce.addEventListener("change",()=>rememberCartridge(ce.value));}
