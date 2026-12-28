@@ -18,7 +18,7 @@ const fs = require("node:fs"), path = require("node:path"), crypto = require("no
 const DAY = 86400000, MIN_DAYS = 1, MAX_DAYS = 90, DEF_DAYS = 30;
 const LISTS = {
   calc: ["loads", "ranges"], trips: ["trips"], rifles: ["rows", "scopes", "parts", "cans", "inventory", "mags", "gnotes"],
-  components: ["bullets", "powders", "primers", "brass"], ammo: ["rows"], notes: ["rows"],
+  components: ["bullets", "powders", "primers", "brass", "patches"], ammo: ["rows"], notes: ["rows"],
   training: ["profiles", "sessions", "drills"], testing: ["sessions"],
 };
 // photo and file tables: the column that says what each belongs to

@@ -215,7 +215,8 @@ const UK = { yd: ["yd", "m", 0.9144], fps: ["fps", "m/s", 0.3048], in: ["in", "c
 // each kind on its own (2.55.24): prefs.unitsBy holds the groups set differently from the base
 const UGROUP = { yd: "dist", in: "len", dim: "dim", fps: "vel", ftlb: "en", F: "temp", mph: "wind", ft: "alt", lb: "bulk" };
 let UBY = {};
-function useUnits(d) { METRIC = !!(d && d.prefs && d.prefs.units === "metric"); const b = d && d.prefs && d.prefs.unitsBy; UBY = b && typeof b === "object" ? b : {}; }
+let MLC = {}; // the parts a muzzleloader load was picked from
+function useUnits(d) { MLC = (d && d.components) || {}; METRIC = !!(d && d.prefs && d.prefs.units === "metric"); const b = d && d.prefs && d.prefs.unitsBy; UBY = b && typeof b === "object" ? b : {}; }
 const isM = (k) => (UGROUP[k] in UBY ? !!UBY[UGROUP[k]] : METRIC);
 const ul = (k) => (isM(k) ? UK[k][1] : UK[k][0]);
 // a value in the account's units, rounded to dec places (dec null = not rounded)
@@ -253,7 +254,8 @@ function loadGunNames(L, d) { return [...new Set(loadLads(L).map((l) => (l && "r
 function calcRifle(c, d) { return rifleName({ rifleId: c.rifleId, rifleName: c.rifleName }, d); }
 function compRows(d) {
   const C = d.components || {}, rows = [];
-  const used = (key, id) => d.loads.filter((l) => l.data[key] === id).length;
+  const mlk = { bulletId: "ballId", powderId: "powderId", primerId: "capId", patchId: "patchId" }, mls = gunList(d).filter((g) => /^ml/.test(String(g.action || "")) && Array.isArray(g.ml)).flatMap((g) => g.ml.filter(Boolean));
+  const used = (key, id) => d.loads.filter((l) => l.data[key] === id).length + mls.filter((l) => l[mlk[key]] === id).length;
   (C.bullets || []).forEach((c) => rows.push(["Bullet", c.mfr || "", [c.calname, c.name].filter(Boolean).join(" "), numv(c.caliber) != null ? { v: cv("dim", c.caliber, isM("dim") ? 2 : 4), s: 4 } : null, numv(c.weight), c.bc != null ? { v: numv(c.bc), s: 4 } : null, c.bc != null ? (c.bcm === "G7" ? "G7" : "G1") : "", cv("dim", c.length, isM("dim") ? 1 : 3), "", used("bulletId", c.id), c.notes || "", numv(c.onHand), numv(c.lowAt)]));
   (C.powders || []).forEach((c) => rows.push(["Powder", c.mfr || "", c.name || "", null, null, null, "", null, c.kind || "", used("powderId", c.id), c.notes || "", numv(c.onHand) != null ? cs("lb", c.onHand, 3) : null, numv(c.lowAt) != null ? cs("lb", c.lowAt, 3) : null]));
   (C.primers || []).forEach((c) => rows.push(["Primer", c.mfr || "", c.name || "", null, null, null, "", null, c.size || "", used("primerId", c.id), c.notes || "", numv(c.onHand), numv(c.lowAt)]));
@@ -261,6 +263,7 @@ function compRows(d) {
     const n = (numv(c.firedBase) || 0) + d.loads.reduce((a, l) => a + (l.data.batches || []).filter((b) => b.lotId === c.id).length, 0);
     rows.push(["Brass lot", c.mfr || "", c.name || "", null, null, null, "", null, [c.cartridge, "loaded " + n + "x", c.annealed ? "annealed " + c.annealed : "", c.trimmed ? "trimmed " + c.trimmed : ""].filter(Boolean).join(", "), null, c.notes || "", numv(c.onHand), numv(c.lowAt)]);
   });
+  (C.patches || []).forEach((c) => rows.push(["Patch or wad", c.mfr || "", c.name || "", null, null, null, "", null, [c.kind, c.size].filter(Boolean).join(", "), used("patchId", c.id), c.notes || "", numv(c.onHand), numv(c.lowAt)]));
   return rows;
 }
 // range trips (Trajectory tab): one row per trip, with the groups measured on its photos
@@ -1055,9 +1058,12 @@ const scopeTxt = (r, d) => { const L = d.rifles && Array.isArray(d.rifles.scopes
   return [[x.mfr, x.model].filter(Boolean).join(" "), [x.kind === "prism" ? "prism" : "", x.fp, x.unit === "mil" ? "MIL" : "MOA", numv(x.click) ? numv(x.click) + " clicks" : ""].filter(Boolean).join(", ")].filter(Boolean).join(" · "); };
 const twistTxt = (t) => (t == null || t === "" ? "" : /^\s*1\s*:/.test(String(t)) ? String(t) : "1:" + t);
 // what a muzzleloader is loaded with (2.56.48): one line per load
-const mlLoads = (r) => (/^ml/.test(String(r.action || "")) && r.type !== "shotgun" && Array.isArray(r.ml) ? r.ml : []).filter((l) => l && typeof l === "object").map((l) => {
+const mlLoads = (r) => (/^ml/.test(String(r.action || "")) && r.type !== "shotgun" && Array.isArray(r.ml) ? r.ml : []).filter((l) => l && typeof l === "object").map((l0) => {
+  const l = { ...l0 }, part = (k, id) => (l0[id] && Array.isArray(MLC[k]) ? MLC[k].find((c) => c && c.id === l0[id]) : null), nm = (c) => [c.mfr, c.size && c.patch ? c.size : "", c.name].filter(Boolean).join(" ");
+  const pw = part("powders", "powderId"), cp = part("primers", "capId"), pt = part("patches", "patchId"), b = part("bullets", "ballId");
+  if (pw) l.powder = nm(pw); if (cp) l.cap = nm(cp); if (pt) l.patch = nm({ ...pt, patch: 1 }); if (b) { if (numv(b.caliber) != null) l.size = b.caliber; if (numv(b.weight) != null) l.weight = b.weight; }
   const t = (v) => String(v == null ? "" : v).trim(), size = numv(l.size) != null ? cs("dim", l.size, isM("dim") ? 2 : 3) : "";
-  const x = [[numv(l.charge) != null ? numv(l.charge) + " gr" : "", t(l.powder)].filter(Boolean).join(" "), [size, numv(l.weight) != null ? numv(l.weight) + " gr" : ""].filter(Boolean).join(", "), t(l.patch), t(l.cap), t(l.flint)].filter(Boolean).join(", ");
+  const x = [[numv(l.charge) != null ? numv(l.charge) + " gr" : "", t(l.powder)].filter(Boolean).join(" "), [size, numv(l.weight) != null ? numv(l.weight) + " gr" : ""].filter(Boolean).join(", "), t(l.patch), t(l.cap), t(l.flint), numv(l.mv) != null ? cs("fps", l.mv, 0) : ""].filter(Boolean).join(", ");
   return x ? (t(l.name) ? t(l.name) + ": " : "") + x : "";
 }).filter(Boolean).join("; ");
 function gunsXlsx(d) {
