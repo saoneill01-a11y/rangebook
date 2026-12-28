@@ -850,19 +850,23 @@ function tripReportPdf(d, t, photos, readPhoto) {
   const pdf = new Pdf(), ACC = "#0e5a61", MUTED = "#5b645d", content = pdf.W - 2 * pdf.M;
   const calc = d.calc && Array.isArray(d.calc.loads) ? d.calc.loads : [];
   const T = calc.find((c) => c.id === t.trajId) || {};
-  const rifle = calcRifle(T, d);
+  const rifle = calcRifle(T, d), nmT = T.name || "", gunT = rifle && nmT.toLowerCase().includes(rifle.toLowerCase()) ? "" : rifle; // not twice when the profile's name has it
   const head = (t.date ? fmtDate(t.date) : "Range trip") + (t.place ? " · " + t.place : "");
   pdf.title = "Range trip - " + head;
   // the Range Book banner across the top, the same as on the target pages (2.47.47)
-  const sub = [head, numv(t.distance) != null ? cs("yd", t.distance, 0) : "", rifle, T.name || ""].filter(Boolean).join(" · ");
+  const sub = [head, numv(t.distance) != null ? cs("yd", t.distance, 0) : "", gunT, nmT].filter(Boolean).join(" · ");
   { const B = RBM.banner({ tw: (s2, size, bold) => textWidth(s2, size, bold), head: { title: "Range Book", sub } }), k = Math.min(0.56, (pdf.W - 2 * pdf.M) / B.W);
     pdf.draw(B, (pdf.W - B.W * k) / 2, pdf.y - 22, k, null, reportIcon()); pdf.y += B.H * k - 10; }
   pdf.text(pdf.M, pdf.y + 10, "RANGE TRIP", { size: 9, bold: true, color: ACC });
   pdf.y += 36; pdf.text(pdf.M, pdf.y, head, { size: 20, bold: true });
-  pdf.y += 16; pdf.text(pdf.M, pdf.y, [T.name || "", T.cart || "", rifle].filter(Boolean).join(" · "), { size: 10, color: MUTED });
+  pdf.y += 16; pdf.text(pdf.M, pdf.y, [nmT, T.cart || "", gunT].filter(Boolean).join(" · "), { size: 10, color: MUTED });
   pdf.y += 12; pdf.line(pdf.M, pdf.y, pdf.W - pdf.M, pdf.y, ACC, 1.5); pdf.y += 4;
   const v = (x, u) => (x == null || x === "" ? "" : String(x) + (u || ""));
-  const facts = [["Profile", T.name || ""], ["Gun", rifle], ["Bullet", [T.w ? T.w + " gr" : "", T.bc ? "BC " + T.bc + (T.bcm === "G7" ? " G7" : " G1") : ""].filter(Boolean).join(", ")], ["Distance", numv(t.distance) != null ? cs("yd", t.distance, 0) : ""],
+  // a muzzleloader's load (2.56.53): everything it was loaded with
+  const ml = T.ml && typeof T.ml === "object" ? mlNow(T.ml) : null, mg = ml && (d.rifles && Array.isArray(d.rifles.rows) ? d.rifles.rows : []).find((x) => x.id === T.rifleId) || {}, s1 = (x) => String(x == null ? "" : x).trim();
+  const ball = ml ? [s1(ml.ball) || (mg.action === "mlinline" ? "" : numv(ml.size) != null && T.bc ? "Round ball" : ""), numv(ml.size) != null ? cs("dim", ml.size, isM("dim") ? 2 : 3) : "", T.w ? T.w + " gr" : "", T.bc ? "BC " + T.bc + (T.bcm === "G7" ? " G7" : " G1") : ""].filter(Boolean).join(", ") : "";
+  const facts = [["Profile", T.name || ""], ["Gun", rifle], ...(ml ? [["Powder", s1(ml.powder)], ["Charge", numv(ml.charge) != null ? numv(ml.charge) + " gr by volume" + (numv(ml.wt) != null ? " (" + numv(ml.wt) + " gr on a scale)" : "") : ""], ["Ball or bullet", ball],
+    [mg.action === "mlrev" ? "Wad" : mg.action === "mlinline" ? "Sabot or wad" : "Patch or wad", s1(ml.patch)], [mg.action === "mlflint" ? "Priming powder" : "Cap", s1(ml.cap)], ["Flint", mg.action === "mlflint" ? s1(ml.flint) : ""]] : []), [ml ? "" : "Bullet", ml ? "" : [T.w ? T.w + " gr" : "", T.bc ? "BC " + T.bc + (T.bcm === "G7" ? " G7" : " G1") : ""].filter(Boolean).join(", ")], ["Distance", numv(t.distance) != null ? cs("yd", t.distance, 0) : ""],
     ["Zero", t.zs && numv(t.zs.z) > 0 && !t.gz ? cs("yd", t.zs.z, 0) : ""], ["Rounds fired", v(t.rounds)], ["Temperature", numv(t.temp) != null ? cs("F", t.temp, 0) : ""], ["Wind", t.wind || ""], ["Air", t.wx && t.wx.dAlt != null ? [t.wx.rh != null ? t.wx.rh + "% humidity" : "", "density altitude " + cs("ft", t.wx.dAlt, 0)].filter(Boolean).join(", ") : ""], ["Average velocity", t.avgVel ? cs("fps", t.avgVel, 0) + (t.sd != null && t.sd !== "" ? ", SD " + cv("fps", t.sd, 1) : "") : ""],
     ["Calculator velocity", T.mv ? cs("fps", T.mv, 0) : ""],
     ["Cold-bore shot", t.cold && (numv(t.cold.x) != null || numv(t.cold.y) != null) ? ([t.cold.x ? cs("in", Math.abs(t.cold.x), 2) + (t.cold.x > 0 ? " right" : " left") : "", t.cold.y ? cs("in", Math.abs(t.cold.y), 2) + (t.cold.y > 0 ? " high" : " low") : ""].filter(Boolean).join(", ") || "on the aim point") + (t.cold.bore ? " (" + t.cold.bore + " barrel)" : "") : ""]].filter((r) => r[1]);
@@ -1058,10 +1062,15 @@ const scopeTxt = (r, d) => { const L = d.rifles && Array.isArray(d.rifles.scopes
   return [[x.mfr, x.model].filter(Boolean).join(" "), [x.kind === "prism" ? "prism" : "", x.fp, x.unit === "mil" ? "MIL" : "MOA", numv(x.click) ? numv(x.click) + " clicks" : ""].filter(Boolean).join(", ")].filter(Boolean).join(" · "); };
 const twistTxt = (t) => (t == null || t === "" ? "" : /^\s*1\s*:/.test(String(t)) ? String(t) : "1:" + t);
 // what a muzzleloader is loaded with (2.56.48): one line per load
-const mlLoads = (r) => (/^ml/.test(String(r.action || "")) && r.type !== "shotgun" && Array.isArray(r.ml) ? r.ml : []).filter((l) => l && typeof l === "object").map((l0) => {
+// a load with its parts' details as they are in Components
+function mlNow(l0) {
   const l = { ...l0 }, part = (k, id) => (l0[id] && Array.isArray(MLC[k]) ? MLC[k].find((c) => c && c.id === l0[id]) : null), nm = (c) => [c.mfr, c.size && c.patch ? c.size : "", c.name].filter(Boolean).join(" ");
   const pw = part("powders", "powderId"), cp = part("primers", "capId"), pt = part("patches", "patchId"), b = part("bullets", "ballId");
-  if (pw) l.powder = nm(pw); if (cp) l.cap = nm(cp); if (pt) l.patch = nm({ ...pt, patch: 1 }); if (b) { if (numv(b.caliber) != null) l.size = b.caliber; if (numv(b.weight) != null) l.weight = b.weight; }
+  if (pw) l.powder = nm(pw); if (cp) l.cap = nm(cp); if (pt) l.patch = nm({ ...pt, patch: 1 }); if (b) { l.ball = [b.calname, nm(b)].filter(Boolean).join(" "); if (numv(b.caliber) != null) l.size = b.caliber; if (numv(b.weight) != null) l.weight = b.weight; }
+  return l;
+}
+const mlLoads = (r) => (/^ml/.test(String(r.action || "")) && r.type !== "shotgun" && Array.isArray(r.ml) ? r.ml : []).filter((l) => l && typeof l === "object").map((l0) => {
+  const l = mlNow(l0);
   const t = (v) => String(v == null ? "" : v).trim(), size = numv(l.size) != null ? cs("dim", l.size, isM("dim") ? 2 : 3) : "";
   const x = [[numv(l.charge) != null ? numv(l.charge) + " gr" : "", t(l.powder)].filter(Boolean).join(" "), [size, numv(l.weight) != null ? numv(l.weight) + " gr" : ""].filter(Boolean).join(", "), t(l.patch), t(l.cap), t(l.flint), numv(l.mv) != null ? cs("fps", l.mv, 0) : ""].filter(Boolean).join(", ");
   return x ? (t(l.name) ? t(l.name) + ": " : "") + x : "";

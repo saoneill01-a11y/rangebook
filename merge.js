@@ -255,4 +255,18 @@ function fixStock(base, mine, theirs, data) {
   }
   return out;
 }
-module.exports = { fixStock, fingerprint, fromParts, SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };
+/* The same for an ammo entry's rounds loaded or bought (2.56.53): made is what was added, {batch or purchase: rounds}. The rest of the
+   count is what somebody typed (the newest wins), and everything added, on both devices, goes on top. */
+function fixMade(base, mine, theirs, data) {
+  if (![base, mine, theirs, data].every((d) => plain(d) && idList(d.rows))) return data;
+  const n = (v) => (typeof v === "number" && isFinite(v) ? v : null), sum = (a) => (plain(a.made) ? Object.values(a.made).reduce((x, v) => x + (n(v) || 0), 0) : 0);
+  const Bi = byId(base.rows), M = byId(mine.rows), T = byId(theirs.rows);
+  const rows = data.rows.map((a) => {
+    const h = [Bi, M, T].map((x) => x.get(String(a.id))); if (h.some((x) => !x || n(x.bought) === null) || n(a.bought) === null || !h.some((x) => sum(x))) return a;
+    const [gb, gm, gt] = h.map((x) => x.bought - sum(x));
+    const g = gm === gb ? gt : gt === gb ? gm : a.bought === h[2].bought && h[1].bought !== h[2].bought ? gt : gm, v = Math.max(0, g + sum(a));
+    return v === a.bought ? a : { ...a, bought: v };
+  });
+  return rows.some((a, i) => a !== data.rows[i]) ? { ...data, rows } : data;
+}
+module.exports = { fixStock, fixMade, fingerprint, fromParts, SEP, badIds, eq, idList, diffPaths, timeAt, timeIndex, merge3 };

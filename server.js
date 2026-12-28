@@ -758,7 +758,8 @@ function mergeSave(uid, timesKey, body, theirs, theirsAt) {
   let data = mine;
   if (body.base !== undefined && theirs != null && mine != null)
     { const stAt = MERGE.timeIndex(st); data = MERGE.merge3({ base: body.base, seen: body.seen, hasSeen: body.seen !== undefined, mine, theirs, tMine, tTheirs: (p) => stAt(p, theirsAt || 0) });
-      if (timesKey === "doc:components") data = MERGE.fixStock(body.base, mine, theirs, data); }
+      if (timesKey === "doc:components") data = MERGE.fixStock(body.base, mine, theirs, data);
+      if (timesKey === "doc:ammo") data = MERGE.fixMade(body.base, mine, theirs, data); }
   /* never let one save drop most of a list (2.43.26, widened 2.55.80): a device whose lists didn't load (or a stale copy)
      would otherwise delete everything the server compares against. The app says what somebody really deleted (gone: {list:
      [ids]}), or that a list is meant to lose a lot (clear: [list], like deleting a profile with all its range trips). When
@@ -1507,7 +1508,7 @@ async function api(req, res, url) {
     const doc = getDoc(user.id, "trips"), t = doc && Array.isArray(doc.trips) ? doc.trips.find((x) => x.id === m[1]) : null;
     if (!t) throw new HttpError(404, "That range trip isn't on the server yet. If you made it without a signal, open Range Book with a signal so it syncs, then try again.");
     const photos = q("SELECT id, caption, file, w, h, measure FROM trip_photos WHERE owner_id=? AND trip_id=? ORDER BY created_at").all(user.id, t.id).map((r) => ({ ...r, measure: parseMeasure(r.measure) }));
-    const buf = tripReportPdf({ calc: getDoc(user.id, "calc"), rifles: getDoc(user.id, "rifles"), prefs: getDoc(user.id, "prefs") }, t, photos, (file) => { try { return fs.readFileSync(path.join(PHOTO_DIR, path.basename(file))); } catch { return null; } });
+    const buf = tripReportPdf({ calc: getDoc(user.id, "calc"), rifles: getDoc(user.id, "rifles"), components: getDoc(user.id, "components"), prefs: getDoc(user.id, "prefs") }, t, photos, (file) => { try { return fs.readFileSync(path.join(PHOTO_DIR, path.basename(file))); } catch { return null; } });
     // not kept by the browser or Cloudflare (see the target PDF above) (2.47.46)
     res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="RangeBook-trip-${String(t.date || "undated").replace(/[^0-9-]/g, "")}.pdf"`, "Content-Length": buf.length, "Cache-Control": "private, no-store", ...SECURITY_HEADERS });
     return res.end(buf);
