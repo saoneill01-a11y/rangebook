@@ -21384,7 +21384,7 @@ window.RB_SNAPR=(function(){
       if(calc)both.push(["Shooting profile",esc(calc.name)]);
       both.push(["Speed at target",slow?bad(Math.round(v)+" fps"):t.spd==null?"?":cracks(t.spd)?t.spd+" fps":bad(t.spd+" fps")]);
       h='<h3>Both boxes</h3>'+kv(both)+'<h3>Frame</h3>'+kv([t.mics?["Mic positions","From a photo"]:["Size",t.w&&t.h?Math.round(inch(t.w)*10)/10+" × "+Math.round(inch(t.h)*10)/10+" in":"?"],["Tilt",tilt]]);
-      setH($("snStat2"),two([["Firmware",esc(s.fw||"?"),esc(t.fw||"older than 0.5.0")],["Counted",(s.shots!=null?s.shots:"?")+" shots heard",(s.hits!=null?s.hits:"?")+" hits sent"]])+
+      setH($("snStat2"),two([["Firmware",esc(s.fw||"?"),esc(t.fw||"older than 0.5.0")],["Counted",(s.shots!=null?s.shots:"?")+" shots heard",(s.hits!=null?s.hits:"?")+" hits sent"]].concat(s.rr!=null?[["Radio restarts",String(num(s.rr)||0),t.rr!=null?String(num(t.rr)||0):no]]:[]))+
         kv([["Pair number",s.pair!=null?esc(s.pair):"?"],["Signal number",t.rssi!=null?t.rssi+" dBm":"?"],["Tilt sensor",!(tb_&1)?bad("Not found"):tb_&2?"Calibrated":bad("Not calibrated")],["Frame sway",f1(sw)+"°"],
           ["Target box on for",t.up==null?"?":t.up<3600?Math.round(t.up/60)+" min":(t.up/3600).toFixed(1)+" h"]]));}
     if(!t)setH($("snStat2"),two([["Firmware",esc(s.fw||"?"),no],["Counted",(s.shots!=null?s.shots:"?")+" shots heard",(s.hits!=null?s.hits:"?")+" hits sent"]])+kv([["Pair number",s.pair!=null?esc(s.pair):"?"]]));
