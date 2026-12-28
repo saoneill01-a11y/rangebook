@@ -280,14 +280,20 @@ function tripRows(d) {
     return { t, load: nameById[t.trajId] || "(deleted load)", photos: ph.length, groups: gs, best };
   });
 }
+// what a trip took out of each ammo: the same rule as tripAmmo in public/index.html
+function tripAmmoX(t, c) {
+  let n = numv(t.rounds) || 0; if (!(n > 0) || t.noTake || !c) return [];
+  if (!Array.isArray(t.used) || !t.used.length) return c.ammoId ? [{ id: c.ammoId, n }] : [];
+  const L = t.used.slice(1).map((u) => { const k = Math.min(n, Math.max(0, numv(u && u.n) || 0)); n -= k; return { id: u && u.id, n: k }; });
+  return [{ id: t.used[0] && t.used[0].id, n }].concat(L);
+}
 // factory ammo (Guns and Ammo tab): rounds fired come from range trips on Shooting profiles that use it
 function ammoRows(d) {
   const rows = d.ammo && Array.isArray(d.ammo.rows) ? d.ammo.rows : [];
   const calc = d.calc && Array.isArray(d.calc.loads) ? d.calc.loads : [];
-  const trips = d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : [];
+  const trips = d.trips && Array.isArray(d.trips.trips) ? d.trips.trips : [], byProf = new Map(calc.map((c) => [c.id, c]));
   return rows.map((a) => {
-    const tids = new Set(calc.filter((c) => c.ammoId === a.id).map((c) => c.id));
-    const fired = trips.filter((t) => tids.has(t.trajId)).reduce((s, t) => s + (numv(t.rounds) || 0), 0) + [...trainX(d), ...keptX(d)].reduce((s, e) => s + (e.ammoId === a.id ? e.n : 0), 0);
+    const fired = trips.reduce((s, t) => s + tripAmmoX(t, byProf.get(t.trajId)).reduce((x, u) => x + (u.id === a.id ? u.n : 0), 0), 0) + [...trainX(d), ...keptX(d)].reduce((s, e) => s + (e.am ? numv(e.am[a.id]) || 0 : e.ammoId === a.id ? e.n : 0), 0);
     const bought = numv(a.bought);
     const rl = a.kind === "reload";
     return [rl ? "Reloaded" : "Factory", a.mfr || "", a.name || "", a.cartridge || "", a.bullet || "", numv(a.weight), a.bc != null ? { v: numv(a.bc), s: 4 } : null, a.bc != null ? (a.bcm === "G7" ? "G7" : "G1") : "", cv("fps", a.boxVel, 0), cv("fps", a.measVel, 0), bought, fired || null, bought != null ? bought - fired : null, numv(a.price), numv(a.perBox), a.lot || "", rl ? a.powder || "" : "", rl ? numv(a.charge) : null, rl ? a.primer || "" : "", rl ? a.brass || "" : "", a.notes || ""];
@@ -867,7 +873,7 @@ function tripReportPdf(d, t, photos, readPhoto) {
   const ball = ml ? [s1(ml.ball) || (mg.action === "mlinline" ? "" : numv(ml.size) != null && T.bc ? "Round ball" : ""), numv(ml.size) != null ? cs("dim", ml.size, isM("dim") ? 2 : 3) : "", T.w ? T.w + " gr" : "", T.bc ? "BC " + T.bc + (T.bcm === "G7" ? " G7" : " G1") : ""].filter(Boolean).join(", ") : "";
   const facts = [["Profile", T.name || ""], ["Gun", rifle], ...(ml ? [["Powder", s1(ml.powder)], ["Charge", numv(ml.charge) != null ? numv(ml.charge) + " gr by volume" + (numv(ml.wt) != null ? " (" + numv(ml.wt) + " gr on a scale)" : "") : ""], ["Ball or bullet", ball],
     [mg.action === "mlrev" ? "Wad" : mg.action === "mlinline" ? "Sabot or wad" : "Patch or wad", s1(ml.patch)], [mg.action === "mlflint" ? "Priming powder" : "Cap", s1(ml.cap)], ["Flint", mg.action === "mlflint" ? s1(ml.flint) : ""]] : []), [ml ? "" : "Bullet", ml ? "" : [T.w ? T.w + " gr" : "", T.bc ? "BC " + T.bc + (T.bcm === "G7" ? " G7" : " G1") : ""].filter(Boolean).join(", ")], ["Distance", numv(t.distance) != null ? cs("yd", t.distance, 0) : ""],
-    ["Zero", t.zs && numv(t.zs.z) > 0 && !t.gz ? cs("yd", t.zs.z, 0) : ""], ["Rounds fired", v(t.rounds)], ["Temperature", numv(t.temp) != null ? cs("F", t.temp, 0) : ""], ["Wind", t.wind || ""], ["Air", t.wx && t.wx.dAlt != null ? [t.wx.rh != null ? t.wx.rh + "% humidity" : "", "density altitude " + cs("ft", t.wx.dAlt, 0)].filter(Boolean).join(", ") : ""], ["Average velocity", t.avgVel ? cs("fps", t.avgVel, 0) + (t.sd != null && t.sd !== "" ? ", SD " + cv("fps", t.sd, 1) : "") : ""],
+    ["Zero", t.zs && numv(t.zs.z) > 0 && !t.gz ? cs("yd", t.zs.z, 0) : ""], ["Rounds fired", v(t.rounds)], ...(Array.isArray(t.used) && t.used.length ? tripAmmoX({ ...t, noTake: false }, T).filter((u) => u.n > 0).map((u) => { const a = (d.ammo && Array.isArray(d.ammo.rows) ? d.ammo.rows : []).find((x) => x.id === u.id); return ["Ammo shot", u.n + " " + (a ? [a.mfr, a.name || a.bullet, a.weight ? a.weight + " gr" : ""].filter(Boolean).join(" ") : "other ammo")]; }) : []), ["Temperature", numv(t.temp) != null ? cs("F", t.temp, 0) : ""], ["Wind", t.wind || ""], ["Air", t.wx && t.wx.dAlt != null ? [t.wx.rh != null ? t.wx.rh + "% humidity" : "", "density altitude " + cs("ft", t.wx.dAlt, 0)].filter(Boolean).join(", ") : ""], ["Average velocity", t.avgVel ? cs("fps", t.avgVel, 0) + (t.sd != null && t.sd !== "" ? ", SD " + cv("fps", t.sd, 1) : "") : ""],
     ["Calculator velocity", T.mv ? cs("fps", T.mv, 0) : ""],
     ["Cold-bore shot", t.cold && (numv(t.cold.x) != null || numv(t.cold.y) != null) ? ([t.cold.x ? cs("in", Math.abs(t.cold.x), 2) + (t.cold.x > 0 ? " right" : " left") : "", t.cold.y ? cs("in", Math.abs(t.cold.y), 2) + (t.cold.y > 0 ? " high" : " low") : ""].filter(Boolean).join(", ") || "on the aim point") + (t.cold.bore ? " (" + t.cold.bore + " barrel)" : "") : ""]].filter((r) => r[1]);
   const colW = content / 2;

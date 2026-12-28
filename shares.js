@@ -100,6 +100,8 @@ function tripView(t, docs, opts, photos) {
   if (prof) prof.inputs = pick(prof.inputs, ["cal"]);
   o.profile = prof;
   o.can = canOf(docs.rifles, t.canId);
+  // when the trip wasn't all shot with the profile's ammo (2.56.59): what was
+  if (Array.isArray(t.used) && t.used.length) o.used = t.used.filter((u) => u && typeof u === "object").map((u) => ({ n: typeof u.n === "number" ? u.n : null, ammo: ammoOf(docs.ammo, u.id) }));
   o.photos = photos;
   return o;
 }
