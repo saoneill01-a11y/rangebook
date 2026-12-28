@@ -1977,7 +1977,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .newstile .nx:hover{color:var(--fg)}
 .newsbody ul{margin:6px 0 12px;padding-left:20px}.newsbody li{margin:4px 0}
 .newshelp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
-.homealerts .loaditem .t{font-weight:500}.hclean{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-width:0}.hclean .loaditem{flex:1;min-width:0}.hclean .btn{flex:none}
+.homealerts .loaditem .t{font-weight:500}.wentsum{margin:0 0 6px}.wentsum b{font-size:calc(17px*var(--fs))}.went{display:flex;flex-direction:column}.wentrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;width:100%}button.wentrow{cursor:pointer}.wentrow:first-child{border-top:0}.wentic{width:34px;height:34px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}.wentic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.wentx b,.wentx small{display:block;overflow-wrap:anywhere}.wentx b{font-size:calc(15px*var(--fs))}.wentx small{color:var(--muted);font-size:calc(13px*var(--fs))}.wentn{font-weight:700;font-variant-numeric:tabular-nums;font-size:calc(16px*var(--fs));white-space:nowrap}#compWent>.row{margin-top:8px}.hclean{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-width:0}.hclean .loaditem{flex:1;min-width:0}.hclean .btn{flex:none}
 .lifebar.mini{height:6px;margin-top:6px;width:100%}
 .topbar .brand{cursor:pointer}
 .rcount{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
@@ -2497,6 +2497,7 @@ svg.akshpic{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
       <p>Under <a class=goto href=#go data-go=brass:brass>Reloading › Components › Brass</a>, add a lot for each batch of cases you keep together. Enter how many cases, how many times they'd been loaded before Range Book, and when you last annealed and trimmed them (<b>Annealed today</b> and <b>Trimmed today</b> fill in the date). Each batch you log with that lot adds one to its load count. The old 5.56 → 300 Blackout headstamp notes are folded up at the bottom of the Brass list; tap them to open.</p>
       <h3>Components: bullets, powders and primers</h3>
       <p>For muzzleloaders, keep black powder under <b>Powders</b>, round balls under <b>Bullets</b>, caps under <b>Primers</b>, and patches, wads and sabots under <b>Patches &amp; wads</b>.</p>
+      <p>A part's page has <b>Where they went</b>: each range trip, training session, batch and ladder test that took some out, with the date and how many. Tap one to open it.</p>
       <p><a class=goto href=#go data-go=brass>Reloading › Components</a> keeps the components you use: bullets (maker, name, the caliber as sold like 38 Special or 30 cal, the actual diameter like .357 used for the math, weight, BC, BC type, length), powders, primers and brass lots. Tap <b>+ Add bullet</b> (or powder, or primer) to open the list Range Book knows, the same way <b>+ Add optic</b> works: a search box at the top, the list in tiles grouped by maker (bullets by caliber, primers by size), and <b>+ Enter a … yourself</b> for one that isn't listed. Ones you've already saved aren't shown again. <b>Add the … from my loads</b> fills the list from recipes you've already entered. Powders: about 270 from 13 makers, including Hodgdon, IMR, Winchester, Alliant, Accurate, Ramshot, Vihtavuori, Norma and Shooters World (type a name, maker or kind, like "h4350" or "alliant ball"); picking one fills in the maker, name and kind (ball, extruded or flake) for you. Primers: 46 from CCI, Federal, Winchester, Remington, Fiocchi and Murom, with their size. Bullets: about 1,000 from Berger, Hornady, Sierra, Nosler, Barnes, Speer, Lapua, Berry's, X-Treme and CamPro, grouped by caliber. The plated and cast ones show the cartridge they're sold for, so "380 100" or "9mm plated" finds them. Search with the caliber, weight and type, like "6.5 147 eld", "30 175 smk" or "berger hybrid" (nicknames such as SMK, TMK, ELDM, ABLR and LRHT work). Picking one fills in the maker, line, caliber, diameter, weight, BC (G7 when the maker publishes one, otherwise G1) and length, and its notes say where the numbers came from. Makers change their BCs from time to time, so check them against your box. Berry's, X-Treme and most CamPro handgun bullets have no published BC; type one in if you need it for the calculator. The same names are suggested as you type a powder into a recipe, and a listed name fills in its maker. If you change a saved bullet, powder or primer later (a corrected BC, a new name), its <b>Loads</b> card marks the loads that still have the old details; tap <b>Update</b> to copy the new details into them, along with any reloaded ammo made from them. A recipe that's out of date also shows <b>Update this recipe</b> under that component. Inside a load, the <b>Components ›</b> button at the right end of the shortcut bar takes you straight to Components, with a <b>‹ Back to</b> button to return to that load. The recipe's <b>Brass</b> can be picked from your saved brass lots the same way; it fills in the brass and its case length (add a <b>Case length</b> to the lot under Components), and makes that lot the default when you log a batch. COAL stays with each load, since it depends on the bullet and seating depth.</p>
       <p>In a recipe, pick a saved component from the shaded box above the Bullet, Primer or Powder fields; it fills in the details for you (for a bullet: weight, BC, length and diameter too). You can still type everything by hand. If you type one that isn't saved yet, a <b>Save to Components</b> button appears so you can keep it for next time. Cartridges you type are remembered too, and the cartridge and maker boxes suggest what you've used before as you type.</p>
       <h3>Ladder tests</h3>
@@ -8319,14 +8320,14 @@ const mlCostTxt=(l,g)=>{const C=mlCost(l,g);return C.total==null?"":(C.about?"ab
 function mlCostHtml(l,g){const C=mlCost(l,g);if(C.total!=null)return '<b>Cost per shot: '+(C.about?'about ':'')+'$'+C.total.toFixed(2)+'</b> ('+C.parts.map(x=>x[0]+' '+(x[1]<.01?money(x[1]):'$'+x[1].toFixed(2))).join(", ")+')';
   return C.parts.length?'Cost per shot needs '+esc(C.need.length>1?C.need.slice(0,-1).join(", ")+" and "+C.need[C.need.length-1]:C.need[0])+'.':'';}
 /* How many shots the parts on hand are good for, and what runs out first: {n, out:[words], no:[parts with no count]}; null with no part counted */
-function mlLeft(l,g){const A=[],no=[],W={powder:"powder",ball:"balls",cap:"caps",patch:g.action==="mlrev"?"wads":g.action==="mlinline"?"sabots or wads":"patches"};
-  ["powder","ball","cap","patch"].forEach(p=>{if(p==="cap"&&g.action==="mlflint")return;const c=mlComp(l,p);if(p==="patch"&&!c&&!String(l.patch||"").trim())return;const have=c?num(c.onHand):null,w=p==="powder"?(num(l.wt)>0?num(l.wt):num(l.charge)):null;
-    if(have==null||(p==="powder"&&!(w>0))){no.push(W[p]);return;}A.push([W[p],Math.max(0,Math.floor(p==="powder"?have*7000/w+1e-6:have))]);});
-  if(!A.length)return null;const n=Math.min(...A.map(x=>x[1]));return {n,out:A.filter(x=>x[1]===n).map(x=>x[0]),no};}
+function mlLeft(l,g){const A=[],no=[],un=[],W={powder:"powder",ball:"balls",cap:"caps",patch:g.action==="mlrev"?"wads":g.action==="mlinline"?"sabots or wads":"patches"};let ch=false; // un: not picked yet; ch: no charge
+  ["powder","ball","cap","patch"].forEach(p=>{if(p==="cap"&&g.action==="mlflint")return;const c=mlComp(l,p);if(p==="patch"&&!c&&!String(l.patch||"").trim())return;if(!c){un.push(W[p]);return;}
+    const have=num(c.onHand),w=p==="powder"?(num(l.wt)>0?num(l.wt):num(l.charge)):null;if(have==null){no.push(W[p]);return;}if(p==="powder"&&!(w>0)){ch=true;return;}A.push([W[p],Math.max(0,Math.floor(p==="powder"?have*7000/w+1e-6:have))]);});
+  if(!A.length)return null;const n=Math.min(...A.map(x=>x[1]));return {n,out:A.filter(x=>x[1]===n).map(x=>x[0]),no,un,ch,part:!!(no.length||un.length||ch)};}
 const andList=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||"";
 function mlLeftHtml(l,g){const R=mlLeft(l,g);if(!R)return "";const o=andList(R.out),run=R.out.length===1&&R.out[0]==="powder"?"runs":"run";
-  return (R.n>0?'<b>Enough for '+R.n.toLocaleString()+' shot'+(R.n===1?'':'s')+'.</b> The '+o+' '+run+' out first.':'<b>Not enough for a shot.</b> You\'re out of '+o+'.')+(R.no.length?' Not counting the '+andList(R.no)+': '+(R.no.length===1&&R.no[0]==="powder"?'it has':'they have')+' no <b>On hand</b> amount.':'');}
-const mlLeftTxt=(l,g)=>{const R=mlLeft(l,g);return !R||R.no.length?"":R.n>0?"enough for "+R.n.toLocaleString()+" shot"+(R.n===1?"":"s"):"out of "+andList(R.out);};
+  return (R.n>0?'<b>Enough for '+R.n.toLocaleString()+' shot'+(R.n===1?'':'s')+'.</b> The '+o+' '+run+' out first.':'<b>Not enough for a shot.</b> You\'re out of '+o+'.')+(R.no.length?' Not counting the '+andList(R.no)+': '+(R.no.length===1&&R.no[0]==="powder"?'it has':'they have')+' no <b>On hand</b> amount.':'')+(R.un.length?' Not counting the '+andList(R.un)+': not picked from Components yet.':'')+(R.ch?' Not counting the powder: enter the charge.':'');}
+const mlLeftTxt=(l,g)=>{const R=mlLeft(l,g);return !R||R.part?"":R.n>0?"enough for "+R.n.toLocaleString()+" shot"+(R.n===1?"":"s"):"out of "+andList(R.out);};
 const mlSumHtml=(l,g)=>{const n=mlNow(l),none=!mlLoadsOf({action:"mlperc",ml:[l]}).length,d=none?"":[mlMore(n),mlCostTxt(l,g),mlLeftTxt(l,g)].filter(Boolean).join(" · ");return '<span class="mlst">'+esc(none?String(l.name||"").trim()||"New load":mlLabel(n))+'</span>'+(d?'<span class="mlsd">'+esc(d)+'</span>':'');};
 function mlCardHtml(r){if(!isMl(r))return "";const L=Array.isArray(r.ml)&&r.ml.length?r.ml:[{}],fl=r.action==="mlflint",rv=r.action==="mlrev",inl=r.action==="mlinline";
   const f=(i,k,lab,ph,o={})=>'<div class="field'+(o.wide?' wide':'')+'"><label for="ml_'+k+i+'">'+lab+'</label><input id="ml_'+k+i+'" data-mlk="'+k+'" type="'+(o.n?'number" inputmode="decimal" step="any" min="0"':'text" class="text"')+(o.list?' list="'+o.list+'"':'')+' autocomplete="off" placeholder="'+ph+'"></div>';
@@ -11300,6 +11301,32 @@ window.RB_LIB={
       primers:PRIMER_LIST.length,loads:AMMO_CATALOG.length,loadCarts:new Set(AMMO_CATALOG.map(a=>a.cart)).size,
       scopes:SCOPE_CAT?SCOPE_CAT.length:null,dots:DOT_CAT?DOT_CAT.length:null,cans:window.RB_CANS?RB_CANS.length:null,canMakers:window.RB_CANS?new Set(RB_CANS.map(x=>x.mfr)).size:null,burn:R.burn,dia:R.dia,press:R.press,gloss:R.gloss};}
 };
+/* Where a part went (2.56.54): every range trip and training session that took some out (comps.tripUse), and every batch and ladder, from the
+   record each keeps on its recipe (ded), so those go back to before comps.tripUse began. One whose recipe was deleted is still counted.
+   [{t: what, d: date, x: details, n: how many (powder: lb), go: [kind, id] or null}], newest first */
+function compWent(kind,cid){const out=[],T=comps.tripUse&&typeof comps.tripUse==="object"?comps.tripUse:{},seen=new Set(),gn=id=>{const g=rifles.find(x=>x.id===id);return g?g.name||"Unnamed gun":"";};
+  const ded=(a)=>(a||[]).reduce((v,q)=>v+(q[0]===kind&&q[1]===cid?num(q[2])||0:0),0),add=(ic,t,d,x,n,go)=>{if(n>0)out.push({ic,t,d:d||"",x:x.filter(Boolean).join(" · "),n,go});};
+  loads.forEach((L,lid)=>{if(!isMine(lid))return;const nm=L.title||"Untitled load";(L.batches||[]).forEach(b=>{seen.add("b_"+b.id);add("load","Batch of "+(num(b.n)||0),b.date,[nm],ded(b.ded),["load",lid]);});
+    (L.ladders||[]).forEach(l=>{seen.add("l_"+l.id);if(l.logged)add("load",ladderName(L,l),l.logged.at,[nm],ded(l.logged.ded),["load",lid]);});});
+  const SS=window.RB_TRAIN&&RB_TRAIN._data?RB_TRAIN._data():{sessions:[],profiles:[]};
+  Object.entries(T).forEach(([id,R])=>{const q=R&&R[cid],n=q&&num(q[2]);if(!(n>0)||seen.has(id))return;
+    if(/^[bl]_/.test(id)){add("load","Reloading","",["The recipe was deleted"],n,null);return;}
+    if(/^s_/.test(id)){const z=SS.sessions.find(y=>"s_"+y.id===id),pf=z&&SS.profiles.find(y=>y.id===z.profileId);add("train","Training session",z&&z.date,z?[pf&&pf.name,z.place,gn(z.gunId)]:[],n,z?["sess",z.id]:null);return;}
+    const t=trips.find(y=>y.id===id),P=t&&mlProfOf(t);add("trip","Range trip",t&&t.date,t?[t.place,P&&gn(P.rifleId)]:[],n,t?["trip",t.id]:null);});
+  return out.sort((a,b)=>b.d.localeCompare(a.d));}
+const WENT_IC={trip:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',train:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 3h5M12 3v3"/>',load:'<path d="M9 21V9.500c0-3 1.200-5 3-7 1.800 2 3 4 3 7V21zM9 17.500h6M9 11h6"/>'};
+let wentAll=null; // the part whose whole list is open
+function wentHtml(kind,c){const W=compWent(kind,c.id),pw=kind==="powders",ti='<section class="card" aria-label="Where it went" id="compWent"><h2>'+(pw?'Where it went':'Where they went')+'</h2>';
+  if(!W.length)return ti+'<p class="note">Nothing taken out yet. '+(kind==="patches"?'Range trips and training sessions':'Range trips, training sessions, batches and ladder tests')+' that use this show up here.</p></section>';
+  const f=n=>pw?amtT(kind,n):Math.round(n).toLocaleString(),tot=W.reduce((a,x)=>a+x.n,0),D=W.map(x=>x.d).filter(Boolean).sort()[0],all=wentAll===c.id,L=all?W:W.slice(0,5);
+  return ti+'<p class="wentsum"><b>'+esc(f(tot))+'</b> taken out'+(D?' since '+esc(fmtDate(D)):'')+'</p><div class="went">'+
+    L.map((x,i)=>'<'+(x.go?'button type="button" data-went="'+i+'"':'div')+' class="wentrow"><span class="wentic"><svg viewBox="0 0 24 24" aria-hidden="true">'+WENT_IC[x.ic]+'</svg></span><span class="wentx"><b>'+esc(x.t)+'</b><small>'+esc([x.d?shortDate(x.d):"",x.x].filter(Boolean).join(" · "))+'</small></span><span class="wentn">−'+esc(f(x.n))+'</span></'+(x.go?'button':'div')+'>').join("")+'</div>'+
+    (W.length>5?'<div class="row"><button class="linkbtn" type="button" id="wentMore">'+(all?'Show fewer':'Show all '+W.length)+'</button></div>':'')+'</section>';}
+function wentBind(kind,c){const S=$("compWent");if(!S)return;const W=compWent(kind,c.id);
+  S.querySelectorAll("[data-went]").forEach(b=>b.addEventListener("click",()=>{const [k,id]=W[+b.dataset.went].go,from={k:"comp",kind,id:c.id};
+    if(k==="trip"){const t=trips.find(x=>x.id===id);if(!t)return;showTab("traj");RB_TRAJ.open(t.trajId);openTrip(id,from);}
+    else if(k==="sess"){showTab("train");RB_TRAIN.openSess(id);}else{showTab("rel");openLoad(id);}}));
+  const m=$("wentMore");if(m)m.addEventListener("click",()=>{wentAll=wentAll===c.id?null:c.id;const d=document.createElement("div");d.innerHTML=wentHtml(kind,c);S.replaceWith(d.firstChild);wentBind(kind,c);const n=$("wentMore");if(n)n.focus({preventScroll:true});});}
 let compAdding=false,compAddQ="";
 function renderComps(){
   sweepFresh();
@@ -11364,7 +11391,7 @@ function renderComps(){
         '<div class="row wide" style="grid-column:1/-1"><button class="btn" type="button" id="lotAnneal">Annealed today</button><button class="btn" type="button" id="lotTrim">Trimmed today</button></div>';}
     else if(compKind==="patches")h+='<p class="note wide" style="grid-column:1/-1;margin:0">Fill in <b>On hand</b> to keep track of it. Pick it on a muzzleloader\'s <b>Load</b> card, and your range trips take out what they used.</p>';
     else h+='<p class="note wide" style="grid-column:1/-1;margin:0">Fill in <b>On hand</b> to keep track of it. When you log a batch of loaded rounds on a load that uses this '+K.one+', the amount used comes out automatically.'+(mu.length?' Range trips take out what your muzzleloader loads used.':'')+'</p>';
-    h+='</div></section>'+
+    h+='</div></section>'+(compKind==="brass"?'':wentHtml(compKind,c))+
       '<section class="card" aria-label="Loads using this"><h2>Loads</h2>'+(ul.length?'<div id="compSync"></div>'+'<div class="cartgroup">'+ul.map(([id,L])=>'<button class="loaditem" type="button" data-cload="'+esc(id)+'"><span class="t">'+esc(L.title||"Untitled load")+'</span>'+(L.cartridge?'<span class="d">'+esc(L.cartridge)+'</span>':'')+'<span class="m" data-cstale="'+esc(id)+'"></span></button>').join("")+'</div>'
         :mu.length?'':'<p class="note">'+(compKind==="patches"?'No loads use this yet. Pick it on a muzzleloader\'s <b>Load</b> card, in <a class=goto href=#go data-go=rifles:guns>Gear &amp; Ranges › Guns</a>.':compKind==="brass"?'No loads use this lot yet. Pick it as the case in a load\'s recipe, or log a batch with it on <a class=goto href=#go data-go=rel>Reloading</a>.':'No loads use this '+K.one+' yet. Pick it in a load\'s recipe on <a class=goto href=#go data-go=rel>Reloading</a>.')+'</p>')+
       (mu.length?'<div class="cartgroup">'+mu.map(x=>'<button class="loaditem" type="button" data-cgun="'+esc(x.g.id)+'"><span class="t">'+esc(x.g.name||"Unnamed gun")+'</span><span class="d">'+esc(mlLabel(x.l))+'</span></button>').join("")+'</div>':'')+'</section>'+
@@ -11412,6 +11439,7 @@ function renderComps(){
   const del=$("compDel");
   del.addEventListener("click",()=>{const kind=compKind,i=comps[kind].indexOf(c);comps[kind]=comps[kind].filter(x=>x.id!==c.id);compOpen=null;queueComps();renderComps();window.scrollTo(0,0);
     RB_UNDO("Deleted "+(K.label(c)||"component"),()=>{comps[kind].splice(Math.min(i,comps[kind].length),0,c);queueComps();renderComps();});});
+  wentBind(compKind,c);
   root.querySelectorAll("[data-cgun]").forEach(b=>b.addEventListener("click",()=>{{const kind=compKind,p=Object.keys(ML_PART).find(x=>ML_PART[x][0]===kind);mlShow(b.dataset.cgun,l=>p&&l[ML_PART[p][1]]===c.id);}RB_OPEN_GUN(b.dataset.cgun);const e=$("secMl");if(e)e.scrollIntoView({block:"center"});}));
   root.querySelectorAll("[data-cload]").forEach(b=>b.addEventListener("click",()=>{showTab("rel");openLoad(b.dataset.cload);}));
 }
@@ -16887,7 +16915,7 @@ function renderTrips(){
     '<div class="sgwrap" id="tripSG" hidden></div><div class="grpall" id="tripAll" hidden></div>'+
     '<p class="note">Tap a target to measure its groups.</p>'+
     '<div class="row"><label class="btn" for="tripPhotoIn" style="cursor:pointer">+ Target photo</label><button class="btn" id="tripTgtGo" type="button">Print a target</button></div>'; // the picker in the bar at the top (2.55.53)
-  let hd;{const F=TRIP_FROM||{k:"prof"},bl=F.k==="log"?"Range trips":F.k==="home"?"Home":F.k==="list"?"Range trips":(T.name||"Profile");
+  let hd;{const F=TRIP_FROM||{k:"prof"},bl=F.k==="log"?"Range trips":F.k==="home"?"Home":F.k==="comp"?"Components":F.k==="list"?"Range trips":(T.name||"Profile");
     hd='<div class="triphead">'+
       '<div class="hero triphero" id="tripHero"><div class="herobg"></div><button class="backbtn" type="button" id="tripBack">‹ '+esc(bl)+'</button><h2 class="triptitle"><span id="tripName"></span>'+RB_SHARES.badge("trip",t.id)+'</h2><p class="tripprof"><button class="linkbtn" type="button" data-tcrumb="prof" aria-label="Open the profile '+esc(T.name||"Profile")+'">'+esc(T.name||"Profile")+' ›</button><button class="linkbtn" type="button" id="tripMove" aria-label="Change the profile">Change</button></p><div class="chips" id="tripChips"></div><div class="heropaper" id="tripPaper" hidden></div></div>'+
       '<div class="row tripmove" id="tripMoveRow" hidden><label for="tripMoveTo">Move this trip, with its targets, chronograph shots and notes, to</label><select id="tripMoveTo" class="fieldselect"></select><button class="btn primary" id="tripMoveGo" type="button">Move</button><button class="btn" id="tripMoveX" type="button">Cancel</button></div></div>';}
@@ -17069,7 +17097,7 @@ function renderTrips(){
   {const tc=$("tp_can"),fit=()=>{const b=$("tpCanFit");if(!b)return;const tc2=tripCart(t);b.innerHTML=t.canId?canFitHtml(cans.find(c=>c.id===t.canId),tc2.cart,tc2.gun&&tc2.gun.name):"";};
     fit();if(tc)tc.addEventListener("change",()=>{t.canId=tc.value;t.updated=Date.now();queueTrips();fit();renderChrono();drawTripAll(t);canPing();});
     const tpp=$("tp_part");if(tpp)tpp.addEventListener("change",()=>setTimeout(fit));}
-  $("tripBack").addEventListener("click",()=>{const F=TRIP_FROM||{k:"prof"};tripOpen=null;tripPhotos=[];
+  $("tripBack").addEventListener("click",()=>{const F=TRIP_FROM||{k:"prof"};tripOpen=null;tripPhotos=[];if(F.k==="comp"){TRIPS_PAGE=false;renderTrips();compKind=F.kind;compOpen=F.id;compAdding=false;showTab("brass");renderComps();const e=$("compWent");if(e)e.scrollIntoView({block:"center"});return;}
     if(F.k==="list"){renderTrips();window.scrollTo(0,0);return;}
     TRIPS_PAGE=false;renderTrips();
     if(F.k==="log"){showTab("log");requestAnimationFrame(()=>window.scrollTo(0,F.y||0));}else if(F.k==="home"){showTab("home");window.scrollTo(0,0);}else window.scrollTo(0,0);});
@@ -17191,8 +17219,8 @@ window.RB_SHARES=(function(){
   function put(k,id,b){return API.put("/api/shares/"+k+"/"+encodeURIComponent(id),b).then(r=>{if(r&&r.share)mine.set(K(k,id),r.share);else mine.delete(K(k,id));return r;});}
   const li=a=>'<ul>'+a.filter(Boolean).map(x=>'<li>'+x+'</li>').join("")+'</ul>';
   function ynHtml(k,o){
-    const yes=k==="profile"?["The gun's make, model, cartridge, barrel, twist and sight height","The optic's make, model, click value and reticle","The ammo, zero, conditions and range table"]
-      :["The date, gun, optic and ammo","The weather: temperature, wind, pressure and humidity","Chronograph strings, groups and target photos",o.range?"The range's name":"",o.notes?"Your notes":"",o.profile?"Its Shooting profile, with its range table":""];
+    const yes=k==="profile"?["The gun's make, model, cartridge, barrel, twist and sight height","The optic's make, model, click value and reticle","The ammo (for a muzzleloader, its powder, charge, ball, patch and cap), zero, conditions and range table"]
+      :["The date, gun, optic and ammo (for a muzzleloader, its load)","The weather: temperature, wind, pressure and humidity","Chronograph strings, groups and target photos",o.range?"The range's name":"",o.notes?"Your notes":"",o.profile?"Its Shooting profile, with its range table":""];
     const no=k==="profile"?["Serial numbers","Photos of the gun or optic","Notes, prices and your other gear","Your Coriolis latitude"]
       :["Where the weather was taken from","Serial numbers, gun photos and prices",o.range?"":"The range",o.notes?"":"Your notes"];
     return '<div class="shyn"><div class="yes"><b>They\'ll see</b>'+li(yes)+'</div><div class="no"><b>Never shared</b>'+li(no)+'</div></div>'+
@@ -17265,7 +17293,8 @@ window.RB_SHARES=(function(){
       '</svg>';}
   const gunTxt=g=>g?esc([g.label,g.cartridge,num(g.barrel)!=null?BBL(num(g.barrel)):"",g.twist?(/^\s*1\s*:/.test(String(g.twist))?g.twist:"1:"+g.twist)+" twist":""].filter(Boolean).join(" · ")):"";
   const opticTxt=o=>o?esc([o.label,num(o.magMin)&&num(o.magMax)?num(o.magMin)+"-"+num(o.magMax)+"x":"",o.fp,o.unit?(o.unit==="mil"?"MIL":"MOA"):"",num(o.click)?num(o.click)+" clicks":"",o.reticle].filter(Boolean).join(" · ")):"";
-  const ammoTxt=a=>a?esc(a.label+(a.reload?" (reloaded)":"")):"";
+  const ammoTxt=a=>{if(!a)return "";const m=a.ml;if(!m)return esc(a.label+(a.reload?" (reloaded)":""));
+    return esc([a.label,m.ball||(num(m.size)>0?mlSize(num(m.size))+" ball or bullet":num(m.weight)>0?num(m.weight)+" gr ball or bullet":""),m.patch,m.cap,m.flint].map(x=>String(x||"").trim()).filter(Boolean).join(" · "));}; // a muzzleloader's load
   function profBody(x){const v=x.view,P=v.inputs||{},unit=v.optic&&v.optic.unit==="mil"?"mil":"moa",zs=(P.z||[]).slice(0,3).map(num).filter(z=>z>0);
     let h='<div class="shban">Shared by <b>'+esc(x.by)+'</b> · view only</div><dl class="shfacts2">'+
       row("Gun",gunTxt(v.gun))+row("Optic",opticTxt(v.optic))+row("Sight height",num(P.sh)!=null?esc(U.s("in",num(P.sh),2)):"")+row("Ammo",ammoTxt(v.ammo))+
@@ -22913,7 +22942,7 @@ window.RB_CHTOOL=(function(){
   const mlUses=()=>T.sessions.filter(s=>s.profileId&&(s.ml||s.use)).map(s=>({s,n:sessRounds(s)}));
   // a load was changed on the gun's page: a profile's usual load goes with it, and so does a session with no rounds yet
   function mlFollow(gid,was,get,same){let n=0;const L=T.profiles.concat(T.sessions.filter(s=>same||!sessRounds(s)));L.forEach(o=>{if(o.gunId===gid&&o.ml&&o.ml.k===was){o.ml=get();if(same&&o.use&&sessRounds(o))o.use.k=o.ml.k;n++;}});if(n)save();}
-  window.RB_TRAIN={mlUses,mlFollow,has:id=>T.sessions.some(s=>s.id===id),show(){render();},home(){if(V.view==="timer")unmount("train");V={view:"home"};render();},setData(get){if(dirty||editing())return;setData(get());changed();const P=$("panel-train");if(P&&!P.hidden&&V.view!=="timer")render();},use,
+  window.RB_TRAIN={openSess(id){if(sessOf(id))go2({view:"session",sid:id});},mlUses,mlFollow,has:id=>T.sessions.some(s=>s.id===id),show(){render();},home(){if(V.view==="timer")unmount("train");V={view:"home"};render();},setData(get){if(dirty||editing())return;setData(get());changed();const P=$("panel-train");if(P&&!P.hidden&&V.view!=="timer")render();},use,
     leave(){if(V.view==="timer"){unmount("train");V={view:"session",sid:V.sid};}},
     // the view on screen, and back to it (Help's ‹ Back, 2.43.19)
     view(){return Object.assign({},V);},reopen(v){if(v&&v.view==="timer"&&sessOf(v.sid)){V=Object.assign({},v);render();}},_title(){if(V.view==="timer"){const d=V.drill?drillOf(V.drill):null;$("trTitle").textContent=d?d.name:"Free run";}},_data(){return T;},_v(){return V;}};

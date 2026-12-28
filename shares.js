@@ -54,6 +54,15 @@ function ammoOf(ammoDoc, ammoId) {
   o.label = join([o.mfr, o.name || o.bullet, o.weight ? o.weight + " gr" : ""]) || (reload ? "Reloaded ammo" : "Ammo");
   return o;
 }
+// a muzzleloader's load (2.56.54): what it was loaded with, as the profile keeps it. Not the load's own name, what a part cost or what's left
+const ML_KEYS = ["powder", "charge", "ball", "size", "weight", "patch", "cap", "flint"];
+function mlOf(ml) {
+  if (!ml || typeof ml !== "object" || Array.isArray(ml)) return null;
+  const o = pick(ml, ML_KEYS);
+  for (const k of Object.keys(o)) if (typeof o[k] === "string") o[k] = o[k].slice(0, 120);
+  const label = join([o.charge ? o.charge + " gr" : "", o.powder]);
+  return Object.keys(o).length ? { label: label || "Muzzleloader load", reload: false, ml: o } : null;
+}
 function canOf(rifles, canId) {
   const c = canId ? rows(rifles, "cans").find((x) => x.id === canId) : null;
   return c ? { label: join([c.mfr, c.model]) || "Suppressor" } : null;
@@ -68,7 +77,7 @@ function profileView(L, docs) {
     name: String(L.name || "Untitled profile"), cart: String(L.cart || ""), inputs,
     gun: g ? g.gun : (L.rifleName ? { label: String(L.rifleName) } : null),
     optic: g ? opticOf(docs.rifles, g.scopeId) : null,
-    ammo: ammoOf(docs.ammo, L.ammoId),
+    ammo: ammoOf(docs.ammo, L.ammoId) || mlOf(L.ml),
   };
 }
 
