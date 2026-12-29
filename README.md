@@ -9,21 +9,30 @@ Free software under the [GNU AGPL-3.0](#license).
 > **Beta:** Range Book is still in beta, and not everything has been tested thoroughly. Double-check anything that matters (charges, load data, dope) against your load manual and your own results. Each new version shows this notice once in the app, and it has to be dismissed.
 
 <p>
-  <img src="docs/screenshots/shooting-desktop.png" alt="Shooting: a profile with its gun picked, the trajectory chart and zeros (Dark theme)" width="49%">
-  <img src="docs/screenshots/reloading-desktop.png" alt="Reloading: a ladder test with its summary and velocity chart" width="49%">
+  <img src="docs/screenshots/live-target.jpg" alt="Live target: four numbered shots on a printed target, the last one just measured at 2,619 fps, with the group size and each velocity beside it" width="49%">
+  <img src="docs/screenshots/reloading-desktop.jpg" alt="Reloading: a load's page with its cutaway cartridge and a ladder test" width="49%">
 </p>
 <p>
-  <img src="docs/screenshots/phone-home.png" alt="Home on a phone: rounds fired and recent range trips" width="32%">
-  <img src="docs/screenshots/phone-dope.png" alt="Dope card with its MOA / MIL button, set by the gun's scope (Red Night theme)" width="32%">
-  <img src="docs/screenshots/phone-target-gray.png" alt="The hold for 400 yards drawn on the scope's reticle, with a life-size deer behind it" width="32%">
+  <img src="docs/screenshots/shooting-desktop.jpg" alt="Shooting: a profile with its gun picked, the bullet path chart and zeros (Dark theme)" width="49%">
+  <img src="docs/screenshots/range-desktop.jpg" alt="A saved range drawn from the bench, with targets from 100 to 500 yards" width="49%">
 </p>
 <p>
-  <img src="docs/screenshots/phone-ladder.png" alt="Velocity by charge with group sizes (Dark theme)" width="32%">
-  <img src="docs/screenshots/phone-gun.png" alt="A gun's round count, barrel life and cleaning reminder" width="32%">
-  <img src="docs/screenshots/phone-import.png" alt="Import from a spreadsheet: a gun that's already in Range Book, shown side by side" width="32%">
+  <img src="docs/screenshots/graph-velocity-by-charge.png" alt="Velocity by charge with group sizes, and the flattest stretch shaded" width="32%">
+  <img src="docs/screenshots/graph-height-by-charge.png" alt="Impact height by charge: how far above or below the aim point each charge hit" width="32%">
+  <img src="docs/screenshots/graph-velocity-by-shot.png" alt="Velocity by shot: every shot in every group" width="32%">
+</p>
+<p>
+  <img src="docs/screenshots/phone-home.jpg" alt="Home on a phone: rounds fired and recent range trips" width="32%">
+  <img src="docs/screenshots/phone-dope-now.jpg" alt="Dope now: at 500 yards, how far to hold for the distance and the wind" width="32%">
+  <img src="docs/screenshots/phone-reticle.jpg" alt="The hold for 400 yards drawn on the scope's reticle, with a life-size deer behind it" width="32%">
+</p>
+<p>
+  <img src="docs/screenshots/phone-shot-groups.jpg" alt="Shot groups: each shot colored from slow to fast with its velocity beside it" width="32%">
+  <img src="docs/screenshots/phone-trip.jpg" alt="A range trip, with the day's best group pinned up" width="32%">
+  <img src="docs/screenshots/phone-gun.jpg" alt="A gun's page drawn as a blueprint, with its rounds fired and best group" width="32%">
 </p>
 
-<sub>Screenshots use made-up data, including the built-in SAMPLE load.</sub>
+<sub>Screenshots use made-up data, not load data.</sub>
 
 > **Safety first.** Range Book is a notebook and a calculator, not a load manual. A new install comes with a made-up, locked **SAMPLE** 6.5 Creedmoor load to show how things work. Its numbers aren't real load data. Always work from a current published load manual for your exact components.
 
