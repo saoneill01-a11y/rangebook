@@ -21386,7 +21386,8 @@ window.RB_SNAPR=(function(){
   let L={boot:null,lastN:0,hits:[],shots:[]};
   try{const o=JSON.parse(localStorage.getItem(LOGKEY)||"null");if(o&&Array.isArray(o.hits)&&Array.isArray(o.shots))L=Object.assign(L,o);}catch(e){}
   const pendBlast=new Map();
-  function saveLog(){try{L.hits=L.hits.slice(-500);L.shots=L.shots.slice(-500);localStorage.setItem(LOGKEY,JSON.stringify(L));}catch(e){}}
+  // a full log drops other people's bangs first (a busy range sends one a second), then the oldest of his own
+  function saveLog(){try{let over=L.hits.length-500;if(over>0)L.hits=L.hits.filter(h=>!(over>0&&h.oth&&h.own==null&&over--)).slice(-500);L.shots=L.shots.slice(-500);localStorage.setItem(LOGKEY,JSON.stringify(L));}catch(e){}}
 
   /* ----- Bluetooth, the same way as BLIPR: one queue for every read and write ----- */
   function gatt(f){wq=wq.then(()=>f()).catch(e=>console.warn("snapr",e));return wq;}
@@ -21418,26 +21419,62 @@ window.RB_SNAPR=(function(){
      as long as the bullet. So a hit counts when a bench shot came as long before it as this bullet takes (h.oth=0), else it's
      drawn gray and left out of the group (h.oth=1). Without GPS times there's nothing to go by and it counts. h.own: he said
      himself whose it was ("Count it" / "Not mine" in the hit list), which always wins. */
-  function shotWindow(){const g=gdNow(),yd=g&&num(g.n)>=3?num(g.m)/0.9144:dist(),snd=yd*3/mach1()*1000;   // ms
-    let lo=snd*.28,hi=snd*.75;
+  // which distance the timing goes by: GPS once it has 3 minutes, else the one typed in; neither = nothing to go by
+  function timedFor(){const g=gdNow();return g&&num(g.n)>=3?{yd:num(g.m)/0.9144,how:"GPS",pm:(num(g.pm)||0)/0.9144}:num(SET.dist)>0?{yd:num(SET.dist),how:"typed"}:null;}
+  function shotWindow(){const d=timedFor(),yd=d?d.yd:dist(),snd=yd*3/mach1()*1000;   // ms
+    let lo=snd*.28,hi=snd*.75,exp=null;
     try{const P=distProf(),B=P.id&&RB_TRAJ.solve(P.id,{simMR:FAR});
       if(B&&!B.err&&yd<B.last){let t=0;for(let i=0;i<20;i++)t+=yd*3/20/B.at(Math.max(1,yd*(i+.5)/20)).v*1000;
-        // GPS can be 10+ yd off up close, so the window is wide: 45% either way, well short of the sound's own time
-        if(t>0&&t<snd*.85){const w=Math.max(8,t*.45);lo=t-w;hi=Math.min(t+w,snd*.85);}}}catch(e){}
-    return {lo:Math.max(1,lo)*1000,hi:hi*1000};}
-  function whose(h){if(h.own!=null){h.oth=h.own?0:1;return;}
-    if(h.sim||h.test||(h.u==null&&h.tof==null)){h.oth=0;return;}
-    // outside the frame it's most likely the next lane's bullet: their cracks are timed like his and solve to one spot just off
-    // the frame (Dec 27: 73 in 4 minutes, all 19 in left of the middle, while he wasn't shooting). "Count it" brings one back.
+        /* How far off the flight time can be (Dec 29): the distance (GPS: twice its own +/-, at least 10 yd, because it
+           was that far off up close on Dec 27; typed: 5 yd or 5%), 6% for the load and the day, 3 ms for where the bench
+           mic sits and the target's own sums. Never wider than the old 45%, and well short of the sound's own time. On
+           Dec 27 the bench mic heard everybody's bangs, so with 45% (30 to 80 ms at 50 yd) 16 of the 25 hits counted in one
+           recording were chance; a typed 50 yd (43 to 67 ms) leaves 6, GPS (38 to 72 ms) 11. */
+        if(t>0&&t<snd*.85){const dd=d&&d.how==="GPS"?Math.max(2*d.pm,10):Math.max(5,yd*.05),
+          w=Math.min(Math.max(8,t*.45),t*dd/yd+t*.06+3);lo=t-w;hi=Math.min(t+w,snd*.85);exp=t;}}}catch(e){}
+    // t: the flight time expected from the Shooting profile (none picked: not known); no: no distance at all, so no window
+    return {lo:Math.max(1,lo)*1000,hi:hi*1000,t:exp==null?null:exp*1000,no:d?0:1};}
+  /* One hit for each bench shot (Dec 29, from the Dec 27 recordings: a bench shot could own any number of hits, so echoes and
+     other people's bangs that happened to fall in the window counted too: 25 counted in one recording, 9 of them his).
+     sure(): 0 = it counts whatever the timing, 1 = somebody else's whatever the timing, 2 = the timing decides. */
+  function sure(h){if(h.own!=null)return h.own?0:1;
+    if(h.sim||h.test)return 0;
+    // outside the frame it's most likely somebody else's: their bangs solve to one spot just off the frame (Dec 27: 73 in
+    // 4 minutes, all 19 in left of the middle, while he wasn't shooting). "Count it" brings one back.
     if(h.x!=null&&h.y!=null){const [W,Hh]=frame(),pm=useMics(),X=pm?pm.map(p=>Math.abs(inch(p[0]))):[W/2],Y=pm?pm.map(p=>Math.abs(inch(p[1]))):[Hh/2];
-      if(Math.abs(inch(h.x))>Math.max(...X)+1||Math.abs(inch(h.y))>Math.max(...Y)+1){h.oth=1;return;}}
+      if(Math.abs(inch(h.x))>Math.max(...X)+1||Math.abs(inch(h.y))>Math.max(...Y)+1)return 1;}
+    if(h.u==null&&h.tof==null)return 0;      // no GPS times: nothing to go by
     if(!h.w)h.w=shotWindow();
-    const T=[];if(h.tof!=null)T.push({s:h.s,t:h.tof});
-    if(h.u!=null)L.shots.forEach(x=>{if(x.b!==h.b||x.gs==null)return;let t=h.u-(x.gs*1e6+(x.gus||0));if(t<-432e8)t+=864e8;if(t>0&&t<4e6)T.push({s:x.n,t});});
-    const mid=(h.w.lo+h.w.hi)/2,ok=T.filter(q=>q.t>=h.w.lo&&q.t<=h.w.hi).sort((a,b)=>Math.abs(a.t-mid)-Math.abs(b.t-mid))[0];
-    if(ok){h.oth=0;h.s=ok.s;h.tof=ok.t;h.ago=null;}else h.oth=1;}
+    return h.w.no?0:2;}                      // no distance yet: no window, it counts (Status says so)
+  // the bench shots that came as long before this hit as the bullet takes: [{s: shot number, t: us after it}]
+  function cands(h){const T=[];if(h.tof!=null&&h.s!=null)T.push({s:h.s,t:h.tof});
+    if(h.u!=null)L.shots.forEach(x=>{if(x.b!==h.b||x.gs==null||T.some(q=>q.s===x.n))return;let t=h.u-(x.gs*1e6+(x.gus||0));if(t<-432e8)t+=864e8;if(t>0&&t<4e6)T.push({s:x.n,t});});
+    return T.filter(q=>q.t>=h.w.lo&&q.t<=h.w.hi);}
+  /* Looks again at the hits that came in during the last SETTLE ms (a shot can reach the phone after its hit, and hits come
+     out of order). Pairs are made best first: nearest the flight time the Shooting profile gives, or, with no profile, the
+     soonest after the shot (an echo always comes after the hit it belongs to). A bench shot that has its hit is taken.
+     Returns the hits that count now and didn't before. */
+  const SETTLE=10000;
+  function settle(){const now=Date.now(),live=[],taken=new Set(),fresh=[],P=[];
+    L.hits.slice(-120).forEach(h=>{const k=sure(h),was=h.oth;
+      if(k===2&&now-h.at<SETTLE){live.push(h);return;}
+      if(k<2){h.oth=k;if(!k&&was!==0)fresh.push(h);}
+      else if(!h.oth&&h.s!=null)taken.add(h.b+":"+h.s);});
+    live.forEach(h=>cands(h).forEach(q=>P.push({h,s:q.s,t:q.t,d:h.w.t!=null?Math.abs(q.t-h.w.t):q.t})));
+    P.sort((a,b)=>a.d-b.d);
+    const got=new Map();
+    P.forEach(p=>{const k=p.h.b+":"+p.s;if(got.has(p.h)||taken.has(k))return;got.set(p.h,p);taken.add(k);});
+    const lost=[];
+    live.forEach(h=>{const p=got.get(h),was=h.oth;
+      if(p){h.oth=0;h.s=p.s;h.tof=p.t;h.ago=null;if(was!==0)fresh.push(h);}
+      else{h.oth=1;if(was===0&&h.velOk)lost.push(h);}});
+    // a hit that counted until a better one turned up hands its chronograph reading over
+    lost.forEach(a=>{const b=fresh.find(x=>!x.velOk&&x.v==null&&x.v2==null&&Math.abs(x.at-a.at)<VEL_BEFORE+VEL_AFTER);
+      if(b){b.v=a.v;b.v2=a.v2;b.velOk=1;a.v=a.v2=null;a.velOk=0;}});
+    return fresh;}
   // his word on a hit, from the hit list
-  function setOwn(k,own){const h=L.hits.find(h=>h.b+":"+h.n===k);if(!h)return;h.own=own?1:0;whose(h);if(own&&h.v==null)velFor(h);saveLog();draw();if(scrOpen)drawScr();}
+  function setOwn(k,own){const h=L.hits.find(h=>h.b+":"+h.n===k);if(!h)return;h.own=own?1:0;
+    settle().forEach(x=>{if(x!==h&&x.v==null&&!x.test)velFor(x);});if(own&&h.v==null)velFor(h);saveLog();draw();if(scrOpen)drawScr();}
   function hit(j){
     if(j.blast!=null){const bl={d:num(j.d),sp:num(j.sp)},h=L.hits.find(x=>x.b===(j.b||"")&&x.n===num(j.blast));
       if(h){h.blast=bl;saveLog();}else pendBlast.set((j.b||"")+":"+j.blast,bl);return;}
@@ -21446,13 +21483,14 @@ window.RB_SNAPR=(function(){
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
       dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),u:num(j.u),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
-    whose(h);
-    if(h.oth){if(savedPaper())h.ai=SET.aimSel||0;L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();return;}
+    if(savedPaper())h.ai=SET.aimSel||0;
+    L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);
+    settle().forEach(x=>{if(x!==h&&x.v==null&&!x.test)velFor(x);});
+    if(h.oth){saveLog();return;}
     uv=null;if(!h.test){velFor(h);micMiss(h);}
     {const p=savedPaper(),d=p&&h.x!=null?fromAim(Object.assign({},h,{ai:SET.aimSel||0})):null;
       scrStat=h.x==null?"Shot heard, but no position.":(d?offTxt(d):offTxt([h.x,h.y])+" from the bullseye")+(h.v?" · "+Math.round(h.v)+" fps":"")+(h.bad?" (poor fit)":"");setTimeout(()=>{if(scrOpen)drawScr();},1800);}
-    if(savedPaper())h.ai=SET.aimSel||0;
-    L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);saveLog();
+    saveLog();
   }
   /* A mic that missed the shot (Sean, Dec 15): the plot zooms out to the whole frame with a red X on that mic, and goes back
      to the view it was in on the next shot all four hear. Three misses in a row: a pop-up, which closes by itself when the
@@ -21475,7 +21513,7 @@ window.RB_SNAPR=(function(){
     if(L.shots.some(x=>x.b===b&&x.n===n))return;
     L.shots.push({b,n,gs:num(j.gs),gus:num(j.gus),pw:num(j.pw),at:Date.now(),sim:sim?1:0});
     // the shot can reach the phone after its hit: look again at the last few that seemed to be somebody else's
-    L.hits.slice(-6).forEach(h=>{if(h.oth&&h.own==null&&Date.now()-h.at<8000){whose(h);if(!h.oth&&h.v==null)velFor(h);}});
+    settle().forEach(h=>{if(h.v==null&&!h.test)velFor(h);});
     saveLog();
   }
   function setState(s){state=s;draw();if(s==="on"&&!distAsked){distAsked=true;setTimeout(()=>{if(state==="on"&&visible())askDist();},500);}if(s==="off")distAsked=false;}
@@ -22141,6 +22179,8 @@ window.RB_SNAPR=(function(){
     if(num(s.bat)!=null&&s.bat<3700)W.push("The bench box's battery is low. Charge it.");
     if(!s.gps)W.push("The bench box has no GPS fix yet, so there's no time of flight. Give it a clear view of the sky.");
     if(s.low)W.push("The bench mic's level is too close to rest. Turn its pot up a little.");
+    if(!timedFor())W.push("No distance to the target yet, so other shooters' shots can't be told from yours. Type it in under Distance to target, or wait about 3 minutes for GPS.");
+    else if(!distProf().id)W.push("No Shooting profile yet, so other shooters' shots are told from yours only roughly. Make one for this load and pick it under Distance to target.");
     let mics=no,tilt="",h="",age=null;
     if(!t)W.push("No report from the target box yet. It sends one when it's switched on, then every 30 s for 5 minutes, then every 2 minutes. Check it's switched on and on pair "+(s.pair!=null?s.pair:"?")+".");
     else{
@@ -22165,6 +22205,7 @@ window.RB_SNAPR=(function(){
       if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=Math.round(inch(t.w)*10)/10;if(t.h)$("sn_h").value=Math.round(inch(t.h)*10)/10;if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}
       const sg=signal(num(t.rssi)).replace(/ \(.*/,""),both=[["Radio signal",sg[0].toUpperCase()+sg.slice(1)+' <small>('+(age<120?age+" s":Math.round(age/60)+" min")+' ago)</small>'],["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]];
       if(calc)both.push(["Shooting profile",esc(calc.name)]);
+      {const d=timedFor();both.push(["Shots timed for",d?(d.how==="GPS"?U.s("yd",d.yd,0):esc(SET.dist)+" "+U.u("yd"))+" ("+d.how+")":bad("No distance yet")]);}
       both.push(["Speed at target",slow?bad(Math.round(v)+" fps"):t.spd==null?"?":cracks(t.spd)?t.spd+" fps":bad(t.spd+" fps")]);
       h='<h3>Both boxes</h3>'+kv(both)+'<h3>Frame</h3>'+kv([t.mics?["Mic positions","From a photo"]:["Size",t.w&&t.h?Math.round(inch(t.w)*10)/10+" × "+Math.round(inch(t.h)*10)/10+" in":"?"],["Tilt",tilt]]);
       setH($("snStat2"),two([["Firmware",esc(s.fw||"?"),esc(t.fw||"older than 0.5.0")],["Counted",(s.shots!=null?s.shots:"?")+" shots heard",(s.hits!=null?s.hits:"?")+" hits sent"]].concat(s.rr!=null?[["Radio restarts",String(num(s.rr)||0),t.rr!=null?String(num(t.rr)||0):no]]:[]))+
