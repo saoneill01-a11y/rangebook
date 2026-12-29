@@ -21482,6 +21482,8 @@ window.RB_SNAPR=(function(){
     if(L.hits.some(x=>x.b===b&&x.n===n))return;
     const h={b,n,x:num(j.x),y:num(j.y),m:num(j.m),f:num(j.f),bad:j.bad?1:0,m3:j.m3?1:0,ln:num(j.ln),rl:num(j.rl),sw:num(j.sw),
       dt:Array.isArray(j.dt)?j.dt.map(num):null,pw:num(j.pw),tof:num(j.tof),ago:num(j.ago),s:num(j.s),u:num(j.u),test:j.test?1:0,at:Date.now(),sim:sim?1:0};
+    // test mode "every crossing" (firmware 0.6.0): for each mic, [start us, lasted us, start, lasted, ...]
+    if(Array.isArray(j.e)&&j.e.length===4&&j.e.every(Array.isArray))h.e=j.e.map(m=>m.map(num));
     const pk=b+":"+n;if(pendBlast.has(pk)){h.blast=pendBlast.get(pk);pendBlast.delete(pk);}
     if(savedPaper())h.ai=SET.aimSel||0;
     L.hits.push(h);if(!L.boot||b===L.boot)L.lastN=Math.max(L.lastN,n);
@@ -21594,7 +21596,7 @@ window.RB_SNAPR=(function(){
         o.gd={n:nn,bm:Math.min(mins,16),tm:Math.min(tm,16)};
         if(nn>0){if(S.gdN!==nn){S.gdN=nn;S.gdM=321.9+gauss()*2.4/Math.sqrt(nn);}const pm=Math.sqrt(4*2.2*2.2/nn+1);o.gd.m=r2(S.gdM);o.gd.pm=r2(nn<3?Math.max(8,pm):pm);o.gd.dz=1.8;o.gd.age=4;}}
       if(S.tSeen)o.t={age:S.tAge,rssi:-88-Math.round(Math.random()*8),bat:3880,ln:r2(S.ln),rl:r2(S.rl),sw:r2(S.sw),tilt:S.tilt,gps:1,sat:8,dead:0,low:S.low,
-        w:S.w,h:S.h,temp:S.temp,spd:S.spd,shots:S.shotN,up:S.tUp,mics:S.mics?1:0,fw:FWV.target,bt:tBt};
+        w:S.w,h:S.h,temp:S.temp,spd:S.spd,shots:S.shotN,up:S.tUp,mics:S.mics?1:0,ev:S.ev?1:0,fw:FWV.target,bt:tBt};
       return JSON.stringify(o);}
     const status=()=>ch.status.notify(statusTxt());
     // the target's report every 30 s (the first one 3 s after starting); none if the pair numbers differ
@@ -21620,6 +21622,8 @@ window.RB_SNAPR=(function(){
       const tof=Math.round(111000+rnd(-1500,1500)),n=++S.hitN;
       const o={n,x,y,m,f,bad,m3:skip<0?0:1,ln:r2(S.ln),rl:r2(S.rl),sw:r2(S.sw),dt:dts(x,y,skip),pw:90+Math.round(rnd(0,12))};
       if(test)o.test=1;else if(kind==="nogps"){o.ago=Math.round(tof/1000+rnd(50,100));o.s=S.shotN;}else{o.tof=tof;o.s=S.shotN;}
+      // the pretend test mode: each mic's first crossing, and now and then a second one a little later
+      if(S.ev)o.e=o.dt.map(d=>d==null?[]:[Math.round(d),90+Math.round(rnd(0,40))].concat(Math.random()<.4?[Math.round(d+rnd(300,900)),40+Math.round(rnd(0,60))]:[]));
       o.b=boot;
       const txt=JSON.stringify(o);S.kept.push(txt);if(S.kept.length>100)S.kept.shift();
       later(test?60:Math.round(tof/1000)+70,()=>{ch.hit.notify(txt);
@@ -21642,6 +21646,7 @@ window.RB_SNAPR=(function(){
         cfgReply();later(900,status);}
       else if(C==="TARGET"){if(heard()){tBt=/^on$/i.test(a[1]||"")?1:0;later(900,()=>{report();status();});}cfgReply();}
       else if(C==="ZERO"){if(heard()){S.tilt=3;S.ln=0.01;S.rl=-0.02;}cfgReply();}
+      else if(C==="EDGES"){if(heard())S.ev=/^on$/i.test(a[0]||"")?1:0;cfgReply();later(900,()=>{report();status();});}
       else if(C==="LEVEL"){clearInterval(S.lvT);S.lvT=null;if(/^on$/i.test(a[0]||"")&&heard()){const end=Date.now()+12000;S.lvT=setInterval(()=>{if(sim!==api||Date.now()>end){clearInterval(S.lvT);S.lvT=null;return;}
           if(Math.abs(S.ln)>.03)S.ln*=.97;if(Math.abs(S.rl)>.03)S.rl*=.97;ch.status.notify(JSON.stringify({tl:[r2(S.ln+gauss()*.02),r2(S.rl+gauss()*.02),.1,S.tilt]}));},350);}}
       else if(C==="TIPPED"){if(heard()){S.ln=3.5;S.rl=0.02;}cfgReply();later(900,()=>{report();status();});}
@@ -21678,6 +21683,8 @@ window.RB_SNAPR=(function(){
   function boxVal(id){const t=st&&st.t;if(!t)return "";
     return id==="sn_w"&&t.w?Math.round(inch(t.w)*10)/10:id==="sn_h"&&t.h?Math.round(inch(t.h)*10)/10:id==="sn_temp"&&t.temp!=null?Math.round(t.temp*9/5+32):id==="sn_spd"&&t.spd?t.spd:"";}
   const shown=id=>has(id)?SET[id]:boxVal(id);
+  let edgesAt=0;   // when the test-mode switch was last tapped: the target's next reports may still say the old thing
+  function showEdges(){const e=$("snEdges"),t=st&&st.t;if(e&&t&&Date.now()-edgesAt>8000)e.checked=!!t.ev;}
   function showBox(){SETF.forEach(([id])=>{const e=$(id);if(!e||e===document.activeElement||has(id))return;const v=String(boxVal(id));if(e.value!==v)e.value=v;});}
   /* the settings your account keeps, so a change on the computer is on the phone too (Sean, Dec 18): saved with Range Book's
      other preferences (RB_PREFS_SAVE: merged piece by piece, and queued without a signal). SET stays this device's copy; SET.cl
@@ -21714,7 +21721,9 @@ window.RB_SNAPR=(function(){
         '<div id="snBulOwn" class="grid toolgrid t4" hidden>'+fld("sn_spd")+fld("sn_desc")+'</div>'+
         '<label class="lvmic"><input type="checkbox" id="snBulMe"><span class="lvtog" aria-hidden="true"></span><span>Type the speed and angle myself</span></label>'+
         '<div class="row"><button class="btn primary" type="button" id="snSend">Send settings</button></div><p class="note sn-cfg" aria-live="polite"></p>'+
-        '<h3>Boxes</h3><div class="row"><button class="btn" type="button" id="snTiltGo">Calibrate tilt sensor</button><button class="btn" type="button" id="snFwGo">Firmware</button><button class="btn" type="button" id="snTest">Test hit</button></div></details>'+
+        '<h3>Boxes</h3><div class="row"><button class="btn" type="button" id="snTiltGo">Calibrate tilt sensor</button><button class="btn" type="button" id="snFwGo">Firmware</button><button class="btn" type="button" id="snTest">Test hit</button></div>'+
+        '<label class="lvmic"><input type="checkbox" id="snEdges"><span class="lvtog" aria-hidden="true"></span><span>Test mode: record every time each mic fires</span></label>'+
+        '<p class="note">For sorting out frame noise from the crack. Each hit then lists, for every mic, each time its sound crossed the trigger level in the 8 ms after the first, not only the first time. Hits take about twice as long to arrive. It shows in the Shot log\'s notes and in the CSV. Needs firmware 0.6.0 on both boxes; stays on until you switch it off.</p></details>'+
       '<section class="card" aria-label="Saved groups"><h2>Saved groups</h2><div id="snSaved"></div></section>'+
       '<details class="card snfold" id="snLog" aria-label="Shot log"><summary><h2>Shot log</h2></summary>'+
         '<h3>Hits</h3><p class="note">Inches from the frame center as you look at it from the bench.</p><div id="snHits"></div>'+
@@ -21742,6 +21751,12 @@ window.RB_SNAPR=(function(){
     $("snDTilt").addEventListener("close",()=>lvStop());
     [["snSet","foldSet"],["snLog","foldLog"],["snStatMore","foldStat"]].forEach(([id,k])=>{const d=$(id);d.open=!!SET[k];d.addEventListener("toggle",()=>{SET[k]=d.open?1:0;saveSet();});});
     $("snBulMe").checked=!!SET.bulOwn;$("snBulMe").addEventListener("change",e=>{SET.bulOwn=e.target.checked?1:0;pub("bulOwn");drawBul();});
+    $("snEdges").addEventListener("change",e=>{const on=e.target.checked,t=st&&st.t,no=x=>{e.target.checked=!on;sentMsg={txt:x,at:Date.now(),bad:1};cfgMsg=null;drawCfg();};
+      if(!need()){e.target.checked=!on;return;}
+      if(!sim&&(!st||verCmp(st.fw,"0.6.0")<0))return no("Update the bench box to 0.6.0 first (Settings › Firmware).");
+      if(!t)return no("No report from the target box yet. Tap Ask for status, then try again.");
+      if(!sim&&verCmp(t.fw,"0.6.0")<0)return no("Update the target box to 0.6.0 first (Settings › Firmware).");
+      edgesAt=Date.now();cmdSent("EDGES "+(on?"ON":"OFF"),"Asked the target box to switch the test mode "+(on?"on":"off")+".");});
     SETF.forEach(([id])=>{const e=$(id);e.value=shown(id);e.placeholder="no change";e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;pub(id);});});
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
     $("snPhotoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readPhoto(f);});
@@ -22213,8 +22228,9 @@ window.RB_SNAPR=(function(){
       if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
       if(!slow&&t.spd!=null&&!cracks(t.spd))W.push("The target box still has "+t.spd+" fps, too slow to work out hits."+(calc?" The right speed is on its way.":" Tap Send settings in Settings."));
       // boxes nobody's typed in show what the target has now
-      showBox();
+      showBox();showEdges();
       const sg=signal(num(t.rssi)).replace(/ \(.*/,""),both=[["Radio signal",sg[0].toUpperCase()+sg.slice(1)+' <small>('+(age<120?age+" s":Math.round(age/60)+" min")+' ago)</small>'],["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]];
+      if(t.ev)both.push(["Test mode",bad("On: every crossing recorded, hits arrive slower")]);
       if(calc)both.push(["Shooting profile",esc(calc.name)]);
       {const d=timedFor();both.push(["Shots timed for",d?(d.how==="GPS"?U.s("yd",d.yd,0):esc(SET.dist)+" "+U.u("yd"))+" ("+d.how+")":bad("No distance yet")]);}
       both.push(["Speed at target",slow?bad(Math.round(v)+" fps"):t.spd==null?"?":cracks(t.spd)?t.spd+" fps":bad(t.spd+" fps")]);
@@ -22570,7 +22586,10 @@ window.RB_SNAPR=(function(){
   const missTxt=h=>{const a=missOf(h);return a.length?"Mic"+(a.length>1?"s ":" ")+andList(a)+" missed it":"";};
   const micsTxt=h=>{if(Array.isArray(h.dt))return h.dt.map((v,i)=>v==null?null:i+1).filter(Boolean).join(" ");return h.m!=null?micList(h.m).join(" "):"";};
   const timeTxt=h=>h.tof!=null?(h.tof/1000).toFixed(1)+" ms":h.ago!=null?h.ago+" ms after the shot (radio, no GPS)":"";
-  const notesTxt=(h,[W,Hh])=>[h.oth?"not your shot":"",h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
+  // test mode: how many times each mic fired ("2/1/3/1"), and the whole list for the CSV ("1: 0/148 454/60 | 2: ...", start/lasted us)
+  const firedTxt=h=>Array.isArray(h.e)?"fired "+h.e.map(m=>Math.floor(m.length/2)).join("/"):"";
+  const edgesTxt=h=>Array.isArray(h.e)?h.e.map((m,i)=>(i+1)+":"+(m.length?m.reduce((a,v,k)=>a+(k%2?"/"+v:" "+v),""):" -")).join(" | "):"";
+  const notesTxt=(h,[W,Hh])=>[h.oth?"not your shot":"",firedTxt(h),h.test?"test":"",h.bad?"poor fit":"",missTxt(h)?missTxt(h).toLowerCase():h.m3?"3 mics":"",Math.abs(inch(h.x))>W/2||Math.abs(inch(h.y))>Hh/2?"outside frame":"",h.sim?"simulated":""].filter(Boolean).join(", ");
   function drawTables(){const e=$("snHits"),s=$("snShots");if(!e||!s)return;const fr=frame();
     const hs=L.hits.slice().reverse();
     e.innerHTML=hs.length?'<div class="tablewrap" style="max-height:min(420px,55vh)"><table><thead><tr><th>#</th><th>X in</th><th>Y in</th>'+(savedPaper()?'<th style="text-align:left">From aim</th>':'')+'<th>Fit µs</th><th>Mics</th><th>Time of flight</th><th>Blast delay</th><th>Shot</th><th style="text-align:left">Notes</th></tr></thead><tbody>'+
@@ -22582,10 +22601,10 @@ window.RB_SNAPR=(function(){
   }
   function csv(){
     const q=v=>{const s=v==null?"":String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-    const head=["type","boot","n","x_in","y_in","aim","from_aim_x_in","from_aim_y_in","x_mm","y_mm","fit_us","poor_fit","three_mics","mics","dt_us","pulse_us","tof_ms","ago_ms","shot","blast_ms","blast_spread_us","lean_deg","roll_deg","sway_deg","test","simulated","gps_time_s","gps_us","received","fps","fps_second"];
+    const head=["type","boot","n","x_in","y_in","aim","from_aim_x_in","from_aim_y_in","x_mm","y_mm","fit_us","poor_fit","three_mics","mics","dt_us","pulse_us","tof_ms","ago_ms","shot","blast_ms","blast_spread_us","lean_deg","roll_deg","sway_deg","test","simulated","gps_time_s","gps_us","received","fps","fps_second","crossings_start_over_lasted_us"];
     const rows=[head];
     L.hits.forEach(h=>{const d=fromAim(h);rows.push(["hit",h.b,h.n,f2(inch(h.x)),f2(inch(h.y)),d?(h.ai!=null?h.ai:SET.aimSel||0)+1:"",d?f2(inch(d[0])):"",d?f2(inch(d[1])):"",h.x,h.y,h.f,h.bad,h.m3,micsTxt(h),Array.isArray(h.dt)?h.dt.map(v=>v==null?"-":v).join(" "):"",h.pw,h.tof!=null?h.tof/1000:"",h.ago,h.s,
-      h.blast&&h.blast.d!=null?h.blast.d/1000:"",h.blast?h.blast.sp:"",h.ln,h.rl,h.sw,h.test,h.sim,"","",new Date(h.at).toISOString(),h.v!=null?h.v:"",h.v2!=null?h.v2:""]);});
+      h.blast&&h.blast.d!=null?h.blast.d/1000:"",h.blast?h.blast.sp:"",h.ln,h.rl,h.sw,h.test,h.sim,"","",new Date(h.at).toISOString(),h.v!=null?h.v:"",h.v2!=null?h.v2:"",edgesTxt(h)]);});
     L.shots.forEach(x=>rows.push(["shot",x.b,x.n,"","","","","","","","","","","","",x.pw,"","","","","","","","","",x.sim,x.gs,x.gus,new Date(x.at).toISOString()]));
     const d=new Date(),p=n=>String(n).padStart(2,"0"),name="snapr-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".csv";
     const blob=new Blob([rows.map(r=>r.map(q).join(",")).join("\r\n")+"\r\n"],{type:"text/csv"});
