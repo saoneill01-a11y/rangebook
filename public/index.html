@@ -21671,13 +21671,21 @@ window.RB_SNAPR=(function(){
   const SETF=[["sn_w","Width (in)",36],["sn_h","Height (in)",36],["sn_temp","Air temperature (°F)",59],
     ["sn_spd","Speed at the target (fps)",2600],["sn_desc","Angle it comes down at (°)",0.1],["sn_lim","Ignore hits farther from the center than (ft, 0 = no limit)",8]];
   let SET={};try{SET=JSON.parse(localStorage.getItem(SETKEY)||"{}")||{};}catch(e){}
+  /* A box nobody has filled in shows what the target box has now (frame, temperature, speed: its report carries those) or
+     stays empty (angle, limit: it doesn't), and Send settings leaves an empty box out. Until Dec 29, 2026 such a box showed a
+     made-up number (36 x 36 in, 59 °F, 2600 fps, 8 ft) and Send settings sent it, over what the target box really had. */
+  const has=id=>SET[id]!=null&&SET[id]!=="";
+  function boxVal(id){const t=st&&st.t;if(!t)return "";
+    return id==="sn_w"&&t.w?Math.round(inch(t.w)*10)/10:id==="sn_h"&&t.h?Math.round(inch(t.h)*10)/10:id==="sn_temp"&&t.temp!=null?Math.round(t.temp*9/5+32):id==="sn_spd"&&t.spd?t.spd:"";}
+  const shown=id=>has(id)?SET[id]:boxVal(id);
+  function showBox(){SETF.forEach(([id])=>{const e=$(id);if(!e||e===document.activeElement||has(id))return;const v=String(boxVal(id));if(e.value!==v)e.value=v;});}
   /* the settings your account keeps, so a change on the computer is on the phone too (Sean, Dec 18): saved with Range Book's
      other preferences (RB_PREFS_SAVE: merged piece by piece, and queued without a signal). SET stays this device's copy; SET.cl
      is what the account has. Hits, zoom and folds stay on each device. */
   const SYNC=["distProf","dist","sn_w","sn_h","sn_temp","sn_lim","sn_spd","sn_desc","bulOwn"];
   let pubAt=0,peekAt=0;
   function pub(...ks){SET.cl=SET.cl||{};ks.forEach(k=>{SET.cl[k]=SET[k]==null?null:SET[k];});saveSet();pubAt=Date.now();if(window.RB_PREFS_SAVE)RB_PREFS_SAVE();}
-  function setVals(){if(!built)return;SETF.forEach(([id,,d])=>{const e=$(id);if(e&&e!==document.activeElement)e.value=SET[id]!=null?SET[id]:d;});
+  function setVals(){if(!built)return;SETF.forEach(([id])=>{const e=$(id);if(e&&e!==document.activeElement)e.value=shown(id);});
     $("snBulMe").checked=!!SET.bulOwn;const q=$("snlDist");if(q&&q!==document.activeElement)q.value=SET.dist||100;}
   function loadPrefs(o){if(Date.now()-pubAt<3000)return;   // a change made here is still on its way out
     o=o&&typeof o==="object"?o:{};const was=JSON.stringify([SET,SET.cl]);SET.cl=SET.cl||{};
@@ -21734,7 +21742,7 @@ window.RB_SNAPR=(function(){
     $("snDTilt").addEventListener("close",()=>lvStop());
     [["snSet","foldSet"],["snLog","foldLog"],["snStatMore","foldStat"]].forEach(([id,k])=>{const d=$(id);d.open=!!SET[k];d.addEventListener("toggle",()=>{SET[k]=d.open?1:0;saveSet();});});
     $("snBulMe").checked=!!SET.bulOwn;$("snBulMe").addEventListener("change",e=>{SET.bulOwn=e.target.checked?1:0;pub("bulOwn");drawBul();});
-    SETF.forEach(([id,,d])=>{const e=$(id);e.value=SET[id]!=null?SET[id]:d;e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;pub(id);});});
+    SETF.forEach(([id])=>{const e=$(id);e.value=shown(id);e.placeholder="no change";e.addEventListener("input",()=>{SET[id]=e.value;SET.touched=1;pub(id);});});
     $("sn_tape").value=SET.sn_tape!=null?SET.sn_tape:"";$("sn_tape").addEventListener("input",()=>{SET.sn_tape=$("sn_tape").value;saveSet();solvePhoto();});
     $("snPhotoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readPhoto(f);});
     $("sn_pair").value=SET.sn_pair!=null?SET.sn_pair:1;$("sn_pair").addEventListener("input",()=>{SET.sn_pair=$("sn_pair").value;try{localStorage.setItem(SETKEY,JSON.stringify(SET));}catch(x){}});
@@ -21896,11 +21904,14 @@ window.RB_SNAPR=(function(){
   function sendSet(){
     if(!need())return;const v=id=>num($(id).value),p=[];
     const w=v("sn_w"),h=v("sn_h"),tF=v("sn_temp"),b0=bulNow(),b=b0&&cracks(b0.v)?b0:null,own=!b0&&bulMine(),s0=own?v("sn_spd"):null,s=b?b.v:s0!=null&&cracks(s0)?s0:null,d=b?b.desc:s!=null?v("sn_desc"):null,l=v("sn_lim"),slow=!!(b0&&!b)||s0!=null&&s==null;
-    if(!micsOn()){if(w>0)p.push("w="+Math.round(w*MM));if(h>0)p.push("h="+Math.round(h*MM));}
-    if(tF!=null)p.push("temp="+(Math.round((tF-32)*5/9*10)/10));if(s>0)p.push("speed="+Math.round(s));
-    if(d!=null)p.push("descent="+(Math.round(d*100)/100));if(b)bulSent={spd:Math.round(b.v),desc:b.desc,at:Date.now()};if(l!=null&&l>=0)p.push("limit="+(Math.round(l*10)/10));
+    const say=[];   // what goes out, in his units, so he sees it
+    if(!micsOn()){if(w>0){p.push("w="+Math.round(w*MM));say.push("width "+w+" in");}if(h>0){p.push("h="+Math.round(h*MM));say.push("height "+h+" in");}}
+    if(tF!=null){p.push("temp="+(Math.round((tF-32)*5/9*10)/10));say.push(tF+" °F");}if(s>0){p.push("speed="+Math.round(s));say.push(Math.round(s)+" fps");}
+    if(d!=null){p.push("descent="+(Math.round(d*100)/100));say.push("angle "+(Math.round(d*100)/100)+"°");}if(b)bulSent={spd:Math.round(b.v),desc:b.desc,at:Date.now()};
+    if(l!=null&&l>=0){p.push("limit="+(Math.round(l*10)/10));say.push(l>0?"limit "+(Math.round(l*10)/10)+" ft":"no limit");}
     if(!p.length){sentMsg={txt:"Nothing to send: fill in at least one box.",at:Date.now(),bad:1};drawCfg();return;}
-    cmdSent("SET "+p.join(" "),"Sent "+p.length+" setting"+(p.length>1?"s":"")+"."+(slow?" Not the bullet's speed: it's too slow to make a crack.":""));
+    cmdSent("SET "+p.join(" "),"Sent: "+say.join(", ")+"."+(slow?" Not the bullet's speed: it's too slow to make a crack.":""));
+    if(sentMsg)sentMsg.what=say.join(", ");
   }
   // the target learns which way its box faces on the pipe from a frame tipped straight back (firmware 0.5.2 on both boxes)
   function sendTip(){if(!need())return;sentMsg=null;const say=t=>{sentMsg={txt:t,at:Date.now(),bad:1,tilt:1};cfgMsg=null;drawCfg();},t=st&&st.t;
@@ -22151,7 +22162,7 @@ window.RB_SNAPR=(function(){
         '<b class="warn">That didn\'t work</b> (lean '+f1(d.ln)+'°, roll '+f1(d.rl)+'°). The top has to be tipped straight back at least 2°, and held still. Try a thicker book under both front legs.';return;}
     if(pn&&cfgMsg&&cfgMsg.at>=sentMsg.at){e.innerHTML=cfgMsg.ok?'<b class="sn-ok">Both boxes are now pair '+pn+'.</b> In the Bluetooth list they\'re now RB SNAPR '+pn+' and SNAPR target '+pn+'.':
       '<b class="warn">No answer from the target box, so the bench box kept its number.</b> Is the target switched on, in radio range and on version 0.5.1 or newer? Then try again. If the target already is pair '+pn+': <button class="btn" type="button" data-pairb="'+pn+'">Change only the bench box</button>';return;}
-    if(cfgMsg&&(!sentMsg||cfgMsg.at>=sentMsg.at))e.innerHTML=cfgMsg.ok?'<b class="sn-ok">The target box got it.</b> <span class="sn-t">('+ago(cfgMsg.at)+')</span>':
+    if(cfgMsg&&(!sentMsg||cfgMsg.at>=sentMsg.at))e.innerHTML=cfgMsg.ok?'<b class="sn-ok">The target box got it'+(sentMsg&&sentMsg.what?':</b> '+esc(sentMsg.what)+'.':'.</b>')+' <span class="sn-t">('+ago(cfgMsg.at)+')</span>':
       '<b class="warn">No answer from the target box.</b> Is it switched on, in radio range and on the same pair number? <span class="sn-t">('+ago(cfgMsg.at)+')</span>';
     else if(sentMsg)e.innerHTML=(sentMsg.bad?'<span class="warn">':'<span>')+esc(sentMsg.txt)+'</span>';else e.textContent="";}
   function drawConn(){const e=$("snConn");if(!e)return;let h="";
@@ -22201,8 +22212,8 @@ window.RB_SNAPR=(function(){
       if(dead.length)W.push("Mic"+(dead.length>1?"s ":" ")+andList(dead)+" missed the last 3 shots. Check "+(dead.length>1?"their cables and pods":"its cable and pod")+".");
       if(low.length)W.push("Mic"+(low.length>1?"s ":" ")+andList(low)+(low.length>1?" are":" is")+" too close to rest. Turn "+(low.length>1?"their pots":"its pot")+" up a little.");
       if(!slow&&t.spd!=null&&!cracks(t.spd))W.push("The target box still has "+t.spd+" fps, too slow to work out hits."+(calc?" The right speed is on its way.":" Tap Send settings in Settings."));
-      // the boxes are empty and nobody's typed in them: start from what the target already has
-      if(!SET.touched&&!SET.filled){SET.filled=1;if(t.w)$("sn_w").value=Math.round(inch(t.w)*10)/10;if(t.h)$("sn_h").value=Math.round(inch(t.h)*10)/10;if(t.temp!=null)$("sn_temp").value=Math.round(t.temp*9/5+32);if(t.spd)$("sn_spd").value=t.spd;}
+      // boxes nobody's typed in show what the target has now
+      showBox();
       const sg=signal(num(t.rssi)).replace(/ \(.*/,""),both=[["Radio signal",sg[0].toUpperCase()+sg.slice(1)+' <small>('+(age<120?age+" s":Math.round(age/60)+" min")+' ago)</small>'],["Air temperature",t.temp!=null?Math.round(t.temp*9/5+32)+" °F":"?"]];
       if(calc)both.push(["Shooting profile",esc(calc.name)]);
       {const d=timedFor();both.push(["Shots timed for",d?(d.how==="GPS"?U.s("yd",d.yd,0):esc(SET.dist)+" "+U.u("yd"))+" ("+d.how+")":bad("No distance yet")]);}
