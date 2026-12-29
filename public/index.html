@@ -21518,7 +21518,9 @@ window.RB_SNAPR=(function(){
     settle().forEach(h=>{if(h.v==null&&!h.test)velFor(h);});
     saveLog();
   }
-  function setState(s){state=s;draw();if(s==="on"&&!distAsked){distAsked=true;setTimeout(()=>{if(state==="on"&&visible())askDist();},500);}if(s==="off")distAsked=false;}
+  function setState(s){state=s;draw();if(s==="on"&&!distAsked){distAsked=true;setTimeout(()=>{if(state!=="on"||!visible())return;
+    // connected from the Firmware pop-up: the distance question waits until that pop-up is closed
+    const d=$("snDFw");if(d&&d.open)d.addEventListener("close",()=>{if(state==="on"&&visible())askDist();},{once:true});else askDist();},500);}if(s==="off")distAsked=false;}
   // after the connection: listen, read the status (it gives the boot id), then ask for any hits missed
   async function start(live){
     for(const k of ["hit","status","shot"]){await bind(k);if(live)live();}
@@ -21769,7 +21771,7 @@ window.RB_SNAPR=(function(){
       else if(b.id==="snTiltGo"){sentMsg=cfgMsg=null;lv.msg="";$("snDTilt").showModal();drawCfg();drawTilt();}
       else if(b.id==="snLive1")lvStart();else if(b.id==="snTb"){if(lv.on)lvStop();else tbStart();}
       else if(b.id==="snFwGo"){$("snDFw").showModal();drawFw();}
-      else if(b.id==="snGo")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
+      else if(b.id==="snGo"||b.id==="snFwConn")connect();else if(b.id==="snSim")startSim();else if(b.id==="snOff")disconnect();
       else if(b.id==="snSend")sendSet();else if(b.id==="snCutGo")openCut();else if(b.id==="snTip"){if(tb.send)tbCmd("TIPPED");else sendTip();}else if(b.id==="snZero"){if(tb.send)tbCmd("ZERO");else cmdSent("ZERO","Asked the target to take this as plumb.",1);}
       else if(b.id==="snTest")cmdSent("TEST",null);else if(b.id==="snAsk")cmdSent("STATUS",null);
       else if(b.id==="snPaperUse")usePaper(false);else if(b.id==="snScreen")openScr();else if(b.id==="snPaperOff")forgetPaper();
@@ -22695,7 +22697,11 @@ window.RB_SNAPR=(function(){
     const bt=which==="target"&&fw.btUntil>Date.now(),pw=which==="target"&&(sim||!have||verCmp(have,"0.5.1")>=0);   // pw: its Bluetooth comes on at power-on
     const tName=pw?"SNAPR target"+(st&&st.pair?" "+st.pair:""):"SNAPR target box";
     if(!bt){
-      if(which==="bench"&&!ready())return h+'<p class="note">Connect the bench box to see its version.</p>';
+      if(which==="bench"&&!ready()){   // not on Bluetooth: connect it from here (Sean, Dec 29), the same as the Connection card's button
+        const going=state==="connecting"||state==="picking";
+        return h+'<p class="note"'+(going?' role="status"':'')+'>'+(state==="lost"?'<b>Out of reach.</b> Range Book keeps trying to reconnect by itself.':going?'Connecting…':'Not connected. Switch the bench box on, then connect it to see its version and update it.')+'</p>'+
+          (err?'<p class="warn" role="status">'+esc(err)+'</p>':'')+
+          '<div class="row"><button class="btn primary" type="button" id="snFwConn"'+(going||fw.busy?" disabled":"")+'>Connect the bench box</button></div>';}
       if(which==="bench"||st&&st.t)h+='<p class="note">Version '+esc(have||(which==="bench"?"?":"older than 0.5.0"))+'</p>';
       if(which==="bench"?!C.ota:!have&&st&&st.t)return h+'<p class="note">This version can\'t update over Bluetooth yet. Load 0.5.0 or newer on it once with the USB cable; after that, updates come from here.</p>';
     }
